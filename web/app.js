@@ -951,6 +951,53 @@ function initialsOf(name) {
   return (first(words[0]) + first(words[1])).toUpperCase();
 }
 
+// Sender badges: our own duotone icons, drawn on a 32 grid. `t` is the tint, printed 1.7 units
+// down and right of the ink line like a slightly off-register print; `l` is the ink line. The
+// tint's colour comes from CSS (.duo-tint), never from here. Dots (h.01) get a heavier stroke.
+const SHIELD32 = "M16 28s10-4.6 10-12.6V8L16 4 6 8v7.4C6 23.4 16 28 16 28z";
+const DUO = {
+  hospital: { t: ["M6 28V11a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v17z"], l: ["M6 28V11a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v17", "M3 28h26", "M16 12.5v6.5M12.75 15.75h6.5", "M13 28v-4.5h6V28", "M9.6 13h.01M22.4 13h.01M9.6 19h.01M22.4 19h.01"] },
+  hdb: { t: ["M8 28V5.5A1.5 1.5 0 0 1 9.5 4h11A1.5 1.5 0 0 1 22 5.5V28z"], l: ["M8 28V5.5A1.5 1.5 0 0 1 9.5 4h11A1.5 1.5 0 0 1 22 5.5V28", "M3 28h26", "M11 8.5h2M17 8.5h2M11 12.5h2M17 12.5h2M11 16.5h2M17 16.5h2M11 20.5h2M17 20.5h2", "M14 28v-3.5h2V28", "M22 10.5h6.5M22 15h6.5", "M24.6 10.5v2.6M26.8 15v2.6"] },
+  cpf: { t: ["M16 4.5c-3.6 0-6 5.2-6 9.2a6 6 0 0 0 12 0c0-4-2.4-9.2-6-9.2z"], l: ["M16 4.5c-3.6 0-6 5.2-6 9.2a6 6 0 0 0 12 0c0-4-2.4-9.2-6-9.2z", "M4.5 17c1 6 5.6 9.5 11.5 9.5S26.5 23 27.5 17", "M7.6 22.6c5.4 1.7 11.4 1.7 16.8 0", "M13.3 10.4c.4-1.2 1.1-2.2 1.9-2.8"] },
+  tax: { t: ["M8 4h16v24l-2.7-1.8-2.6 1.8-2.7-1.8-2.7 1.8-2.6-1.8L8 28z"], l: ["M8 4h16v24l-2.7-1.8-2.6 1.8-2.7-1.8-2.7 1.8-2.6-1.8L8 28z", "M12 9.5h8M12 13.5h8", "M19.5 17.5l-7 6", "M12.9 18h.01M19.1 23h.01"] },
+  townCouncil: { t: ["M4 28V9.5A1.5 1.5 0 0 1 5.5 8h11A1.5 1.5 0 0 1 18 9.5V28z", "M24.5 8a5 5 0 1 1 0 10a5 5 0 1 1 0-10z"], l: ["M4 28V9.5A1.5 1.5 0 0 1 5.5 8h11A1.5 1.5 0 0 1 18 9.5V28", "M7.5 12h2M12.5 12h2M7.5 16h2M12.5 16h2", "M4 20.5h14M8.5 20.5V28M13.5 20.5V28", "M24.5 8a5 5 0 1 1 0 10a5 5 0 1 1 0-10z", "M24.5 18v10", "M2 28h28"] },
+  utilities: { t: ["M16 4c-4.2 5.4-8 9.8-8 14.4a8 8 0 0 0 16 0C24 13.8 20.2 9.4 16 4z"], l: ["M16 4c-4.2 5.4-8 9.8-8 14.4a8 8 0 0 0 16 0C24 13.8 20.2 9.4 16 4z", "M17.4 12.4l-3.8 6.2h4.8l-3.8 6.2"] },
+  government: { t: ["M4 12 16 5l12 7z", "M5 24.5h22V28H5z"], l: ["M4 12 16 5l12 7H4z", "M8 15v7M13.3 15v7M18.7 15v7M24 15v7", "M5 24.5h22", "M3 28h26"] },
+  sms: { t: ["M7 6h18a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H14l-6 5v-5H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"], l: ["M7 6h18a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H14l-6 5v-5H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z", "M11 14h.01M16 14h.01M21 14h.01"] },
+  shieldOk: { t: [SHIELD32], l: [SHIELD32, "m11.5 16.2 3 3 6-6.2"] },
+  shieldCheckFirst: { t: [SHIELD32], l: [SHIELD32, "M16 10.5v6M16 21.2h.01"] },
+};
+
+function duoIcon(name, extraClass = "") {
+  const g = DUO[name];
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 32 32");
+  s.setAttribute("class", extraClass ? `duo ${extraClass}` : "duo");
+  s.setAttribute("aria-hidden", "true");
+  s.innerHTML = `<g class="duo-tint" transform="translate(1.7 1.7)">${g.t.map((d) => `<path d="${d}"/>`).join("")}</g>`
+    + g.l.map((d) => `<path d="${d}"${d.includes("h.01") ? ' class="duo-dot"' : ""}/>`).join("");
+  return s;
+}
+
+// Which kind of sender a letter comes from, for its badge. Only from the name the letter prints
+// (and a text message's type), so it says what the sender claims to be, never that it's genuine.
+// Unknown senders return null and keep their initials. Order matters: "Housing & Development
+// Board" is HDB before "board" could read as government.
+const SENDER_KINDS = [
+  ["hospital", /hospital|polyclinic|clinic|medical|healthcare|医院|诊所|综合诊疗所|மருத்துவ/i],
+  ["hdb", /\bHDB\b|housing\s*(?:&|and)\s*development|建屋发展局|建屋局/i],
+  ["cpf", /\bCPF\b|central provident|公积金/i],
+  ["tax", /\bIRAS\b|inland revenue|\btax\b|税务/i],
+  ["townCouncil", /town council|市镇理事会/i],
+  ["utilities", /utilit|\bSP (?:group|services)\b|\bPUB\b|\bwater\b|electricity|\bgas\b|水电|电力/i],
+  ["government", /ministry|government|\bgov\.sg\b|authority|\bMO[HMEF]\b|\bMSF\b|\bICA\b|\bLTA\b|\bNEA\b|police|政府|[财卫人教]部/i],
+];
+function senderKind(name, letterType) {
+  if (letterType === "sms") return "sms";
+  const hit = SENDER_KINDS.find(([, re]) => re.test(String(name || "")));
+  return hit ? hit[0] : null;
+}
+
 // A new screen: its name in the browser tab, and focus on its first heading (or on `target`), so
 // keyboard and screen-reader users start at the top of what changed, not back on the page body.
 // Only for a change of screen, never for a timed refresh. Leaves focus alone while a sheet is open.
@@ -4706,15 +4753,27 @@ async function seniorView(hid, myToken) {
   // The top of an ordinary letter's result: who sent it, and the scam check's finding. Never
   // "safe" or "genuine": only that no scam signs were found. A medium or high risk has no line here
   // (high gets the red warning instead).
+  // The badge shows the kind of sender (hospital, HDB, CPF…) only when the scam check is clear. A
+  // medium risk gets the check-first shield instead, so a doubtful letter never wears the icon of
+  // the body it names; a high risk has no sender row at all.
+  function senderBadge(name, letterType, level) {
+    const clear = level === "none" || level === "low";
+    const kind = clear ? senderKind(name, letterType) : null;
+    if (level === "medium") return el("span", { class: "sender-avatar has-icon is-check-first", "aria-hidden": "true" }, duoIcon("shieldCheckFirst"));
+    if (kind) return el("span", { class: "sender-avatar has-icon", "aria-hidden": "true", "data-kind": kind }, duoIcon(kind));
+    return el("span", { class: "sender-avatar", "aria-hidden": "true" }, initialsOf(name));
+  }
+
   function senderRow(x, risk, demoChip) {
-    const named = tidyName(x.sender && x.sender.value);
+    const raw = x.sender && x.sender.value;
+    const named = tidyName(raw);
     const name = named || t("letterDefault");
     const clear = risk && (risk.level === "none" || risk.level === "low");
     return el("section", { class: "sender-row" },
-      el("span", { class: "sender-avatar", "aria-hidden": "true" }, initialsOf(name)),
+      senderBadge(raw || "", x.letter_type, risk && risk.level),
       el("div", { class: "sender-body" },
         el("h1", { class: "sender-name", lang: named ? letterLangOf(x) : null }, name),
-        clear ? el("p", { class: "sender-check" }, icon("shieldCheck"), el("span", {}, t("noScamSigns"))) : null,
+        clear ? el("p", { class: "sender-check" }, duoIcon("shieldOk"), el("span", {}, t("noScamSigns"))) : null,
       ),
       demoChip,
     );

@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-07 · Sender badge: our own duotone icons instead of initials
+- **From → to:** the result's sender badge showed initials ("NG") on a blue disc, and "No scam signs found" used Lucide's shield → a white disc with our own duotone icon for the kind of sender (hospital, HDB, CPF, tax, town council, utilities, government, text message), and a matching green shield. A medium scam risk shows a check-first shield (ink on `--hl-soft`) instead of the kind icon. Unknown senders keep their initials. High risk is unchanged: no sender row.
+- **Why:** Yu asked for icons that show the kind of place, and a premium, creative set (chat, 7 Dec). From mockups Yu picked A, "duotone offset" (ink line over a tint printed 1.7 units off-register), over B (heavy line like Pal, with an ink ring) and C (postage-stamp tiles).
+- **Problem it solves:** initials say nothing to a senior who can't read the name quickly; a picture of a hospital or an HDB block does.
+- **Why this way:** the kind comes only from the printed name (and the SMS letter type), so it shows what the letter claims to be. That's why a medium or high risk never gets a kind icon: a scam naming CPF must not wear CPF's icon. B felt heavy on every row; C's perforations vanish at 48 px and a stamp can look like an official seal.
+- **Trade-offs:** two new colour tokens, `--icon-tint` and `--icon-tint-ok` (rule 7: pairs in `tests/test_brand.py`, rows in `docs/brand.md`); 10 hand-drawn SVGs (+~60 lines JS, +25 CSS) to maintain next to the Lucide set. The medium shield has no words yet (rule 4), because a new line needs four translations.
+- **Risks to watch:** keyword matching misses senders named another way (falls back to initials) or picks the wrong kind; add to `SENDER_KINDS` from real letters. Yellow on the medium shield is one more "look here" on that screen.
+- **Verified:** new `tests/test_sender_icons.py` (kind for 13 sender names from saved runs, the HDB and hospital demo badges, no badge on the scam); full suite 324 passed, 29 skipped, keyless. Viewed the hospital result at 375 × 812 in fake mode, no console errors. Not seen: the medium shield in the app (no medium demo letter), a real phone, VoiceOver.
+- **Status:** built, not committed.
+
 ## 2026-12-07 · FAKE_SLOW: fake answers wait as long as live ones
 - **From → to:** under FAKE_GEMINI the read and the explanation came back in about 0.01 s (read measured at 0.012 s), so the new loading screen flashed past → with `FAKE_SLOW=true` as well, the fake read waits 5.8 s and the explanation 4.7 s, the times of one live read on 7 Dec. Off by default.
 - **Why:** Yu couldn't see the new loading animation in the preview and picked this fix (chat, 7 Dec).

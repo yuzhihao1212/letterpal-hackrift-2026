@@ -17,6 +17,8 @@
   --danger-bg: #fbe9e7;   /* danger banner background */
   --danger-text: #8a1c15; /* danger text */
   --info-bg: #e7edf7;     /* notices and tags */
+  --icon-tint: #c9d6ef;   /* duotone fill under an ink icon line (sender badges); decorative */
+  --icon-tint-ok: #bfe0cf; /* the same under the green "no scam signs" shield */
 
   /* Spacing & shape */
   --radius: 14px;
@@ -2705,6 +2707,27 @@ button.detail-row:not(.is-flag):hover {
   line-height: 1;
 }
 
+/* A sender kind or the check-first shield instead of initials: our duotone icon on a white disc. */
+.sender-avatar.has-icon {
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+/* Duotone icons (duoIcon in app.js): an ink line over a tint set 1.7 units off-register. */
+.duo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.duo .duo-tint { fill: var(--icon-tint); stroke: none; }
+.duo .duo-dot { stroke-width: 2.8; }
+.is-check-first .duo .duo-tint { fill: var(--hl-soft); }
+
 .sender-body { flex: 1; min-width: 0; }
 
 .sender-name {
@@ -2726,7 +2749,9 @@ button.detail-row:not(.is-flag):hover {
   font-weight: 600;
 }
 
-.sender-check .icon { width: 18px; height: 18px; flex: none; }
+.sender-check .duo { width: 20px; height: 20px; stroke-width: 2.4; }
+.sender-check .duo .duo-tint { fill: var(--icon-tint-ok); }
+.sender-check .duo .duo-dot { stroke-width: 3.4; }
 
 .demo-chip { flex: none; align-self: flex-start; }
 

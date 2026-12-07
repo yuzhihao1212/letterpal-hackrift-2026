@@ -67,6 +67,8 @@ Use these CSS variables, from `:root` in `web/styles.css`. **Never write a colou
 | `--danger-bg` | `#fbe9e7` | Danger banner background | |
 | `--danger-text` | `#8a1c15` | Danger text | |
 | `--info-bg` | `#e7edf7` | Notices and neutral tags (such as "Saved demo result") | Warnings |
+| `--icon-tint` | `#c9d6ef` | The off-register tint under a duotone icon's ink line (sender badges) | Text, backgrounds, anything without ink on top |
+| `--icon-tint-ok` | `#bfe0cf` | The same tint under the green "no scam signs" shield | Anything that isn't the scam check's clear result |
 
 ## Rules
 
@@ -101,6 +103,8 @@ The WCAG 2.1 formula, computed by `tests/test_brand.py` from the values in `web/
 | `--on-primary` on `--ok` | 6.1 | 3, icon only |
 | `--ok` on `--bg` (tick box) | 5.4 | 3 |
 | `--text` on `--bg` (focus ring) | 16.2 | 3 |
+| `--text` on `--icon-tint` (icon line) | 12.5 | 3 |
+| `--ok` on `--icon-tint-ok` (icon line) | 4.3 | 3 |
 
 ## What the test checks
 
