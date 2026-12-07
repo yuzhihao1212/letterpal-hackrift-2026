@@ -80,6 +80,12 @@ Each step is an AI call followed by plain code that checks it. The model is neve
 
 - **Input:** the checked fields, the masked OCR text, the language, today's date in Singapore and the scheme list.
 - **Returns:** a plain explanation, dated tasks (each for the senior or the caregiver), up to 2 scheme IDs, scam risk with reasons, and 3 likely follow-up questions.
+- **Three labelled rows** under the explanation, each one or two short sentences, at the same reading level:
+  - *How to pay:* the ways to pay the letter lists, and the reference to quote.
+  - *If ignored:* only what the letter states.
+  - *If it's hard:* the help the letter offers, plus the picked scheme as "may help, the agency decides".
+
+  A row the letter doesn't support stays empty and isn't shown. A scam gets no rows. (Added to v1 on 7 Dec.)
 - **Explanation rules:**
   - Write at primary-school reading level. Give amounts and dates exactly.
   - Say only the consequences the letter states.
