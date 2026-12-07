@@ -44,6 +44,11 @@ class Settings:
     # Fields below this confidence are highlighted for a person to check.
     low_confidence: float = field(default_factory=lambda: float(_env("LOW_CONFIDENCE", "0.7")))
     gemini_timeout_s: float = field(default_factory=lambda: float(_env("GEMINI_TIMEOUT_S", "25")))
+    # When a model is busy (429 or 5xx), wait this long and ask it once more; if it's still busy or
+    # timed out, ask FALLBACK_MODEL once. Hydrogen answered 503 "high demand" to 18 of 20 eval
+    # letters on 7 Dec 2026. FALLBACK_MODEL= (empty) turns the fallback off.
+    retry_wait_s: float = field(default_factory=lambda: float(_env("RETRY_WAIT_S", "1.5")))
+    fallback_model: str = field(default_factory=lambda: _env("FALLBACK_MODEL", "gemini-3.5-flash-lite"))
     # Read and plan stop waiting for Gemini after this many seconds when the demo cache has the answer.
     # Gemini usually answers in 5-6 s; one live read took 22 s on 5 Dec 2026.
     demo_fallback_s: float = field(default_factory=lambda: float(_env("DEMO_FALLBACK_S", "12")))

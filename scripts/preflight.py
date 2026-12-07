@@ -69,19 +69,23 @@ def run(client, s: Settings, out=print, tts_client=None) -> int:
         ("plan", s.plan_model, lambda: check_json(client, s, s.plan_model, LetterPlan, s.plan_thinking)),
         ("speech", s.tts_model, lambda: check_speech(tts_client or client, s)),
     ]
+    if s.fallback_model:
+        # The model a busy read or plan falls back to must take the same schema and thinking setting.
+        steps.append(("fallback", s.fallback_model,
+                      lambda: check_json(client, s, s.fallback_model, LetterExtraction, s.extract_thinking)))
     failed = 0
     for step, model, check in steps:
         if not model:
-            out(f"FAIL  {step:<6} (no model set)  set the env var first")
+            out(f"FAIL  {step:<8} (no model set)  set the env var first")
             failed += 1
             continue
         t0 = time.perf_counter()
         try:
             note = check()
-            out(f"PASS  {step:<6} {model}  {time.perf_counter() - t0:.1f} s  {note}")
+            out(f"PASS  {step:<8} {model}  {time.perf_counter() - t0:.1f} s  {note}")
         except Exception as e:
             failed += 1
-            out(f"FAIL  {step:<6} {model}  {short(e)}")
+            out(f"FAIL  {step:<8} {model}  {short(e)}")
             if names and model not in names and step != "speech":
                 out(f"      not in the model list. Close matches: {', '.join(near(model, names)) or 'none'}")
     out("All checks passed." if not failed else f"{failed} check(s) failed.")

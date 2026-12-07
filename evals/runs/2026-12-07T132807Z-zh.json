@@ -1,0 +1,383 @@
+{
+  "meta": {
+    "at": "2026-12-07T13:28:07+00:00",
+    "backend": "gemini-api",
+    "models": {
+      "extract": "gemini-4-hydrogen",
+      "plan": "gemini-4-hydrogen",
+      "ask": "gemini-4-hydrogen"
+    },
+    "thinking": {
+      "extract": "LOW",
+      "plan": "LOW",
+      "ask": "LOW"
+    },
+    "prompts": {
+      "ask.md": "539320992633",
+      "extract.md": "54d727ad2492",
+      "plan.md": "3441490105f4"
+    },
+    "schemes_json": "4ca449831420",
+    "language": "zh"
+  },
+  "passed": 2,
+  "total": 20,
+  "results": [
+    {
+      "letter": "letter-1-hdb-arrears.png",
+      "run": 1,
+      "fails": [
+        "error: ask call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-2-hospital-bill.png",
+      "run": 1,
+      "fails": [
+        "error: read call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-3-mas-scam-sms.png",
+      "run": 1,
+      "fails": [
+        "error: read call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-4-utilities-bill.png",
+      "run": 1,
+      "read_ms": 12507,
+      "plan_ms": 10701,
+      "ask_ms": 7763,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "CITYLIGHT UTILITIES PTE LTD",
+            "source_quote": "CITYLIGHT UTILITIES PTE LTD",
+            "confidence": 0.99,
+            "box": [
+              59,
+              85,
+              73,
+              460
+            ]
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 187.35,
+            "source_quote": "187.35",
+            "confidence": 0.99,
+            "box": [
+              437,
+              854,
+              449,
+              906
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-21",
+            "source_quote": "Due Date: 21/12/2026",
+            "confidence": 0.99,
+            "box": [
+              171,
+              729,
+              182,
+              891
+            ]
+          },
+          "required_action": {
+            "value": "Pay the total amount due of $187.35 by 21/12/2026 via AXS, internet banking or at any post office, quoting your account number.",
+            "source_quote": "Please pay the total amount due of $187.35 by 21/12/2026. You may pay via AXS, internet banking or at any post office, quoting your account number.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "A late payment charge of 1% will be added to any amount unpaid after the due date.",
+            "source_quote": "A late payment charge of 1% will be added to any amount unpaid after the due date.",
+            "confidence": 0.99
+          },
+          "help_offered": {
+            "value": "Call our hotline on 1800 000 1234 to arrange an instalment plan before the due date.",
+            "source_quote": "If you have difficulty paying this bill, please call our hotline on 1800 000 1234 to arrange an instalment plan before the due date.",
+            "confidence": 0.99
+          },
+          "reference_no": {
+            "value": "8912345670",
+            "source_quote": "Account No: 8912345670",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是 CITYLIGHT UTILITIES PTE LTD 寄来的账单。您需要支付 $187.35。请在 2026年12月21日 或之前付款。如果到期后仍未付款，未付金额将被加收 1% 的逾期费用。如果付款有困难，请在到期前拨打热线 1800 000 1234 安排分期付款。如果付款有困难，ComCare 可能会提供帮助，具体由相关机构决定。",
+          "tasks": [
+            {
+              "title": "支付 CITYLIGHT UTILITIES PTE LTD 账单 $187.35（账号 8912345670）",
+              "due_date": "2026-12-21",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "我可以分期付款吗？",
+            "怎么去 AXS 或邮局还钱？",
+            "如果我晚几天付会怎样？"
+          ],
+          "sections": {
+            "how_to_pay": "您可以通过 AXS、网上银行或任何邮局付款，付款时请注明账号 8912345670。",
+            "if_ignored": "如果到期后仍未付款，未付金额将被加收 1% 的逾期费用。",
+            "if_hard": "如果付款有困难，请在到期前拨打热线 1800 000 1234 安排分期付款。ComCare 也可能会提供帮助，具体由相关机构决定。"
+          }
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "我可以分期付款吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "可以的，您可以申请分期付款。请在 2026年12月21日 到期之前，拨打信上的热线电话 1800 000 1234 安排分期付款。如果您需要帮忙，也可以请家人陪您一起打电话。",
+        "source_quote": "If you have difficulty paying this bill, please call our hotline on 1800 000 1234 to arrange an instalment plan before the due date."
+      }
+    },
+    {
+      "letter": "letter-5-property-tax.png",
+      "run": 1,
+      "fails": [
+        "error: plan call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-6-clinic-appointment-sms.png",
+      "run": 1,
+      "fails": [
+        "error: plan call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-7-town-council-zh.png",
+      "run": 1,
+      "fails": [
+        "error: read call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-8-parcel-scam-sms.png",
+      "run": 1,
+      "fails": [
+        "error: plan call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-9-hdb-arrears-nov.png",
+      "run": 1,
+      "fails": [
+        "error: read call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-10-gstv-letter.png",
+      "run": 1,
+      "fails": [
+        "error: ask call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-11-gov-sms-usave.png",
+      "run": 1,
+      "fails": [
+        "error: plan call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-12-gstv-scam-sms.png",
+      "run": 1,
+      "fails": [
+        "error: ask call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-13-mrss-zh.png",
+      "run": 1,
+      "fails": [
+        "error: plan call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-14-gov-sms-pioneer.png",
+      "run": 1,
+      "fails": [
+        "error: read call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-15-cpf-life.png",
+      "run": 1,
+      "read_ms": 11638,
+      "plan_ms": 10726,
+      "ask_ms": 10627,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Central Provident Fund Board",
+            "source_quote": "CENTRAL PROVIDENT FUND BOARD",
+            "confidence": 0.98,
+            "box": [
+              59,
+              85,
+              73,
+              537
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "Log in to the CPF website with Singpass, or visit any CPF Service Centre to start your payouts.",
+            "source_quote": "To start your payouts, log in to the CPF website with Singpass, or visit any CPF Service Centre.",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "Your payouts will start automatically when you turn 70.",
+            "source_quote": "If you do not tell us when to start, your payouts will start automatically when you turn 70.",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": "Call 6000 4567 if you have questions.",
+            "source_quote": "If you have questions, please call us at 6000 4567.",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": "CPF/LIFE/26/0938815",
+            "source_quote": "Our Ref: CPF/LIFE/26/0938815",
+            "confidence": 0.98
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是一封来自公积金局（Central Provident Fund Board）的通知信。信中请您用 Singpass 登录公积金局网站，或者亲自到任何一间公积金局服务中心，开始领取您的入息。如果您现在不行动，您的入息会在您满 70 岁时自动开始发放。如果您有任何问题，可以拨打 6000 4567 联系他们。",
+          "tasks": [
+            {
+              "title": "协助长辈用 Singpass 登录公积金局网站，或陪同前往公积金局服务中心开始领取入息",
+              "due_date": null,
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "servicesg"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "这封信真的是公积金局寄来的吗？",
+            "如果我现在不想开始领钱，可以等以后吗？",
+            "我应该打哪个电话询问详情？"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": "如果您不行动，您的入息会在您满 70 岁时自动开始发放。",
+            "if_hard": "如果您有问题，可以拨打 6000 4567。如果您需要专人协助处理政府信件或表格，ServiceSG 中心或许可以提供帮助，具体由相关机构决定。"
+          }
+        },
+        "schemes": [
+          {
+            "id": "servicesg",
+            "kind": "help",
+            "name": "ServiceSG Centres (help in person)",
+            "agency": "PSD",
+            "url": "https://www.psd.gov.sg/servicesg/",
+            "may_apply_when": "The person wants an officer to help with a government letter or form.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "这封信真的是公积金局寄来的吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "是的，信上写着寄件人是公积金局（Central Provident Fund Board），我们检查后也没有发现诈骗的迹象。如果您还是想再确认一下，可以拨打信上的电话 6000 4567 询问，或者请家人帮忙看看。",
+        "source_quote": "CENTRAL PROVIDENT FUND BOARD"
+      }
+    },
+    {
+      "letter": "letter-16-ease-survey.png",
+      "run": 1,
+      "fails": [
+        "error: read call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-17-water-disruption.png",
+      "run": 1,
+      "fails": [
+        "error: read call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-18-hip-poll.png",
+      "run": 1,
+      "fails": [
+        "error: read call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-19-utilities-giro.png",
+      "run": 1,
+      "fails": [
+        "error: plan call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-20-cpf-scam-sms-zh.png",
+      "run": 1,
+      "fails": [
+        "error: plan call failed: ServerError"
+      ]
+    }
+  ]
+}

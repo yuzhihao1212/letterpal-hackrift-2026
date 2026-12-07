@@ -1,4 +1,4 @@
-"""Gemini access: client switch (Gemini API or Vertex AI), JSON calls with one retry, and speech."""
+"""Gemini access: client switch (Gemini API or Vertex AI), JSON calls that ride out a busy model, and speech."""
 
 import base64
 import json
@@ -7,7 +7,9 @@ import struct
 import time
 from typing import Callable, Iterator, TypeVar
 
+import httpx
 from google import genai
+from google.genai import errors as genai_errors
 from google.genai import types
 from pydantic import BaseModel, ValidationError
 
@@ -32,6 +34,25 @@ def _safe_reason(e: Exception) -> str:
     else:
         text = str(e)
     return mask_text(text)[:500]
+
+
+# A busy or briefly broken model: worth asking again. Anything else (a bad request, a wrong model
+# ID, a missing key) fails the same way every time.
+BUSY = {429, 500, 502, 503, 504}
+
+
+def _busy(e: Exception) -> bool:
+    return isinstance(e, genai_errors.APIError) and e.code in BUSY and not _spend_capped(e)
+
+
+def _spend_capped(e: Exception) -> bool:
+    """429 because the project hit its monthly spending cap (seen 7 Dec 2026). Every model bills to
+    the same project, so neither a retry nor the fallback can help: fail at once."""
+    return isinstance(e, genai_errors.APIError) and e.code == 429 and "spending cap" in str(e).lower()
+
+
+def _timed_out(e: Exception) -> bool:
+    return isinstance(e, (httpx.TimeoutException, TimeoutError))
 
 
 def client_kwargs(s: Settings) -> dict:
@@ -111,6 +132,39 @@ class LLM:
         self.client = client
         self.s = settings
         self.tts_client = tts_client or client
+        # (step, model) for every answer that came from the fallback model, oldest first. The evals
+        # read it to tell which letters a different model read.
+        self.fallbacks: list[tuple[str, str]] = []
+
+    def _generate(self, step: str, model: str, contents: list, config: types.GenerateContentConfig):
+        """One answer, riding out a busy model. On 429 or 5xx: wait retry_wait_s and ask the same
+        model once more. Still busy, or timed out: ask the fallback model once (a timeout isn't
+        retried on the same model, so a slow night costs at most two timeouts, not three)."""
+        fallback = self.s.fallback_model if self.s.fallback_model and self.s.fallback_model != model else ""
+        tries = [model, model, fallback] if fallback else [model, model]
+        last: Exception | None = None
+        for i, m in enumerate(tries):
+            if i == 1:
+                if not _busy(last):
+                    continue  # timed out: don't wait another full timeout on the same model
+                time.sleep(self.s.retry_wait_s)
+            try:
+                resp = self.client.models.generate_content(model=m, contents=contents, config=config)
+            except Exception as e:  # network, quota, timeout, bad model ID
+                log.warning("step=%s model=%s try=%d api_error=%s status=%s",
+                            step, m, i + 1, type(e).__name__, getattr(e, "code", "-"))
+                if _spend_capped(e):
+                    raise LLMError(f"{step} call failed: spending cap reached") from e
+                if not (_busy(e) or _timed_out(e)):
+                    raise LLMError(f"{step} call failed: {type(e).__name__}") from e
+                last = e
+                continue
+            if m != model:
+                self.fallbacks.append((step, m))
+                log.warning("step=%s answered by fallback model=%s", step, m)
+            return resp
+        code = getattr(last, "code", None)
+        raise LLMError(f"{step} call failed: {type(last).__name__}{f' {code}' if code else ''}") from last
 
     def _config(self, **kw) -> types.GenerateContentConfig:
         return types.GenerateContentConfig(
@@ -121,7 +175,8 @@ class LLM:
         self, *, step: str, model: str, contents: list, schema: type[M], thinking: str,
         system: str, check: Callable[[M], str | None] | None = None,
     ) -> M:
-        """Call the model for JSON matching `schema`. One retry with the error sent back."""
+        """Call the model for JSON matching `schema`. One retry with the error sent back when the answer
+        is invalid; a busy model is handled in _generate."""
         if not model:
             raise LLMError(f"No model configured for step '{step}'")
         config = self._config(
@@ -134,11 +189,7 @@ class LLM:
         last_error = ""
         for attempt in (1, 2):
             t0 = time.perf_counter()
-            try:
-                resp = self.client.models.generate_content(model=model, contents=attempt_contents, config=config)
-            except Exception as e:  # network, quota, timeout, bad model ID
-                log.warning("step=%s attempt=%d api_error=%s", step, attempt, type(e).__name__)
-                raise LLMError(f"{step} call failed: {type(e).__name__}") from e
+            resp = self._generate(step, model, attempt_contents, config)
             ms = round((time.perf_counter() - t0) * 1000)
             try:
                 result = schema.model_validate(json.loads(resp.text or ""))

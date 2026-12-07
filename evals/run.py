@@ -54,7 +54,9 @@ def main() -> int:
     meta = {
         "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "backend": f"vertex:{s.vertex_location}" if s.use_vertex else "gemini-api",
-        "models": {"extract": s.extract_model, "plan": s.plan_model, "ask": s.ask_model or s.extract_model},
+        "models": {"extract": s.extract_model, "plan": s.plan_model, "ask": s.ask_model or s.extract_model,
+                   "fallback": s.fallback_model or None},
+        "retry_wait_s": s.retry_wait_s,
         "thinking": {"extract": s.extract_thinking, "plan": s.plan_thinking, "ask": s.ask_thinking},
         "prompts": {p.name: fingerprint(p) for p in sorted(PROMPTS.glob("*.md"))},
         "schemes_json": fingerprint(ROOT / "app" / "schemes.json"),
@@ -66,6 +68,7 @@ def main() -> int:
         for run in range(1, args.runs + 1):
             total += 1
             row = {"letter": name, "run": run}
+            llm.fallbacks.clear()
             t0 = time.perf_counter()
             try:
                 read = read_letter(llm, s, image, "image/png")
@@ -84,10 +87,13 @@ def main() -> int:
                            ask_ms=round((t3 - t2) * 1000), fails=fails, read=read, plan=plan, ask=answer)
             except LLMError as e:
                 row.update(fails=[f"error: {e}"])
+            # Steps the fallback model answered: not Hydrogen's result, so report them apart.
+            row["fallbacks"] = [f"{step}:{model}" for step, model in llm.fallbacks]
             ok = not row["fails"]
             passed += ok
             timing = f"read {row.get('read_ms', '-')} ms, plan {row.get('plan_ms', '-')} ms, ask {row.get('ask_ms', '-')} ms"
-            print(f"{'PASS' if ok else 'FAIL'}  {name}  run {run}  ({timing})")
+            via = f"  [fallback: {', '.join(row['fallbacks'])}]" if row["fallbacks"] else ""
+            print(f"{'PASS' if ok else 'FAIL'}  {name}  run {run}  ({timing}){via}")
             for f in row["fails"]:
                 print(f"      - {f}")
             results.append(row)
@@ -102,6 +108,7 @@ def main() -> int:
     out.write_text(json.dumps({"meta": meta, "passed": passed, "total": total, "results": results}, ensure_ascii=False, indent=2), encoding="utf-8")
     dropped = sum(bool((r.get("plan") or {}).get("dropped_tasks")) for r in results)
     print(f"Runs where the model wrote a share-the-letter task (dropped by code): {dropped}/{total}")
+    print(f"Runs with a step answered by the fallback model: {sum(bool(r['fallbacks']) for r in results)}/{total}")
     print(f"\n{passed}/{total} passed. Saved {out.relative_to(ROOT)}")
     return 0 if passed == total else 1
 

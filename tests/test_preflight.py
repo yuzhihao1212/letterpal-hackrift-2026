@@ -37,7 +37,7 @@ def run(models, **kw):
 def test_all_pass_and_sends_real_schema_and_thinking():
     models = FakeModels(["read-m", "plan-m", "x-tts"])
     code, out = run(models)
-    assert code == 0 and out.count("PASS") == 3 and "output valid" in out
+    assert code == 0 and out.count("PASS") == 4 and "output valid" in out  # read, plan, speech, fallback
     cfg = models.configs["read-m"]
     assert "sender" in json.dumps(cfg.response_json_schema)
     assert cfg.thinking_config.thinking_level.value == "LOW"

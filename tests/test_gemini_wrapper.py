@@ -6,6 +6,8 @@ import pytest
 from app.config import Settings
 import base64
 
+from google.genai import errors as genai_errors
+
 from app.gemini import LLM, LLMError, inline_schema, pcm_to_wav, playable, wav_to_pcm
 from app.schemas import LetterExtraction
 from tests.fixtures import HDB_READ
@@ -15,18 +17,20 @@ class FakeModels:
     def __init__(self, replies):
         self.replies = list(replies)
         self.calls = []
+        self.models = []
 
     def generate_content(self, *, model, contents, config):
         self.calls.append(contents)
+        self.models.append(model)
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
         return SimpleNamespace(text=reply)
 
 
-def llm(replies):
+def llm(replies, fallback="fb"):
     models = FakeModels(replies)
-    return LLM(SimpleNamespace(models=models), Settings(gemini_api_key="k")), models
+    return LLM(SimpleNamespace(models=models), Settings(gemini_api_key="k", retry_wait_s=0, fallback_model=fallback)), models
 
 
 def call(l):
@@ -56,9 +60,62 @@ def test_gives_up_after_two_bad_answers():
 
 
 def test_api_error_becomes_llm_error():
-    l, _ = llm([TimeoutError("slow")])
+    l, models = llm([ValueError("bad request")])
     with pytest.raises(LLMError):
         call(l)
+    assert models.models == ["m"]  # not a busy model: asked once, no retry, no fallback
+
+
+def busy(code=503):
+    return genai_errors.ServerError(code, {"error": {"code": code, "message": "high demand", "status": "UNAVAILABLE"}})
+
+
+GOOD = json.dumps(HDB_READ["extraction"])
+
+
+def test_a_busy_model_is_asked_once_more():
+    l, models = llm([busy(), GOOD])
+    assert call(l).amount.value == 1240.5
+    assert models.models == ["m", "m"] and l.fallbacks == []
+
+
+def test_still_busy_goes_to_the_fallback_model_and_is_noted():
+    l, models = llm([busy(), busy(502), GOOD])
+    assert call(l).amount.value == 1240.5
+    assert models.models == ["m", "m", "fb"]
+    assert l.fallbacks == [("read", "fb")]
+
+
+def test_rate_limit_counts_as_busy():
+    l, models = llm([genai_errors.ClientError(429, {"error": {"code": 429, "message": "slow down"}}), GOOD])
+    assert call(l).amount.value == 1240.5 and models.models == ["m", "m"]
+
+
+def test_a_timeout_skips_the_same_model_and_asks_the_fallback():
+    l, models = llm([TimeoutError("slow"), GOOD])
+    assert call(l).amount.value == 1240.5
+    assert models.models == ["m", "fb"]
+
+
+def test_everyone_busy_fails_with_the_status_and_no_more_calls():
+    l, models = llm([busy(), busy(), busy()])
+    with pytest.raises(LLMError, match="503"):
+        call(l)
+    assert models.models == ["m", "m", "fb"]
+
+
+def test_no_fallback_set_means_two_tries_only():
+    l, models = llm([busy(), busy()], fallback="")
+    with pytest.raises(LLMError):
+        call(l)
+    assert models.models == ["m", "m"]
+
+
+def test_an_invalid_fallback_answer_is_still_retried_with_the_error():
+    l, models = llm([busy(), busy(), "{bad", GOOD])
+    assert call(l).amount.value == 1240.5
+    assert models.models == ["m", "m", "fb", "m"]  # the second attempt starts again with the main model
+    assert "rejected" in models.calls[-1][-1]
 
 
 def test_missing_model_id_fails_before_calling():
@@ -136,3 +193,12 @@ def test_rejected_values_stay_out_of_the_error():
     assert "amount.value" in str(err.value)
     assert "Tan Ah Kow" not in str(err.value) and "1234567" not in str(err.value)
     assert "Tan Ah Kow" in models.calls[1][-1]  # the model still sees what it got wrong
+
+
+def test_a_spending_cap_fails_at_once_without_retry_or_fallback():
+    capped = genai_errors.ClientError(429, {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "message":
+        "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap."}})
+    l, models = llm([capped])
+    with pytest.raises(LLMError, match="spending cap"):
+        call(l)
+    assert models.models == ["m"]
