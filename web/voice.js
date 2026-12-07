@@ -8,13 +8,29 @@ const Voice = (() => {
   const MAX_SECONDS = 30;
   const MIN_SECONDS = 0.6;
 
+  // iPhone Safari only records in a "play-and-record" session. The player sets "playback" so
+  // speech plays with the silent switch on, so we switch for the recording and back after.
+  function session(type) {
+    if (navigator.audioSession) { try { navigator.audioSession.type = type; } catch {} }
+  }
+
+  // Call inside the tap, before anything else awaits: iPhone Safari only lets an AudioContext
+  // run if it was made and resumed during the tap itself.
   async function start() {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
-    });
+    session("play-and-record");
     const Ctx = window.AudioContext || window.webkitAudioContext;
     const ctx = new Ctx();
-    await ctx.resume();
+    ctx.resume().catch(() => {});
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
+      });
+    } catch (e) {
+      ctx.close();
+      session("playback");
+      throw e;
+    }
     const source = ctx.createMediaStreamSource(stream);
     const proc = ctx.createScriptProcessor(4096, 1, 1);
     const chunks = [];
@@ -27,6 +43,7 @@ const Voice = (() => {
       source.disconnect();
       stream.getTracks().forEach((tr) => tr.stop());
       ctx.close();
+      session("playback");
     }
     return {
       stop() {

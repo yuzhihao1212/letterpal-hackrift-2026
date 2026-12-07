@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-07 · Ask by voice records on iPhone again
+- **From → to:** the Ask tap set Safari's audio session to `playback` and only then opened the mic, and the recorder made its AudioContext after waiting for the mic → the tap sets `play-and-record` and makes the AudioContext first, then opens the mic. When the recording stops, is cancelled or is refused, the session goes back to `playback`. The player is unlocked on the stop tap instead of the start tap.
+- **Why:** Yu found ask by voice not working on the live app (chat, 7 Dec).
+- **Problem it solves:** on Yu's iPhone (Safari 26.6, iOS 18.7, from the live logs), the questions never reached the server: no `/ask` request between 12:18 and 12:23 UTC, while read, plan and speech all worked. The `playback` session came in with the silent-switch fix (`13edac8`, 5 Dec), after voice ask was built. A playback-only session doesn't record, and an AudioContext made after an `await` isn't tied to the tap, so it can stay paused.
+- **Why this way:** leaving the session on `auto` would bring back the silent-switch problem for Listen. Keeping `play-and-record` all the time can route speech to the earpiece. Switching only while recording keeps both.
+- **Trade-offs:** none in cost or code size (24 lines). Expected, not measured: iPhone may briefly change audio routing when the session switches.
+- **Risks to watch:** if the spoken answer plays from the earpiece or quietly after a voice question, the switch back to `playback` didn't take; reload the page and retest.
+- **Verified:** in the browser pane in fake mode, with a pretend mic and a stand-in audio session: the session is `play-and-record` before the mic opens and `playback` after; a 62 KB WAV is sent and the answer shows. A refused mic shows "Can't use the microphone" and restores `playback`. No console errors. `node --check` passes. **Not verified on a real iPhone yet.**
+- **Status:** built, not committed.
+
 ## 2026-12-07 · The deploy script works on any project you own
 - **From → to:** `scripts/deploy.sh` refused any account but the old event's `@gcplab.me` one, and set the gcloud default project and region as it ran → it accepts any signed-in account, checks that the account can see `PROJECT`, and passes the project and region to gcloud only for its own run. The default service name is now `letterpal` (was `letter-to-action`), and the service account's display name is "Letterpal on Cloud Run".
 - **Why:** Yu asked to fix it for the new Google Cloud project (chat, 7 Dec). The event account and its project are gone.
@@ -13,7 +23,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
   - **Not set up yet:** Firestore and the Cloud Vision API (OCR) still aren't enabled by the script.
 - **Risks to watch:** a project with billing off fails at "Enabling APIs" with Google's error, not one of ours.
 - **Verified:** `bash -n` passes. A dry run with stub `gcloud`, `docker` and `curl` covers the full flow. A missing account, a project the account can't see, and a missing `PROJECT` each stop with their own message. Yu then ran it on the new project (7 Dec): the service is live at https://letterpal-n64wsjkiaa-as.a.run.app, and `/health` answers 200 with the key set, fake mode off and the in-memory store. No letter was read, so no Gemini call was made. The README, `SETUP.md`, `docs/07-submission.md` and the default target of `evals/safety.py` now point at the new link. Old eval run files keep the old one, as a record.
-- **Status:** committed `7bb4213`; the link update is not committed yet.
+- **Status:** committed `7bb4213`; link update committed `52df3ce`.
 
 ## 2026-12-07 · Bring the working Letterpal app into this repo as it is
 - **From → to:** a fresh rebuild from `docs/rebuild-spec.md` in a new stack (see "Rebuild from an empty repo" and "Stack" below) → the full Letterpal app as it stood at `letter-to-action` commit `9d0d8c1`. It keeps the same FastAPI back end, web front end, tests, evals, sample letters and docs, and lands in five commits by layer.

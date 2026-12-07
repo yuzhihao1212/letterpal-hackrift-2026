@@ -4925,14 +4925,14 @@ async function seniorView(hid, myToken) {
 
     mic.addEventListener("click", async () => {
       if (busy) return;
-      Player.stopCurrent(); // stop any playing or paused audio before unlocking
-      Player.unlock(); // so the spoken answer can play when it arrives
+      Player.stopCurrent(); // stop any playing or paused audio
       err.textContent = "";
       if (rec) {
         clearTimeout(timer);
-        const wav = rec.stop();
+        const wav = rec.stop(); // frees the mic and puts the audio session back to playback
         rec = null;
         activeRecCleanup = null;
+        Player.unlock(); // after the recording, so the spoken answer can play when it arrives
         if (!wav) { setMic("idle"); err.textContent = t("tooShort"); return; }
         return send({ audio: wav });
       }
