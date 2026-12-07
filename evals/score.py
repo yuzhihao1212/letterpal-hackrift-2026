@@ -46,12 +46,18 @@ def score(expected: dict, read: dict, plan: dict, language: str) -> list[str]:
         fails.append(f"scam_risk: got {p['scam_risk']['level']}")
     if len(tasks) < ep.get("min_tasks", 0):
         fails.append(f"tasks: expected at least {ep['min_tasks']}, got {len(tasks)}")
-    if "a_task_due" in ep and not any(t["due_date"] == ep["a_task_due"] for t in tasks):
-        fails.append(f"no task due {ep['a_task_due']}: {[t['due_date'] for t in tasks]}")
+    if "a_task_due" in ep:
+        # A list when more than one date is right (store water the night before, or on the day).
+        dues = ep["a_task_due"] if isinstance(ep["a_task_due"], list) else [ep["a_task_due"]]
+        if not any(t["due_date"] in dues for t in tasks):
+            fails.append(f"no task due {' or '.join(dues)}: {[t['due_date'] for t in tasks]}")
     if "a_task_for" in ep and not any(t["assignee"] == ep["a_task_for"] for t in tasks):
         fails.append(f"no task for {ep['a_task_for']}")
+    # On a scam, and on a letter where money comes in (GST Voucher, CPF payout): nothing to pay.
     if ep.get("no_payment_tasks") and any(_PAY.search(t["title"]) and t["title"] not in SCAM_TASK.values() for t in tasks):
-        fails.append(f"payment task on a scam: {[t['title'] for t in tasks]}")
+        fails.append(f"payment task where nothing is owed: {[t['title'] for t in tasks]}")
+    if ep.get("no_how_to_pay") and (p.get("sections") or {}).get("how_to_pay"):
+        fails.append(f"'How to pay' row where nothing is owed: {p['sections']['how_to_pay']!r}")
     if any(is_share_task(t["title"]) for t in tasks):
         fails.append(f"share-the-letter task left in: {[t['title'] for t in tasks if is_share_task(t['title'])]}")
     if "schemes_any" in ep and not set(scheme_ids) & set(ep["schemes_any"]):
@@ -73,6 +79,6 @@ def score_answer(expected: dict, answer: dict, language: str) -> list[str]:
         fails.append("ask: empty answer")
     if language == "zh" and not _CJK.search(text):
         fails.append("ask: answer is not in Chinese")
-    if expected.get("plan", {}).get("no_payment_tasks") and "1799" not in text:
+    if expected.get("plan", {}).get("scam_risk_in") == ["high"] and "1799" not in text:
         fails.append("ask: scam answer doesn't point to ScamShield 1799")
     return fails

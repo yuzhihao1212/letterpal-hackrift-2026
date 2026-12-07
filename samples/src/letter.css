@@ -15,3 +15,4 @@ td, th { padding: 7px 8px; border-bottom: 1px solid #ccc; text-align: left; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 tr.total td { font-weight: bold; border-top: 2px solid #1a1a1a; border-bottom: 2px solid #1a1a1a; }
 .foot { margin-top: 40px; font-size: 11px; color: #555; }
+.emblem { position: absolute; top: 46px; right: 72px; width: 64px; height: 64px; }

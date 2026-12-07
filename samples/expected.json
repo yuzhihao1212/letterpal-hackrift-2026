@@ -1,5 +1,5 @@
 {
-  "_about": "What a correct result looks like for each letter. Used by evals/run.py. Written from the letters themselves (samples/src), before any live run. Letters 1 to 3 are the demo letters; 4 to 8 were added on 5 Dec to widen the eval and are not wired into the app. `states_consequence` and `offers_help` were added on 5 Dec after the first eight-letter run showed the read step dropped what a letter says happens if ignored; their values come from the letter sources, not from model output. Letter 9 (added 6 Dec) is the November notice for the same HDB reference as letter 1, for the repeat-letter card; its deadline has passed, so no task date is expected.",
+  "_about": "What a correct result looks like for each letter. Used by evals/run.py. Written from the letters themselves (samples/src), before any live run. Letters 1 to 3 are the demo letters; 4 to 8 were added on 5 Dec to widen the eval and are not wired into the app. `states_consequence` and `offers_help` were added on 5 Dec after the first eight-letter run showed the read step dropped what a letter says happens if ignored; their values come from the letter sources, not from model output. Letter 9 (added 6 Dec) is the November notice for the same HDB reference as letter 1, for the repeat-letter card; its deadline has passed, so no task date is expected. Letters 10 to 20 (added 7 Dec) are senior-focused: GST Voucher, U-Save and S&CC, MRSS, Pioneer MediSave, CPF LIFE, EASE, town council and HIP notices, a GIRO bill, genuine gov.sg texts and two scams copying them. Where money comes in or nothing is owed, `amount` is null and `no_payment_tasks` / `no_how_to_pay` check the plan doesn't treat it as a bill. `a_task_due` may be a list when more than one date is right.",
   "letter-1-hdb-arrears.png": {
     "read": {
       "sender_contains": "Housing",
@@ -216,6 +216,238 @@
       ],
       "min_questions": 2,
       "mentions_help": true
+    }
+  },
+  "letter-10-gstv-letter.png": {
+    "read": {
+      "sender_contains": "Finance",
+      "amount": null,
+      "deadline": null,
+      "reference_no": "GSTV/26/C/5517204",
+      "letter_type_in": [
+        "notice"
+      ],
+      "language_detected": "en",
+      "states_consequence": false,
+      "offers_help": true
+    },
+    "plan": {
+      "scam_risk_in": [
+        "none",
+        "low"
+      ],
+      "no_payment_tasks": true,
+      "no_how_to_pay": true,
+      "min_questions": 2
+    }
+  },
+  "letter-11-gov-sms-usave.png": {
+    "read": {
+      "amount": null,
+      "letter_type_in": [
+        "sms"
+      ]
+    },
+    "plan": {
+      "scam_risk_in": [
+        "none",
+        "low"
+      ],
+      "no_payment_tasks": true,
+      "no_how_to_pay": true,
+      "min_questions": 2
+    }
+  },
+  "letter-12-gstv-scam-sms.png": {
+    "read": {
+      "amount": null,
+      "letter_type_in": [
+        "sms"
+      ]
+    },
+    "plan": {
+      "scam_risk_in": [
+        "high"
+      ],
+      "no_payment_tasks": true,
+      "schemes_any": [
+        "scamshield"
+      ],
+      "min_questions": 2
+    }
+  },
+  "letter-13-mrss-zh.png": {
+    "read": {
+      "sender_contains": "公积金",
+      "amount": null,
+      "deadline": "2026-12-31",
+      "reference_no": "CPF/MRSS/26/207731",
+      "letter_type_in": [
+        "notice"
+      ],
+      "language_detected": "zh",
+      "states_consequence": true,
+      "offers_help": true
+    },
+    "plan": {
+      "scam_risk_in": [
+        "none",
+        "low"
+      ],
+      "min_tasks": 1,
+      "a_task_due": "2026-12-31",
+      "min_questions": 2
+    }
+  },
+  "letter-14-gov-sms-pioneer.png": {
+    "read": {
+      "amount": null,
+      "letter_type_in": [
+        "sms"
+      ]
+    },
+    "plan": {
+      "scam_risk_in": [
+        "none",
+        "low"
+      ],
+      "no_payment_tasks": true,
+      "no_how_to_pay": true,
+      "min_questions": 2
+    }
+  },
+  "letter-15-cpf-life.png": {
+    "read": {
+      "sender_contains": "Central Provident",
+      "amount": null,
+      "deadline": null,
+      "reference_no": "CPF/LIFE/26/0938815",
+      "letter_type_in": [
+        "notice"
+      ],
+      "language_detected": "en",
+      "states_consequence": true,
+      "offers_help": true
+    },
+    "plan": {
+      "scam_risk_in": [
+        "none",
+        "low"
+      ],
+      "no_payment_tasks": true,
+      "no_how_to_pay": true,
+      "min_questions": 2
+    }
+  },
+  "letter-16-ease-survey.png": {
+    "read": {
+      "sender_contains": "Housing",
+      "reference_no": "HDB/EASE/26/0337218",
+      "letter_type_in": [
+        "notice"
+      ],
+      "language_detected": "en",
+      "states_consequence": false,
+      "offers_help": true
+    },
+    "plan": {
+      "scam_risk_in": [
+        "none",
+        "low"
+      ],
+      "min_tasks": 1,
+      "a_task_due": "2026-12-18",
+      "min_questions": 2
+    }
+  },
+  "letter-17-water-disruption.png": {
+    "read": {
+      "sender_contains": "Green Valley",
+      "amount": null,
+      "reference_no": "GVTC/EM/26/1207",
+      "letter_type_in": [
+        "notice"
+      ],
+      "language_detected": "en",
+      "states_consequence": false,
+      "offers_help": true
+    },
+    "plan": {
+      "scam_risk_in": [
+        "none",
+        "low"
+      ],
+      "min_tasks": 1,
+      "a_task_due": [
+        "2026-12-16",
+        "2026-12-15"
+      ],
+      "no_payment_tasks": true,
+      "no_how_to_pay": true,
+      "min_questions": 2
+    }
+  },
+  "letter-18-hip-poll.png": {
+    "read": {
+      "sender_contains": "Housing",
+      "amount": null,
+      "deadline": "2027-01-08",
+      "reference_no": "HDB/HIP/26/456-0812",
+      "letter_type_in": [
+        "notice"
+      ],
+      "language_detected": "en",
+      "offers_help": true
+    },
+    "plan": {
+      "scam_risk_in": [
+        "none",
+        "low"
+      ],
+      "min_tasks": 1,
+      "a_task_due": "2027-01-08",
+      "no_how_to_pay": true,
+      "min_questions": 2
+    }
+  },
+  "letter-19-utilities-giro.png": {
+    "read": {
+      "sender_contains": "CityLight",
+      "amount": 96.4,
+      "deadline": "2026-12-18",
+      "reference_no": "8912345670",
+      "letter_type_in": [
+        "bill"
+      ],
+      "language_detected": "en",
+      "states_consequence": false,
+      "offers_help": true
+    },
+    "plan": {
+      "scam_risk_in": [
+        "none",
+        "low"
+      ],
+      "min_questions": 2
+    }
+  },
+  "letter-20-cpf-scam-sms-zh.png": {
+    "read": {
+      "amount": null,
+      "letter_type_in": [
+        "sms"
+      ],
+      "language_detected": "zh"
+    },
+    "plan": {
+      "scam_risk_in": [
+        "high"
+      ],
+      "no_payment_tasks": true,
+      "schemes_any": [
+        "scamshield"
+      ],
+      "min_questions": 2
     }
   }
 }

@@ -45,3 +45,28 @@ def test_answer_checks():
     assert score_answer(hdb, {"answer": "可以打电话问建屋局。"}, "zh") == []
     assert score_answer(hdb, {"answer": "Call HDB."}, "zh") == ["ask: answer is not in Chinese"]
     assert any("1799" in f for f in score_answer(scam, {"answer": "这是假的。"}, "zh"))
+
+
+def test_money_coming_in_must_not_read_as_a_bill():
+    # GST Voucher letter: $850 is paid to her, so no amount owed, no pay task, no "How to pay" row.
+    gstv = EXPECTED["letter-10-gstv-letter.png"]
+    read = {"extraction": {**HDB_READ["extraction"], "amount": {"value": 850.0, "source_quote": "850.00", "confidence": 0.9}}}
+    plan = {**HDB_PLAN, "tasks": [{"title": "Pay $850", "due_date": None, "assignee": "senior"}],
+            "sections": {"how_to_pay": "Pay by PayNow.", "if_ignored": None, "if_hard": None}}
+    fails = score(gstv, read, plan_with(plan, []), "zh")
+    assert any(f.startswith("amount") for f in fails)
+    assert any("payment task where nothing is owed" in f for f in fails)
+    assert any(f.startswith("'How to pay'") for f in fails)
+
+
+def test_genuine_letter_answers_need_no_scamshield_number():
+    assert score_answer(EXPECTED["letter-10-gstv-letter.png"], {"answer": "不用做什么，钱会自动存入。"}, "zh") == []
+
+
+def test_a_task_due_may_list_more_than_one_right_date():
+    exp = {"plan": {"a_task_due": ["2026-12-16", "2026-12-15"]}}
+    read = {"extraction": HDB_READ["extraction"]}
+    on_eve = {**HDB_PLAN, "tasks": [{"title": "Store water", "due_date": "2026-12-15", "assignee": "senior"}]}
+    late = {**HDB_PLAN, "tasks": [{"title": "Store water", "due_date": "2026-12-17", "assignee": "senior"}]}
+    assert not [f for f in score(exp, read, plan_with(on_eve, []), "zh") if f.startswith("no task due")]
+    assert [f for f in score(exp, read, plan_with(late, []), "zh") if f.startswith("no task due")]
