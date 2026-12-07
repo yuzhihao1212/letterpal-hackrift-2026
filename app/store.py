@@ -28,6 +28,59 @@ def _member(name: str, created_at: str) -> dict:
             "created_at": created_at, "opened_at": None}
 
 
+# ---- joining by code ----
+# The senior's phone shows a 4-digit code. A family member types it at /join with their own name,
+# which makes a join request; the senior allows it or says no on their own phone. A code works
+# once and for JOIN_CODE_S; a request waits JOIN_REQUEST_S for an answer. 4 digits can be guessed,
+# so a code is only ever a way to ask: the key comes only after the senior says yes, and the
+# person joining waits with a long secret token, never the code.
+JOIN_PREFIX = "j."
+JOIN_CODE_S = 600
+JOIN_REQUEST_S = 1800
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _new_code() -> str:
+    return f"{secrets.randbelow(10000):04d}"
+
+
+def _past(iso: str) -> bool:
+    return datetime.fromisoformat(iso) < utcnow()
+
+
+def _request_expired(req: dict) -> bool:
+    return datetime.fromisoformat(req["created_at"]) + timedelta(seconds=JOIN_REQUEST_S) < utcnow()
+
+
+def _join_request(name: str) -> dict:
+    return {"id": _id(), "name": name, "token": JOIN_PREFIX + secrets.token_urlsafe(18),
+            "status": "pending", "created_at": utcnow().isoformat()}
+
+
+def _stale_requests(joins: dict) -> list[dict]:
+    return [r for r in joins.values() if isinstance(r, dict) and "created_at" in r and _request_expired(r)]
+
+
+def _pending(joins: dict) -> list[dict]:
+    """Requests still waiting for the senior, oldest first: id, name and when (never the token)."""
+    waiting = [r for r in joins.values() if isinstance(r, dict) and r.get("status") == "pending"
+               and "created_at" in r and not _request_expired(r)]
+    return [{k: r[k] for k in ("id", "name", "created_at")} for r in sorted(waiting, key=lambda r: r["created_at"])]
+
+
+def _join_answer(req: dict) -> dict:
+    """What the person joining is told: pending, allowed (with their own link's key), declined or expired."""
+    if req["status"] == "pending" and _request_expired(req):
+        return {"status": "expired"}
+    out = {"status": req["status"]}
+    if req["status"] == "allowed":
+        out["key"] = req["member_code"]
+    return out
+
+
 class MemoryStore:
     def __init__(self):
         self._lock = threading.Lock()
@@ -36,6 +89,8 @@ class MemoryStore:
         self.tasks: dict[str, dict] = {}
         self.answers: dict[str, dict] = {}
         self.codes: dict[str, tuple[str, str]] = {}  # member code -> (household ID, member ID)
+        self.join_codes: dict[str, tuple[str, str]] = {}  # 4-digit code -> (household ID, expires at)
+        self.join_tokens: dict[str, tuple[str, str]] = {}  # join token -> (household ID, request ID)
 
     def create_household(self, caregiver_name: str = "") -> str:
         hid = _id()
@@ -65,6 +120,17 @@ class MemoryStore:
                 self.codes.pop(m["code"], None)
         return m is not None
 
+    def set_member_photo(self, hid: str, mid: str, photo: str | None) -> bool:
+        with self._lock:
+            m = self.households.get(hid, {}).get("members", {}).get(mid)
+            if not m:
+                return False
+            if photo:
+                m["photo"] = photo
+            else:
+                m.pop("photo", None)
+        return True
+
     def find_member(self, code: str) -> tuple[str, dict] | None:
         with self._lock:
             hit = self.codes.get(code)
@@ -76,6 +142,71 @@ class MemoryStore:
             m = self.households.get(hid, {}).get("members", {}).get(mid)
             if m and not m.get("opened_at"):
                 m["opened_at"] = datetime.now(timezone.utc).isoformat()
+
+    def new_join_code(self, hid: str) -> dict:
+        """A fresh code for this household; the one before it stops working."""
+        with self._lock:
+            h = self.households.get(hid)
+            if h is None:
+                raise KeyError(hid)
+            old = h.pop("join_code", None)
+            if old and self.join_codes.get(old["code"], ("",))[0] == hid:
+                del self.join_codes[old["code"]]
+            for _ in range(100):
+                code = _new_code()
+                hit = self.join_codes.get(code)
+                if not hit or _past(hit[1]):
+                    break
+            else:
+                raise RuntimeError("no free join code")
+            expires = (utcnow() + timedelta(seconds=JOIN_CODE_S)).isoformat()
+            self.join_codes[code] = (hid, expires)
+            h["join_code"] = {"code": code, "expires_at": expires}
+            return dict(h["join_code"])
+
+    def request_join(self, code: str, name: str) -> str | None:
+        """Use up a code: a request waiting for the senior. Returns its token, or None."""
+        with self._lock:
+            hit = self.join_codes.pop(code, None)
+            h = self.households.get(hit[0]) if hit else None
+            if not h or _past(hit[1]):
+                return None
+            h.pop("join_code", None)
+            joins = h.setdefault("joins", {})
+            for old in _stale_requests(joins):
+                del joins[old["id"]]
+                self.join_tokens.pop(old["token"], None)
+            req = _join_request(name)
+            joins[req["id"]] = req
+            self.join_tokens[req["token"]] = (hit[0], req["id"])
+            return req["token"]
+
+    def list_join_requests(self, hid: str) -> list[dict]:
+        with self._lock:
+            return _pending(self.households.get(hid, {}).get("joins", {}))
+
+    def answer_join(self, hid: str, rid: str, allow: bool) -> dict | None:
+        """Allow (the person becomes a member with their own link) or decline a waiting request.
+        None if there is no such request still waiting."""
+        with self._lock:
+            h = self.households.get(hid)
+            req = (h or {}).get("joins", {}).get(rid)
+            if not req or req["status"] != "pending" or _request_expired(req):
+                return None
+            if not allow:
+                req["status"] = "declined"
+                return {"status": "declined", "member": None}
+            m = _member(req["name"], utcnow().isoformat())
+            h.setdefault("members", {})[m["id"]] = m
+            self.codes[m["code"]] = (hid, m["id"])
+            req.update(status="allowed", member_code=m["code"])
+            return {"status": "allowed", "member": dict(m)}
+
+    def join_status(self, token: str) -> dict | None:
+        with self._lock:
+            hit = self.join_tokens.get(token)
+            req = self.households.get(hit[0], {}).get("joins", {}).get(hit[1]) if hit else None
+            return _join_answer(req) if req else None
 
     def get_household(self, hid: str) -> dict | None:
         return self.households.get(hid)
@@ -175,8 +306,9 @@ class MemoryStore:
     def delete_household(self, hid: str) -> None:
         with self._lock:
             self.households.pop(hid, None)
-            for code in [c for c, (h, _) in self.codes.items() if h == hid]:
-                del self.codes[code]
+            for codes in (self.codes, self.join_codes, self.join_tokens):
+                for code in [c for c, (h, _) in codes.items() if h == hid]:
+                    del codes[code]
             for d in (self.letters, self.tasks, self.answers):
                 for k in [k for k, v in d.items() if v["household_id"] == hid]:
                     del d[k]
@@ -203,8 +335,14 @@ class Store(Protocol):
     def add_member(self, hid: str, name: str) -> dict: ...
     def list_members(self, hid: str) -> list[dict]: ...
     def remove_member(self, hid: str, mid: str) -> bool: ...
+    def set_member_photo(self, hid: str, mid: str, photo: str | None) -> bool: ...
     def find_member(self, code: str) -> tuple[str, dict] | None: ...
     def mark_member_opened(self, hid: str, mid: str) -> None: ...
+    def new_join_code(self, hid: str) -> dict: ...
+    def request_join(self, code: str, name: str) -> str | None: ...
+    def list_join_requests(self, hid: str) -> list[dict]: ...
+    def answer_join(self, hid: str, rid: str, allow: bool) -> dict | None: ...
+    def join_status(self, token: str) -> dict | None: ...
 
 
 _PLAIN = re.compile(r"^[A-Za-z_][A-Za-z_0-9]*$")
@@ -354,6 +492,22 @@ class FirestoreStore:
             self._owner.pop(m["code"], None)
         return True
 
+    def set_member_photo(self, hid: str, mid: str, photo: str | None) -> bool:
+        """Base64 JPEG, or None to remove it. Read fresh: a removed member gets no photo field
+        (a dotted update would otherwise make a half member with no code)."""
+        from google.api_core.exceptions import NotFound
+        from google.cloud.firestore import DELETE_FIELD
+
+        self._forget(hid)
+        m = ((self._doc(hid) or {}).get("members") or {}).get(mid)
+        if not isinstance(m, dict) or "code" not in m:
+            return False
+        try:
+            self._write(hid, {field_path("members", mid, "photo"): photo or DELETE_FIELD}, {})
+        except NotFound:  # the whole household was deleted meanwhile
+            return False
+        return True
+
     def find_member(self, code: str) -> tuple[str, dict] | None:
         hid = self._household_of(code)
         if not hid:
@@ -373,6 +527,130 @@ class FirestoreStore:
             self._write(hid, {field_path("members", mid, "opened_at"): self._now().isoformat()}, {})
         except NotFound:  # deleted meanwhile; the request then finds nothing and answers 404
             pass
+
+    # ---- joining by code ----
+    # A live code maps to its household through ids/join.{code}. Codes are reused once they
+    # expire, so that document is read fresh every time, never through the _owner cache. A join
+    # token maps through ids/{token}, which never changes, like a letter's ID.
+    def _code_ref(self, code: str):
+        return self.ids.document("join." + code)
+
+    def new_join_code(self, hid: str) -> dict:
+        from google.api_core.exceptions import NotFound
+
+        self._forget(hid)
+        doc = self._doc(hid)
+        if doc is None:
+            raise KeyError(hid)
+        for _ in range(100):
+            code = _new_code()
+            snap = self._code_ref(code).get()
+            taken = snap.to_dict() if snap.exists else None
+            if not taken or _past(taken["expires_at"]):
+                break
+        else:
+            raise RuntimeError("no free join code")
+        expires = (utcnow() + timedelta(seconds=JOIN_CODE_S)).isoformat()
+        batch = self.db.batch()
+        old = doc.get("join_code")
+        # The code before stops working. Only while it's live is it surely still this household's.
+        if isinstance(old, dict) and old.get("code") != code and not _past(old["expires_at"]):
+            batch.delete(self._code_ref(old["code"]))
+        batch.set(self._code_ref(code), {"household_id": hid, "kind": "join-code", "expires_at": expires})
+        batch.update(self.households.document(hid),
+                     {"join_code": {"code": code, "expires_at": expires}, "expire_at": self._expiry()})
+        try:
+            batch.commit()
+        except NotFound:
+            raise KeyError(hid) from None
+        finally:
+            self._forget(hid)
+        return {"code": code, "expires_at": expires}
+
+    def request_join(self, code: str, name: str) -> str | None:
+        """Use up a code. The write carries a precondition, so two people typing the same code at
+        once can't both use it: the second one reads again and finds it gone."""
+        from google.api_core.exceptions import FailedPrecondition, NotFound
+        from google.cloud.firestore import DELETE_FIELD
+
+        snap = self._code_ref(code).get()
+        hit = snap.to_dict() if snap.exists else None
+        if not hit or _past(hit["expires_at"]):
+            return None
+        hid = hit["household_id"]
+        ref = self.households.document(hid)
+        for _ in range(SAVE_PLAN_TRIES):
+            hsnap = ref.get()
+            doc = hsnap.to_dict() if hsnap.exists else None
+            live = (doc or {}).get("join_code") or {}
+            if live.get("code") != code or _past(live["expires_at"]):
+                return None
+            req = _join_request(name)
+            stale = _stale_requests(doc.get("joins") or {})
+            fields = {"join_code": DELETE_FIELD, field_path("joins", req["id"]): req, "expire_at": self._expiry(),
+                      **{field_path("joins", r["id"]): DELETE_FIELD for r in stale}}
+            batch = self.db.batch()
+            batch.update(ref, fields, option=self.db.write_option(last_update_time=hsnap.update_time))
+            batch.delete(self._code_ref(code))
+            batch.set(self.ids.document(req["token"]), {"household_id": hid, "kind": "join"})
+            for r in stale:
+                batch.delete(self.ids.document(r["token"]))
+            try:
+                batch.commit()
+            except (FailedPrecondition, NotFound):
+                continue
+            self._forget(hid)
+            with self._lock:
+                self._owner[req["token"]] = hid
+            return req["token"]
+        self._forget(hid)
+        return None
+
+    def list_join_requests(self, hid: str) -> list[dict]:
+        return _pending((self._doc(hid) or {}).get("joins") or {})
+
+    def answer_join(self, hid: str, rid: str, allow: bool) -> dict | None:
+        """Two taps on Allow at once must not make two members, so this write carries a
+        precondition too: the request is read again and must still be waiting."""
+        from google.api_core.exceptions import FailedPrecondition, NotFound
+
+        ref = self.households.document(hid)
+        for _ in range(SAVE_PLAN_TRIES):
+            snap = ref.get()
+            req = (((snap.to_dict() if snap.exists else None) or {}).get("joins") or {}).get(rid)
+            if not isinstance(req, dict) or req.get("status") != "pending" or _request_expired(req):
+                self._forget(hid)
+                return None
+            m = _member(req["name"], self._now().isoformat()) if allow else None
+            fields = {field_path("joins", rid, "status"): "allowed" if allow else "declined", "expire_at": self._expiry()}
+            if m:
+                fields[field_path("members", m["id"])] = m
+                fields[field_path("joins", rid, "member_code")] = m["code"]
+            batch = self.db.batch()
+            batch.update(ref, fields, option=self.db.write_option(last_update_time=snap.update_time))
+            if m:
+                batch.set(self.ids.document(m["code"]), {"household_id": hid, "kind": "member"})
+            try:
+                batch.commit()
+            except (FailedPrecondition, NotFound):
+                continue
+            self._forget(hid)
+            if m:
+                with self._lock:
+                    self._owner[m["code"]] = hid
+            return {"status": "allowed" if allow else "declined", "member": dict(m) if m else None}
+        self._forget(hid)
+        return None
+
+    def join_status(self, token: str) -> dict | None:
+        hid = self._household_of(token)
+        if not hid:
+            return None
+        self._forget(hid)  # fresh: the senior's answer may have come in on another instance
+        for req in ((self._doc(hid) or {}).get("joins") or {}).values():
+            if isinstance(req, dict) and req.get("token") == token:
+                return _join_answer(req)
+        return None
 
     def set_caregiver_name(self, hid: str, caregiver_name: str) -> None:
         self._write(hid, {"caregiver_name": caregiver_name}, {})
@@ -510,6 +788,11 @@ class FirestoreStore:
             refs += [self.ids.document(i) for kind in ("letters", "tasks", "answers") for i in doc.get(kind, {})]
             refs += [self.ids.document(m["code"]) for m in (doc.get("members") or {}).values()
                      if isinstance(m, dict) and "code" in m]
+            refs += [self.ids.document(r["token"]) for r in (doc.get("joins") or {}).values()
+                     if isinstance(r, dict) and "token" in r]
+            live = doc.get("join_code")
+            if isinstance(live, dict) and not _past(live["expires_at"]):  # an expired one may be someone else's now
+                refs.append(self._code_ref(live["code"]))
         for start in range(0, len(refs), 400):  # a batch takes at most 500 writes
             batch = self.db.batch()
             for ref in refs[start:start + 400]:

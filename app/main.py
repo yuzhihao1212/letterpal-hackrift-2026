@@ -21,7 +21,7 @@ from starlette.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app import demo_cache, logs, ocr
+from app import demo_cache, logs, ocr, photos
 from app.calendar import task_ics
 from app.history import related
 from app.checks import is_share_task
@@ -269,6 +269,7 @@ def _household_view(access: Access, store: Store) -> dict:
 
     def member_view(m: dict) -> dict:
         view = {k: m.get(k) for k in ("id", "name", "created_at", "opened_at")}
+        view["photo"] = f"data:image/jpeg;base64,{m['photo']}" if m.get("photo") else None
         if access.role == "owner":
             view["code"] = m["code"]  # so the owner can send someone their link again
         return view
@@ -278,6 +279,7 @@ def _household_view(access: Access, store: Store) -> dict:
            "members": [member_view(m) for m in store.list_members(access.hid)]}
     if access.role == "owner":
         out["id"] = access.hid
+        out["join_requests"] = store.list_join_requests(access.hid)  # people waiting for a yes
     return out
 
 
@@ -310,10 +312,132 @@ def add_member(body: NewMember, access: Access = Depends(owner_access), store: S
     return {k: m.get(k) for k in ("id", "name", "code", "created_at", "opened_at")}
 
 
+# ---- Joining by code ----
+# The senior's phone shows a 4-digit code; family type it at /join with their own name, and the
+# senior allows them or says no. A code only lets someone ask: a guessed code reaches the
+# senior's Allow screen, never the letters. Tries are also capped per caller, in this process.
+class TryLimit:
+    """At most `n` tries per `window_s` seconds per caller. Per instance, so a caller spread over
+    several instances gets a few more; the senior's yes is the real guard."""
+
+    def __init__(self, n: int, window_s: float, keep: int = 5000):
+        self.n, self.window_s, self.keep = n, window_s, keep
+        self._lock = threading.Lock()
+        self._hits: OrderedDict[str, list[float]] = OrderedDict()
+
+    def allow(self, who: str) -> bool:
+        now = time.monotonic()
+        with self._lock:
+            hits = [t for t in self._hits.pop(who, []) if now - t < self.window_s]
+            ok = len(hits) < self.n
+            if ok:
+                hits.append(now)
+            self._hits[who] = hits
+            while len(self._hits) > self.keep:
+                self._hits.popitem(last=False)
+            return ok
+
+
+JOIN_TRIES = 10
+_join_tries = TryLimit(JOIN_TRIES, 600)
+_JOIN_TOKEN = re.compile(r"^j\.[A-Za-z0-9_-]{10,40}$")
+
+
+def _caller(request: Request) -> str:
+    # Cloud Run's front end adds the caller's address at the end of X-Forwarded-For; anything
+    # before it came from the caller and could be made up.
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",")[-1].strip()
+    return request.client.host if request.client else ""
+
+
+@app.post("/api/households/{hid}/join-code", status_code=201)
+def new_join_code(access: Access = Depends(owner_access), store: Store = Depends(get_store)) -> dict:
+    """A code for the senior to show or read out. Works once, for 10 minutes; the one before stops."""
+    try:
+        return store.new_join_code(access.hid)
+    except KeyError:
+        raise HTTPException(404, "Household not found.")
+
+
+class JoinRequest(BaseModel):
+    code: str = Field(..., max_length=20)
+    name: str = Field(..., min_length=1, max_length=40)
+
+
+@app.post("/api/join", status_code=201)
+def request_join(body: JoinRequest, request: Request, store: Store = Depends(get_store)) -> dict:
+    """Someone typed a code and their name. They get a token to wait with, not a key."""
+    name = body.name.strip()
+    if not name:
+        raise HTTPException(422, "Type your name.")
+    if not _join_tries.allow(_caller(request)):
+        raise HTTPException(429, "Too many tries. Wait 10 minutes, then try again.")
+    code = re.sub(r"\D", "", body.code)
+    token = store.request_join(code, name) if len(code) == 4 else None
+    if not token:
+        raise HTTPException(404, "That code didn't work. Check the numbers, or ask for a new code.")
+    return {"token": token}
+
+
+@app.get("/api/join/{token}")
+def join_status(token: str, store: Store = Depends(get_store)) -> dict:
+    """pending, allowed (with the person's own key), declined or expired."""
+    status = store.join_status(token) if _JOIN_TOKEN.match(token) else None
+    if not status:
+        raise HTTPException(404, "This request has ended. Ask for a new code.")
+    return status
+
+
+class JoinAnswer(BaseModel):
+    allow: bool
+
+
+@app.post("/api/households/{hid}/join-requests/{rid}")
+def answer_join(rid: str, body: JoinAnswer, access: Access = Depends(owner_access),
+                store: Store = Depends(get_store)) -> dict:
+    out = store.answer_join(access.hid, rid, body.allow)
+    if not out:
+        raise HTTPException(404, "This request has ended.")
+    m = out["member"]
+    return {"status": out["status"],
+            "member": {k: m.get(k) for k in ("id", "name", "code", "created_at", "opened_at")} if m else None}
+
+
 @app.delete("/api/households/{hid}/members/{mid}", status_code=204)
 def remove_member(mid: str, access: Access = Depends(owner_access), store: Store = Depends(get_store)) -> Response:
     """Their link stops working at once; nobody else's changes."""
     if not store.remove_member(access.hid, mid):
+        raise HTTPException(404, "Not in this family.")
+    return Response(status_code=204)
+
+
+def _photo_access(mid: str, access: Access = Depends(household_access)) -> Access:
+    """The senior can set anyone's photo; a helper only their own."""
+    if access.role != "owner" and access.member["id"] != mid:
+        raise HTTPException(403, "You can change only your own photo.")
+    return access
+
+
+@app.put("/api/households/{hid}/members/{mid}/photo", status_code=204)
+async def set_member_photo(mid: str, file: UploadFile = File(...), access: Access = Depends(_photo_access),
+                           store: Store = Depends(get_store)) -> Response:
+    """A small face photo beside the name, so a senior can tell people apart at a glance."""
+    data = await file.read(photos.MAX_BYTES + 1)
+    if len(data) > photos.MAX_BYTES:
+        raise HTTPException(413, "Photo is too large.")
+    clean = photos.clean_jpeg(data)
+    if clean is None:
+        raise HTTPException(415, "Send the photo as a JPEG.")
+    if not store.set_member_photo(access.hid, mid, base64.b64encode(clean).decode()):
+        raise HTTPException(404, "Not in this family.")
+    return Response(status_code=204)
+
+
+@app.delete("/api/households/{hid}/members/{mid}/photo", status_code=204)
+def remove_member_photo(mid: str, access: Access = Depends(_photo_access), store: Store = Depends(get_store)) -> Response:
+    if not store.set_member_photo(access.hid, mid, None):
         raise HTTPException(404, "Not in this family.")
     return Response(status_code=204)
 
@@ -721,8 +845,10 @@ def get_sample(sample_id: str) -> FileResponse:
 
 
 # The app's own pages: "/" is the app (the start page and setup on a first visit), /guide is the
-# tour, /terms and /privacy the legal pages. They are one page; web/app.js picks the view from the path.
+# tour, /terms and /privacy the legal pages, /join where family type a code. They are one page;
+# web/app.js picks the view from the path.
 @app.get("/guide", include_in_schema=False)
+@app.get("/join", include_in_schema=False)
 @app.get("/terms", include_in_schema=False)
 @app.get("/privacy", include_in_schema=False)
 def app_page() -> FileResponse:

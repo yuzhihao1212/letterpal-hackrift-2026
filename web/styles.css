@@ -19,6 +19,10 @@
   --info-bg: #e7edf7;     /* notices and tags */
   --icon-tint: #c9d6ef;   /* duotone fill under an ink icon line (sender badges); decorative */
   --icon-tint-ok: #bfe0cf; /* the same under the green "no scam signs" shield */
+  --face-sky: #cde3ee; /* face colours: one per person on Family, picked from the name */
+  --face-lilac: #ddd3f0;
+  --face-peach: #f3d8cb;
+  --face-sand: #eadfc8;
 
   /* Spacing & shape */
   --radius: 14px;
@@ -812,24 +816,91 @@ body.welcoming #app .brand { visibility: hidden; }
 /* ---------- Family members: the names at the top of the Family page and "Who can see the letters" ---------- */
 .family-people:empty { display: none; }
 .family-people { margin-bottom: var(--sp-3); }
-.family-people .family-chip { min-height: 44px; }
-.family-chip {
-  display: inline-flex;
+/* Who can see the letters: a face per person, then + for the owner. Scrolls sideways if many. */
+.family-faces { display: flex; align-items: flex-start; gap: var(--sp-2); overflow-x: auto; padding: 2px; margin: -2px; list-style: none; }
+.family-face {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   gap: var(--sp-1);
-  max-width: 100%;
-  min-height: 28px;
-  padding: 0 var(--sp-2) 0 0;
+  width: 76px;
+  min-height: 44px;
+  padding: var(--sp-1) 0;
   border: 0;
+  border-radius: var(--r-sm);
   background: none;
-  color: var(--muted);
+  color: var(--text);
   font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
   cursor: pointer;
 }
-.family-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
-.family-chip .icon { width: 16px; height: 16px; flex: none; }
+.family-face .family-avatar { width: 52px; height: 52px; font-size: 1.25rem; border: 2px solid var(--card); }
+.family-face-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.family-face.is-add .family-avatar { background: none; border: 1.5px dashed var(--muted); }
+.family-face.is-add .family-avatar .icon { width: 22px; height: 22px; }
+.family-face.is-add .family-face-name { color: var(--muted); }
+@media (hover: hover) { .family-face:hover .family-avatar { border-color: var(--text); } }
+.family-avatar.tint-0 { background: var(--face-sky); }
+.family-avatar.tint-1 { background: var(--face-lilac); }
+.family-avatar.tint-2 { background: var(--face-peach); }
+.family-avatar.tint-3 { background: var(--face-sand); }
+.family-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.family-avatar:has(img) { overflow: hidden; }
+
+/* A face that takes a photo: a small ink camera on its corner. */
+.family-photo-btn { position: relative; display: inline-flex; flex: none; padding: 0; border: 0; border-radius: var(--r-pill); background: none; color: var(--text); cursor: pointer; }
+button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
+.photo-badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: var(--card);
+  border: 2px solid var(--card);
+}
+.photo-badge .icon { width: 12px; height: 12px; }
+.family-photo-actions { margin-top: var(--sp-3); }
+
+/* A helper's one-time ask for their photo. */
+.photo-prompt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2); margin-bottom: var(--sp-4); }
+.photo-prompt-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.photo-prompt-main .family-avatar { width: 56px; height: 56px; font-size: 1.375rem; }
+.photo-prompt-main .photo-badge { width: 26px; height: 26px; }
+.photo-prompt-main .photo-badge .icon { width: 14px; height: 14px; }
+.photo-prompt-text { display: flex; flex-direction: column; min-width: 0; }
+.photo-prompt-title { font-family: var(--font-display); font-size: 1.125rem; font-weight: 600; }
+.photo-prompt-body { color: var(--muted); font-size: 1rem; }
+.photo-prompt-close { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: var(--r-pill); background: none; color: var(--muted); cursor: pointer; }
+.photo-prompt-error { flex-basis: 100%; margin: 0 var(--sp-2) var(--sp-2); }
 
 .family-sheet { max-height: 85vh; max-height: 85dvh; overflow-y: auto; }
 .family-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
@@ -885,6 +956,56 @@ body.welcoming #app .brand { visibility: hidden; }
 .helper-invite p { color: var(--muted); font-size: 1.0625rem; line-height: 1.4; }
 .helper-invite .btn { margin-top: var(--sp-2); }
 .helper-invite-icon { display: inline-flex; padding: 10px; border-radius: var(--r-pill); background: var(--hl); color: var(--text); }
+
+/* Joining by code: the senior's code (in the family sheet), someone waiting for a yes (the sheet
+   and the Family page), and /join, where family type the code. */
+.join-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-group);
+  background: var(--card);
+  text-align: center;
+}
+.join-panel-q { font-size: 1.0625rem; line-height: 1.4; }
+.join-code {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em; /* the spacing after the last digit, put back on the left so it stays centred */
+  font-variant-numeric: tabular-nums;
+}
+.join-code.is-loading { color: var(--muted); }
+.join-code-note { color: var(--muted); font-size: 0.9375rem; }
+.join-where { color: var(--muted); font-size: 0.875rem; overflow-wrap: anywhere; }
+.family-add > .btn.ghost { align-self: center; }
+
+.join-requests { display: flex; flex-direction: column; gap: var(--sp-3); }
+.join-requests:not(:empty) { margin-bottom: var(--sp-4); }
+.join-request {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 2px solid var(--text);
+  border-radius: var(--r-group);
+  background: var(--card);
+}
+.join-request-text { font-size: 1.125rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.join-request .error:empty { display: none; }
+
+.join-body { width: 100%; max-width: 480px; margin: 0 auto; padding: var(--sp-6) var(--sp-4); }
+.join-title { font-family: var(--font-display); font-size: 1.75rem; margin-bottom: var(--sp-4); }
+.join-form { display: flex; flex-direction: column; gap: var(--sp-3); }
+.join-form .error:empty { display: none; }
+.join-form .btn.primary { margin-top: var(--sp-2); }
+.join-code-input { font-size: 1.75rem; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
+.join-entry { align-self: center; margin-top: var(--sp-4); }
 
 .field-input::placeholder {
   color: var(--muted);
@@ -1966,7 +2087,10 @@ button.settings-row:active { background: var(--bg); }
 /* Focus: yellow ring inside an ink ring, so it shows on paper, cards and ink buttons alike. */
 .btn:focus-visible,
 .btn:has(input:focus-visible),
-.family-chip:focus-visible,
+.family-face:focus-visible,
+.family-photo-btn:focus-visible,
+.photo-prompt-main:focus-visible,
+.photo-prompt-close:focus-visible,
 .legal-other:focus-visible,
 .family-sheet-close:focus-visible,
 .photo-open:focus-visible,
@@ -3698,7 +3822,9 @@ button.detail-row:not(.is-flag):hover {
 h1[tabindex="-1"]:focus,
 h2[tabindex="-1"]:focus,
 .scan-wrap[tabindex="-1"]:focus,
-.confirm-text[tabindex="-1"]:focus { outline: none; }
+.confirm-text[tabindex="-1"]:focus,
+.join-panel-q[tabindex="-1"]:focus,
+.join-request-text[tabindex="-1"]:focus { outline: none; }
 
 .sr-only {
   position: absolute;

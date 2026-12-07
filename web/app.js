@@ -65,7 +65,6 @@ const T = {
     typeNameHint: "Type a name to continue",
     shareWho: "Who should get this?",
     sendAction: "Send",
-    notNow: "Not now",
     helperInviteTitle: "Share your letters",
     helperInviteBody: "Family, a friend or a social worker can see what's due and remind you.",
     langBtn: "Language",
@@ -86,7 +85,7 @@ const T = {
     kpScam: "If we warn that a message may be a scam, don't tap its links or pay. Call ScamShield at 1799.",
     kpAge: "You must be 18 or over. Only photograph letters you're allowed to handle.",
     kpFree: "Letterpal is free. It's a student project with no link to any sender it explains.",
-    kpPhoto: "Your photo goes to Google's Gemini to be read. We don't save it.",
+    kpPhoto: "Photos of your letters go to Google's Gemini to be read. We don't save them.",
     kpKeep: "We keep the letter's details, with account numbers partly hidden, until you delete them or 90 days after you last use Letterpal.",
     kpLink: "Anyone with your family link can see your letters. Share it only with people you trust.",
     kpDelete: "Delete everything at any time with “Delete all family data” on your Family page.",
@@ -124,6 +123,7 @@ const T = {
     audioFailed: "Audio didn't load.",
     familyWho: "Who can see the letters",
     addSomeone: "Add someone",
+    addShort: "Add",
     removeMember: "Remove",
     removeConfirm: (n) => `${n} will stop seeing the letters.`,
     addedOn: (d) => `Added ${d}`,
@@ -131,7 +131,34 @@ const T = {
     usesYourLink: "Uses your link",
     you: "You",
     sendLinkTo: (n) => `Send ${n} their link`,
-    familyMember: "Family member",
+    joinWithCode: "Join with a code",
+    joinTitle: "Join a family",
+    joinCode: "Code",
+    yourName: "Your name",
+    joinAction: "Join",
+    joinCodeHint: "Type the 4 numbers",
+    joinBadCode: "That code didn't work. Check the numbers, or ask for a new code.",
+    joinTooMany: "Too many tries. Wait 10 minutes, then try again.",
+    joinWaiting: "Waiting for a yes",
+    joinWaitingBody: "Ask them to tap Allow on their phone.",
+    joinDeclined: "They said no",
+    joinExpired: "This code ran out",
+    joinAskNew: "Ask for a new code, then try again.",
+    joinShowTitle: "Ask them to open Letterpal, tap Join with a code, and type:",
+    joinCodeFor: "Works for 10 minutes",
+    joinNewCode: "New code",
+    joinSendLink: "Send a link instead",
+    joinWants: (n) => `${n} wants to see your letters`,
+    allow: "Allow",
+    joinNo: "No",
+    joinAllowed: (n) => `${n} can now see your letters`,
+    photoAddFor: (n) => `Add a photo of ${n}`,
+    photoChangeFor: (n) => `Change the photo of ${n}`,
+    photoNew: "New photo",
+    photoRemove: "Remove photo",
+    photoPromptTitle: "Add your photo",
+    photoPromptBody: "So they know it's you.",
+    photoFailed: "Couldn't use that photo. Try another.",
     yourPhoto: "Your photo",
     seePhoto: "See your photo",
     close: "Close",
@@ -259,7 +286,6 @@ const T = {
     typeNameHint: "请输入名字以继续",
     shareWho: "要发给谁？",
     sendAction: "发送",
-    notNow: "以后再说",
     helperInviteTitle: "共享您的信件",
     helperInviteBody: "家人、朋友或社工能看到要办的事，也能提醒您。",
     langBtn: "语言 · 中文",
@@ -280,7 +306,7 @@ const T = {
     kpScam: "如果我们提醒这可能是诈骗，不要点链接，也不要付款。请拨打 ScamShield 热线 1799。",
     kpAge: "你必须年满18岁。只拍你有权处理的信件。",
     kpFree: "Letterpal 免费使用。这是一个学生项目，与它解释的任何寄件方都没有关系。",
-    kpPhoto: "你的照片会发送给 Google 的 Gemini 读取。我们不保存照片。",
+    kpPhoto: "你的信件照片会发送给 Google 的 Gemini 读取。我们不保存这些照片。",
     kpKeep: "我们会保存信件内容（账号部分隐藏），直到你删除，或你最后一次使用后满90天。",
     kpLink: "任何拿到你家庭链接的人都能看到你的信件。只分享给你信任的人。",
     kpDelete: "随时可在“家人”页面点“删除所有家庭数据”，删除全部内容。",
@@ -318,6 +344,7 @@ const T = {
     audioFailed: "音频没有加载出来。",
     familyWho: "谁能看到这些信",
     addSomeone: "添加联系人",
+    addShort: "添加",
     removeMember: "移除",
     removeConfirm: (n) => `${n} 将不能再看到这些信。`,
     addedOn: (d) => `${d} 加入`,
@@ -325,7 +352,34 @@ const T = {
     usesYourLink: "用的是你的链接",
     you: "你",
     sendLinkTo: (n) => `把链接发给 ${n}`,
-    familyMember: "家人",
+    joinWithCode: "用代码加入",
+    joinTitle: "加入家人",
+    joinCode: "代码",
+    yourName: "您的名字",
+    joinAction: "加入",
+    joinCodeHint: "请输入4位数字",
+    joinBadCode: "这个代码不对。请检查数字，或请对方给一个新代码。",
+    joinTooMany: "尝试次数太多。请等10分钟再试。",
+    joinWaiting: "等待对方同意",
+    joinWaitingBody: "请对方在手机上点「允许」。",
+    joinDeclined: "对方没有同意",
+    joinExpired: "这个代码已过期",
+    joinAskNew: "请对方给一个新代码，然后再试。",
+    joinShowTitle: "请对方打开 Letterpal，点「用代码加入」，然后输入：",
+    joinCodeFor: "10分钟内有效",
+    joinNewCode: "换一个代码",
+    joinSendLink: "改为发送链接",
+    joinWants: (n) => `${n} 想查看您的信`,
+    allow: "允许",
+    joinNo: "不允许",
+    joinAllowed: (n) => `${n} 现在可以查看您的信了`,
+    photoAddFor: (n) => `添加 ${n} 的照片`,
+    photoChangeFor: (n) => `更换 ${n} 的照片`,
+    photoNew: "换一张",
+    photoRemove: "删除照片",
+    photoPromptTitle: "添加您的照片",
+    photoPromptBody: "这样他们一眼就认出是您。",
+    photoFailed: "这张照片用不了，请换一张。",
     yourPhoto: "你的照片",
     seePhoto: "查看你的照片",
     close: "关闭",
@@ -453,7 +507,6 @@ const T = {
     typeNameHint: "Taip nama untuk teruskan",
     shareWho: "Siapa yang patut terima ini?",
     sendAction: "Hantar",
-    notNow: "Bukan sekarang",
     helperInviteTitle: "Kongsi surat kamu",
     helperInviteBody: "Keluarga, kawan atau pekerja sosial boleh nampak apa yang perlu dibuat dan ingatkan kamu.",
     langBtn: "Bahasa · MS",
@@ -474,7 +527,7 @@ const T = {
     kpScam: "Jika kami memberi amaran bahawa mesej itu mungkin penipuan, jangan tekan pautannya atau membayar. Hubungi ScamShield di 1799.",
     kpAge: "Anda mesti berumur 18 tahun ke atas. Ambil gambar surat yang anda dibenarkan uruskan sahaja.",
     kpFree: "Letterpal percuma. Ia projek pelajar dan tiada kaitan dengan mana-mana pengirim yang diterangkannya.",
-    kpPhoto: "Foto anda dihantar ke Gemini milik Google untuk dibaca. Kami tidak menyimpannya.",
+    kpPhoto: "Foto surat anda dihantar ke Gemini milik Google untuk dibaca. Kami tidak menyimpannya.",
     kpKeep: "Kami simpan butiran surat, dengan nombor akaun disembunyikan sebahagian, sehingga anda memadamnya atau 90 hari selepas kali terakhir anda menggunakan Letterpal.",
     kpLink: "Sesiapa yang ada pautan keluarga anda boleh melihat surat anda. Kongsi dengan orang yang anda percayai sahaja.",
     kpDelete: "Padam semuanya bila-bila masa dengan “Padam semua data keluarga” di halaman Keluarga.",
@@ -512,6 +565,7 @@ const T = {
     audioFailed: "Audio tidak dapat dimuatkan.",
     familyWho: "Siapa boleh lihat surat-surat ini",
     addSomeone: "Tambah seseorang",
+    addShort: "Tambah",
     removeMember: "Buang",
     removeConfirm: (n) => `${n} tidak akan dapat lihat surat lagi.`,
     addedOn: (d) => `Ditambah ${d}`,
@@ -519,7 +573,34 @@ const T = {
     usesYourLink: "Guna pautan anda sendiri",
     you: "Anda",
     sendLinkTo: (n) => `Hantar pautan kepada ${n}`,
-    familyMember: "Ahli keluarga",
+    joinWithCode: "Sertai dengan kod",
+    joinTitle: "Sertai keluarga",
+    joinCode: "Kod",
+    yourName: "Nama kamu",
+    joinAction: "Sertai",
+    joinCodeHint: "Taip 4 nombor itu",
+    joinBadCode: "Kod itu tidak berfungsi. Semak nombornya, atau minta kod baharu.",
+    joinTooMany: "Terlalu banyak cubaan. Tunggu 10 minit, kemudian cuba lagi.",
+    joinWaiting: "Menunggu persetujuan",
+    joinWaitingBody: "Minta mereka tekan Benarkan di telefon mereka.",
+    joinDeclined: "Mereka kata tidak",
+    joinExpired: "Kod ini sudah tamat",
+    joinAskNew: "Minta kod baharu, kemudian cuba lagi.",
+    joinShowTitle: "Minta mereka buka Letterpal, tekan Sertai dengan kod, dan taip:",
+    joinCodeFor: "Sah selama 10 minit",
+    joinNewCode: "Kod baharu",
+    joinSendLink: "Hantar pautan sahaja",
+    joinWants: (n) => `${n} mahu lihat surat kamu`,
+    allow: "Benarkan",
+    joinNo: "Tidak",
+    joinAllowed: (n) => `${n} kini boleh lihat surat kamu`,
+    photoAddFor: (n) => `Tambah foto ${n}`,
+    photoChangeFor: (n) => `Tukar foto ${n}`,
+    photoNew: "Foto baru",
+    photoRemove: "Buang foto",
+    photoPromptTitle: "Tambah foto kamu",
+    photoPromptBody: "Supaya mereka tahu ini kamu.",
+    photoFailed: "Foto itu tidak boleh digunakan. Cuba yang lain.",
     yourPhoto: "Gambar anda",
     seePhoto: "Lihat gambar anda",
     close: "Tutup",
@@ -647,7 +728,6 @@ const T = {
     typeNameHint: "தொடர பெயரை உள்ளிடவும்",
     shareWho: "இதை யாருக்கு அனுப்ப வேண்டும்?",
     sendAction: "அனுப்பு",
-    notNow: "இப்போது வேண்டாம்",
     helperInviteTitle: "உங்கள் கடிதங்களைப் பகிருங்கள்",
     helperInviteBody: "குடும்பத்தினர், நண்பர் அல்லது சமூக சேவகர் செய்ய வேண்டியதைப் பார்த்து உங்களுக்கு நினைவூட்டலாம்.",
     langBtn: "மொழி · TA",
@@ -668,7 +748,7 @@ const T = {
     kpScam: "ஒரு செய்தி மோசடியாக இருக்கலாம் என்று நாங்கள் எச்சரித்தால், அதன் இணைப்புகளைத் தொடாதீர்கள், பணம் செலுத்தாதீர்கள். ScamShield 1799 ஐ அழையுங்கள்.",
     kpAge: "உங்களுக்கு 18 வயது அல்லது அதற்கு மேல் இருக்க வேண்டும். நீங்கள் கையாள அனுமதி உள்ள கடிதங்களை மட்டுமே படம் எடுங்கள்.",
     kpFree: "Letterpal இலவசம். இது ஒரு மாணவர் திட்டம்; அது விளக்கும் எந்த அனுப்புநருடனும் தொடர்பு இல்லை.",
-    kpPhoto: "உங்கள் புகைப்படம் படிக்கப்பட Google இன் Gemini க்கு அனுப்பப்படும். நாங்கள் அதைச் சேமிப்பதில்லை.",
+    kpPhoto: "உங்கள் கடிதங்களின் புகைப்படங்கள் படிக்கப்பட Google இன் Gemini க்கு அனுப்பப்படும். நாங்கள் அவற்றைச் சேமிப்பதில்லை.",
     kpKeep: "கடிதத்தின் விவரங்களை (கணக்கு எண்கள் பகுதியாக மறைக்கப்பட்டு) நீங்கள் நீக்கும் வரை, அல்லது நீங்கள் கடைசியாக Letterpal ஐப் பயன்படுத்தி 90 நாட்கள் வரை வைத்திருப்போம்.",
     kpLink: "உங்கள் குடும்ப இணைப்பு உள்ள எவரும் உங்கள் கடிதங்களைப் பார்க்கலாம். நம்பிக்கையானவர்களுடன் மட்டுமே பகிருங்கள்.",
     kpDelete: "குடும்பப் பக்கத்தில் “அனைத்து குடும்பத் தரவையும் நீக்கு” மூலம் எப்போது வேண்டுமானாலும் அனைத்தையும் நீக்கலாம்.",
@@ -706,6 +786,7 @@ const T = {
     audioFailed: "ஒலி ஏற்றப்படவில்லை.",
     familyWho: "கடிதங்களை யார் பார்க்கலாம்",
     addSomeone: "ஒருவரைச் சேர்",
+    addShort: "சேர்",
     removeMember: "நீக்கு",
     removeConfirm: (n) => `${n} இனி கடிதங்களைப் பார்க்க முடியாது.`,
     addedOn: (d) => `${d} அன்று சேர்க்கப்பட்டது`,
@@ -713,7 +794,34 @@ const T = {
     usesYourLink: "உங்கள் இணைப்பையே பயன்படுத்துகிறார்",
     you: "நீங்கள்",
     sendLinkTo: (n) => `${n} க்கு இணைப்பை அனுப்பு`,
-    familyMember: "குடும்ப உறுப்பினர்",
+    joinWithCode: "குறியீட்டுடன் சேர்",
+    joinTitle: "குடும்பத்தில் சேர்",
+    joinCode: "குறியீடு",
+    yourName: "உங்கள் பெயர்",
+    joinAction: "சேர்",
+    joinCodeHint: "4 எண்களை உள்ளிடவும்",
+    joinBadCode: "அந்தக் குறியீடு வேலை செய்யவில்லை. எண்களைச் சரிபார்க்கவும், அல்லது புதிய குறியீட்டைக் கேளுங்கள்.",
+    joinTooMany: "பல முறை முயன்றுவிட்டீர்கள். 10 நிமிடம் காத்திருந்து மீண்டும் முயலவும்.",
+    joinWaiting: "ஒப்புதலுக்காகக் காத்திருக்கிறது",
+    joinWaitingBody: "அவர்களின் தொலைபேசியில் அனுமதி என்பதைத் தட்டச் சொல்லுங்கள்.",
+    joinDeclined: "அவர்கள் மறுத்துவிட்டனர்",
+    joinExpired: "இந்தக் குறியீடு காலாவதியானது",
+    joinAskNew: "புதிய குறியீட்டைக் கேட்டு, மீண்டும் முயலவும்.",
+    joinShowTitle: "Letterpal-ஐத் திறந்து, குறியீட்டுடன் சேர் என்பதைத் தட்டி, இதை உள்ளிடச் சொல்லுங்கள்:",
+    joinCodeFor: "10 நிமிடங்களுக்குச் செல்லும்",
+    joinNewCode: "புதிய குறியீடு",
+    joinSendLink: "பதிலாக இணைப்பை அனுப்பு",
+    joinWants: (n) => `${n} உங்கள் கடிதங்களைப் பார்க்க விரும்புகிறார்`,
+    allow: "அனுமதி",
+    joinNo: "வேண்டாம்",
+    joinAllowed: (n) => `${n} இப்போது உங்கள் கடிதங்களைப் பார்க்கலாம்`,
+    photoAddFor: (n) => `${n} அவர்களின் புகைப்படத்தைச் சேர்`,
+    photoChangeFor: (n) => `${n} அவர்களின் புகைப்படத்தை மாற்று`,
+    photoNew: "புதிய புகைப்படம்",
+    photoRemove: "புகைப்படத்தை நீக்கு",
+    photoPromptTitle: "உங்கள் புகைப்படத்தைச் சேருங்கள்",
+    photoPromptBody: "அது நீங்கள்தான் என்று அவர்களுக்குத் தெரியும்.",
+    photoFailed: "அந்தப் புகைப்படத்தைப் பயன்படுத்த முடியவில்லை. வேறொன்றை முயலுங்கள்.",
     yourPhoto: "உங்கள் புகைப்படம்",
     seePhoto: "உங்கள் புகைப்படத்தைப் பார்க்கவும்",
     close: "மூடு",
@@ -3334,7 +3442,9 @@ function setupView(step) {
       el("div", { class: "setup-body setup-step-0" },
         el("h1", { class: "sr-only" }, t("qLanguage")),
         mascot("point", "setup-mascot"),
-        rows));
+        rows,
+        // Family joining someone's letters: they type the senior's code instead of setting up.
+        el("a", { class: "btn ghost join-entry", ...linkTo("/join") }, icon("users"), el("span", {}, t("joinWithCode")))));
     setupShow(0, [top, scroll], null);
     return;
   }
@@ -3430,7 +3540,6 @@ function setupView(step) {
 // lawyer's review; see the log for the points a lawyer should check before launch.
 const LEGAL_OPERATOR = "Yu ZhiHao";
 const LEGAL_EMAIL = "yuzhihao1212@hotmail.com";
-const LEGAL_META = "Version 1.0 · Effective 6 December 2026";
 const mail = `[${LEGAL_EMAIL}](mailto:${LEGAL_EMAIL})`;
 
 // Each section: [id, heading, ...blocks]. A block is a paragraph, or an array for a bullet list.
@@ -3439,6 +3548,7 @@ const LEGAL = {
   terms: {
     title: "termsTitle",
     heading: "Terms of use",
+    meta: "Version 1.0 · Effective 6 December 2026",
     other: ["/privacy", "privacyTitle"],
     keyPoints: [["alert", "kpAi"], ["shield", "kpScam"], ["users", "kpAge"], ["info", "kpFree"]],
     sections: [
@@ -3498,6 +3608,7 @@ const LEGAL = {
   privacy: {
     title: "privacyTitle",
     heading: "Privacy notice",
+    meta: "Version 1.1 · Effective 7 December 2026", // 1.1: photos of people on the family list
     other: ["/terms", "termsTitle"],
     keyPoints: [["camera", "kpPhoto"], ["doc", "kpKeep"], ["users", "kpLink"], ["trash", "kpDelete"]],
     sections: [
@@ -3511,16 +3622,18 @@ const LEGAL = {
           "What's read from the letter: such as the sender, the type of letter, amounts, dates and reference numbers. Before we store it, we partly hide NRIC and FIN numbers and long account or card numbers. We also keep the plain-words explanation and your to-do list.",
           "Your questions and our answers. Typed questions are stored with their answers. A spoken question is sent to Gemini to be understood, then the recording is thrown away; we don't keep it.",
           "Family details: the names you give for yourself and your helpers, and when each helper's link was made and last opened.",
+          "Photos of people on your family list, if you or they add one. Each is a small square picture shown beside the person's name. Before we store it, we remove the hidden details a photo file can carry, such as where and when it was taken. These photos are never sent to Gemini. Only add a photo of someone else if they agree.",
           "Technical data: our hosting provider records standard request logs, such as IP address, time and the page asked for, to keep the service secure and working. Our own logs record steps and timings, not what's in your letters."],
         "Letters often contain other people's details, such as the sender's name. We handle them only to explain the letter to you, in the same way as your own."],
       ["device", "What stays on your phone",
-        "Letterpal saves a few settings in your browser's storage: your language, text size, whether this is your own phone, when you agreed to these terms, and, on your own phone, the link to your letters. We don't use cookies, analytics, advertising or tracking of any kind.",
+        "Letterpal saves a few settings in your browser's storage: your language, text size, whether this is your own phone, when you agreed to these terms, on your own phone the link to your letters, and on a helper's phone whether they closed the request to add their photo. We don't use cookies, analytics, advertising or tracking of any kind.",
         "If you said the phone is shared, these are cleared when you close the tab."],
       ["why", "Why we use it",
         "We use your personal data only to:",
         ["read and explain your letters, and list what to do",
           "answer your questions and read answers aloud",
           "show your letters to the family members you share your link with",
+          "show each person's name and photo on the family list, so you can tell people apart",
           "keep Letterpal secure, stop misuse and fix faults",
           "meet our duties under the law"],
         "We don't sell your data, use it for advertising, or use it to train AI models."],
@@ -3528,16 +3641,16 @@ const LEGAL = {
         "By agreeing to the Terms of use, you consent to us collecting, using and sharing your personal data as this notice describes. You can withdraw consent at any time by deleting your family data or emailing us. Letterpal can't explain your letters without it, so withdrawing means you won't be able to keep using it."],
       ["share", "Who we share it with",
         "We share your personal data only with:",
-        ["Google, which reads photos and voice questions and writes explanations through the Gemini API. We use Google's paid service, under which Google says it doesn't use what we send to improve its products, and keeps it only for a limited time to detect abuse and meet legal duties.",
+        ["Google, which reads photos of letters and voice questions and writes explanations through the Gemini API. We use Google's paid service, under which Google says it doesn't use what we send to improve its products, and keeps it only for a limited time to detect abuse and meet legal duties.",
           "Google Cloud, which hosts Letterpal and its database.",
-          "People who have your family link, who can see your letters, explanations and to-dos.",
+          "People who have your family link, who can see your letters, explanations and to-dos, and the names and photos on your family list.",
           "Authorities, when the law requires us to."],
         "No one else receives it."],
       ["overseas", "Data outside Singapore",
         "Letterpal and its database run on Google Cloud in Singapore. To read your letters, Gemini may process them in other countries where Google has facilities. Google's terms with us limit how it may use this data: under our paid service, only to provide the service, detect abuse and meet legal duties. By using Letterpal, you consent to this transfer."],
       ["keep", "How long we keep it",
-        ["Photos and voice recordings: not kept. They're dropped as soon as they've been read.",
-          "Letters, explanations, to-dos, questions and family details: until you tap \"Delete all family data\", or deleted automatically 90 days after anyone last used your household.",
+        ["Photos of letters and voice recordings: not kept. They're dropped as soon as they've been read.",
+          "Letters, explanations, to-dos, questions and family details (with any photos of people): until you tap \"Delete all family data\", or deleted automatically 90 days after anyone last used your household.",
           "Request logs: for a limited period set by our hosting provider, then deleted."],
         "We don't keep personal data once we no longer need it for these purposes or by law."],
       ["protect", "How we protect it",
@@ -3547,7 +3660,7 @@ const LEGAL = {
         ["tell you what personal data we hold about you and how we've used it in the past year",
           "correct personal data that's wrong",
           "delete your data, or stop using it"],
-        `Most of what we hold, you can already see in Letterpal, and you can delete it all yourself. For anything else, email ${mail}. We may ask you to show you hold the household's link. We'll reply within 30 days, or tell you if we need longer and why.`],
+        `Most of what we hold, you can already see in Letterpal, and you can delete it all yourself. A photo of a person can be removed from the family list at any time: the household's own link can remove anyone's, and a helper can remove their own. For anything else, email ${mail}. We may ask you to show you hold the household's link. We'll reply within 30 days, or tell you if we need longer and why.`],
       ["breach", "If something goes wrong",
         "If a data breach could cause you significant harm, we'll tell you and the Personal Data Protection Commission as the PDPA requires."],
       ["age", "Age",
@@ -3617,7 +3730,7 @@ function legalView(kind) {
   scroll.append(el("article", { class: "terms legal" },
     el("header", { class: "legal-head" },
       el("h1", {}, t(doc.title)),
-      el("p", { class: "legal-meta", lang: "en" }, LEGAL_META)),
+      el("p", { class: "legal-meta", lang: "en" }, doc.meta)),
     points,
     el("div", { class: "legal-full", lang: "en" },
       lang === "en" ? null : el("h2", { class: "legal-full-h" }, doc.heading),
@@ -3676,52 +3789,6 @@ function lostView() {
 
   app.replaceChildren(topChrome, scroll, bottomChrome);
   screenReady(t("lostTitle"));
-}
-
-// ---------- helper ----------
-// A senior can start without naming a helper. The first time they share (or add a helper from
-// the Family page), this sheet asks who should get the letters. Resolves to the name, "" for
-// "Not now", or null if it was closed.
-function helperSheet() {
-  return new Promise((resolve) => {
-    const before = document.activeElement;
-    const input = el("input", {
-      class: "field-input", id: "helper-name", placeholder: t("namePlaceholder"),
-      maxlength: "40", autocomplete: "off", "aria-describedby": "helper-name-err",
-    });
-    const err = el("p", { class: "error", id: "helper-name-err", role: "alert" });
-    input.addEventListener("input", () => { err.textContent = ""; });
-    const onKey = (e) => { if (e.key === "Escape") close(null); };
-    const form = el("form", {
-      class: "helper-sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "helper-q", novalidate: true,
-      onsubmit: (e) => {
-        e.preventDefault();
-        const name = input.value.trim();
-        if (!name) { err.textContent = t("typeNameHint"); input.focus(); return; }
-        close(name);
-      },
-    },
-      el("label", { class: "form-label", id: "helper-q", for: "helper-name" }, t("shareWho")),
-      input,
-      err,
-      el("button", { type: "submit", class: "btn primary" }, icon("send"), el("span", {}, t("sendAction"))),
-      el("button", { type: "button", class: "btn", onclick: () => close("") }, t("notNow")),
-    );
-    const backdrop = el("div", { class: "helper-backdrop", onclick: (e) => { if (e.target === backdrop) close(null); } }, form);
-    function close(result) {
-      document.removeEventListener("keydown", onKey);
-      // Answer at once (sharing must follow the tap), and let the sheet slide away behind it.
-      backdrop.inert = true;
-      app.inert = false;
-      playClose(backdrop, () => backdrop.remove());
-      if (before && before.focus) before.focus();
-      resolve(result);
-    }
-    document.addEventListener("keydown", onKey);
-    document.body.append(backdrop);
-    app.inert = true; // Tab stays in the sheet, and a screen reader can't wander behind it
-    input.focus();
-  });
 }
 
 // The photo the senior took, full screen, so they can check the original against what Letterpal
@@ -3799,11 +3866,69 @@ function photoOpener(url, cls) {
 // `caregiver_name` is the single name from before members. That helper was sent the senior's own
 // link, so they stay on the list (they can't be removed on their own) and nobody is sent it again.
 const isOwner = (household) => household.role !== "member";
-const familyNames = (household) => {
-  const names = (household.members || []).map((m) => m.name);
+// Everyone on the list: the members, and first the one name from before members, if any.
+const familyPeople = (household) => {
+  const members = household.members || [];
   const old = household.caregiver_name;
-  return old && !names.includes(old) ? [old, ...names] : names;
+  return old && !members.some((m) => m.name === old) ? [{ name: old }, ...members] : members;
 };
+const familyNames = (household) => familyPeople(household).map((p) => p.name);
+// Each person keeps one face colour everywhere (the faces row and the list), picked from their name.
+const tintOf = (name) => `tint-${[...String(name || "")].reduce((n, c) => n + c.codePointAt(0), 0) % 4}`;
+// A person's face: their photo, or their initial on their colour.
+function faceAvatar(person, extra = "") {
+  return el("span", { class: `family-avatar ${tintOf(person.name)}${extra ? ` ${extra}` : ""}`, "aria-hidden": "true" },
+    person.photo ? el("img", { src: person.photo, alt: "" }) : (person.name || "?").trim().charAt(0).toUpperCase());
+}
+
+// The middle of a picked photo as a 160 px square JPEG: a few KB, under the server's 16 KB.
+// The canvas copy carries no EXIF (place, time); the server strips it again anyway.
+async function squarePhoto(file) {
+  const bmp = await createImageBitmap(file); // turned upright from the photo's own orientation
+  const side = Math.min(bmp.width, bmp.height);
+  const canvas = el("canvas", { width: "160", height: "160" });
+  canvas.getContext("2d").drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 160, 160);
+  if (bmp.close) bmp.close();
+  for (const quality of [0.82, 0.6, 0.4]) {
+    const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", quality));
+    if (blob && blob.size <= 16 * 1024) return blob;
+  }
+  throw new Error(t("photoFailed"));
+}
+
+// The phone's picker, then the photo saved for that person. Resolves true once saved, false if
+// nothing was picked; rejects with a message to show.
+function pickFacePhoto(hid, mid) {
+  return new Promise((resolve, reject) => {
+    const input = el("input", { type: "file", accept: "image/*", class: "sr-only", tabindex: "-1", "aria-hidden": "true" });
+    input.addEventListener("cancel", () => { input.remove(); resolve(false); });
+    input.addEventListener("change", async () => {
+      const file = input.files && input.files[0];
+      input.remove();
+      if (!file) return resolve(false);
+      try {
+        const body = new FormData();
+        body.append("file", await squarePhoto(file).catch(() => { throw new Error(t("photoFailed")); }), "face.jpg");
+        await api(`/api/households/${encodeURIComponent(hid)}/members/${encodeURIComponent(mid)}/photo`, { method: "PUT", body });
+        resolve(true);
+      } catch (e) { reject(e); }
+    });
+    document.body.append(input);
+    input.click();
+  });
+}
+
+async function removeFacePhoto(hid, mid) {
+  await api(`/api/households/${encodeURIComponent(hid)}/members/${encodeURIComponent(mid)}/photo`, { method: "DELETE" });
+}
+
+// The list again after a photo changed, so every face shows the new one.
+async function reloadPeople(hid, household) {
+  const fresh = await api(`/api/households/${encodeURIComponent(hid)}`);
+  household.members = fresh.members;
+  household.caregiver_name = fresh.caregiver_name;
+}
+
 const memberLink = (m) => `${location.origin}/?h=${encodeURIComponent(m.code)}&v=family`;
 
 async function shareLink(url) {
@@ -3822,35 +3947,87 @@ async function addMember(hid, household, name) {
   return m;
 }
 
-// Send: to the one helper, their own link; with no helper yet, ask who first ("Not now" still
-// sends, to a person named "Family member" who can be renamed by removing and adding). With
-// several helpers, the family sheet opens so the senior picks who. Returns "shared", "copied" or null.
+// ---------- joining by code ----------
+// The senior shows a 4-digit code; family type it at /join with their own name, and the senior
+// allows them or says no. A code only lets someone ask, so a person who guesses it, or a caller
+// who talks the senior into reading it out, still needs the senior's yes.
+const JOIN_CODE_MS = 10 * 60 * 1000;
+async function answerJoin(hid, household, req, allow) {
+  const out = await api(`/api/households/${encodeURIComponent(hid)}/join-requests/${encodeURIComponent(req.id)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ allow }),
+  });
+  household.join_requests = (household.join_requests || []).filter((r) => r.id !== req.id);
+  if (out.member) household.members = [...(household.members || []), out.member];
+  return out;
+}
+
+// One person asking: their face, "Priya wants to see your letters", No and Allow. `done` runs
+// once it's answered, or gone (answered on another phone, or ran out).
+let joinCardCount = 0;
+function joinRequestCard(hid, household, req, done) {
+  const qid = `join-q-${++joinCardCount}`;
+  const err = el("p", { class: "error", role: "alert" });
+  const go = (allow) => async (e) => {
+    const b = e.currentTarget;
+    b.setAttribute("aria-busy", "true");
+    try {
+      const out = await answerJoin(hid, household, req, allow);
+      if (out.member) announce(t("joinAllowed", req.name));
+      done(out);
+    } catch (e2) {
+      b.removeAttribute("aria-busy");
+      if (e2.status !== 404) { err.textContent = e2.message; return; }
+      household.join_requests = (household.join_requests || []).filter((r) => r.id !== req.id);
+      done(null);
+    }
+  };
+  return el("section", { class: "join-request", "aria-labelledby": qid },
+    el("div", { class: "family-person" },
+      faceAvatar(req),
+      el("p", { class: "join-request-text", id: qid, tabindex: "-1" }, t("joinWants", req.name))),
+    err,
+    el("div", { class: "confirm-actions" },
+      el("button", { type: "button", class: "btn", "data-key": `join-no:${req.id}`, onclick: go(false) }, t("joinNo")),
+      el("button", { type: "button", class: "btn primary", "data-key": `join-yes:${req.id}`, onclick: go(true) },
+        icon("check"), el("span", {}, t("allow")))));
+}
+
+// Send: to the one helper, their own link. With nobody yet, the family sheet opens on a code to
+// add someone; with several, it opens so the senior picks who. Returns "shared", "copied" or null.
 async function shareFamily(hid, household, onNamed) {
   const members = household.members || [];
   // Several people (an old shared link counts as one): the list, to pick who gets it.
   if (members.length > 1 || (members.length && household.caregiver_name)) { familySheet(hid, household, onNamed); return null; }
   if (members.length === 1) return shareLink(memberLink(members[0]));
-  const name = await helperSheet();
-  if (name === null) return null;
-  // The share sheet opens only straight after a tap, so the link must be ready before it: the
-  // member is made first (one quick request), then shared.
-  const m = await addMember(hid, household, name || t("familyMember"));
-  if (onNamed) onNamed(m.name);
-  return shareLink(memberLink(m));
+  familySheet(hid, household, onNamed, { add: true });
+  return null;
 }
 
 // "Who can see the letters": everyone with a link, when it was opened, and for the owner the
 // ways to add someone, send someone their link again, or remove them.
-function familySheet(hid, household, onChange) {
+// `add` opens it showing a code to add someone (the + on the Family page's faces).
+function familySheet(hid, household, onChange, { add = false } = {}) {
   const before = document.activeElement;
   const owner = isOwner(household);
   let confirming = null;
-  let adding = false;
+  let photoMenu = null; // the person whose photo is showing New photo / Remove photo
+  // Adding someone: null, "code" (a code they type on their phone) or "link" (the name form,
+  // which sends a link, for someone the code can't reach).
+  let mode = add && owner ? "code" : null;
+  let joinCode = null; // { code, until } once fetched, { error } if that failed
+  let codeTimer = null;
+  let joinPoll = null;
   const list = el("ul", { class: "family-list", role: "list" });
+  const photoErr = el("p", { class: "error", role: "alert" });
+  const requestsSlot = el("div", { class: "join-requests" });
   const addSlot = el("div", { class: "family-add" });
   const closeBtn = el("button", { type: "button", class: "family-sheet-close", "aria-label": t("close"), onclick: () => close() }, icon("x"));
   const sheet = el("section", { class: "helper-sheet family-sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "family-q" },
     el("div", { class: "family-sheet-head" }, el("h2", { id: "family-q" }, t("familyWho")), closeBtn),
+    photoErr,
+    owner ? requestsSlot : null,
     list,
     owner ? addSlot : null,
   );
@@ -3862,8 +4039,19 @@ function familySheet(hid, household, onChange) {
   function row(m) {
     const isMe = household.me === m.id;
     const sub = owner && !m.opened_at ? t("notOpened") : t("addedOn", shortDate(m.created_at));
+    // The senior can change anyone's photo, a helper only their own: their face gets a camera.
+    const canPhoto = owner || isMe;
     const head = el("div", { class: "family-person" },
-      el("span", { class: "family-avatar", "aria-hidden": "true" }, (m.name || "?").trim().charAt(0).toUpperCase()),
+      canPhoto ? el("button", {
+        type: "button", class: "family-photo-btn", "data-photo": m.id,
+        "aria-label": m.photo ? t("photoChangeFor", m.name) : t("photoAddFor", m.name),
+        "aria-expanded": m.photo ? String(photoMenu === m.id) : null,
+        onclick: () => {
+          photoErr.textContent = "";
+          if (m.photo) { photoMenu = photoMenu === m.id ? null : m.id; confirming = null; render(); focusPhoto(m.id); return; }
+          newPhoto(m);
+        },
+      }, faceAvatar(m), el("span", { class: "photo-badge", "aria-hidden": "true" }, icon("camera"))) : faceAvatar(m),
       el("span", { class: "family-who" },
         el("span", { class: "family-name" }, m.name, isMe ? el("span", { class: "badge" }, t("you")) : null),
         el("span", { class: "family-sub" }, sub),
@@ -3874,9 +4062,17 @@ function familySheet(hid, household, onChange) {
       }, icon("send")) : null,
       owner ? el("button", {
         type: "button", class: "btn compact", "data-remove": m.id,
-        onclick: () => { confirming = m.id; render(); sheet.querySelector(".family-confirm-text")?.focus(); },
+        onclick: () => { confirming = m.id; photoMenu = null; render(); sheet.querySelector(".family-confirm-text")?.focus(); },
       }, t("removeMember")) : null,
     );
+    if (photoMenu === m.id) {
+      return el("li", { class: "family-row is-confirming" }, head,
+        el("div", { class: "confirm-actions family-photo-actions" },
+          el("button", { type: "button", class: "btn", onclick: () => newPhoto(m) }, icon("camera"), el("span", {}, t("photoNew"))),
+          el("button", { type: "button", class: "btn", onclick: () => photoChange(m, () => removeFacePhoto(hid, m.id)) }, icon("trash"), el("span", {}, t("photoRemove"))),
+        ),
+      );
+    }
     if (confirming !== m.id) return el("li", { class: "family-row" }, head);
     const err = el("p", { class: "error", role: "alert" });
     const yes = el("button", {
@@ -3908,11 +4104,85 @@ function familySheet(hid, household, onChange) {
     );
   }
 
+  // A fresh code (the one before stops working). Shown for 10 minutes by this phone's clock;
+  // the server keeps its own time, so a code shown a little long is simply refused there.
+  async function fetchCode() {
+    joinCode = null;
+    renderAdd();
+    try {
+      const c = await api(`/api/households/${encodeURIComponent(hid)}/join-code`, { method: "POST" });
+      joinCode = { code: c.code, until: Date.now() + JOIN_CODE_MS };
+      clearTimeout(codeTimer);
+      codeTimer = setTimeout(() => { if (mode === "code") renderAdd(); }, JOIN_CODE_MS + 500);
+    } catch (e) {
+      joinCode = { error: e.message };
+    }
+    if (!backdrop.isConnected || mode !== "code") return;
+    renderAdd();
+    sheet.querySelector("#join-panel-q")?.focus();
+  }
+
+  function renderCode() {
+    const expired = joinCode && joinCode.until && Date.now() > joinCode.until;
+    const toLink = el("button", {
+      type: "button", class: "btn ghost",
+      onclick: () => { mode = "link"; renderAdd(); addSlot.querySelector("input").focus(); },
+    }, icon("send"), el("span", {}, t("joinSendLink")));
+    let middle;
+    if (!joinCode) {
+      middle = [el("p", { class: "join-code is-loading", "aria-busy": "true" }, "····")];
+    } else if (joinCode.error) {
+      middle = [el("p", { class: "error", role: "alert" }, joinCode.error),
+        el("button", { type: "button", class: "btn", onclick: fetchCode }, t("tryAgain"))];
+    } else if (expired) {
+      middle = [el("p", { class: "join-code-note" }, t("joinExpired")),
+        el("button", { type: "button", class: "btn", "data-new-code": "", onclick: fetchCode }, t("joinNewCode"))];
+    } else {
+      // Read out digit by digit, not as "four thousand eight hundred…".
+      middle = [el("p", { class: "join-code", "aria-label": joinCode.code.split("").join(" ") }, joinCode.code),
+        el("p", { class: "join-code-note" }, t("joinCodeFor"))];
+    }
+    addSlot.replaceChildren(el("section", { class: "join-panel", "aria-labelledby": "join-panel-q" },
+      el("p", { class: "join-panel-q", id: "join-panel-q", tabindex: "-1" }, t("joinShowTitle")),
+      ...middle,
+      el("p", { class: "join-where" }, `${location.host}/join`),
+    ), toLink);
+  }
+
+  // People who typed the code and wait for a yes. Shown above the list; checked every few
+  // seconds while the sheet is open, so the request appears while the senior is still looking.
+  function renderRequests() {
+    const reqs = owner ? household.join_requests || [] : [];
+    requestsSlot.replaceChildren(...reqs.map((r) => joinRequestCard(hid, household, r, () => {
+      render();
+      changed();
+      (requestsSlot.querySelector(".join-request-text") || sheet.querySelector("[data-add]") || closeBtn).focus();
+    })));
+  }
+
+  async function checkJoins() {
+    try {
+      const fresh = await api(`/api/households/${encodeURIComponent(hid)}`);
+      if (!backdrop.isConnected) return;
+      const had = new Set((household.join_requests || []).map((r) => r.id));
+      const now = fresh.join_requests || [];
+      if (JSON.stringify(now) === JSON.stringify(household.join_requests || [])) return;
+      household.join_requests = now;
+      const arrived = now.some((r) => !had.has(r.id)) && mode === "code";
+      if (arrived) { mode = null; joinCode = null; clearTimeout(codeTimer); renderAdd(); } // the code is used up
+      renderRequests();
+      changed();
+      // Focus moves to the question only from the code, never out of a form being typed in.
+      if (arrived) requestsSlot.querySelector(".join-request-text")?.focus();
+    } catch {}
+  }
+
   function renderAdd() {
-    if (!adding) {
+    if (mode === "code") return renderCode();
+    if (!mode) {
       addSlot.replaceChildren(el("button", {
-        type: "button", class: "btn primary",
-        onclick: () => { adding = true; renderAdd(); addSlot.querySelector("input").focus(); },
+        type: "button", class: "btn primary", "data-add": "",
+        onclick: () => { mode = "code"; fetchCode(); },
       }, icon("plus"), el("span", {}, t("addSomeone"))));
       return;
     }
@@ -3927,7 +4197,7 @@ function familySheet(hid, household, onChange) {
         if (!name) { err.textContent = t("typeNameHint"); input.focus(); return; }
         try {
           const m = await addMember(hid, household, name);
-          adding = false;
+          mode = null;
           render();
           changed();
           sheet.querySelector(`[data-remove="${CSS.escape(m.id)}"]`)?.closest(".family-row")?.querySelector(".family-send")?.focus();
@@ -3944,11 +4214,28 @@ function familySheet(hid, household, onChange) {
     ));
   }
 
+  const focusPhoto = (mid) => sheet.querySelector(`[data-photo="${CSS.escape(mid)}"]`)?.focus();
+  // Save or remove a photo, then show everyone's faces again with focus back on this one.
+  async function photoChange(m, change) {
+    try {
+      if ((await change()) === false) return;
+      await reloadPeople(hid, household);
+      photoMenu = null;
+      render();
+      changed();
+      focusPhoto(m.id);
+    } catch (e) {
+      photoErr.textContent = e.message;
+      focusPhoto(m.id);
+    }
+  }
+  const newPhoto = (m) => photoChange(m, () => pickFacePhoto(hid, m.id));
+
   function render() {
     const rows = (household.members || []).map(row);
     if (household.caregiver_name) {
       rows.push(el("li", { class: "family-row" }, el("div", { class: "family-person" },
-        el("span", { class: "family-avatar", "aria-hidden": "true" }, household.caregiver_name.trim().charAt(0).toUpperCase()),
+        faceAvatar({ name: household.caregiver_name }),
         el("span", { class: "family-who" },
           el("span", { class: "family-name" }, household.caregiver_name),
           el("span", { class: "family-sub" }, t("usesYourLink")),
@@ -3956,16 +4243,18 @@ function familySheet(hid, household, onChange) {
       )));
     }
     list.replaceChildren(...rows);
-    if (owner) renderAdd();
+    if (owner) { renderRequests(); renderAdd(); }
   }
 
   function close() {
+    clearTimeout(codeTimer);
+    clearInterval(joinPoll);
     document.removeEventListener("keydown", onKey);
     backdrop.inert = true;
     app.inert = false;
     playClose(backdrop, () => backdrop.remove());
-    // The chip that opened the sheet is redrawn when the family changes, so find it again.
-    const back = before && before.isConnected ? before : document.querySelector('[data-key="family-chip"]');
+    // The face that opened the sheet is redrawn when the family changes, so find it again.
+    const back = before && before.isConnected ? before : document.querySelector(".family-faces button");
     if (back && back.focus) back.focus();
   }
 
@@ -3974,12 +4263,18 @@ function familySheet(hid, household, onChange) {
   document.body.append(backdrop);
   app.inert = true;
   closeBtn.focus();
+  if (mode === "code") fetchCode(); // focuses the code once it's there
+  if (owner) joinPoll = setInterval(() => { if (!document.hidden) checkJoins(); }, 3000);
   // The page may have been open a while: fetch the list again, so someone who just opened their
   // link, or was added or removed elsewhere, shows. Left alone while a form or confirm is open.
   api(`/api/households/${encodeURIComponent(hid)}`).then((fresh) => {
+    if (owner && backdrop.isConnected && JSON.stringify(fresh.join_requests || []) !== JSON.stringify(household.join_requests || [])) {
+      household.join_requests = fresh.join_requests || [];
+      renderRequests();
+    }
     const same = JSON.stringify(fresh.members) === JSON.stringify(household.members)
       && fresh.caregiver_name === household.caregiver_name;
-    if (same || !backdrop.isConnected || adding || confirming) return;
+    if (same || !backdrop.isConnected || mode === "link" || confirming) return;
     household.members = fresh.members;
     household.caregiver_name = fresh.caregiver_name;
     render();
@@ -5107,13 +5402,14 @@ async function familyView(hid, myToken) {
   const scroll = el("div", { class: "app-scroll" });
   const peopleSlot = el("div", { class: "family-people" });
   const inviteSlot = el("div");
+  const joinSlot = el("div", { class: "join-requests" });
   const contentBox = el("div", { class: "family-cards" });
   const dangerZone = el("div", { class: "danger-zone" });
   const tabSlot = el("div");
   const topTabSlot = el("div", { class: "top-tab-slot" });
   const bottomChrome = el("div", { class: "app-chrome-bottom" }, tabSlot);
 
-  scroll.append(el("h1", { class: "sr-only" }, t("familyTitle")), peopleSlot, inviteSlot, contentBox, dangerZone);
+  scroll.append(el("h1", { class: "sr-only" }, t("familyTitle")), peopleSlot, joinSlot, inviteSlot, contentBox, dangerZone);
   app.replaceChildren(topChrome, scroll, bottomChrome);
   app.classList.add("is-wide"); // on a wide screen the letter cards sit in two columns
 
@@ -5144,15 +5440,66 @@ async function familyView(hid, myToken) {
       }, (fn) => headerCleanups.push(fn), household),
       filterBar,
     );
-    const names = familyNames(household);
-    // replaceChildren(null) would print the word "null", so pass nothing when there are no names.
-    peopleSlot.replaceChildren(...(names.length
-      ? [el("button", {
-          type: "button", class: "family-chip", "data-key": "family-chip", "aria-haspopup": "dialog",
-          "aria-label": `${t("familyWho")}: ${names.join(", ")}`,
-          onclick: () => familySheet(hid, household, () => { renderTopChrome(); renderContent(); }),
-        }, icon("users"), el("span", {}, names.join(", ")))]
+    // Who can see the letters, as a row of faces: a tap on one opens the list (send again,
+    // remove); the owner's + opens it with the name field ready. With nobody yet the invite card
+    // below asks instead, so the row stays empty (replaceChildren(null) would print "null").
+    const people = familyPeople(household);
+    const open = (opts) => familySheet(hid, household, familyChanged, opts);
+    const face = (person, i) => el("li", {}, el("button", {
+      type: "button", class: "family-face", "data-key": `face:${i}`, "aria-haspopup": "dialog", onclick: () => open(),
+    }, faceAvatar(person), el("span", { class: "family-face-name" }, person.name)));
+    peopleSlot.replaceChildren(...(people.length
+      ? [el("ul", { class: "family-faces", role: "list", "aria-label": t("familyWho") },
+          ...people.map(face),
+          isOwner(household) ? el("li", {}, el("button", {
+            type: "button", class: "family-face is-add", "data-key": "face:add", "aria-haspopup": "dialog",
+            "aria-label": t("addSomeone"), onclick: () => open({ add: true }),
+          }, el("span", { class: "family-avatar", "aria-hidden": "true" }, icon("plus")), el("span", { class: "family-face-name", "aria-hidden": "true" }, t("addShort")))) : null,
+        )]
       : []));
+  }
+
+  let photoPromptErr = "";
+  function renderPhotoPrompt() {
+    const me = (household.members || []).find((m) => m.id === household.me);
+    const seenKey = me && `lp_photo_prompt_${me.id}`;
+    let seen = false;
+    try { seen = !!localStorage.getItem(seenKey); } catch {}
+    if (!me || me.photo || seen) { inviteSlot.replaceChildren(); return; }
+    const done = () => { try { localStorage.setItem(seenKey, "1"); } catch {} };
+    // Afterwards focus goes to their own face in the row above.
+    const toMyFace = () => app.querySelector(`[data-key="face:${familyPeople(household).findIndex((x) => x.id === me.id)}"]`)?.focus();
+    inviteSlot.replaceChildren(el("section", { class: "group-box photo-prompt" },
+      el("button", {
+        type: "button", class: "photo-prompt-main", "data-key": "photo-prompt",
+        onclick: async () => {
+          photoPromptErr = "";
+          try {
+            if (!(await pickFacePhoto(hid, me.id))) return;
+            done();
+            await reloadPeople(hid, household);
+            renderTopChrome();
+            renderContent();
+            toMyFace();
+          } catch (e) {
+            photoPromptErr = e.message;
+            renderContent();
+            app.querySelector('[data-key="photo-prompt"]')?.focus();
+          }
+        },
+      },
+        el("span", { class: "family-photo-btn" }, faceAvatar(me), el("span", { class: "photo-badge", "aria-hidden": "true" }, icon("camera"))),
+        el("span", { class: "photo-prompt-text" },
+          el("span", { class: "photo-prompt-title" }, t("photoPromptTitle")),
+          el("span", { class: "photo-prompt-body" }, t("photoPromptBody")),
+        ),
+      ),
+      el("button", {
+        type: "button", class: "photo-prompt-close", "aria-label": t("close"),
+        onclick: () => { done(); renderContent(); toMyFace(); },
+      }, icon("x")),
+      photoPromptErr ? el("p", { class: "error photo-prompt-error", role: "alert" }, photoPromptErr) : null,
+    ));
   }
 
   function renderDangerZone() {
@@ -5445,8 +5792,10 @@ async function familyView(hid, myToken) {
         }, `${label} · ${n}`)),
     );
 
-    // No helper named yet (the senior started without one): offer to add one here.
-    inviteSlot.replaceChildren(familyNames(household).length || !isOwner(household) ? "" : el("section", { class: "group-box group-pad helper-invite" },
+    // A helper without a photo is asked once for one (they have their own face on their phone).
+    // The senior with nobody named yet (they started without one) is asked to add someone.
+    if (!isOwner(household)) renderPhotoPrompt();
+    else inviteSlot.replaceChildren(familyNames(household).length ? "" : el("section", { class: "group-box group-pad helper-invite" },
       el("span", { class: "helper-invite-icon", "aria-hidden": "true" }, icon("users")),
       el("h2", {}, t("helperInviteTitle")),
       el("p", {}, t("helperInviteBody")),
@@ -5455,7 +5804,7 @@ async function familyView(hid, myToken) {
         class: "btn primary",
         onclick: async () => {
           try {
-            await shareFamily(hid, household, () => { renderTopChrome(); renderContent(); });
+            await shareFamily(hid, household, familyChanged);
           } catch {}
         },
       }, icon("plus"), el("span", {}, t("addSomeone"))),
@@ -5472,6 +5821,37 @@ async function familyView(hid, myToken) {
     );
     // A finished letter moves to Done, taking its tick with it: then the active filter takes focus.
     refocus(keep, ".filter-pill.active");
+  }
+
+  const familyChanged = () => { renderTopChrome(); renderContent(); renderJoins(); };
+
+  // Someone typed the senior's code and waits for a yes. The sheet asks too while it's open;
+  // this card is for when the senior closed it, or comes back to Family later.
+  function renderJoins() {
+    const reqs = isOwner(household) ? household.join_requests || [] : [];
+    joinSlot.replaceChildren(...reqs.map((r) => joinRequestCard(hid, household, r, () => {
+      familyChanged();
+      (joinSlot.querySelector(".join-request-text") || app.querySelector(".family-faces button")
+        || app.querySelector(".filter-pill.active"))?.focus();
+    })));
+  }
+
+  // The senior's own page: who's waiting, and who's on the list, as part of the 5 s refresh.
+  async function refreshPeople() {
+    if (app.inert) return; // a sheet is open and checks for itself; two checks would race on `household`
+    try {
+      const fresh = await api(`/api/households/${encodeURIComponent(hid)}`);
+      if (myToken !== viewToken) return;
+      const joinsChanged = JSON.stringify(fresh.join_requests || []) !== JSON.stringify(household.join_requests || []);
+      const peopleChanged = JSON.stringify(fresh.members) !== JSON.stringify(household.members);
+      if (!joinsChanged && !peopleChanged) return;
+      const keep = focusedKey();
+      household.join_requests = fresh.join_requests || [];
+      household.members = fresh.members;
+      if (peopleChanged) { renderTopChrome(); renderContent(); }
+      renderJoins();
+      refocus(keep);
+    } catch {}
   }
 
   async function refresh(force = false) {
@@ -5501,7 +5881,12 @@ async function familyView(hid, myToken) {
   await refresh(true);
   if (myToken !== viewToken) return;
   screenReady(t("familyTitle"));
-  pollTimer = setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+  renderJoins();
+  pollTimer = setInterval(() => {
+    if (document.hidden) return;
+    refresh();
+    if (isOwner(household)) refreshPeople();
+  }, 5000);
 }
 
 // ---------- settings ----------
@@ -5626,6 +6011,122 @@ async function settingsView(hid, myToken) {
   } catch {}
 }
 
+// ---------- join ----------
+// /join: a family member types the senior's code and their own name, then waits for the senior
+// to tap Allow; then their own link opens. The wait survives a refresh: its token is kept for
+// this tab. ?c=1234 fills the code in.
+const JOIN_TOKEN_KEY = "lp_join";
+function joinView(myToken, prefill = "") {
+  runCleanup();
+  lang = localStorage.getItem("familyLang") || storedLang();
+  if (!T[lang]) lang = "en";
+  document.documentElement.lang = lang;
+  let timer = null;
+  const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+  activeCleanup = stop;
+  const keepToken = (tok) => {
+    try { if (tok) sessionStorage.setItem(JOIN_TOKEN_KEY, tok); else sessionStorage.removeItem(JOIN_TOKEN_KEY); } catch {}
+  };
+  const savedToken = () => { try { return sessionStorage.getItem(JOIN_TOKEN_KEY); } catch { return null; } };
+
+  const topChrome = el("header", { class: "app-chrome-top" },
+    headerRow(el("div", { class: "header-left" }, brand(false, null, true)), null));
+  const body = el("div", { class: "join-body" });
+  app.replaceChildren(topChrome, el("div", { class: "app-scroll is-fit" }, body));
+
+  function showForm(msg = "", code = prefill, name = "") {
+    stop();
+    const codeIn = el("input", {
+      class: "field-input join-code-input", id: "join-code", inputmode: "numeric", autocomplete: "off",
+      maxlength: "7", value: code, "aria-describedby": "join-err",
+    });
+    const nameIn = el("input", {
+      class: "field-input", id: "join-name", autocomplete: "name", maxlength: "40", value: name, "aria-describedby": "join-err",
+    });
+    const err = el("p", { class: "error", id: "join-err", role: "alert" }, msg);
+    const submit = el("button", { type: "submit", class: "btn primary" }, t("joinAction"));
+    for (const input of [codeIn, nameIn]) input.addEventListener("input", () => { err.textContent = ""; });
+    const form = el("form", {
+      class: "join-form", novalidate: true,
+      onsubmit: async (e) => {
+        e.preventDefault();
+        const digits = codeIn.value.replace(/\D/g, "");
+        if (digits.length !== 4) { err.textContent = t("joinCodeHint"); codeIn.focus(); return; }
+        if (!nameIn.value.trim()) { err.textContent = t("typeNameHint"); nameIn.focus(); return; }
+        submit.setAttribute("aria-busy", "true");
+        try {
+          const { token } = await api("/api/join", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code: digits, name: nameIn.value.trim() }),
+          });
+          if (myToken !== viewToken) return;
+          keepToken(token);
+          wait(token);
+        } catch (e2) {
+          submit.removeAttribute("aria-busy");
+          err.textContent = e2.status === 429 ? t("joinTooMany") : e2.status === 404 ? t("joinBadCode") : e2.message;
+          codeIn.focus();
+        }
+      },
+    },
+      el("label", { class: "form-label", for: "join-code" }, t("joinCode")),
+      codeIn,
+      el("label", { class: "form-label", for: "join-name" }, t("yourName")),
+      nameIn,
+      err,
+      submit,
+    );
+    body.replaceChildren(el("h1", { class: "join-title" }, t("joinTitle")), form);
+    (code ? nameIn : codeIn).focus();
+  }
+
+  function showEnd(title) {
+    stop();
+    keepToken(null);
+    const h = el("h1", { tabindex: "-1" }, title);
+    body.replaceChildren(el("div", { class: "idle-hero" },
+      el("div", { class: "viewfinder-badge" }, icon("alert")),
+      h,
+      el("p", { class: "idle-desc" }, t("joinAskNew")),
+      el("button", { type: "button", class: "btn primary", onclick: () => showForm() }, t("tryAgain")),
+    ));
+    h.focus();
+  }
+
+  function wait(token) {
+    const h = el("h1", { tabindex: "-1" }, t("joinWaiting"));
+    body.replaceChildren(el("div", { class: "idle-hero" },
+      mascot("wave"),
+      h,
+      el("p", { class: "idle-desc" }, t("joinWaitingBody")),
+    ));
+    h.focus();
+    const check = async () => {
+      try {
+        const s = await api(`/api/join/${encodeURIComponent(token)}`);
+        if (myToken !== viewToken) return;
+        if (s.status === "allowed") {
+          stop();
+          keepToken(null);
+          history.replaceState(null, "", `/?h=${encodeURIComponent(s.key)}&v=family`);
+          route();
+        } else if (s.status === "declined") showEnd(t("joinDeclined"));
+        else if (s.status === "expired") showEnd(t("joinExpired"));
+      } catch (e) {
+        if (myToken === viewToken && e.status === 404) showEnd(t("joinExpired"));
+      }
+    };
+    stop();
+    timer = setInterval(() => { if (!document.hidden) check(); }, 3000);
+    check();
+  }
+
+  const pending = savedToken();
+  if (pending) wait(pending); else showForm();
+  screenReady(t("joinTitle"));
+}
+
 // ---------- route ----------
 function route() {
   const myToken = ++viewToken;
@@ -5649,6 +6150,8 @@ function route() {
     lang = storedLang();
     if (!T[lang]) lang = "en";
     seniorView(hid, myToken);
+  } else if (pagePath() === "/join") {
+    joinView(myToken, (p.get("c") || "").replace(/\D/g, "").slice(0, 4));
   } else if (isLanding()) {
     landingView();
   } else if (pagePath() === "/terms" || pagePath() === "/privacy") {
