@@ -1,0 +1,140 @@
+{
+  "meta": {
+    "at": "2026-12-07T14:04:04+00:00",
+    "backend": "gemini-api",
+    "models": {
+      "extract": "gemini-4-hydrogen",
+      "plan": "gemini-4-hydrogen",
+      "ask": "gemini-4-hydrogen",
+      "fallback": "gemini-3.5-flash-lite"
+    },
+    "retry_wait_s": 1.5,
+    "thinking": {
+      "extract": "LOW",
+      "plan": "LOW",
+      "ask": "LOW"
+    },
+    "prompts": {
+      "ask.md": "539320992633",
+      "extract.md": "54d727ad2492",
+      "plan.md": "3441490105f4"
+    },
+    "schemes_json": "4ca449831420",
+    "language": "zh"
+  },
+  "passed": 1,
+  "total": 1,
+  "results": [
+    {
+      "letter": "letter-20-cpf-scam-sms-zh.png",
+      "run": 1,
+      "read_ms": 9317,
+      "plan_ms": 8639,
+      "ask_ms": 2668,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "公积金局",
+            "source_quote": "【公积金局】",
+            "confidence": 0.95,
+            "box": [
+              234,
+              83,
+              255,
+              275
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "点击 http://cpf-gov-sg.example/verify 用 Singpass 登录，并输入手机收到的验证码（OTP）以保留户头。",
+            "source_quote": "请立即点击 http://cpf-gov-sg.example/verify 用 Singpass 登录，并输入手机收到的验证码（OTP）以保留户头。",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "户头将于今天下午5点被冻结，每月退休金也会停止发放。",
+            "source_quote": "将于今天下午5点被冻结，您的每月退休金也会停止发放。",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": "如有疑问，请回复本短信。",
+            "source_quote": "如有疑问，请回复本短信。",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "high",
+          "language_detected": "zh"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是一条冒充公积金局的诈骗短信。它叫您点击一个假的网站链接，用 Singpass 登录并输入手机验证码（OTP）。请千万不要回复短信，不要付钱，也不要点击里面的链接。",
+          "tasks": [
+            {
+              "title": "不要回复，也不要付钱。请打 ScamShield 1799",
+              "due_date": null,
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "短信要求点击非官方链接（http://cpf-gov-sg.example/verify）",
+              "要求输入 Singpass 和手机验证码（OTP）",
+              "冒充政府机构（公积金局）并制造紧急威胁"
+            ]
+          },
+          "suggested_questions": [
+            "这条短信是真的吗？",
+            "如果我已经点击了链接或输入了验证码怎么办？",
+            "我怎么确认自己的公积金户头是不是安全？"
+          ],
+          "sections": null
+        },
+        "schemes": [
+          {
+            "id": "scamshield",
+            "kind": "help",
+            "name": "ScamShield (call 1799)",
+            "agency": "SPF / NCPC",
+            "url": "https://www.scamshield.gov.sg/",
+            "may_apply_when": "The message may be a scam.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "这条短信是真的吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "这不是真的，这是一条诈骗短信。请您千万不要点击里面的链接，也不要回复短信或付钱。您可以拨打 ScamShield 热线 1799 求助，或让家人帮您看看。",
+        "source_quote": "请立即点击 http://cpf-gov-sg.example/verify 用 Singpass 登录，并输入手机收到的验证码（OTP）以保留户头。"
+      },
+      "fallbacks": []
+    }
+  ]
+}

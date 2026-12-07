@@ -1088,20 +1088,49 @@ function status(text) {
 // What the senior sees while a letter is read (steps 0-2) and explained (steps 3-4).
 const LETTER_STEPS = ["got", "sender", "sums", "safe", "plain"];
 
+// Pal walking the front of the reading bar ("Reading bar" in styles.css). Drawn on the same grid,
+// strokes and paper as the other poses (web/brand/mascot-*.svg), eyes ahead and an open smile.
+// Legs, arms, bob, lean, eyes and speed lines are their own groups so CSS can move each.
+const WALK_PAL = `<svg viewBox="0 0 150 116" aria-hidden="true">
+  <path class="pp-speed" d="M-4 30 H10 M-8 44 H4" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+  <g class="pp-lean">
+    <g class="pp-leg pp-leg-a"><rect x="48" y="84" width="13" height="18" rx="5" class="pp-paper" stroke="currentColor" stroke-width="4"/></g>
+    <g class="pp-leg pp-leg-b"><rect x="79" y="84" width="13" height="18" rx="5" class="pp-paper" stroke="currentColor" stroke-width="4"/></g>
+    <g class="pp-bob">
+      <g class="pp-arm pp-arm-back"><path d="M24 58 Q12 64 10 75" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="10" cy="80" r="6.5" class="pp-paper" stroke="currentColor" stroke-width="4"/></g>
+      <rect x="20" y="16" width="100" height="70" rx="10" class="pp-paper" stroke="currentColor" stroke-width="5"/>
+      <path d="M23 20 L70 54 L117 20" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="57" cy="48" r="13" class="pp-paper" stroke="currentColor" stroke-width="4"/>
+      <circle cx="87" cy="48" r="13" class="pp-paper" stroke="currentColor" stroke-width="4"/>
+      <path d="M70 47 Q72 45 74 47" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+      <g class="pp-eyes"><circle cx="62" cy="49" r="3.6" fill="currentColor"/><circle cx="92" cy="49" r="3.6" fill="currentColor"/></g>
+      <path d="M69 65 Q75 75 81 65 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      <g class="pp-arm pp-arm-front"><path d="M116 58 Q130 62 134 71" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="135" cy="76" r="6.5" class="pp-paper" stroke="currentColor" stroke-width="4"/></g>
+    </g>
+  </g>
+</svg>`;
+
 // A list of steps that ticks off while the model works. We only hear back when a call ends,
 // so run(i, last) starts at step i and moves on by time, but never past `last`: the final
 // step of each call stays open until its answer arrives.
-// With oneLine, it shows only the current step in large words over one segment per step
-// (the letter reading screen); otherwise the full checklist (answers to questions).
-function progress(keys, oneLine = false) {
+// With oneLine (the letter screens), the current step shows in large words over a bar that Pal
+// walks along. The bar runs on a curve: quick at first, then ever slower, so it never fills before
+// the answer comes; the step follows the bar, and onStep(i) hears each change (the photo's lens).
+// Without it, the full checklist (answers to questions).
+function progress(keys, oneLine = false, onStep = null) {
   const live = el("span", { class: "sr-only", role: "status" });
-  let node, paint;
+  let node, paint, bar = null;
   if (oneLine) {
     const now = el("p", { class: "read-now" });
-    const segs = keys.map(() => el("span", { class: "read-seg" }));
-    node = el("div", { class: "read-status" },
-      mascot("point", "read-mascot"),
-      el("div", { class: "read-lines", "aria-hidden": "true" }, now, el("div", { class: "read-segs" }, segs)), live);
+    const notches = [1, 2, 3, 4].map((n) => {
+      const notch = el("span", { class: "read-notch" });
+      notch.style.left = `${(n * 100) / keys.length}%`;
+      return notch;
+    });
+    const pal = el("span", { class: "read-pal" });
+    pal.innerHTML = WALK_PAL;
+    bar = el("div", { class: "read-bar" }, el("div", { class: "read-track" }, el("span", { class: "read-fill" }), notches), pal);
+    node = el("div", { class: "read-status" }, el("div", { class: "read-lines", "aria-hidden": "true" }, now, bar), live);
     paint = (i) => {
       now.textContent = keys[i] ? t(keys[i]) : "";
       const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1109,7 +1138,7 @@ function progress(keys, oneLine = false) {
         now.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
           { duration: 320, easing: "ease-out" });
       }
-      segs.forEach((seg, j) => { seg.className = "read-seg" + (j < i ? " done" : j === i ? " now" : ""); });
+      if (onStep) onStep(i);
     };
   } else {
     const items = keys.map((k) => el("li", { class: "step" }, el("span", { class: "mark" }), t(k)));
@@ -1121,17 +1150,41 @@ function progress(keys, oneLine = false) {
       });
     };
   }
-  let at = -1, timer = null;
-  function go(i) {
+  let at = -1, timer = null, raf = 0, pct = 0, pace = "";
+  const step = 100 / keys.length;
+  const setPct = (p) => { pct = p; bar.style.setProperty("--p", p.toFixed(2)); };
+  function show(i) {
     at = i;
     paint(i);
     live.textContent = keys[i] ? t(keys[i]) : "";
   }
-  function stop() { clearInterval(timer); }
+  function go(i) {
+    show(i);
+    if (bar) setPct(Math.max(pct, i * step + 3));
+  }
+  function stop() { clearInterval(timer); cancelAnimationFrame(raf); }
   function run(i, last, every = 2200) {
     stop();
     go(i);
-    timer = setInterval(() => (at < last ? go(at + 1) : stop()), every);
+    if (!bar) {
+      timer = setInterval(() => (at < last ? go(at + 1) : stop()), every);
+      return;
+    }
+    // From where the bar is towards the end of `last`, slowing all the way (it reaches the next
+    // step after about 2.2 s, like the checklist, and never quite the end). TAU sets the curve.
+    const from = Math.max(pct, i * step), to = (last + 1) * step - 2, t0 = performance.now(), TAU = 2.9;
+    const frame = (now) => {
+      const k = Math.exp(-(now - t0) / 1000 / TAU);
+      setPct(from + (to - from) * (1 - k));
+      const s = Math.min(last, Math.max(i, Math.floor(pct / step)));
+      if (s !== at) show(s);
+      // Pal's stride follows the bar's speed in %/s: brisk at first, then slower as it creeps.
+      const speed = ((to - from) / TAU) * k;
+      const next = speed > 6 ? "fast" : speed > 2 ? "even" : "slow";
+      if (next !== pace) { pace = next; bar.dataset.pace = pace; }
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
   }
   return { node, go, run, stop };
 }
@@ -1210,23 +1263,37 @@ function textLines(bmp) {
   return lines.sort((a, b) => a.y - b.y);
 }
 
-// Used when the photo can't be measured: four evenly spaced strokes of different lengths.
-const MARK_FALLBACK = [
-  { y: 0.2, left: 0.08, right: 0.86 }, { y: 0.38, left: 0.08, right: 0.7 },
-  { y: 0.56, left: 0.08, right: 0.9 }, { y: 0.74, left: 0.08, right: 0.55 },
-];
-
-// The highlighter reading the letter: one stroke per line, drawn left to right, one after another.
-function markLines(stage, lines) {
-  const use = lines && lines.length >= 2 ? lines : MARK_FALLBACK;
-  stage.append(el("div", { class: "mark-lines", "aria-hidden": "true" }, use.map((l, i) => {
-    const m = el("span", { class: "mark-line" });
-    m.style.top = `${(l.y * 100).toFixed(1)}%`;
-    m.style.left = `${(l.left * 100).toFixed(1)}%`;
-    m.style.width = `${((l.right - l.left) * 100).toFixed(1)}%`;
-    m.style.animationDelay = `${(i * 0.65).toFixed(2)}s`;
-    return m;
-  })));
+// The lens on the reading screen: it dims the photo around it and glides to where each step
+// usually looks (the letterhead for the sender, a middle line of text for the amount and date),
+// with a highlighter swipe when it lands. The model only answers at the end, so these are typical
+// places, not findings; for the other steps the lens opens to the whole page and the dimming lifts.
+function scanLens(stage) {
+  const lens = el("span", { class: "scan-lens", "aria-hidden": "true" });
+  stage.append(lens);
+  let mid = { y: 0.55, left: 0.06, right: 0.8 };
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  function put([x, y, w, h], focus) {
+    lens.style.left = `${(x * 100).toFixed(1)}%`;
+    lens.style.top = `${(y * 100).toFixed(1)}%`;
+    lens.style.width = `${(w * 100).toFixed(1)}%`;
+    lens.style.height = `${(h * 100).toFixed(1)}%`;
+    lens.classList.toggle("is-dim", focus);
+    lens.classList.remove("is-mark");
+    if (focus) { void lens.offsetWidth; lens.classList.add("is-mark"); } // restart the swipe
+  }
+  return {
+    // textLines() of the photo: aim the amount-and-date stop at the line nearest the middle.
+    lines(found) {
+      if (found && found.length) mid = found.reduce((a, b) => (Math.abs(b.y - 0.55) < Math.abs(a.y - 0.55) ? b : a));
+    },
+    show(i) {
+      if (i === 1) put([0.02, 0.025, 0.96, 0.17], true);
+      else if (i === 2) {
+        const x = clamp(mid.left - 0.03), y = clamp(mid.y - 0.075);
+        put([x, Math.min(y, 0.83), Math.min(1 - x - 0.02, mid.right - mid.left + 0.06), 0.15], true);
+      } else put([0.012, 0.016, 0.976, 0.968], false);
+    },
+  };
 }
 
 // Shrink big photos before upload (faster on a phone connection), fingerprint them, and find
@@ -4577,7 +4644,8 @@ async function seniorView(hid, myToken) {
       ? el("div", { class: "scan-stage" },
           el("img", { class: "scan-stage-img", src: previewUrl, alt: "", onerror: () => stage.remove() }))
       : null;
-    const steps = progress(LETTER_STEPS, true);
+    const lens = stage ? scanLens(stage) : null;
+    const steps = progress(LETTER_STEPS, true, (i) => { if (lens) lens.show(i); });
     steps.go(0);
 
     const wrap = el("div", { class: "scan-wrap" }, stage, steps.node, photoPromise());
@@ -4591,7 +4659,7 @@ async function seniorView(hid, myToken) {
 
     const { file: upload, fp, lines } = await prepare(file);
     if (gone()) return;
-    if (stage) markLines(stage, lines);
+    if (lens) lens.lines(lines);
     steps.run(1, 2);
     const sendLetter = () => {
       const form = new FormData();
