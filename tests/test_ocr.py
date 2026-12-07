@@ -62,9 +62,26 @@ def test_finds_a_quote_whatever_the_spacing_case_and_punctuation():
     assert doc.find("housing & development board")
 
 
-def test_tolerates_an_ocr_slip():
+def test_tolerates_an_ocr_slip_in_a_word():
+    words = [w if w[0] != "outstanding" else ["outstandinq", w[1]] for w in HDB_OCR["words"]]
+    assert OcrText(words).find("the total outstanding arrears amount to $1,240.50")
+
+
+def test_a_dropped_word_does_not_pull_in_the_next_lines_number():
+    # Vision dropped "via" (samples/letter-1, 7 Dec); the quote's window then reached into the
+    # next item's "3.", and that digit failed the every-digit rule.
+    words = line(10, "You may pay AXS, internet banking or at any HDB Branch, quoting the reference number above. 3. If you")
+    doc = OcrText(words)
+    span = doc.find("You may pay via AXS, internet banking or at any HDB Branch, quoting the reference number above.")
+    assert span and "3" not in doc.text[span[0]:span[1]]
+
+
+def test_never_tolerates_a_different_digit():
+    # One digit off is a different amount or reference, even if it's an OCR slip: a person checks it.
+    words = [w if w[0] != "1,240.50" else ["1,248.50", w[1]] for w in HDB_OCR["words"]]
+    assert OcrText(words).find("the total outstanding arrears amount to $1,240.50") is None
     words = [w if w[0] != "HDB/AR/2026/0481273" else ["HDB/AR/2026/O481273", w[1]] for w in HDB_OCR["words"]]
-    assert OcrText(words).find("Our Ref: HDB/AR/2026/0481273")
+    assert OcrText(words).find("Our Ref: HDB/AR/2026/0481273") is None
 
 
 def test_a_sentence_that_is_not_on_the_letter_is_not_found():
@@ -83,6 +100,49 @@ def test_chinese_text_split_into_pieces_still_matches():
     doc = OcrText(line(10, "请于 2026 年 12 月 22 日 前 付款"))
     assert doc.find("请于2026年12月22日前付款")
     assert doc.find("２０２６年１２月２２日")  # full-width digits fold to the same text
+
+
+def test_a_table_row_joined_into_one_quote_passes_only_on_one_line():
+    # Vision reads the label column, then the amounts column under its header: the row's two
+    # ends are far apart in reading order (as on samples/letter-2-hospital-bill.png).
+    words = [*line(500, "Less: MediSave"), *line(532, "AMOUNT PAYABLE"), *line(254, "Amount (S$)", x0=808),
+             ["(200.00)", [500, 850, 511, 900]], ["860.00", [532, 855, 540, 905]]]
+    doc = OcrText(words)
+    assert doc.find("AMOUNT PAYABLE 860.00") is None
+    assert len(doc.locate("AMOUNT PAYABLE 860.00")) == 2
+    assert doc.locate("AMOUNT PAYABLE 200.00") is None  # 200.00 is on the MediSave line
+    assert doc.locate("AMOUNT PAYABLE 60.00") is None  # not inside "860.00": whole words only
+
+
+def test_a_quote_shortened_with_dots_needs_every_part_on_the_letter():
+    doc = OcrText(HDB_OCR["words"])
+    assert doc.locate("Please pay the outstanding arrears ... HDB may take further action")
+    assert doc.locate("Please pay the outstanding arrears … a late fee of $50 applies") is None
+
+
+def test_a_quote_printed_twice_takes_the_copy_nearest_geminis_box():
+    words = [*line(340, "the total amount to $827.00"), *line(369, "Please pay $827.00 by 20 November")]
+    doc = OcrText(words)
+    pay_line = doc.box(*doc.find("$827.00", near=[369, 100, 379, 200]))
+    assert pay_line[0] == 369
+    assert doc.box(*doc.find("$827.00"))[0] == 340  # no box from Gemini: the first copy
+
+
+def test_every_demo_letter_passes_against_its_recorded_vision_reading():
+    """Real Vision readings (scripts/record_ocr.py, 7 Dec): no false flags on the demo letters."""
+    from pathlib import Path
+
+    cache = Path(__file__).resolve().parent.parent / "samples" / "cache"
+    checked = 0
+    for path in cache.glob("*.json"):
+        entry = json.loads(path.read_text(encoding="utf-8"))
+        if "ocr" not in entry:
+            continue
+        out = apply_ocr(entry["read"], entry["ocr"], Settings())
+        assert out["ocr"] == "checked" and out["low_confidence"] == [], path.name
+        assert out["extraction"]["sender"]["box"], path.name
+        checked += 1
+    assert checked == 4
 
 
 # ---- The cross-check ----

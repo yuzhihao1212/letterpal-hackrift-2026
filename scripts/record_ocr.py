@@ -29,7 +29,7 @@ def belongs(entry: dict, doc: OcrText) -> bool:
     extraction = (entry.get("read") or {}).get("extraction") or {}
     quotes = [(extraction.get(f) or {}).get("source_quote") or "" for f in KEY_FIELDS]
     quotes = [q for q in quotes if q.strip()]
-    return bool(quotes) and all(doc.find(q) for q in quotes)
+    return bool(quotes) and all(doc.locate(q) for q in quotes)
 
 
 def main() -> int:

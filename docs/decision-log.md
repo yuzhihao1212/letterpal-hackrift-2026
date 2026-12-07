@@ -15,6 +15,19 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Risks to watch:** a 403 from Vision on Cloud Run (`ocr unavailable: vision answered 403` in the logs) would mean the service account needs a role, likely `roles/serviceusage.serviceUsageConsumer`. Quotes Gemini tidies up (fixing a typo the letter has, merging two lines) may be flagged when they shouldn't be; the photographed set will show how often.
 - **Fake mode:** never calls Vision. It applies saved readings from `samples/cache` (`"ocr"`, recorded by `scripts/record_ocr.py`, 9 live calls), and a letter without one reads as before. The cache keeps Gemini's reading and Vision's apart, and the cross-check runs on top each time. Tests turn OCR off and fail on any live Vision call (`tests/conftest.py`).
 - **Verified:** 24 new tests (parsing, matching with spaces, case, OCR slips and Chinese, flagging, boxes, failure, fake mode, recording); the fake-mode server answers an upload with `ocr: unavailable` and the result page shows the letter. **Not run yet:** a live Vision call, the recording, the deploy.
+- **Status:** committed `ae33923`; the rule changes below are not committed yet.
+
+## 2026-12-07 · First real Vision readings: four matching rules added
+- **From → to:** the first live run (Yu approved: 9 calls to record the sample letters, plus 1 to look into the hospital bill; all free tier) flagged 2 of the 4 demo letters wrongly and let one wrong number through in a test. The matcher now has four more rules:
+  - **Table rows.** A quote not found whole may be split at its numbers. It passes if each piece is found as whole words and all pieces sit on one printed line. Gemini quoted "AMOUNT PAYABLE 860.00" from the hospital bill's table, where Vision reads the whole amounts column between the label and the number.
+  - **"..." in a quote.** Each part must be on the letter. Gemini shortened the MAS scam's quote this way, against the prompt's copy-exactly rule.
+  - **Every digit must match.** Small slips are allowed in letters only, so a different amount, date or reference never passes. A test showed "AMOUNT PAYABLE 860.00" passing against "AMOUNT PAYABLE 200.00…" at 89% similar.
+  - **Trimmed window, and the nearest copy.** The compared window is trimmed to what matched; otherwise, when Vision dropped "via" on the HDB letter, it ran into the next item's "3.". A quote printed twice ("$827.00" on the November letter) resolves to the copy nearest Gemini's own box.
+- **Why:** to make the cross-check right on real Vision output before building on it (chat, 7 Dec).
+- **Result on the 4 demo letters:** no flags; every sender, amount and deadline that has a quote now has a box from Vision. Three of the four had no boxes before (recorded before boxes existed), so their facts had no highlight on the photo. The hospital amount now lights its table row.
+- **Trade-offs:** stricter on numbers, so a real OCR digit slip (0 read as O) now asks a person to check; that's the safe way to be wrong. The table-row rule could pass a label and a number that share a line by chance; the number must still equal the value (`check_quotes`).
+- **Risks to watch:** only 4 letters are proven so far, all clean screenshots. The photographed set (Wed) is the real test.
+- **Verified:** 51 tests in the OCR, checks, fake-mode and demo-cache files, including one that runs every demo letter against its recorded Vision reading. In the browser in fake mode, the hospital bill's amount band sits on the "AMOUNT PAYABLE" row (53.6% down the page). Vision found 63–214 words on each sample.
 - **Status:** built, not committed.
 
 ## 2026-12-07 · Ask by voice records on iPhone again

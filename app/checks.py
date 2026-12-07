@@ -108,7 +108,10 @@ def check_boxes(e: LetterExtraction) -> tuple[LetterExtraction, list[str]]:
 
 QUOTE_FIELDS = ("sender", "amount", "deadline", "required_action", "if_ignored", "help_offered", "reference_no")
 _NOT_WORD = re.compile(r"[\W_]+")
-FUZZY_MIN = 0.85  # OCR slips (0/O, 1/l, a dropped stroke) still match; a different sentence doesn't
+_NUM_RUN = re.compile(r"(\d[\d,.]*\d|\d)")  # split a quote at its numbers, keeping them
+_ELLIPSIS = re.compile(r"\.{3,}|…")  # Gemini sometimes shortens a long quote with "..."
+_DIGITS = re.compile(r"\D")  # strips everything but digits
+FUZZY_MIN = 0.85  # OCR slips in words (a dropped or misread letter) still match; a different sentence doesn't
 FUZZY_MIN_LEN = 6  # shorter quotes must match exactly: a few characters match too much by chance
 
 
@@ -130,14 +133,21 @@ class OcrText:
                 self._spans.append((len(self.text), len(self.text) + len(n), box))
                 self.text += n
 
-    def find(self, quote: str) -> tuple[int, int] | None:
-        """Where the quote is in the text, exactly or with a few OCR slips; None if it isn't there."""
+    def find(self, quote: str, near: list[int] | None = None) -> tuple[int, int] | None:
+        """Where the quote is in the text, exactly or with a few OCR slips; None if it isn't there.
+        A quote printed more than once ("$827.00" in the summary and in "please pay") resolves to
+        the copy nearest `near`, Gemini's own box, so Vision confirms Gemini's line, not another."""
         q = _norm(quote)
         if not q or not self.text:
             return None
-        at = self.text.find(q)
-        if at >= 0:
-            return at, at + len(q)
+        hits, at = [], self.text.find(q)
+        while at >= 0:
+            hits.append((at, at + len(q)))
+            at = self.text.find(q, at + 1)
+        if hits:
+            if near and len(hits) > 1:
+                return min(hits, key=lambda h: _distance(self.box(*h), near))
+            return hits[0]
         if len(q) < FUZZY_MIN_LEN:
             return None
         # Try only windows that line up with a 3-character piece of the quote.
@@ -155,16 +165,85 @@ class OcrText:
                 if m.quick_ratio() < FUZZY_MIN:
                     continue
                 r = m.ratio()
-                if r >= FUZZY_MIN and (best is None or r > best[0]):
-                    best = (r, s, s + len(window))
+                if r < FUZZY_MIN or (best is not None and r <= best[0]):
+                    continue
+                # Trim the window to what matched: when OCR drops a word, the window runs on
+                # into the next line, and that text isn't part of the quote.
+                blocks = [b for b in m.get_matching_blocks() if b.size]
+                lo, hi = blocks[0].b, max(b.b + b.size for b in blocks)
+                # Slips are allowed in letters only: every digit must match, so a different
+                # amount, date or reference never passes as "on the letter".
+                if _DIGITS.sub("", window[lo:hi]) == _DIGITS.sub("", q):
+                    best = (r, s + lo, s + hi)
         return (best[1], best[2]) if best else None
+
+    def locate(self, quote: str, near: list[int] | None = None) -> list[tuple[int, int]] | None:
+        """The quote's place in the text: one span, the parts of a quote Gemini shortened with
+        "...", or the pieces of a table row. None if it isn't there."""
+        parts = [p for p in _ELLIPSIS.split(quote) if _norm(p)]
+        if len(parts) > 1:  # every part must be on the letter
+            spans = [self.find(p) for p in parts]
+            return spans if all(spans) else None
+        span = self.find(quote, near)
+        return [span] if span else self._row(quote)
+
+    def _row(self, quote: str) -> list[tuple[int, int]] | None:
+        """A table row Gemini joined into one quote, "AMOUNT PAYABLE 860.00": the label and the
+        number are far apart in reading order (Vision reads the columns between them), so the
+        whole quote isn't found. It passes if each piece, split at the numbers, is found as
+        whole words and every piece sits on the first piece's printed line."""
+        pieces = [p for p in (_norm(x) for x in _NUM_RUN.split(quote)) if p]
+        if len(pieces) < 2:
+            return None
+        for start in self._whole_words(pieces[0]):
+            found = [(start, start + len(pieces[0]))]
+            line = self.box(*found[0])
+            for p in pieces[1:]:
+                hit = next(((s, s + len(p)) for s in self._whole_words(p)
+                            if _same_line(line, self.box(s, s + len(p)))), None)
+                if hit is None:
+                    break
+                found.append(hit)
+            else:
+                return found
+        return None
+
+    def _whole_words(self, piece: str) -> list[int]:
+        """Where the piece starts and ends on word edges, so "86000" can't match inside "186000"."""
+        starts = {s for s, _, _ in self._spans}
+        ends = {e for _, e, _ in self._spans}
+        out, k = [], self.text.find(piece)
+        while k >= 0:
+            if k in starts and k + len(piece) in ends:
+                out.append(k)
+            k = self.text.find(piece, k + 1)
+        return out
 
     def box(self, start: int, end: int) -> list[int] | None:
         """One box around every word the span touches."""
-        boxes = [b for s, e, b in self._spans if s < end and e > start]
-        if not boxes:
-            return None
-        return [min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)]
+        return _union([b for s, e, b in self._spans if s < end and e > start])
+
+
+def _union(boxes: list[list[int] | None]) -> list[int] | None:
+    boxes = [b for b in boxes if b]
+    if not boxes:
+        return None
+    return [min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)]
+
+
+def _distance(a: list[int] | None, b: list[int]) -> float:
+    """How far apart two boxes' centres are (infinite if one is missing)."""
+    if not a:
+        return float("inf")
+    return abs((a[0] + a[2]) - (b[0] + b[2])) + abs((a[1] + a[3]) - (b[1] + b[3]))
+
+
+def _same_line(a: list[int] | None, b: list[int] | None) -> bool:
+    """Two boxes on one printed line: they overlap for at least half the shorter one's height."""
+    if not a or not b:
+        return False
+    overlap = min(a[2], b[2]) - max(a[0], b[0])
+    return overlap >= 0.5 * min(a[2] - a[0], b[2] - b[0])
 
 
 def check_against_ocr(e: LetterExtraction, ocr: dict) -> tuple[LetterExtraction, list[str]]:
@@ -179,15 +258,15 @@ def check_against_ocr(e: LetterExtraction, ocr: dict) -> tuple[LetterExtraction,
         f = getattr(e, name)
         if f.value is None or not f.source_quote.strip():
             continue
-        span = doc.find(f.source_quote)
-        if span is None:
+        spans = doc.locate(f.source_quote, near=getattr(f, "box", None) or None)
+        if spans is None:
             f.confidence = min(f.confidence, UNVERIFIED)
             notes.append(f"{name}: quote not found on the letter")
             if isinstance(f, BoxedField):
                 f.box = []
             continue
         if isinstance(f, BoxedField):
-            box = doc.box(*span)
+            box = _union([doc.box(*sp) for sp in spans])
             if box and not box_problem(box):
                 f.box = box
             # else keep the box already checked by check_boxes (a quote over many lines, say)
