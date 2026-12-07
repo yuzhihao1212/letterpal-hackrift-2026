@@ -305,8 +305,9 @@ body.welcoming #app .brand { visibility: hidden; }
 /* ---------- Fixed Top Chrome ---------- */
 .app-chrome-top {
   flex: none;
-  background: var(--bg);
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  /* White like the tab bar, so the two bars frame the paper page instead of melting into it. */
+  background: var(--card);
+  background: color-mix(in srgb, var(--card) 94%, transparent);
   -webkit-backdrop-filter: saturate(180%) blur(16px);
   backdrop-filter: saturate(180%) blur(16px);
   border-bottom: 1px solid var(--line);

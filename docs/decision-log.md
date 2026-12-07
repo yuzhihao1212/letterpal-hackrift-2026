@@ -2,6 +2,26 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-07 · A read by the backup model marks every fact "check"
+- **From → to:** when Hydrogen was busy or timed out and Gemini 3.5 Flash-Lite did the read, the result looked the same as a Hydrogen read: its own confidence, no flag → every fact it found is capped at 0.5 (below the 0.7 flag line), so the existing "check" badge shows on each, and `check_notes` says the backup model read it. Only the read step; a plan or ask answered by the backup isn't marked.
+- **Why:** Yu chose it as the first follow-up (chat, 7 Dec) after the 20-letter pass.
+- **Problem it solves:** in that pass (`evals/runs/2026-12-07T144324Z-zh.json`) Flash-Lite read letter 14's $700 Pioneer MediSave top-up, money paid *to* the person, as an amount owed, with confidence 1.0 and nothing flagged. It passes the quote check because $700 is in the quote.
+- **Why this way:** `LLM.fallbacks` can't tell which letter fell back: the app shares one LLM across requests, so another request's fallback could land in between. Instead `LLM.json` now fills a per-call `answered_by` list. Flagging only the amount would miss the other ways a weaker read goes wrong; a "read by a backup model" banner would be new UI and need a mockup first.
+- **Trade-offs:** on a fallback read the senior sees "check" on every fact, even ones the backup read right (on letter 14 the sender too). That's 1 of 20 reads in the last pass, 0 in the one before. No extra calls, no extra time.
+- **Risks to watch:** on a night when Hydrogen is busy for most letters, nearly every letter shows "check" badges, and people may start ignoring them. If that happens, flag only the amount and deadline instead.
+- **Verified:** run offline on the saved letter 14 read: flags went from none to sender and amount, amount confidence 1.0 → 0.5. New tests: `answered_by` names the main model, the backup, and the model whose answer was kept after a rejected backup answer; `read_letter` flags every filled fact on a backup read and none on a main read. Full suite: see Status. Not viewed in the browser: FAKE_GEMINI never calls a model, so it can't reach this path.
+- **Status:** built, not committed, not deployed.
+
+## 2026-12-07 · White top header, to match the tab bar
+- **From → to:** the fixed top header was paper (`--bg` at 92%) with a 12% ink hairline, the same colour as the page under it → white (`--card` at 94%), like the bottom tab bar, keeping the hairline and blur. One rule, `.app-chrome-top` in `web/styles.css`; it covers every page with that header (setup, the three tabs, the result, Guide, Family, Settings). The landing page header is separate and unchanged.
+- **Why:** Yu felt the header blended into the page (chat, 7 Dec). From a mockup Yu picked A (white bar) over B (paper with a 2 px ink rule) and C (no edge at the top, white once scrolled).
+- **Problem it solves:** on the result page, Back and the language button seemed to float on the page with nothing marking the header, while the bottom bar was already white, so the two fixed bars didn't match.
+- **Why this way:** B gives the strongest edge, but it's a heavy line on every screen, and rule 8 keeps ink edges for buttons and the one stamped card. C needs a scroll listener on every page, and the header changes as you scroll, against the "header stays still" decisions.
+- **Trade-offs:** a one-line change with no new token. White on paper is a subtle step, so the hairline still does part of the work. A white card scrolling under the header blends with it briefly; the hairline and the 6% see-through keep the edge visible.
+- **Risks to watch:** if the header still reads as part of the page on a dim phone screen, darken the hairline on this bar only (for example ink at 18%) before trying B.
+- **Verified:** full suite 325 passed, 29 skipped, keyless. In the browser, fake mode, 390 × 844: setup, Scan and the hospital demo result all show the white header, including with the result scrolled under it; computed background is white at 94%; no console errors. Not checked: a real phone, Safari.
+- **Status:** built, not committed.
+
 ## 2026-12-07 · Agree and continue: the bottom bar fades and only the letter seals
 - **From → to:** tapping "Agree and continue" played two animations at once: the button folded into a round spinner, then a tick (1.18 s), while Pal sealed into a letter, and the next step came at 1.5 s → the button and terms line fade out and slide down 6 px (0.25 s), and the seal plays alone, every beat 27% slower (wax lands at 0.91 s, tick pressed at 1.33 s). The text size step comes at 1.9 s.
 - **Why:** Yu found the two animations a duplicate, and asked for the bottom to fade so the letter plays alone, 0.4 s longer so it doesn't feel rushed (chat, 7 Dec). From a mockup Yu picked A (fade, slower seal) over B (fade, seal at today's speed, then a 0.4 s rest).
