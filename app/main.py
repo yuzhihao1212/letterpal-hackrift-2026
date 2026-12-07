@@ -152,6 +152,17 @@ def _llm() -> LLM:
     return LLM(make_client(s), s, tts_client=make_tts_client(s))
 
 
+# FAKE_SLOW: how long a live step took (one live read on 7 Dec 2026), so a fake answer waits as long.
+FAKE_WAIT_S = {"read": 5.8, "plan": 4.7}
+_sleep = asyncio.sleep  # tests swap this, not asyncio's own
+
+
+async def _fake_wait(s: Settings, step: str) -> None:
+    """Under FAKE_GEMINI with FAKE_SLOW, hold a fake answer back as long as the live step takes."""
+    if s.fake_gemini and s.fake_slow:
+        await _sleep(FAKE_WAIT_S[step])
+
+
 def get_llm() -> LLM:
     # FAKE_GEMINI: fail every live call on purpose; each step then answers from the demo cache.
     if get_settings().fake_gemini:
@@ -376,6 +387,7 @@ async def upload_letter(
             log.warning("read failed, no demo cache: %s", e)
             raise HTTPException(503, TRY_AGAIN)
         result, cached = demo["read"], True
+        await _fake_wait(s, "read")
     else:
         if s.demo_record:
             demo_cache.record(key, "read", result)  # Gemini's own reading; OCR is applied on top below
@@ -462,6 +474,7 @@ async def _make_plan(lid: str, store: Store, s: Settings) -> dict:
         tasks = saved["plan"]["tasks"]
         result = {**saved, "plan": {**saved["plan"], "tasks": [t for t in tasks if not is_share_task(t["title"])]}}
         cached = True
+        await _fake_wait(s, "plan")
     else:
         if s.demo_record:
             demo_cache.record(letter["image_key"], "plans", result, letter["language"])

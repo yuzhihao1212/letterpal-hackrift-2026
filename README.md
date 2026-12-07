@@ -99,6 +99,8 @@ Open http://localhost:8080. Check http://localhost:8080/health shows `api_key_se
 FAKE_GEMINI=true .venv/bin/uvicorn app.main:app --reload --port 8080
 ```
 
+To see the loading screen, add `FAKE_SLOW=true`: the fake read then takes 5.8 s and the explanation 4.7 s, about as long as live ones.
+
 ## Test
 
 ```bash

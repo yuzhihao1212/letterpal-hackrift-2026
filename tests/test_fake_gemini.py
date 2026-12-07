@@ -75,3 +75,23 @@ def test_refuses_to_start_on_cloud_run():
     r = subprocess.run([sys.executable, "-c", "import app.main"], cwd=ROOT, env=env, capture_output=True, text=True)
     assert r.returncode != 0
     assert "FAKE_GEMINI" in r.stderr
+
+
+def test_fake_slow_waits_like_a_live_call(client, monkeypatch):
+    waits = []
+
+    async def sleep(seconds):
+        waits.append(seconds)
+
+    monkeypatch.setattr(main, "_sleep", sleep)
+    hid = client.post("/api/households").json()["id"]
+    client.headers["X-Letterpal-Key"] = hid
+    send = lambda: client.post(f"/api/households/{hid}/letters", files={"file": ("l.png", PHOTO, "image/png")},
+                               data={"language": "en"})
+    send()
+    assert waits == []  # off by default: fake answers come back at once
+
+    monkeypatch.setenv("FAKE_SLOW", "true")
+    lid = send().json()["letter_id"]
+    assert client.post(f"/api/letters/{lid}/plan").status_code == 200
+    assert waits == [main.FAKE_WAIT_S["read"], main.FAKE_WAIT_S["plan"]]

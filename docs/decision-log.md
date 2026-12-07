@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-07 · FAKE_SLOW: fake answers wait as long as live ones
+- **From → to:** under FAKE_GEMINI the read and the explanation came back in about 0.01 s (read measured at 0.012 s), so the new loading screen flashed past → with `FAKE_SLOW=true` as well, the fake read waits 5.8 s and the explanation 4.7 s, the times of one live read on 7 Dec. Off by default.
+- **Why:** Yu couldn't see the new loading animation in the preview and picked this fix (chat, 7 Dec).
+- **Problem it solves:** previews and demo recordings never showed the lens or Pal walking the bar, because fake answers were instant.
+- **Why this way:** a server setting keeps the app code the same in fake and live runs. A delay in app.js would ship to real users. Throttling the network in DevTools works, but it slows every request, needs setting up each time, and doesn't match live timings.
+- **Trade-offs:** +13 lines in app/main.py, +3 in app/config.py, one test, plus one line each in .env.example and the README. No cost at run time while it's off, and FAKE_GEMINI still refuses to start on Cloud Run. Questions, speech and the OCR step still answer at once.
+- **Risks to watch:** the waits come from one live read. If live times change (retries, the Flash-Lite fallback), update `FAKE_WAIT_S` in app/main.py.
+- **Verified:** on a keyless server (port 8101) the read took 5.82 s and the explanation 4.72 s by curl, and the loader showed in the browser through the read. The fake-mode tests pass (8), including a new one that checks no wait while off and both waits while on. The full suite passes after the final edit: 320 passed, 29 skipped.
+- **Status:** built, not committed.
+
 ## 2026-12-07 · Letter loading: a lens on the photo, and a bar Pal walks
 - **From → to:** short yellow strokes on random lines of the photo, a still pointing Pal beside the step words, and five thin segments → an ink lens that glides to the letterhead ("Finding who sent it"), then a middle line ("the amount and date"), dimming the rest and swiping yellow as it lands. Under the step words is an ink bar notched per step, with a soft light wave through the filled part every 1.6 s, and Pal walking its front edge. The bar runs on a curve: quick at first, then ever slower, never full before the answer. Pal's stride follows its speed (0.4 / 0.55 / 0.8 s), and Pal leans back, then pushes forward as each wave reaches the front. The same bar shows while the letter is explained.
 - **Why:** Yu asked for a more impressive loading screen (chat, 7 Dec). From mockups Yu picked A (lens) over B (stamped checklist) and C (Pal with a magnifier), added the progress bar and the 1.6 s wave, and picked "Pal pushes it" over a highlighter nib and a rolling postmark, asking for high-quality Pal animation.
@@ -11,6 +21,14 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Risks to watch:** the curve is tuned to one live read (5.8 s read, 4.7 s explain); if typical reads are much slower, Pal sits near the end and walks slowly for long, so retune `TAU` in `progress()`. Watch older phones for jank from the per-frame bar update.
 - **Verified:** in the browser pane in fake mode (answers held back by a stub): at 375 × 812 the lens frames the letterhead, then the middle line with the swipe, and the photo no longer moves when the "long letters" line appears; the explain step shows the same bar on the result page; at 1280 × 800 the two-column layout holds. With the animations paused and seeked: legs swing ±24° in turn, arms opposite, the body rises 2.5 px mid-step, and at 70% of each 1.6 s beat Pal leans 15° with speed lines on. `node --check` passes, and the full suite passes (317 passed, 29 skipped) after moving the new colours onto tokens for the brand tests. Not checked: a real phone, VoiceOver, reduced motion on a device.
 - **Status:** built, not committed.
+
+## 2026-12-07 · Fix the start-up crash from the retry change, and test what app/ imports
+- **From → to:** `app/gemini.py` imported `httpx` to spot timeouts → it matches any exception whose class name contains "Timeout" (or a `TimeoutError`), with no import. New `tests/test_requirements.py` fails if `app/` imports a package that `requirements.txt` (with its dependencies) doesn't install.
+- **Why:** the first deploy of `fae08e6` (revision `letterpal-00005-sgj`, 7 Dec 22:16) crashed on start: `ModuleNotFoundError: No module named 'httpx'`. Only `requirements-dev.txt` lists httpx; the Gemini SDK (google-genai 3.7) uses httpx2. Tests passed locally because the dev install has httpx. Cloud Run kept `letterpal-00004-j7s` serving, so users saw no outage.
+- **Why this way:** adding httpx to `requirements.txt` would ship a library only used for one `isinstance` check, and still miss httpx2's timeouts, which aren't httpx's. Matching on the class name covers both.
+- **Trade-offs:** name matching could treat an unrelated "...Timeout..." error as a timeout, which only means one extra fallback call. The new test reads installed package metadata, so it checks the local install, not a clean image.
+- **Verified:** the new test fails on `fae08e6`'s `gemini.py` (`{'httpx': ['httpx']}`) and passes on the fix; a test with an httpx2-style `ReadTimeout` goes straight to the fallback; 320 tests pass.
+- **Status:** built, not committed, not deployed.
 
 ## 2026-12-07 · Ride out a busy Gemini: one retry, then a Flash-Lite fallback
 - **From → to:** any Gemini API error failed the step at once, so the senior saw "Couldn't read this letter" → on 429 or 5xx the wrapper waits 1.5 s and asks the same model once more; if it's still busy, or the first call timed out, it asks `FALLBACK_MODEL` (default `gemini-3.5-flash-lite`) once. Other errors (bad request, wrong model ID) still fail at once. Logs now carry the status code. Answers from the fallback are counted (`LLM.fallbacks`), and each eval row lists them so they're never mixed up with Hydrogen's results. `/health` and `scripts/preflight.py` show and check the fallback model.
