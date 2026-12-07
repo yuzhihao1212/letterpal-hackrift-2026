@@ -202,3 +202,12 @@ def test_a_spending_cap_fails_at_once_without_retry_or_fallback():
     with pytest.raises(LLMError, match="spending cap"):
         call(l)
     assert models.models == ["m"]
+
+
+def test_a_timeout_from_the_sdks_http_library_counts_as_a_timeout():
+    class ReadTimeout(Exception):  # httpx2's timeout is not a TimeoutError subclass
+        pass
+
+    l, models = llm([ReadTimeout("slow"), GOOD])
+    assert call(l).amount.value == 1240.5
+    assert models.models == ["m", "fb"]

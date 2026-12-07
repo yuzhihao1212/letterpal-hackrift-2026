@@ -7,7 +7,6 @@ import struct
 import time
 from typing import Callable, Iterator, TypeVar
 
-import httpx
 from google import genai
 from google.genai import errors as genai_errors
 from google.genai import types
@@ -52,7 +51,9 @@ def _spend_capped(e: Exception) -> bool:
 
 
 def _timed_out(e: Exception) -> bool:
-    return isinstance(e, (httpx.TimeoutException, TimeoutError))
+    """A timeout from whichever HTTP library the SDK uses (httpx2 in production, httpx in some
+    installs): matched by class name, so app/ doesn't import a library requirements.txt lacks."""
+    return isinstance(e, TimeoutError) or any("Timeout" in c.__name__ for c in type(e).__mro__)
 
 
 def client_kwargs(s: Settings) -> dict:
