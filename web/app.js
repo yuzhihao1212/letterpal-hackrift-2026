@@ -4936,6 +4936,9 @@ async function seniorView(hid, myToken) {
         if (!wav) { setMic("idle"); err.textContent = t("tooShort"); return; }
         return send({ audio: wav });
       }
+      // Unlock inside the tap too, in case the 30 s timer ends the recording (no tap then).
+      // Voice.start switches the session to play-and-record before its first await.
+      Player.unlock();
       try { rec = await Voice.start(); } catch { err.textContent = t("noMic"); return; }
       activeRecCleanup = () => {
         clearTimeout(timer);
