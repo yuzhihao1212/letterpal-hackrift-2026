@@ -20,7 +20,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
   - Tests on copies holding phases 1 to k, with no API key: up to phase 2, 46 passed; up to phase 3, 255 passed and 29 skipped (Firestore emulator and Tamil width cases); up to phase 4, 276 passed and 29 skipped.
   - In the browser with `FAKE_GEMINI=true`: setup, the HDB sample and its result screen (no console errors).
   - `docker build` was not run.
-- **Status:** built, not committed. Replaces the "Rebuild from an empty repo" and "Stack" entries below.
+- **Status:** committed and pushed 7 Dec as `8307854`, `3d43159`, `fc3cde4`, `1941edc` and `3a4d2fd`. Replaces the "Rebuild from an empty repo" and "Stack" entries below.
 
 ## 2026-12-07 · Stack: Next.js + AI SDK + Supabase, deployed on Cloud Run
 - **From → to:** FastAPI, vanilla JS, Firestore and link-only households (JustBuildLah) → Next.js 16 with AI SDK v7 and `@ai-sdk/google`, Supabase in Singapore with anonymous sign-in and row-level security, and Cloud Run in `asia-southeast1`.
