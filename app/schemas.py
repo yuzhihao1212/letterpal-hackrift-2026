@@ -65,6 +65,10 @@ class LetterExtraction(BaseModel):
         default_factory=TextField,
         description="What the letter itself says the person can do if they have difficulty or questions (who to contact, an instalment plan, an appeal, financial help). Null if the letter does not say.",
     )
+    warning: TextField = Field(
+        default_factory=TextField,
+        description="What the letter itself warns the person not to do, or says about paying later (e.g. 'do not pay the contractor directly', 'a separate bill will follow', 'we will never ask for your OTP'). Null if the letter does not say.",
+    )
     reference_no: TextField
     urgency: Literal["low", "medium", "high"]
     language_detected: str

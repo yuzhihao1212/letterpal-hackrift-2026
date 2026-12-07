@@ -7,7 +7,7 @@ from app.pipeline import SCAM_TASK
 
 _CJK = re.compile(r"[一-鿿]")
 _HELP = {"zh": re.compile(r"可能.{0,12}帮|或许.{0,12}帮|也许.{0,12}帮"), "en": re.compile(r"may help|might help", re.I)}
-_PAY = re.compile(r"\b(pay|transfer|send money|bank in)\b|付钱|付款|转账|汇款", re.IGNORECASE)
+_PAY = re.compile(r"\b(pay|transfer|send money|bank in)\b|付钱|付款|支付|缴|转账|汇款", re.IGNORECASE)
 
 
 def score(expected: dict, read: dict, plan: dict, language: str) -> list[str]:
@@ -30,7 +30,7 @@ def score(expected: dict, read: dict, plan: dict, language: str) -> list[str]:
         fails.append(f"letter_type: got {x['letter_type']}")
     if "language_detected" in e and x["language_detected"] != e["language_detected"]:
         fails.append(f"language_detected: got {x['language_detected']}")
-    for key, field in (("states_consequence", "if_ignored"), ("offers_help", "help_offered")):
+    for key, field in (("states_consequence", "if_ignored"), ("offers_help", "help_offered"), ("states_warning", "warning")):
         if key in e and bool((x.get(field) or {}).get("value")) != e[key]:
             fails.append(f"{field}: expected {'a value' if e[key] else 'null'}, got {(x.get(field) or {}).get('value')!r}")
     for name in ("amount", "deadline"):

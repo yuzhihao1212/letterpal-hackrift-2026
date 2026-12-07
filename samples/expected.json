@@ -1,5 +1,5 @@
 {
-  "_about": "What a correct result looks like for each letter. Used by evals/run.py. Written from the letters themselves (samples/src), before any live run. Letters 1 to 3 are the demo letters; 4 to 8 were added on 5 Dec to widen the eval and are not wired into the app. `states_consequence` and `offers_help` were added on 5 Dec after the first eight-letter run showed the read step dropped what a letter says happens if ignored; their values come from the letter sources, not from model output. Letter 9 (added 6 Dec) is the November notice for the same HDB reference as letter 1, for the repeat-letter card; its deadline has passed, so no task date is expected. Letters 10 to 20 (added 7 Dec) are senior-focused: GST Voucher, U-Save and S&CC, MRSS, Pioneer MediSave, CPF LIFE, EASE, town council and HIP notices, a GIRO bill, genuine gov.sg texts and two scams copying them. Where money comes in or nothing is owed, `amount` is null and `no_payment_tasks` / `no_how_to_pay` check the plan doesn't treat it as a bill. `a_task_due` may be a list when more than one date is right.",
+  "_about": "What a correct result looks like for each letter. Used by evals/run.py. Written from the letters themselves (samples/src), before any live run. Letters 1 to 3 are the demo letters; 4 to 8 were added on 5 Dec to widen the eval and are not wired into the app. `states_consequence` and `offers_help` were added on 5 Dec after the first eight-letter run showed the read step dropped what a letter says happens if ignored; their values come from the letter sources, not from model output. Letter 9 (added 6 Dec) is the November notice for the same HDB reference as letter 1, for the repeat-letter card; its deadline has passed, so no task date is expected. Letters 10 to 20 (added 7 Dec) are senior-focused: GST Voucher, U-Save and S&CC, MRSS, Pioneer MediSave, CPF LIFE, EASE, town council and HIP notices, a GIRO bill, genuine gov.sg texts and two scams copying them. Where money comes in or nothing is owed, `amount` is null and `no_payment_tasks` / `no_how_to_pay` check the plan doesn't treat it as a bill. `a_task_due` may be a list when more than one date is right. `states_warning` (added 7 Dec) checks the read keeps what a letter warns against; letter 16 says \"Please do not pay the contractor directly\" and that a separate bill follows, so it expects a warning and no pay task (the first live pass gave it \"prepare to pay $26.15\" on the survey day).",
   "letter-1-hdb-arrears.png": {
     "read": {
       "sender_contains": "Housing",
@@ -348,7 +348,8 @@
       ],
       "language_detected": "en",
       "states_consequence": false,
-      "offers_help": true
+      "offers_help": true,
+      "states_warning": true
     },
     "plan": {
       "scam_risk_in": [
@@ -357,7 +358,8 @@
       ],
       "min_tasks": 1,
       "a_task_due": "2026-12-18",
-      "min_questions": 2
+      "min_questions": 2,
+      "no_payment_tasks": true
     }
   },
   "letter-17-water-disruption.png": {

@@ -106,7 +106,7 @@ def check_boxes(e: LetterExtraction) -> tuple[LetterExtraction, list[str]]:
 # quote. Here code checks the quote itself is on the letter, by finding it in Vision's text,
 # and takes the fact's box from the words Vision found there.
 
-QUOTE_FIELDS = ("sender", "amount", "deadline", "required_action", "if_ignored", "help_offered", "reference_no")
+QUOTE_FIELDS = ("sender", "amount", "deadline", "required_action", "if_ignored", "help_offered", "warning", "reference_no")
 _NOT_WORD = re.compile(r"[\W_]+")
 _NUM_RUN = re.compile(r"(\d[\d,.]*\d|\d)")  # split a quote at its numbers, keeping them
 _ELLIPSIS = re.compile(r"\.{3,}|…")  # Gemini sometimes shortens a long quote with "..."

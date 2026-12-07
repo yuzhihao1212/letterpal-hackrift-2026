@@ -70,3 +70,14 @@ def test_a_task_due_may_list_more_than_one_right_date():
     late = {**HDB_PLAN, "tasks": [{"title": "Store water", "due_date": "2026-12-17", "assignee": "senior"}]}
     assert not [f for f in score(exp, read, plan_with(on_eve, []), "zh") if f.startswith("no task due")]
     assert [f for f in score(exp, read, plan_with(late, []), "zh") if f.startswith("no task due")]
+
+
+def test_ease_letter_needs_its_warning_and_no_pay_task():
+    # First live pass, 7 Dec: the read dropped "Please do not pay the contractor directly" and the
+    # plan added "准备支付扶手费用 $26.15" on the survey day.
+    ease = EXPECTED["letter-16-ease-survey.png"]
+    no_warning = {"extraction": {**HDB_READ["extraction"], "warning": {"value": None, "source_quote": "", "confidence": 0}}}
+    pay = {**HDB_PLAN, "tasks": [{"title": "准备支付扶手费用 $26.15", "due_date": "2026-12-18", "assignee": "caregiver"}]}
+    fails = score(ease, no_warning, plan_with(pay, []), "zh")
+    assert any(f.startswith("warning") for f in fails)
+    assert any("payment task" in f for f in fails)

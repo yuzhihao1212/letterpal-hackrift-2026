@@ -1,0 +1,378 @@
+{
+  "meta": {
+    "at": "2026-12-07T14:39:21+00:00",
+    "backend": "gemini-api",
+    "models": {
+      "extract": "gemini-4-hydrogen",
+      "plan": "gemini-4-hydrogen",
+      "ask": "gemini-4-hydrogen",
+      "fallback": "gemini-3.5-flash-lite"
+    },
+    "retry_wait_s": 1.5,
+    "thinking": {
+      "extract": "LOW",
+      "plan": "LOW",
+      "ask": "LOW"
+    },
+    "prompts": {
+      "ask.md": "539320992633",
+      "extract.md": "7c391138420f",
+      "plan.md": "5ca6441cc983"
+    },
+    "schemes_json": "4ca449831420",
+    "language": "zh"
+  },
+  "passed": 3,
+  "total": 3,
+  "results": [
+    {
+      "letter": "letter-16-ease-survey.png",
+      "run": 1,
+      "read_ms": 15345,
+      "plan_ms": 9985,
+      "ask_ms": 5024,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "HOUSING & DEVELOPMENT BOARD",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.99,
+            "box": [
+              59,
+              85,
+              74,
+              526
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 26.15,
+            "source_quote": "your share of the cost of the grab bars is $26.15.",
+            "confidence": 0.95,
+            "box": [
+              525,
+              421,
+              538,
+              756
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-18",
+            "source_quote": "Friday, 18 December 2026",
+            "confidence": 0.95,
+            "box": [
+              378,
+              265,
+              390,
+              466
+            ]
+          },
+          "required_action": {
+            "value": "Make sure someone aged 18 or above is at home during the visit on Friday, 18 December 2026 (10.00am to 12.00pm).",
+            "source_quote": "Please make sure someone aged 18 or above is at home during the visit.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call 6000 2345 at least 3 working days before the visit to change the date.",
+            "source_quote": "To change the date, please call 6000 2345 at least 3 working days before the visit.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": "You will receive a separate bill after the fittings are installed. Please do not pay the contractor directly.",
+            "source_quote": "You will receive a separate bill after the fittings are installed. Please do not pay the contractor directly.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": "HDB/EASE/26/0337218",
+            "source_quote": "Our Ref: HDB/EASE/26/0337218",
+            "confidence": 0.99
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是建屋发展局（HDB）的通知信。工作人员会在2026年12月18日（星期五）上午10点到中午12点上门安装扶手。请确保家里有一位18岁或以上的人在场。您只需要分担 $26.15 的费用。扶手安装好后，您会另外收到账单，请不要直接付钱给承包商。如果要改期，请在来访前至少3个工作日致电 6000 2345。",
+          "tasks": [
+            {
+              "title": "上午10点至中午12点，确保家里有18岁或以上的人在场",
+              "due_date": "2026-12-18",
+              "assignee": "senior"
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "如果那天家里没有人，怎么办？",
+            "安装好之后，我要怎么付这 $26.15？",
+            "这封信真的是建屋发展局寄来的吗？"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "如果要改期，请在来访前至少3个工作日致电 6000 2345。"
+          }
+        },
+        "schemes": [],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "如果那天家里没有人，怎么办？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "如果那天家里没有人，您可以改期。请在12月18日来访前至少3个工作日，致电 6000 2345 更改日期。如有需要，您也可以请家人帮忙打这个电话。",
+        "source_quote": "To change the date, please call 6000 2345 at least 3 working days before the visit."
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-16-ease-survey.png",
+      "run": 2,
+      "read_ms": 7116,
+      "plan_ms": 6575,
+      "ask_ms": 3738,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.99,
+            "box": [
+              58,
+              84,
+              73,
+              527
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 26.15,
+            "source_quote": "your share of the cost of the grab bars is $26.15.",
+            "confidence": 0.95,
+            "box": [
+              525,
+              294,
+              538,
+              692
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-18",
+            "source_quote": "Friday, 18 December 2026",
+            "confidence": 0.95,
+            "box": [
+              378,
+              265,
+              390,
+              466
+            ]
+          },
+          "required_action": {
+            "value": "Make sure someone aged 18 or above is at home during the visit on Friday, 18 December 2026 (10.00am to 12.00pm).",
+            "source_quote": "Please make sure someone aged 18 or above is at home during the visit.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call 6000 2345 at least 3 working days before the visit to change the date.",
+            "source_quote": "To change the date, please call 6000 2345 at least 3 working days before the visit.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": "You will receive a separate bill after the fittings are installed. Do not pay the contractor directly.",
+            "source_quote": "You will receive a separate bill after the fittings are installed. Please do not pay the contractor directly.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": "HDB/EASE/26/0337218",
+            "source_quote": "Our Ref: HDB/EASE/26/0337218",
+            "confidence": 0.99
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是建屋发展局（HDB）寄来的通知信。信里说，工作人员会在2026年12月18日（星期五）上午10点到中午12点上门安装扶手。请确保当天有一位18岁或以上的人在家。您需要分担的费用是$26.15。安装好之后，您会另外收到账单。请不要直接付钱给承包商。如果需要改期，请在预约前至少3个工作日致电6000 2345。",
+          "tasks": [
+            {
+              "title": "上午10点至中午12点确保有18岁或以上的人在家等候安装",
+              "due_date": "2026-12-18",
+              "assignee": "senior"
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "以后收到账单时要怎么付款？",
+            "如果12月18日家里没人，最迟什么时候要打电话改期？",
+            "这封信真的是建屋发展局寄来的吗？"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "如果需要改期，请在预约前至少3个工作日致电6000 2345。"
+          }
+        },
+        "schemes": [],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "以后收到账单时要怎么付款？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "这封信没有说明以后收到账单时要怎么付款，只提醒您不要直接付钱给承包商。您可以等收到账单后看看上面的付款方式，或者问问您的家人。如果您想先了解，也可以致电信上的号码6000 2345向建屋发展局查询。",
+        "source_quote": "You will receive a separate bill after the fittings are installed. Please do not pay the contractor directly."
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-16-ease-survey.png",
+      "run": 3,
+      "read_ms": 9773,
+      "plan_ms": 6529,
+      "ask_ms": 3056,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.99,
+            "box": [
+              59,
+              85,
+              73,
+              526
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 26.15,
+            "source_quote": "$26.15",
+            "confidence": 0.95,
+            "box": [
+              525,
+              622,
+              537,
+              672
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-18",
+            "source_quote": "Friday, 18 December 2026",
+            "confidence": 0.98,
+            "box": [
+              378,
+              265,
+              390,
+              466
+            ]
+          },
+          "required_action": {
+            "value": "Make sure someone aged 18 or above is at home during the visit on Friday, 18 December 2026 from 10.00am to 12.00pm.",
+            "source_quote": "Please make sure someone aged 18 or above is at home during the visit.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call 6000 2345 at least 3 working days before the visit to change the date.",
+            "source_quote": "To change the date, please call 6000 2345 at least 3 working days before the visit.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": "You will receive a separate bill after the fittings are installed. Do not pay the contractor directly.",
+            "source_quote": "You will receive a separate bill after the fittings are installed. Please do not pay the contractor directly.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": "HDB/EASE/26/0337218",
+            "source_quote": "Our Ref: HDB/EASE/26/0337218",
+            "confidence": 0.99
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是建屋发展局（HDB）发来的通知。2026年12月18日（星期五）上午10点到中午12点，会有工作人员上门安装配件。请确保家里有18岁或以上的人在场。安装好后，您会另外收到 $26.15 的账单，请不要直接付钱给工人。如果要改期，请提前至少3个工作日打 6000 2345。",
+          "tasks": [
+            {
+              "title": "上午10点到中午12点在家等候人员上门安装配件",
+              "due_date": "2026-12-18",
+              "assignee": "senior"
+            },
+            {
+              "title": "如需改期，提前至少3个工作日致电 6000 2345",
+              "due_date": null,
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "如果那天家里没有人怎么办？",
+            "安装好后要怎么付这 $26.15？",
+            "这封信真的是建屋发展局寄来的吗？"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "如果要改期，请提前至少3个工作日打 6000 2345。"
+          }
+        },
+        "schemes": [],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "如果那天家里没有人怎么办？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "如果您那天不在家，可以提前至少3个工作日打电话改期。请拨打信上的电话 6000 2345。或者您可以让一位18岁或以上的人在家等候。",
+        "source_quote": "To change the date, please call 6000 2345 at least 3 working days before the visit."
+      },
+      "fallbacks": [
+        "ask:gemini-3.5-flash-lite"
+      ]
+    }
+  ]
+}
