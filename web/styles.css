@@ -5081,10 +5081,10 @@ details.is-gliding { overflow: hidden; }
 .setup-terms-link { color: var(--accent); font-weight: 700; }
 
 /* ===== Start page seal (SEAL_PAL and the start page in app.js) =====
-   "Agree and continue" turns Pal into a plain letter and seals it, 1.5 s in all: the face and
-   limbs go (0–0.33 s), the flap folds down (0.32 s), the letter thumps, a drop of wax lands on the
-   flap's tip (0.72 s) and a tick is pressed into it (1.05 s). The button folds into a round
-   spinner, then a tick (1.18 s). Times are from the tap. */
+   "Agree and continue" turns Pal into a plain letter and seals it, 1.9 s in all: the button and
+   terms line fade away (0.25 s), the face and limbs go (0–0.42 s), the flap folds down (0.41 s),
+   the letter thumps, a drop of wax lands on the flap's tip (0.91 s) and a tick is pressed into it
+   (1.33 s). Times are from the tap. */
 .seal-pal svg { display: block; width: 100%; height: auto; overflow: visible; color: var(--text); }
 .seal-paper { fill: var(--card); }
 .seal-wax { fill: var(--hl); }
@@ -5099,17 +5099,17 @@ details.is-gliding { overflow: hidden; }
 .seal-tick { stroke-dasharray: 14; stroke-dashoffset: 14; }
 
 .setup-hero h1 { transition: opacity 0.3s ease; }
-.setup-hero.is-sealing h1 { opacity: 0.4; transition-delay: 0.3s; }
+.setup-hero.is-sealing h1 { opacity: 0.4; transition-delay: 0.38s; }
 .setup-hero.is-sealing .seal-face,
-.setup-hero.is-sealing .seal-spark { animation: seal-fade 0.2s forwards; }
-.setup-hero.is-sealing .seal-limbs { animation: seal-tuck 0.28s 0.05s cubic-bezier(0.5, 0, 0.8, 0.4) forwards; }
-.setup-hero.is-sealing .seal-v { animation: seal-fade 0.15s 0.3s forwards; }
-.setup-hero.is-sealing .seal-flap { animation: seal-fold 0.32s 0.32s cubic-bezier(0.3, 0.7, 0.3, 1.2) forwards; }
-.setup-hero.is-sealing .seal-env { animation: seal-thump 0.3s 0.58s ease-out; }
-.setup-hero.is-sealing .seal-wax { animation: seal-drip 0.34s 0.72s cubic-bezier(0.4, 0, 0.4, 1.2) forwards; }
-.setup-hero.is-sealing .seal-ring { animation: seal-ripple 0.5s 0.9s ease-out forwards; }
-.setup-hero.is-sealing .seal-emboss { opacity: 1; transition: opacity 0.1s 1.02s; }
-.setup-hero.is-sealing .seal-tick { animation: seal-draw 0.24s 1.05s ease-out forwards; }
+.setup-hero.is-sealing .seal-spark { animation: seal-fade 0.25s forwards; }
+.setup-hero.is-sealing .seal-limbs { animation: seal-tuck 0.36s 0.06s cubic-bezier(0.5, 0, 0.8, 0.4) forwards; }
+.setup-hero.is-sealing .seal-v { animation: seal-fade 0.19s 0.38s forwards; }
+.setup-hero.is-sealing .seal-flap { animation: seal-fold 0.41s 0.41s cubic-bezier(0.3, 0.7, 0.3, 1.2) forwards; }
+.setup-hero.is-sealing .seal-env { animation: seal-thump 0.38s 0.74s ease-out; }
+.setup-hero.is-sealing .seal-wax { animation: seal-drip 0.43s 0.91s cubic-bezier(0.4, 0, 0.4, 1.2) forwards; }
+.setup-hero.is-sealing .seal-ring { animation: seal-ripple 0.64s 1.14s ease-out forwards; }
+.setup-hero.is-sealing .seal-emboss { opacity: 1; transition: opacity 0.13s 1.3s; }
+.setup-hero.is-sealing .seal-tick { animation: seal-draw 0.3s 1.33s ease-out forwards; }
 /* Reduced motion: the sealed letter, at once (also Pal at the end of setup, readyPal). */
 .setup-hero.is-sealed .seal-face,
 .setup-hero.is-sealed .seal-spark,
@@ -5141,59 +5141,14 @@ details.is-gliding { overflow: hidden; }
 @keyframes seal-ripple { 0% { opacity: 0.8; transform: scale(0.8); } 100% { opacity: 0; transform: scale(2.4); } }
 @keyframes seal-draw { to { stroke-dashoffset: 0; } }
 
-/* The button: its label goes, it folds into a 56 px circle with a spinner, then shows a tick.
-   Both are white on ink: yellow stays a fill behind ink (docs/brand.md, rule 2). */
-.seal-btn { position: relative; overflow: hidden; }
-.seal-btn .seal-label { transition: opacity 0.15s ease; }
-.seal-btn .seal-spin,
-.btn.seal-btn .seal-check {
-  position: absolute;
-  top: 50%;
-  left: 50%;
+/* The button and the terms line leave together, so only the letter moves. */
+.app-chrome-bottom.is-leaving {
   opacity: 0;
-  pointer-events: none;
+  transform: translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
-.seal-btn .seal-spin {
-  width: 20px;
-  height: 20px;
-  margin: -10px 0 0 -10px;
-  border-radius: 50%;
-  border: 2.5px solid transparent;
-  border-top-color: var(--on-primary);
-  border-right-color: var(--on-primary);
-}
-.btn.seal-btn .seal-check {
-  width: 24px;
-  height: 24px;
-  margin: -12px 0 0 -12px;
-  color: var(--on-primary);
-  stroke-width: 3;
-  stroke-dasharray: 24;
-  stroke-dashoffset: 24;
-}
-.seal-btn.is-sealing,
-.seal-btn.is-sealing[aria-busy="true"] {
-  align-self: center;
-  width: 56px;
-  min-height: 56px;
-  height: 56px;
-  padding: 0;
-  border-radius: 28px;
-  opacity: 1;
-  cursor: progress;
-  transition: width 0.38s cubic-bezier(0.6, 0, 0.2, 1) 0.12s, border-radius 0.38s cubic-bezier(0.6, 0, 0.2, 1) 0.12s;
-}
-.seal-btn.is-sealing .seal-label { opacity: 0; }
-.seal-btn.is-sealing .seal-spin { opacity: 1; transition: opacity 0.2s 0.4s; animation: seal-spin 0.7s linear infinite; }
-.seal-btn.is-ticked .seal-spin { opacity: 0; transition: opacity 0.1s; }
-.seal-btn.is-ticked .seal-check { opacity: 1; animation: seal-draw 0.3s ease-out forwards; }
-.setup-dock:has(.seal-btn.is-sealing) .setup-fine { opacity: 0.35; transition: opacity 0.3s; }
-@keyframes seal-spin { to { transform: rotate(360deg); } }
-
 @media (prefers-reduced-motion: reduce) {
-  .seal-btn.is-sealing, .seal-btn.is-sealing[aria-busy="true"] { transition: none; }
-  .seal-btn.is-sealing .seal-spin { animation: none; }
-  .seal-btn.is-ticked .seal-check { animation: none; stroke-dashoffset: 0; }
+  .app-chrome-bottom.is-leaving { transform: none; transition: none; }
 }
 
 .setup-header > .header-left,

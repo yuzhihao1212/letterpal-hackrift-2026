@@ -1599,8 +1599,7 @@ const SEAL_PAL = `<svg viewBox="0 0 140 112" aria-hidden="true">
     </g>
   </g>
 </svg>`;
-const SEAL_MS = 1500; // from the tap to the language step
-const SEAL_TICK_MS = 1180; // when the button's spinner turns into a tick
+const SEAL_MS = 1900; // from the tap to the text size step
 
 function photoPromise() {
   return el("p", { class: "photo-promise" }, icon("shieldCheck"), el("span", {}, t("photoPromise")));
@@ -3375,13 +3374,14 @@ function setupView(step) {
     pal.innerHTML = SEAL_PAL;
     const hero = el("div", { class: "idle-hero setup-hero" }, pal, el("h1", {}, t("startTitle")));
     const scroll = el("div", { class: "app-scroll is-fit" }, hero);
-    // Agreeing saves at once, then Pal is sealed into a letter for 1.5 s before the text size step,
-    // so the tap visibly lands. The button folds into a round spinner, then a tick.
+    // Agreeing saves at once, then Pal is sealed into a letter for 1.9 s before the text size step,
+    // so the tap visibly lands. The button and the terms line fade away first, so the letter is
+    // the one thing that moves.
     const myToken = viewToken;
     let sealing = false;
     const agree = el("button", {
       type: "button",
-      class: "btn primary dock-main seal-btn",
+      class: "btn primary dock-main",
       onclick: () => {
         if (sealing) return;
         sealing = true;
@@ -3389,18 +3389,13 @@ function setupView(step) {
         const reduced = motionReduced();
         agree.setAttribute("aria-busy", "true");
         announce(t("agreed"));
-        agree.style.width = `${agree.offsetWidth}px`;
-        agree.classList.add("is-sealing");
-        void agree.offsetWidth; // start the fold from today's width
-        agree.style.width = "";
+        bottom.classList.add("is-leaving");
+        bottom.inert = true; // nothing to tap once it has faded
         hero.classList.add(reduced ? "is-sealed" : "is-sealing");
         const later = (ms, fn) => setTimeout(() => { if (myToken === viewToken) fn(); }, ms);
-        later(reduced ? 0 : SEAL_TICK_MS, () => agree.classList.add("is-ticked"));
         later(reduced ? 400 : SEAL_MS, () => go(2));
       },
-    }, el("span", { class: "seal-label" }, t("agreeContinue")),
-      el("span", { class: "seal-spin", "aria-hidden": "true" }),
-      icon("check", "seal-check"));
+    }, t("agreeContinue"));
     const termsLink = el("a", { class: "setup-terms-link", ...linkTo("/terms") }, t("termsLink"));
     const privacyLink = el("a", { class: "setup-terms-link", ...linkTo("/privacy") }, t("privacyLink"));
     const bottom = el("div", { class: "app-chrome-bottom no-tabs" },

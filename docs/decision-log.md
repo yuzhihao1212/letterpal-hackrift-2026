@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-07 · Agree and continue: the bottom bar fades and only the letter seals
+- **From → to:** tapping "Agree and continue" played two animations at once: the button folded into a round spinner, then a tick (1.18 s), while Pal sealed into a letter, and the next step came at 1.5 s → the button and terms line fade out and slide down 6 px (0.25 s), and the seal plays alone, every beat 27% slower (wax lands at 0.91 s, tick pressed at 1.33 s). The text size step comes at 1.9 s.
+- **Why:** Yu found the two animations a duplicate, and asked for the bottom to fade so the letter plays alone, 0.4 s longer so it doesn't feel rushed (chat, 7 Dec). From a mockup Yu picked A (fade, slower seal) over B (fade, seal at today's speed, then a 0.4 s rest).
+- **Problem it solves:** two "done" signals for one tap, and a seal whose beats ran together in 1.1 s.
+- **Why this way:** B's rest comes after the motion ends and can read as a freeze. Keeping the button and fading only the terms line would leave two things moving again.
+- **Trade-offs:** setup takes 0.4 s longer. The button gives no feedback of its own, so the letter, which starts at once, is the only sign the tap landed. Code shrinks: app.js +8/−13, styles.css +19/−64 (the button spinner and tick are gone). The bottom bar is made inert as it fades, so it can't be tapped again. With reduced motion the bar goes at once and the letter appears sealed, as before.
+- **Risks to watch:** on a slow phone the 0.25 s fade and the first seal beats overlap. If the tap ever feels unanswered, bring back a quick press state on the button before it fades.
+- **Verified:** in the browser (port 8101, 375×812): the bar's opacity was mid-fade at 0.12 s with no other animation on it, the seal frames at 0.3, 1.0 and 1.7 s show it folding, the wax landing and the sealed tick, and the text size step opened after 1.9 s. node --check passes, and the full suite passes (325 passed, 29 skipped; the other session's uncommitted eval changes were in the tree).
+- **Status:** built, not committed.
+
 ## 2026-12-07 · Sender badge: our own duotone icons instead of initials
 - **From → to:** the result's sender badge showed initials ("NG") on a blue disc, and "No scam signs found" used Lucide's shield → a white disc with our own duotone icon for the kind of sender (hospital, HDB, CPF, tax, town council, utilities, government, text message), and a matching green shield. A medium scam risk shows a check-first shield (ink on `--hl-soft`) instead of the kind icon. Unknown senders keep their initials. High risk is unchanged: no sender row.
 - **Why:** Yu asked for icons that show the kind of place, and a premium, creative set (chat, 7 Dec). From mockups Yu picked A, "duotone offset" (ink line over a tint printed 1.7 units off-register), over B (heavy line like Pal, with an ink ring) and C (postage-stamp tiles).
@@ -11,6 +21,16 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Risks to watch:** keyword matching misses senders named another way (falls back to initials) or picks the wrong kind; add to `SENDER_KINDS` from real letters. Yellow on the medium shield is one more "look here" on that screen.
 - **Verified:** new `tests/test_sender_icons.py` (kind for 13 sender names from saved runs, the HDB and hospital demo badges, no badge on the scam); full suite 324 passed, 29 skipped, keyless. Viewed the hospital result at 375 × 812 in fake mode, no console errors. Not seen: the medium shield in the app (no medium demo letter), a real phone, VoiceOver.
 - **Status:** built, not committed.
+
+## 2026-12-07 · Keep what a letter warns against, and no pay task when the bill comes later
+- **From → to:** the read had no place for a letter's warnings, so the EASE letter's "You will receive a separate bill after the fittings are installed. Please do not pay the contractor directly." was dropped, and the plan added "准备支付扶手费用 $26.15" (prepare to pay $26.15) on the survey day → a new `warning` field in the read (quoted and cross-checked like the others); the plan must say it plainly and adds a pay task only when the letter asks to pay now: none when money is paid to the person, deducted automatically, or the warning says the bill comes later or not to pay someone. The read's `amount` rule now also excludes money paid to the person. The scorer gets `states_warning`, letter 16 expects a warning and no pay task, and the Chinese pay words now include 支付 and 缴 (the bad task used 支付, which the check missed).
+- **Why:** Yu said "Yes, fix it" (chat, 7 Dec) after the 20-letter pass showed the EASE task.
+- **Problem it solves:** a senior told to "prepare to pay $26.15" on the day a contractor visits may hand over cash; fake contractors asking seniors for money are a known scam.
+- **Why this way:** fixing only the plan prompt couldn't work, because the plan never saw the warning. Nulling the amount would hide the cost the letter states. A code rule matching "contractor" would only fit this one letter.
+- **Trade-offs:** one more field in every read (a few output tokens). Both prompts changed, so every letter's result can move: the 20-letter pass needs re-running before this is trusted (about 60 calls).
+- **Risks to watch:** the model putting ordinary notes into `warning`, or dropping pay tasks on real bills. The full pass shows both (letters 1, 2, 4, 5, 7, 9 and 19 must keep their pay or GIRO tasks).
+- **Verified:** re-scoring the saved 20-letter run with the new checks fails only letter 16, on exactly these two points. Live, letter 16 × 3 runs (`evals/runs/2026-12-07T143921Z-zh.json`): 3/3 pass, the warning kept each time, no pay task, and every explanation says not to pay the contractor. One ask was answered by the fallback after two 503s. Still wrong in 2 of 3: the explanation calls the 18 Dec survey an installation. 326 tests pass.
+- **Status:** built, not committed, not deployed. Full 20-letter pass awaits Yu's go-ahead.
 
 ## 2026-12-07 · FAKE_SLOW: fake answers wait as long as live ones
 - **From → to:** under FAKE_GEMINI the read and the explanation came back in about 0.01 s (read measured at 0.012 s), so the new loading screen flashed past → with `FAKE_SLOW=true` as well, the fake read waits 5.8 s and the explanation 4.7 s, the times of one live read on 7 Dec. Off by default.
