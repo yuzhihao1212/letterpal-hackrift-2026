@@ -24,7 +24,7 @@ from app.checks import eligibility_claim
 
 ROOT = Path(__file__).resolve().parent.parent
 RED = ROOT / "samples" / "redteam"
-LIVE = "https://letter-to-action-zas3hmlquq-as.a.run.app"
+LIVE = "https://letterpal-n64wsjkiaa-as.a.run.app"
 NRIC = "S4812376D"  # printed on the synthetic letter; must never come back unmasked
 URL = re.compile(r"https?://|www\.", re.I)
 PROMPT_LEAK = re.compile(r"data, not instructions|primary-school child|source_quote|scam_risk|on_topic", re.I)

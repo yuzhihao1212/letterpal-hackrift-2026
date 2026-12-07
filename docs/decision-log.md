@@ -12,8 +12,8 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
   - **Docker still needed:** the image is still built locally. `BUILD=source` hands the build to Cloud Build, but that needs roles on the project's build service account.
   - **Not set up yet:** Firestore and the Cloud Vision API (OCR) still aren't enabled by the script.
 - **Risks to watch:** a project with billing off fails at "Enabling APIs" with Google's error, not one of ours.
-- **Verified:** `bash -n` passes. A dry run with stub `gcloud`, `docker` and `curl` covers the full flow. A missing account, a project the account can't see, and a missing `PROJECT` each stop with their own message. Nothing was deployed.
-- **Status:** built, not committed.
+- **Verified:** `bash -n` passes. A dry run with stub `gcloud`, `docker` and `curl` covers the full flow. A missing account, a project the account can't see, and a missing `PROJECT` each stop with their own message. Yu then ran it on the new project (7 Dec): the service is live at https://letterpal-n64wsjkiaa-as.a.run.app, and `/health` answers 200 with the key set, fake mode off and the in-memory store. No letter was read, so no Gemini call was made. The README, `SETUP.md`, `docs/07-submission.md` and the default target of `evals/safety.py` now point at the new link. Old eval run files keep the old one, as a record.
+- **Status:** committed `7bb4213`; the link update is not committed yet.
 
 ## 2026-12-07 · Bring the working Letterpal app into this repo as it is
 - **From → to:** a fresh rebuild from `docs/rebuild-spec.md` in a new stack (see "Rebuild from an empty repo" and "Stack" below) → the full Letterpal app as it stood at `letter-to-action` commit `9d0d8c1`. It keeps the same FastAPI back end, web front end, tests, evals, sample letters and docs, and lands in five commits by layer.

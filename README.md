@@ -10,7 +10,7 @@ Built for JustBuildLah with Gemini 4 (Google Singapore, 5 Dec 2026), under the c
 
 ## Try it in 60 seconds
 
-Live: **https://letter-to-action-zas3hmlquq-as.a.run.app** (made for a phone; a laptop works too). No account, no letter needed. It runs on the event's temporary Google Cloud project, so the link stops working once the event closes it; [`SETUP.md`](SETUP.md) runs the same app on your own computer, with or without a Gemini key.
+Live: **https://letterpal-n64wsjkiaa-as.a.run.app** (made for a phone; a laptop works too). No account, no letter needed. [`SETUP.md`](SETUP.md) runs the same app on your own computer, with or without a Gemini key.
 
 The address opens like an app: tap **Agree and continue**, then answer three short questions (language, text size, whether it's your own phone). The full walk-through of what Letterpal does is at `/guide`, behind the **Guide** button.
 

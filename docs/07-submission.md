@@ -4,7 +4,7 @@ Copy what the form asks for. Check the live URL and repo link open in a private 
 
 ## Links
 
-- Live app (Cloud Run, asia-southeast1): https://letter-to-action-zas3hmlquq-as.a.run.app
+- Live app (Cloud Run, asia-southeast1): https://letterpal-n64wsjkiaa-as.a.run.app
 - Repo (public, Apache-2.0): https://github.com/yuzhihao1212/letter-to-action
 - Video: https://youtu.be/t8HaSB-qTuU (2:00)
 

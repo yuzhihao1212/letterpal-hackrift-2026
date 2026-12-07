@@ -2,7 +2,7 @@
 
 For judges and anyone else who wants to run it locally. It takes about 5 minutes.
 
-**Just want to try it?** You don't need to install anything. Open the live app at **https://letter-to-action-zas3hmlquq-as.a.run.app** on your phone or laptop and follow [Try it in 60 seconds](README.md#try-it-in-60-seconds). It's also the best way to test the microphone on a phone, because browsers only allow the mic on `https://` pages or on `localhost`.
+**Just want to try it?** You don't need to install anything. Open the live app at **https://letterpal-n64wsjkiaa-as.a.run.app** on your phone or laptop and follow [Try it in 60 seconds](README.md#try-it-in-60-seconds). It's also the best way to test the microphone on a phone, because browsers only allow the mic on `https://` pages or on `localhost`.
 
 ## Pick a mode
 
