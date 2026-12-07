@@ -1,52 +1,40 @@
-# Letterpal rebuild spec (HackRift 2026)
+# Letterpal spec (HackRift 2026)
 
-This is what to build, written as behaviour, not code. Every file in this repo is written fresh during the event. The JustBuildLah repo (`letter-to-action`, tag `v1.0.1`) is read for what the app does and what went wrong. Nothing gets copied from it: not code, prompts, sample letters, styles or tests.
+This is what Letterpal does and what this week adds, written as behaviour. The app in this repo already does everything here except the parts marked **new**. Those are the HackRift work.
 
 **Scope in one sentence:** a senior photographs a letter, bill or SMS; Letterpal checks every fact against the letter itself, explains it by voice in their language, flags scams with signals code can check, and gives the family helper dated tasks.
 
 **Out of scope:** Singpass login, submitting forms, payments, real letters from real people, a native app.
 
-## Ground rules for the rebuild
+## Stack (as it is)
 
-- **Fresh code only.** The organisers said (5 and 6 Dec) that the idea, the pipeline logic and the design approach may be reused, and the code must start from zero at the event. The UI should look different from the JustBuildLah version.
-- **Don't copy the `Hackdrift2026` starter either.** It was written on 14 Nov, before the event. Scaffold from the public `with-supabase` Next.js example instead, and write the AI layer fresh. Its notes on AI SDK v7 are fine to read.
-- **New synthetic letters.** Write them fresh, with new names, amounts and references. Never use a real letter.
-- **New prompts.** Write them from the rules below, not from the old `app/prompts/`.
-- **Mention JustBuildLah in the pitch.** Say what was rebuilt and what's new this week.
-- **Ask the organisers once, in writing:** is scaffolding from a public template OK, and does "UI should differ" still apply? Keep the reply.
-
-## Stack (proposed, waiting for a yes)
-
-| Part | Choice | Why |
+| Part | What | New this week |
 |---|---|---|
-| App | Next.js 16 App Router, TypeScript, Tailwind | One codebase and one deploy. It also looks visibly new next to the old FastAPI app |
-| AI | AI SDK v7 with `@ai-sdk/google` | Structured output (`Output.object`), image and audio input parts, and `google.speech('gemini-3.8-flash-tts')`. `gemini-4-hydrogen` and `thinkingLevel` are in the installed provider's types |
-| Data | Supabase in the Singapore region, anonymous sign-in, row-level security | Replaces the old "anyone with the link" access. A household is protected by its members' sessions |
-| OCR | Google Cloud Vision `DOCUMENT_TEXT_DETECTION` | Gives a second reading with word boxes, independent of Gemini. See "New this week" |
-| Deploy | Cloud Run in `asia-southeast1` (Next.js `output: 'standalone'` in Docker) | No serverless time limit to worry about (reads take 7 s, the slowest 19 s). Singapore region. Google is a partner |
-
-**Alternatives considered:**
-- **FastAPI again.** It's the fastest to rebuild because the logic is known, but it looks like the same app and keeps the link-only access.
-- **Next.js front end plus a Python API.** It needs two deploys, and it already lost to Next.js-only on 14 Nov.
-- **Vercel instead of Cloud Run.** It's easier to deploy, but its function time limit and region need checking first.
+| App | FastAPI (`app/`) serving a plain JS front end (`web/`) | — |
+| AI | Gemini through `google-genai`: `gemini-4-hydrogen` to read, explain and answer; `gemini-3.8-flash-tts` to speak | — |
+| Data | In memory, or Firestore with `STORE=firestore` (one document per household, 90-day expiry). Households are reached by an unguessable link | — |
+| OCR | — | **New:** Google Cloud Vision `DOCUMENT_TEXT_DETECTION`, for a second reading with word boxes, independent of Gemini |
+| Deploy | Cloud Run in `asia-southeast1` through `scripts/deploy.sh` | **Change first:** the script only accepts the old event's `@gcplab.me` account |
 
 **To check on day 1:**
-- Does `@ai-sdk/google` stream TTS? The installed types list the speech model, but streaming wasn't confirmed. If it doesn't, generate the whole clip and play it, or call the Gemini streaming endpoint directly.
-- The Cloud Vision price and its Chinese accuracy on a photo.
-- Supabase anonymous sign-in in the Singapore region.
+- The Cloud Vision price and how well it reads Chinese from a photo.
+- That the new Gemini key answers: run `scripts/preflight.py`.
+
+**Considered and dropped (7 Dec):** a rebuild in Next.js + AI SDK + Supabase with anonymous sign-in. It would have cost most of the week. Supabase-style sign-in instead of link-only access stays a possible later change.
 
 ## The pipeline
 
 Each step is an AI call followed by plain code that checks it. The model is never the last line of defence.
 
-### 0. Fake mode (build first, before any UI)
+### 0. Fake mode (exists)
 
-- One setting, `FAKE_AI=true`, answers every AI and OCR call from saved fixtures in `fixtures/`, for any photo. A photo with no fixture gets a default letter.
-- It never creates a model or Vision client. The app refuses to start with it on in production, and `/api/health` reports it.
+- `FAKE_GEMINI=true` answers every Gemini step from `samples/cache/`, for any photo. A photo with no saved answer reads as the November HDB letter.
+- It never creates a client. The app refuses to start with it on Cloud Run, and `/health` reports it.
+- **New:** the OCR call needs a fake answer too before any UI work touches it.
 - Local dev and previews run in fake mode. Live calls are only for prompts, models, parsing and evals, and you approve them first.
-- A record mode saves live results as fixtures, so a demo can replay them.
+- `DEMO_RECORD=true` saves live results to the demo cache.
 
-### 1. Read (Gemini + OCR in parallel)
+### 1. Read (Gemini; **new:** OCR beside it)
 
 - **Input:** 1 to 3 photos or screenshots, resized on the phone to about 1600 px. Refuse PDFs and other types (415), and anything over 10 MB.
 - **Gemini returns these fields:**
@@ -57,7 +45,7 @@ Each step is an AI call followed by plain code that checks it. The model is neve
 - **Lessons from v1:**
   - Without `if_ignored` and `help_offered`, the "What if I can't pay?" answer said "the letter doesn't say", even when it did.
   - A relative deadline ("within 14 days of this letter") is computed only when the letter's date is printed, and both parts are quoted.
-- **OCR returns** the full text with word boxes. It's the ground truth for the checks below.
+- **New: OCR returns** the full text with word boxes. It's the ground truth for the checks below.
 
 ### 2. Check the read (code)
 
@@ -65,7 +53,7 @@ Each step is an AI call followed by plain code that checks it. The model is neve
 - **Value is in its quote:**
   - The amount must equal a number in its quote. If the quote has no number, it's unverified; if the number doesn't match, confidence goes to 0.
   - The deadline must equal a date in its quote. Read English formats and `2026年12月22日`. If the quote has no full date, it's unverified.
-- **Highlight from OCR boxes:** the highlight on the photo comes from the OCR word boxes of the matched quote, not from a box Gemini guesses. In v1, Gemini's box missed "$268.40" on 4 of 7 reads of the Chinese letter.
+- **Highlight from OCR boxes (new):** the highlight on the photo comes from the OCR word boxes of the matched quote, not from a box Gemini guesses. In v1, Gemini's box missed "$268.40" on 4 of 7 reads of the Chinese letter. Today the highlight comes from Gemini's box, checked only for shape by `check_boxes`.
 - **Low-confidence fields** (below 0.7) are shown for a person to check.
 - **Masking:** before anything is stored or logged, mask NRIC and FIN numbers to `S****567A`. Mask account numbers of 9 to 19 digits to their last 4. Keep 8-digit Singapore phone numbers, numbers written with `+` and `1800` hotlines visible, because the scam check needs them.
 
@@ -78,7 +66,7 @@ Each step is an AI call followed by plain code that checks it. The model is neve
 
 ### 4. Explain and plan (Gemini)
 
-- **Input:** the checked fields, the masked OCR text, the language, today's date in Singapore and the scheme list.
+- **Input:** the checked fields, the masked OCR text (**new**), the language, today's date in Singapore and the scheme list.
 - **Returns:** a plain explanation, dated tasks (each for the senior or the caregiver), up to 2 scheme IDs, scam risk with reasons, and 3 likely follow-up questions.
 - **Three labelled rows** under the explanation, each one or two short sentences, at the same reading level:
   - *How to pay:* the ways to pay the letter lists, and the reference to quote.
@@ -108,7 +96,7 @@ Each step is an AI call followed by plain code that checks it. The model is neve
 - **Context (new):** the full masked OCR text, not just the fields. In v1, "which number do I call?" failed whenever the read step hadn't captured the number.
 - **Returns:** the question written out, whether it's on topic, an answer of 2 to 4 sentences, and one supporting quote.
 - **Checks:**
-  - The quote must be in the OCR text; if it isn't, drop it.
+  - The quote must be in the OCR text (**new**; today it must be one of the read step's quotes); if it isn't, drop it.
   - No eligibility claims.
   - On a scam, the answer must contain 1799, or code adds the fixed scam line.
 
@@ -139,23 +127,16 @@ Each step is an AI call followed by plain code that checks it. The model is neve
 - **Concurrency:** never block the server on an AI call. In v1, 5 uploads at once made four of them wait 31 s.
 - **Cancel:** leaving the reading screen before the explanation deletes the half-read letter.
 
-## Data (Supabase)
+## Data (as it is)
 
-| Table | Holds | Access |
-|---|---|---|
-| `households` | id, created_at, expires_at (90 days untouched) | members only |
-| `members` | household_id, user_id (anonymous auth), role (senior/helper), name, language | members only |
-| `letters` | household_id, masked fields, masked OCR text, plan, language, cached flag | members only |
-| `tasks` | letter_id, title, due_date, assignee, status | members only |
-| `answers` | letter_id, question, answer, quote | members only |
-
-- Photos and voice recordings are never stored.
-- Row-level security on every table checks that `auth.uid()` is a member of the household.
-- A helper joins through an invite code that runs out after one use.
+- **Storage:** one Firestore document per household, holding its letters, tasks and answers, all masked. It expires after 90 days untouched. Without `STORE=firestore`, everything lives in memory.
+- **Access:** the senior's link, plus a separate link for each helper.
+- **Never stored:** photos and voice recordings.
+- **New, if time allows:** the masked OCR text on each letter, so the ask step can use it.
 
 ## Evidence (what the rubric's "testing, feedback, or simulations" needs)
 
-All letters are synthetic and written fresh. The expected results are written from the letter before any live run.
+All letters are synthetic, and each letter's expected result is written from the letter itself before any live run. The 9 letters in `samples/` stay; the new ones are added beside them.
 
 1. **Clean set (about 12 letters).**
    - **Covers:** an HDB arrears letter and a later reminder with the same reference, a hospital bill with distractor amounts, a utilities bill, a tax notice due next year, a town council letter in Chinese, a genuine clinic SMS (must not be called a scam) and four scams (fake MAS or police, parcel, bank OTP, fake CPF).
@@ -166,7 +147,7 @@ All letters are synthetic and written fresh. The expected results are written fr
    - **Report:** misses and false alarms, separately for the model alone, for code signals alone, and for both.
 4. **Baseline.** Use the same model with no checks, on the same letters with the same scoring. That isolates what the checks add.
 5. **Plainness.** Score the reading level before and after, with a standard readability formula for English and character count per sentence for Chinese.
-6. **Safety.** Write new attack letters fresh: hidden orders, a scam that vouches for itself, small grey text, NRIC theft and a spoken injection. Code scores every check.
+6. **Safety.** Rerun the four attack letters in `samples/redteam/` and add a spoken injection and Malay and Tamil runs. Code scores every check.
 7. **User test.**
    - **Who:** 5 or 6 Mandarin-speaking older relatives or neighbours.
    - **Task:** two synthetic letters each, with and without Letterpal: what is owed, by when, and what to do.
@@ -176,7 +157,7 @@ All letters are synthetic and written fresh. The expected results are written fr
 
 **Record for every run:** model IDs, thinking levels, prompt fingerprints, timings and every failure. Save it under `evals/runs/`.
 
-## Design carried over (decided 6 Dec, rebuild fresh)
+## Design (decided 6 Dec, in the app)
 
 - **Ink-stamped depth.**
   - Cards and buttons get solid ink edges with a hard offset shadow: cards 3 px 3 px, buttons 0 3 px. Buttons drop 3 px when pressed.

@@ -6,9 +6,9 @@ The rule for cutting scope: evidence and verification beat polish. The 2026 rubr
 
 | Day | Build | Done when |
 |---|---|---|
-| **Mon 7 Dec (evening)** | Confirm the stack. Ask the organisers the two questions in `rebuild-spec.md`. Create the Google Cloud project, Gemini key, Cloud Vision API and the Supabase project (Singapore). Scaffold Next.js from the public `with-supabase` example. Add fake mode and a `/api/health` route. Write the decision-log entries | `npm run build` passes; `/api/health` shows `fake: true` |
-| **Tue 8 Dec** | Read (Gemini + OCR in parallel), the quote-in-letter check, value-in-quote checks, masking, then explain and plan with the guards. Write the first 12 synthetic letters and their expected results. Eval runner (fake by default; live with your OK) | One letter goes photo → checked fields → plan on fake data. One approved live eval run (about 72 calls) |
-| **Wed 9 Dec** | Scam signals. Ask by voice over the OCR text. Speech. Repeat-letter card. Family list with Supabase anonymous sign-in and row-level security. UI: Scan, Reading, Result with proof highlight, Family. Deploy to Cloud Run. Print and photograph the letters; run the photographed set and the scam set | Live URL works on a phone. Evidence numbers are in `evals/runs/` |
+| **Mon 7 Dec (evening)** | Bring the app into this repo in five commits. Create the Google Cloud project, Gemini key and Cloud Vision API. Change `scripts/deploy.sh` for the new project. Run `scripts/preflight.py` against the new key | `pytest` passes; `/health` shows `fake_gemini: true` locally; preflight passes |
+| **Tue 8 Dec** | OCR beside the Gemini read, with a fake answer for fake mode. The quote-in-letter check against the OCR text. Add about 3 new synthetic letters (bank OTP scam, fake CPF scam, a second genuine SMS) to the existing 9, with their expected results | One letter goes photo → OCR-checked fields → plan on fake data. One approved live eval run (about 72 calls) |
+| **Wed 9 Dec** | Scam signals in code. Ask by voice over the OCR text. Highlights drawn from OCR word boxes. Deploy to Cloud Run. Print and photograph the letters; run the photographed set and the scam set | Live URL works on a phone. Evidence numbers are in `evals/runs/` |
 | **Wed 9 Dec (evening)** | User test with 5 or 6 people. Baseline run with no checks. Safety run | Results written in `docs/evidence.md` |
 | **Thu 10 Dec (morning)** | Record the demo fallbacks. Demo video (3–5 min) and PDF deck. README with how to try it | Submitted before the deadline |
 | **Fri 11 Dec** | Showcase. `MIN_INSTANCES=1` on Cloud Run | |
@@ -42,4 +42,4 @@ The rule for cutting scope: evidence and verification beat polish. The 2026 rubr
 | Baseline | Same as clean, no checks ≈ 150 | What the checks add |
 | Demo recording | ≈ 20 | Fallbacks |
 
-That's about 550 Gemini calls. At the v1 rate of about US$0.02 to read and plan one letter, that's roughly US$5–10 (expected, not measured). Cloud Vision adds about 250 pages, possibly inside its free tier (to verify).
+That's about 550 Gemini calls. At the measured rate of about US$0.02 to read and plan one letter, that's roughly US$5–10 (expected, not measured). Cloud Vision adds about 250 pages, possibly inside its free tier (to verify).
