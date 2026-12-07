@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 230" role="img" aria-label="Pal, the Letterpal envelope, waving and holding a highlighter">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M72 202 L168 202" stroke="#ffd60a" stroke-width="16"/>
+    <g stroke="#15150f" stroke-width="8">
+      <path d="M100 153 L96 184 L83 184"/>
+      <path d="M140 153 L144 184 L157 184"/>
+      <path d="M60 116 Q38 106 34 80"/>
+      <path d="M24 70 L16 62 M38 62 L38 50 M20 88 L9 86" stroke-width="5"/>
+      <path d="M180 116 Q197 124 203 138"/>
+    </g>
+  </g>
+  <g transform="rotate(-35 214 140)">
+    <rect x="190" y="131" width="50" height="18" rx="5" fill="#15150f"/>
+    <rect x="232" y="133" width="13" height="14" rx="3" fill="#ffd60a" stroke="#15150f" stroke-width="4"/>
+  </g>
+  <rect x="60" y="70" width="120" height="83" rx="20" fill="#ffd60a" stroke="#15150f" stroke-width="8"/>
+  <path d="M83 93 Q120 133 157 93" fill="none" stroke="#15150f" stroke-width="8" stroke-linecap="round"/>
+</svg>

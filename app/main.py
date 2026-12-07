@@ -1,0 +1,695 @@
+"""Letter-to-Action API and web front end."""
+
+import asyncio
+import base64
+import logging
+import os
+import re
+import threading
+import time
+import weakref
+from collections import OrderedDict
+from typing import Callable
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal, NamedTuple
+
+import anyio
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, Response, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from starlette.concurrency import run_in_threadpool
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from app import demo_cache, logs
+from app.calendar import task_ics
+from app.history import related
+from app.checks import is_share_task
+from app.config import Settings, get_settings
+from app.gemini import LLM, STREAM_RATE, LLMError, make_client, make_tts_client, pcm_to_wav, wav_to_pcm
+from app.pipeline import LANGUAGES, ask_letter, plan_letter, read_letter
+from app.store import MEMBER_PREFIX, Store, make_store
+
+logs.setup()
+log = logging.getLogger("letter.api")
+
+WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+SAMPLES_DIR = Path(__file__).resolve().parent.parent / "samples"
+SAMPLE_LETTERS = {
+    "hdb": "letter-1-hdb-arrears.png",
+    "hospital": "letter-2-hospital-bill.png",
+    "scam": "letter-3-mas-scam-sms.png",
+    "hdb_nov": "letter-9-hdb-arrears-nov.png",  # same HDB reference as "hdb", a month earlier
+}
+TRY_AGAIN = "Couldn't read this letter right now. Try again, or ask a family member."
+ASK_AUDIO_MAX_MB = 3  # about 90 s of 16 kHz mono WAV
+ASK_AUDIO_TYPES = {"audio/wav", "audio/x-wav", "audio/wave"}
+
+# FAKE_GEMINI is for local UI work. Cloud Run sets K_SERVICE: refuse to start there, so a
+# deploy that carried it over fails loudly instead of serving saved answers to real letters.
+if get_settings().fake_gemini and os.environ.get("K_SERVICE"):
+    raise RuntimeError("FAKE_GEMINI is on, and it's for local work only. Unset it to deploy.")
+if get_settings().fake_gemini:
+    log.warning("FAKE_GEMINI is on: no Gemini calls; every step answers from the demo cache")
+
+def _public(x):
+    if isinstance(x, dict):
+        return {k: _public(v) for k, v in x.items() if k != "household_id"}
+    if isinstance(x, list):
+        return [_public(v) for v in x]
+    return x
+
+
+class PublicJSON(JSONResponse):
+    """Every JSON answer leaves out `household_id`. It is the owner's own key, and a helper's link
+    must never lead to it (a letter, task or answer would otherwise hand it over)."""
+
+    def render(self, content) -> bytes:
+        return super().render(_public(content))
+
+
+app = FastAPI(title="Letterpal (Letter-to-Action)", default_response_class=PublicJSON)
+_cfg = get_settings()
+_store: Store = make_store(_cfg.store, project=_cfg.project, database=_cfg.firestore_database,
+                           retention_days=_cfg.store_retention_days)
+AUDIO_KEEP = 60  # about 2 MB per explanation; the instance has 512 MB
+
+
+class AudioStore:
+    """Recordings by letter or answer id, in memory only. Keeps the newest `keep`; one that's
+    dropped is simply made again the next time someone taps Listen."""
+
+    def __init__(self, keep: int = AUDIO_KEEP):
+        self.keep = keep
+        self._items: OrderedDict[str, tuple[bytes, str]] = OrderedDict()
+        self._lock = threading.Lock()
+
+    def get(self, key: str) -> tuple[bytes, str] | None:
+        with self._lock:
+            hit = self._items.get(key)
+            if hit:
+                self._items.move_to_end(key)
+            return hit
+
+    def put(self, key: str, value: tuple[bytes, str]) -> tuple[bytes, str]:
+        with self._lock:
+            self._items[key] = value
+            self._items.move_to_end(key)
+            while len(self._items) > self.keep:
+                self._items.popitem(last=False)
+        return value
+
+    def discard(self, keys) -> None:
+        with self._lock:
+            for k in keys:
+                self._items.pop(k, None)
+
+    def __contains__(self, key: str) -> bool:
+        with self._lock:
+            return key in self._items
+
+    def __len__(self) -> int:
+        return len(self._items)
+
+    def clear(self) -> None:
+        with self._lock:
+            self._items.clear()
+
+
+_audio = AudioStore()
+
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; "
+        "media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; "
+        "frame-ancestors 'none'; form-action 'self'"
+    ),
+    # The household ID is in the page URL; never send it to the scheme sites we link to.
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+    # Camera for the live view on the senior's home screen, and microphone for the
+    # "ask a question" button; both on our own page only.
+    "Permissions-Policy": "camera=(self), microphone=(self), geolocation=()",
+}
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.update(SECURITY_HEADERS)
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    else:
+        # The page and its scripts: ask the server each time (a quick "not changed" reply), so a
+        # phone never runs an old app.js against a newly deployed page.
+        response.headers.setdefault("Cache-Control", "no-cache")
+    return response
+
+
+@lru_cache
+def _llm() -> LLM:
+    s = get_settings()
+    return LLM(make_client(s), s, tts_client=make_tts_client(s))
+
+
+def get_llm() -> LLM:
+    # FAKE_GEMINI: fail every live call on purpose; each step then answers from the demo cache.
+    if get_settings().fake_gemini:
+        raise LLMError("FAKE_GEMINI is on")
+    try:
+        return _llm()
+    except RuntimeError as e:  # missing key or project
+        log.error("gemini not configured: %s", e)
+        raise HTTPException(503, "The service isn't set up yet.")
+
+
+def get_store() -> Store:
+    return _store
+
+
+# ---- Who is asking: the one place access is decided ----
+# There are no accounts. A link is the key: the household ID is the owner's (the senior's) key,
+# and each helper has their own member code. Household routes take the key from the path; letter,
+# task and answer routes take it from the X-Letterpal-Key header and only touch that household.
+class Access(NamedTuple):
+    hid: str
+    role: Literal["owner", "member"]
+    member: dict | None
+
+
+_KEY = re.compile(r"^(?:m\.)?[A-Za-z0-9_-]{1,64}$")
+
+
+def _resolve(key: str, store: Store) -> Access | None:
+    if not key or not _KEY.match(key):  # a header can hold anything; a "/" would break the doc path
+        return None
+    if key.startswith(MEMBER_PREFIX):
+        found = store.find_member(key)
+        if not found:
+            return None
+        hid, member = found
+        if not member.get("opened_at"):  # once: lets the owner see the link reached them
+            store.mark_member_opened(hid, member["id"])
+        return Access(hid, "member", member)
+    return Access(key, "owner", None) if store.has_household(key) else None
+
+
+def household_access(hid: str, store: Store = Depends(get_store)) -> Access:
+    access = _resolve(hid, store)
+    if not access:
+        raise HTTPException(404, "Household not found.")
+    return access
+
+
+def owner_access(access: Access = Depends(household_access)) -> Access:
+    if access.role != "owner":
+        raise HTTPException(403, "Only the person these letters belong to can do this.")
+    return access
+
+
+def key_access(x_letterpal_key: str = Header(""), store: Store = Depends(get_store)) -> Access:
+    access = _resolve(x_letterpal_key, store)
+    if not access:
+        raise HTTPException(404, "Not found.")
+    return access
+
+
+def _own(item: dict | None, access: Access, what: str) -> dict:
+    """The item, if it belongs to the caller's household; otherwise it doesn't exist for them."""
+    if not item or item.get("household_id") != access.hid:
+        raise HTTPException(404, f"{what} not found.")
+    return item
+
+
+def _letter(lid: str, store: Store) -> dict:
+    letter = store.get_letter(lid)
+    if not letter:
+        raise HTTPException(404, "Letter not found.")
+    return letter
+
+
+@app.get("/health")
+def health() -> dict:
+    s = get_settings()
+    return {
+        "status": "ok",
+        "api_key_set": bool(s.gemini_api_key),
+        "fake_gemini": s.fake_gemini,
+        "backend": f"vertex:{s.vertex_location}" if s.use_vertex else "gemini-api",
+        "models": {"extract": s.extract_model or None, "plan": s.plan_model, "tts": s.tts_model},
+        "region": s.region,
+        "store": type(_store).__name__,
+    }
+
+
+class NewHousehold(BaseModel):
+    caregiver_name: str = Field("", max_length=40)
+
+
+@app.post("/api/households", status_code=201)
+def create_household(body: NewHousehold | None = None, store: Store = Depends(get_store)) -> dict:
+    return {"id": store.create_household((body.caregiver_name if body else "").strip())}
+
+
+def _household_view(access: Access, store: Store) -> dict:
+    h = store.get_household(access.hid) or {}
+
+    def member_view(m: dict) -> dict:
+        view = {k: m.get(k) for k in ("id", "name", "created_at", "opened_at")}
+        if access.role == "owner":
+            view["code"] = m["code"]  # so the owner can send someone their link again
+        return view
+
+    out = {"role": access.role, "me": access.member["id"] if access.member else None,
+           "caregiver_name": h.get("caregiver_name", ""), "created_at": h.get("created_at"),
+           "members": [member_view(m) for m in store.list_members(access.hid)]}
+    if access.role == "owner":
+        out["id"] = access.hid
+    return out
+
+
+@app.patch("/api/households/{hid}")
+def name_helper(body: NewHousehold, access: Access = Depends(owner_access), store: Store = Depends(get_store)) -> dict:
+    """The one helper name from before members (shown, never a key). Kept for older households."""
+    store.set_caregiver_name(access.hid, body.caregiver_name.strip())
+    return _household_view(access, store)
+
+
+@app.get("/api/households/{hid}")
+def get_household(access: Access = Depends(household_access), store: Store = Depends(get_store)) -> dict:
+    return _household_view(access, store)
+
+
+class NewMember(BaseModel):
+    name: str = Field(..., min_length=1, max_length=40)
+
+
+@app.post("/api/households/{hid}/members", status_code=201)
+def add_member(body: NewMember, access: Access = Depends(owner_access), store: Store = Depends(get_store)) -> dict:
+    """A helper gets their own link, so they can later be removed on their own."""
+    name = body.name.strip()
+    if not name:
+        raise HTTPException(422, "Type their name.")
+    try:
+        m = store.add_member(access.hid, name)
+    except KeyError:
+        raise HTTPException(404, "Household not found.")
+    return {k: m.get(k) for k in ("id", "name", "code", "created_at", "opened_at")}
+
+
+@app.delete("/api/households/{hid}/members/{mid}", status_code=204)
+def remove_member(mid: str, access: Access = Depends(owner_access), store: Store = Depends(get_store)) -> Response:
+    """Their link stops working at once; nobody else's changes."""
+    if not store.remove_member(access.hid, mid):
+        raise HTTPException(404, "Not in this family.")
+    return Response(status_code=204)
+
+
+@app.get("/api/households/{hid}/letters")
+def list_letters(access: Access = Depends(household_access), store: Store = Depends(get_store)) -> dict:
+    letters = [{**{k: v for k, v in l.items() if k != "image_key"}, "answers": store.list_answers(l["id"])}
+               for l in store.list_letters(access.hid)]
+    return {"letters": letters}
+
+
+@app.delete("/api/households/{hid}", status_code=204)
+def delete_household(access: Access = Depends(owner_access), store: Store = Depends(get_store)) -> Response:
+    hid = access.hid
+    lids = [l["id"] for l in store.list_letters(hid)]
+    _audio.discard(lids + [a["id"] for lid in lids for a in store.list_answers(lid)])
+    store.delete_household(hid)
+    return Response(status_code=204)
+
+
+@app.delete("/api/households/{hid}/letters/{lid}", status_code=204)
+def delete_letter(lid: str, access: Access = Depends(household_access), store: Store = Depends(get_store)) -> Response:
+    """Cancel on the reading screen: the reader gave up on this letter, so it leaves Family too.
+    Deleting one that's already gone is fine (Cancel can race the end of the read)."""
+    letter = store.get_letter(lid)
+    if letter and letter["household_id"] == access.hid:
+        if access.member and letter.get("added_by") != access.member["id"]:
+            raise HTTPException(403, "Only the person who scanned this letter can remove it.")
+        _audio.discard(store.delete_letter(lid))
+    return Response(status_code=204)
+
+
+@app.get("/api/households/{hid}/tasks")
+def list_tasks(access: Access = Depends(household_access), store: Store = Depends(get_store)) -> dict:
+    return {"tasks": store.list_tasks(access.hid)}
+
+
+@app.post("/api/households/{hid}/letters", status_code=201)
+async def upload_letter(
+    access: Access = Depends(household_access),
+    file: UploadFile = File(...),
+    language: str = Form("zh"),
+    fingerprint: str = Form(""),
+    store: Store = Depends(get_store),
+    s: Settings = Depends(get_settings),
+) -> dict:
+    hid = access.hid
+    if language not in LANGUAGES:
+        raise HTTPException(422, f"Language must be one of {', '.join(LANGUAGES)}.")
+    mime = (file.content_type or "").lower()
+    if not mime.startswith("image/"):
+        raise HTTPException(415, "Upload a photo or screenshot.")
+    image = await file.read()
+    if len(image) > s.max_upload_mb * 1024 * 1024:
+        raise HTTPException(413, f"Photo is too large (max {s.max_upload_mb:g} MB).")
+    key = await run_in_threadpool(demo_cache.match, image, fingerprint)
+
+    demo = await run_in_threadpool(demo_cache.load_key, key)
+    if s.fake_gemini and not (demo and "read" in demo):
+        key = demo_cache.FAKE_KEY  # any other photo reads as the stand-in letter
+        demo = await run_in_threadpool(demo_cache.load_key, key)
+    cached = False
+    try:
+        # Off the event loop: a blocking Gemini call here would stall every other request.
+        result = await _gemini_step(s, bool(demo and "read" in demo), read_letter, get_llm(), s, image, mime)
+    except (LLMError, HTTPException) as e:
+        if not demo or "read" not in demo:
+            log.warning("read failed, no demo cache: %s", e)
+            raise HTTPException(503, TRY_AGAIN)
+        result, cached = demo["read"], True
+    else:
+        if s.demo_record:
+            demo_cache.record(key, "read", result)
+            if demo_cache.parse_fingerprint(fingerprint):
+                demo_cache.record(key, "fingerprint", fingerprint)
+    # The image itself is never stored; only its demo-cache key (a hash, or a matched demo letter).
+    try:
+        lid = store.add_letter(hid, {"language": language, "image_key": key, "read": result, "cached": cached,
+                                     "added_by": access.member["id"] if access.member else None})
+    except KeyError:  # "Delete all" was tapped while this letter was being read: keep nothing
+        raise HTTPException(404, "Household not found.")
+    # A reminder about a letter already scanned shows what changed (stored masked, like the letter).
+    history = related(store.get_letter(lid), store.list_letters(hid))
+    if history:
+        store.update_letter(lid, history=history)
+    return {"letter_id": lid, "cached": cached, **result, "history": history}
+
+
+async def _gemini_step(s: Settings, demo_ready: bool, fn: Callable, *args):
+    """Run a blocking Gemini step off the event loop. When a recorded demo answer is ready to
+    fall back on, stop waiting after demo_fallback_s, so one slow call can't stall the demo."""
+    if not demo_ready:
+        return await anyio.to_thread.run_sync(fn, *args)
+    try:
+        with anyio.fail_after(s.demo_fallback_s):
+            # abandon_on_cancel: give up on the thread; its late result is dropped, never recorded.
+            return await anyio.to_thread.run_sync(fn, *args, abandon_on_cancel=True)
+    except TimeoutError:
+        raise LLMError(f"no answer within {s.demo_fallback_s:g} s; using the demo cache")
+
+
+# One plan step per letter at a time, so a double tap or a retry can't add the tasks twice.
+# Per process: enough while Cloud Run runs one instance (deploy.sh sets --max-instances 1).
+_plan_locks: "weakref.WeakValueDictionary[str, asyncio.Lock]" = weakref.WeakValueDictionary()
+
+
+@app.post("/api/letters/{lid}/plan")
+async def make_plan(lid: str, access: Access = Depends(key_access), store: Store = Depends(get_store),
+                    s: Settings = Depends(get_settings)) -> dict:
+    _own(store.get_letter(lid), access, "Letter")  # 404 before queueing
+    lock = _plan_locks.get(lid)
+    if lock is None:
+        lock = _plan_locks[lid] = asyncio.Lock()
+    async with lock:
+        return await _make_plan(lid, store, s)
+
+
+async def _make_plan(lid: str, store: Store, s: Settings) -> dict:
+    letter = _letter(lid, store)
+    if letter.get("plan"):  # idempotent: don't add tasks twice
+        return {**letter["plan"], "tasks": [t for t in store.list_tasks(letter["household_id"]) if t["letter_id"] == lid]}
+
+    demo = await run_in_threadpool(demo_cache.load_key, letter.get("image_key", ""))
+    cached = False
+    saved = demo_cache.plan_for(demo, letter["language"])
+    try:
+        result = await _gemini_step(s, bool(saved), plan_letter,
+                                    get_llm(), s, letter["read"]["extraction"], letter["language"])
+    except (LLMError, HTTPException) as e:
+        if not saved:
+            log.warning("plan failed, no demo cache: %s", e)
+            raise HTTPException(503, "Couldn't explain this letter right now. The details above are still correct to check.")
+        # Saved plans from before the share-task check (5 Dec) may still hold one; serve them the same rules.
+        tasks = saved["plan"]["tasks"]
+        result = {**saved, "plan": {**saved["plan"], "tasks": [t for t in tasks if not is_share_task(t["title"])]}}
+        cached = True
+    else:
+        if s.demo_record:
+            demo_cache.record(letter["image_key"], "plans", result, letter["language"])
+
+    result = {**result, "cached": cached}
+    # Plan and tasks are saved together, and only if the letter is still there.
+    tasks = store.save_plan(lid, result, result["plan"]["tasks"])
+    if tasks is None:  # cancelled while it was being explained: don't bring it back
+        raise HTTPException(404, "Letter not found.")
+    return {**result, "tasks": tasks}
+
+
+@app.post("/api/letters/{lid}/speech")
+def speak(lid: str, access: Access = Depends(key_access), store: Store = Depends(get_store),
+          s: Settings = Depends(get_settings)) -> Response:
+    letter = _own(store.get_letter(lid), access, "Letter")
+    plan = letter.get("plan")
+    if not plan:
+        raise HTTPException(409, "Make the explanation first.")
+    hit = _audio.get(lid)
+    if not hit:
+        try:
+            hit = _audio.put(lid, get_llm().speech(plan["plan"]["explanation"]))
+            if s.demo_record and not plan.get("cached"):
+                demo_cache.record(letter["image_key"], "speech", base64.b64encode(hit[0]).decode(), letter["language"])
+        except (LLMError, HTTPException):
+            demo = demo_cache.load_key(letter.get("image_key", ""))
+            b64 = demo_cache.speech_for(demo, letter["language"], any_language=s.fake_gemini)
+            if not b64:
+                raise HTTPException(503, "Couldn't make the audio right now. The text explanation is above.")
+            hit = _audio.put(lid, (base64.b64decode(b64), "audio/wav"))
+    audio, mime = hit
+    return Response(content=audio, media_type=mime)
+
+
+@app.post("/api/letters/{lid}/ask", status_code=201)
+async def ask(
+    lid: str,
+    question: str = Form(""),
+    audio: UploadFile | None = File(None),
+    access: Access = Depends(key_access),
+    store: Store = Depends(get_store),
+    s: Settings = Depends(get_settings),
+) -> dict:
+    letter = _own(store.get_letter(lid), access, "Letter")
+    if not letter.get("plan"):
+        raise HTTPException(409, "Make the explanation first.")
+    question = " ".join(question.split())[:300]
+    data, mime = None, ""
+    if audio is not None:
+        mime = (audio.content_type or "").split(";")[0].strip().lower()
+        if mime not in ASK_AUDIO_TYPES:
+            raise HTTPException(415, "Send the question as a WAV recording.")
+        data = await audio.read()
+        if len(data) > ASK_AUDIO_MAX_MB * 1024 * 1024:
+            raise HTTPException(413, "That recording is too long. Ask a shorter question.")
+    if not data and not question:
+        raise HTTPException(422, "Ask a question, or tap one of the suggestions.")
+
+    cache_sub = f"{letter['language']}:{question}"
+    cached = False
+    try:
+        result = await run_in_threadpool(
+            ask_letter, get_llm(), s, letter, question="" if data else question, audio=data, audio_mime=mime)
+    except (LLMError, HTTPException) as e:
+        demo = demo_cache.load_key(letter.get("image_key", "")) or {}
+        result = None if data else demo.get("ask", {}).get(cache_sub)
+        if not result and s.fake_gemini:
+            result = demo_cache.fake_answer(letter["plan"]["plan"]["explanation"], question, bool(data))
+        if not result:
+            log.warning("ask failed, no demo cache: %s", e)
+            raise HTTPException(503, "Couldn't answer right now. Try again, or ask a family member.")
+        cached = True
+    else:
+        if s.demo_record and not data:
+            demo_cache.record(letter["image_key"], "ask", result, cache_sub)
+    finally:
+        data = None  # the recording is never stored or logged
+    rec = store.add_answer(letter["household_id"], lid, {**result, "cached": cached})
+    return rec
+
+
+@app.post("/api/answers/{aid}/speech")
+def speak_answer(aid: str, access: Access = Depends(key_access), store: Store = Depends(get_store),
+                 s: Settings = Depends(get_settings)) -> Response:
+    ans = _own(store.get_answer(aid), access, "Answer")
+    letter = _letter(ans["letter_id"], store)
+    cache_sub = f"{letter['language']}:{ans['question']}"
+    hit = _audio.get(aid)
+    if not hit:
+        try:
+            hit = _audio.put(aid, get_llm().speech(ans["answer"]))
+            if s.demo_record and not ans.get("spoken") and not ans.get("cached"):
+                demo_cache.record(letter["image_key"], "ask_speech", base64.b64encode(hit[0]).decode(), cache_sub)
+        except (LLMError, HTTPException):
+            demo = demo_cache.load_key(letter.get("image_key", "")) or {}
+            b64 = None if ans.get("spoken") else demo.get("ask_speech", {}).get(cache_sub)
+            if not b64 and s.fake_gemini:  # a fake answer is the explanation: play its speech
+                b64 = demo_cache.speech_for(demo, letter["language"], any_language=True)
+            if not b64:
+                raise HTTPException(503, "Couldn't make the audio right now. The answer is on screen.")
+            hit = _audio.put(aid, (base64.b64decode(b64), "audio/wav"))
+    audio, mime = hit
+    return Response(content=audio, media_type=mime)
+
+
+def _as_pcm(wav: bytes | None) -> tuple[bytes, int] | None:
+    try:
+        return wav_to_pcm(wav) if wav else None
+    except Exception:  # not a plain WAV (another container, or broken)
+        return None
+
+
+def _pcm_response(chunks, rate: int) -> StreamingResponse:
+    return StreamingResponse(chunks, media_type=f"audio/L16;rate={rate};channels=1",
+                             headers={"X-Sample-Rate": str(rate)})
+
+
+def _stream_speech(key: str, text: str, on_done: Callable[[bytes], None],
+                   cached_wav: Callable[[], bytes | None], unavailable: str) -> StreamingResponse:
+    """Stream speech as raw PCM so the phone can start playing in a few seconds.
+
+    Already made: replay it. Live: pull the first piece before answering, so a failed call can
+    still fall back to the demo cache with a proper status code. When the stream ends, the whole
+    recording is kept in memory (and recorded in the demo cache when recording)."""
+    hit = _audio.get(key)
+    made = _as_pcm(hit[0]) if hit else None
+    if made:
+        return _pcm_response(iter([made[0]]), made[1])
+    t0 = time.perf_counter()
+    try:
+        chunks = get_llm().speech_stream(text)
+        first = next(chunks)
+    except Exception as e:  # SDK errors, LLMError, StopIteration (no audio at all)
+        log.warning("step=speech_stream failed=%s", type(e).__name__)
+        wav = cached_wav()
+        cached = _as_pcm(wav)
+        if not cached:
+            raise HTTPException(503, unavailable)
+        _audio.put(key, (wav, "audio/wav"))
+        return _pcm_response(iter([cached[0]]), cached[1])
+    log.info("step=speech_stream first_ms=%d", round((time.perf_counter() - t0) * 1000))
+
+    def gen():
+        parts = [first]
+        yield first
+        try:
+            for c in chunks:
+                parts.append(c)
+                yield c
+        except Exception as e:  # cut short: the phone keeps what it got and can fall back
+            log.warning("step=speech_stream cut_short=%s", type(e).__name__)
+            return
+        wav = pcm_to_wav(b"".join(parts), rate=STREAM_RATE)
+        _audio.put(key, (wav, "audio/wav"))
+        log.info("step=speech_stream done_ms=%d", round((time.perf_counter() - t0) * 1000))
+        on_done(wav)
+
+    return _pcm_response(gen(), STREAM_RATE)
+
+
+@app.post("/api/letters/{lid}/speech/stream")
+def speak_stream(lid: str, access: Access = Depends(key_access), store: Store = Depends(get_store),
+                 s: Settings = Depends(get_settings)) -> StreamingResponse:
+    letter = _own(store.get_letter(lid), access, "Letter")
+    plan = letter.get("plan")
+    if not plan:
+        raise HTTPException(409, "Make the explanation first.")
+
+    def done(wav: bytes) -> None:
+        if s.demo_record and not plan.get("cached"):
+            demo_cache.record(letter["image_key"], "speech", base64.b64encode(wav).decode(), letter["language"])
+
+    def cached() -> bytes | None:
+        b64 = demo_cache.speech_for(demo_cache.load_key(letter.get("image_key", "")), letter["language"],
+                                    any_language=s.fake_gemini)
+        return base64.b64decode(b64) if b64 else None
+
+    return _stream_speech(lid, plan["plan"]["explanation"], done, cached,
+                          "Couldn't make the audio right now. The text explanation is above.")
+
+
+@app.post("/api/answers/{aid}/speech/stream")
+def speak_answer_stream(aid: str, access: Access = Depends(key_access), store: Store = Depends(get_store),
+                        s: Settings = Depends(get_settings)) -> StreamingResponse:
+    ans = _own(store.get_answer(aid), access, "Answer")
+    letter = _letter(ans["letter_id"], store)
+    cache_sub = f"{letter['language']}:{ans['question']}"
+
+    def done(wav: bytes) -> None:
+        if s.demo_record and not ans.get("spoken") and not ans.get("cached"):
+            demo_cache.record(letter["image_key"], "ask_speech", base64.b64encode(wav).decode(), cache_sub)
+
+    def cached() -> bytes | None:
+        demo = demo_cache.load_key(letter.get("image_key", "")) or {}
+        b64 = None if ans.get("spoken") else demo.get("ask_speech", {}).get(cache_sub)
+        if not b64 and s.fake_gemini:  # a fake answer is the explanation: play its speech
+            b64 = demo_cache.speech_for(demo, letter["language"], any_language=True)
+        return base64.b64decode(b64) if b64 else None
+
+    return _stream_speech(aid, ans["answer"], done, cached, "Couldn't make the audio right now. The answer is on screen.")
+
+
+class TaskUpdate(BaseModel):
+    status: Literal["todo", "done"]
+
+
+@app.patch("/api/tasks/{tid}")
+def update_task(tid: str, body: TaskUpdate, access: Access = Depends(key_access),
+                store: Store = Depends(get_store)) -> dict:
+    if not any(t["id"] == tid for t in store.list_tasks(access.hid)):
+        raise HTTPException(404, "Task not found.")
+    task = store.set_task_status(tid, body.status)
+    if not task:
+        raise HTTPException(404, "Task not found.")
+    return task
+
+
+@app.get("/api/households/{hid}/tasks/{tid}/calendar.ics")
+def task_calendar(tid: str, access: Access = Depends(household_access), store=Depends(get_store)) -> Response:
+    """One dated task as a calendar file; the phone offers "Add to Calendar" and reminds the day before."""
+    task = next((t for t in store.list_tasks(access.hid) if t["id"] == tid), None)
+    if not task:
+        raise HTTPException(404, "Task not found.")
+    if not task.get("due_date"):
+        raise HTTPException(404, "This task has no due date.")
+    letter = store.get_letter(task["letter_id"]) or {}
+    sender = (((letter.get("read") or {}).get("extraction") or {}).get("sender") or {}).get("value")
+    return Response(task_ics(task, sender), media_type="text/calendar; charset=utf-8",
+                    headers={"Content-Disposition": 'inline; filename="letterpal-task.ics"',
+                             "Cache-Control": "no-store"})
+
+
+@app.get("/api/samples/{sample_id}")
+def get_sample(sample_id: str) -> FileResponse:
+    """Serve one of the synthetic demo letters so visitors can test the flow in one tap."""
+    filename = SAMPLE_LETTERS.get(sample_id)
+    if not filename:
+        raise HTTPException(404, "Sample letter not found.")
+    path = SAMPLES_DIR / filename
+    if not path.is_file():
+        raise HTTPException(404, "Sample letter not found.")
+    return FileResponse(path, media_type="image/png", filename=filename)
+
+
+# The app's own pages: "/" is the app (the start page and setup on a first visit), /guide is the
+# tour, /terms and /privacy the legal pages. They are one page; web/app.js picks the view from the path.
+@app.get("/guide", include_in_schema=False)
+@app.get("/terms", include_in_schema=False)
+@app.get("/privacy", include_in_schema=False)
+def app_page() -> FileResponse:
+    return FileResponse(WEB_DIR / "index.html", media_type="text/html")
+
+
+# Mounted last so API routes take priority over static files.
+app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")

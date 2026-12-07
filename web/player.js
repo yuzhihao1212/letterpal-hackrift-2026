@@ -1,0 +1,328 @@
+"use strict";
+
+// Plays speech while it is still arriving. The server sends raw 16-bit mono PCM pieces as
+// Gemini makes them; we schedule each piece back to back on one shared AudioContext, so the
+// first words play after a few seconds instead of after the whole recording is made.
+// One playback at a time: starting a new one stops the last.
+const Player = (() => {
+  const BATCH_SECONDS = 0.25; // gather this much before scheduling, to avoid tiny gaps
+  const LEAD_SECONDS = 0.08; // schedule slightly ahead of "now"
+  let ctx = null;
+  let current = null;
+
+  function context() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    return ctx;
+  }
+
+  // Call inside a tap: phones only let audio start from a user gesture. Once running, the
+  // context can play later (an answer that arrives after the tap) without another tap.
+  function unlock() {
+    // iPhone: without this, Web Audio stays silent while the ring/silent switch is on (Safari 16.4+).
+    if (navigator.audioSession) { try { navigator.audioSession.type = "playback"; } catch {} }
+    const c = context();
+    if (c.state !== "running") c.resume();
+    const s = c.createBufferSource();
+    s.buffer = c.createBuffer(1, 1, c.sampleRate);
+    s.connect(c.destination);
+    s.start(0);
+  }
+
+  // Speed for every playback: 0.85 when the senior turns on "Slower" (app.js keeps the choice).
+  let rate = 1;
+
+  // The whole recording as a WAV file, for the <audio> element. An <audio> element keeps the
+  // voice's pitch when it plays slower; Web Audio can't (a slower buffer sounds deeper).
+  function wavUrl(pieces) {
+    const sr = pieces[0].rate;
+    const n = pieces.reduce((sum, p) => sum + p.samples.length, 0);
+    const buf = new ArrayBuffer(44 + n * 2);
+    const v = new DataView(buf);
+    const tag = (at, str) => { for (let i = 0; i < str.length; i++) v.setUint8(at + i, str.charCodeAt(i)); };
+    tag(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); tag(8, "WAVE");
+    tag(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    tag(36, "data"); v.setUint32(40, n * 2, true);
+    let at = 44;
+    for (const p of pieces) {
+      for (let i = 0; i < p.samples.length; i++, at += 2) {
+        const x = Math.max(-1, Math.min(1, p.samples[i]));
+        v.setInt16(at, x < 0 ? x * 0x8000 : x * 0x7fff, true);
+      }
+    }
+    return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+  }
+
+  // A playback: push() Float32 pieces, finish() when no more come. `done` resolves when the
+  // last piece has played, with the pieces for replay (null if it was stopped early).
+  // Two ways to play: Web Audio while pieces are still arriving, and an <audio> element once
+  // they're all in (pitch kept when slower, exact position, easy to skip back). A playback
+  // that starts with every piece in uses the element straight away; one that is streaming
+  // moves to it on the first skip or speed change after the last piece arrives.
+  function begin({ onBegin = () => {}, onStart = () => {}, onEnd = () => {} } = {}) {
+    stopCurrent();
+    const c = context();
+    if (c.state !== "running") c.resume();
+    const gain = c.createGain();
+    gain.connect(c.destination);
+    const pieces = [];
+    const sources = new Set();
+    let engine = null; // "wa" (Web Audio) or "el" (<audio> element)
+    let started = false, finished = false, stopped = false, paused = false, resolve;
+    let audio = null, url = null;
+    // Web Audio timing: audio position pos0 plays at context time t0, at the current rate.
+    let t0 = 0, pos0 = 0, at = 0, queued = 0, nextIdx = 0, nextOff = 0;
+    const done = new Promise((r) => (resolve = r));
+
+    const lengthOf = () => pieces.reduce((sum, p) => sum + p.samples.length / p.rate, 0);
+    const begun = () => { if (!started) { started = true; onStart(); } };
+
+    function release() {
+      if (audio) { audio.pause(); audio.removeAttribute("src"); audio.load(); audio = null; }
+      if (url) { URL.revokeObjectURL(url); url = null; }
+      gain.disconnect();
+    }
+
+    function settle(complete) {
+      if (stopped) return;
+      stopped = true;
+      release();
+      resolve(complete ? pieces : null);
+      if (current === h) current = null;
+      onEnd(complete);
+    }
+
+    function clearWa() {
+      const old = [...sources];
+      sources.clear();
+      old.forEach((s) => { try { s.stop(); } catch {} });
+    }
+
+    function schedule(samples, sr) {
+      const buf = c.createBuffer(1, samples.length, sr);
+      buf.copyToChannel ? buf.copyToChannel(samples, 0) : buf.getChannelData(0).set(samples);
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = rate;
+      src.connect(gain);
+      const late = c.currentTime + LEAD_SECONDS - at;
+      if (late > 0) { at += late; t0 += late; } // a gap while waiting for the next piece
+      src.start(at);
+      at += buf.duration / rate;
+      queued += buf.duration;
+      sources.add(src);
+      src.onended = () => {
+        if (!sources.delete(src)) return; // stopped by a skip or a speed change
+        if (finished && !sources.size && engine === "wa") settle(true);
+      };
+      begun();
+    }
+
+    function pump() {
+      while (nextIdx < pieces.length) {
+        const p = pieces[nextIdx++];
+        const from = Math.floor(nextOff * p.rate);
+        nextOff = 0;
+        if (from < p.samples.length) schedule(from ? p.samples.subarray(from) : p.samples, p.rate);
+      }
+    }
+
+    function startWa(from) {
+      clearWa();
+      engine = "wa";
+      let skip = from, i = 0;
+      while (i < pieces.length && skip >= pieces[i].samples.length / pieces[i].rate) { skip -= pieces[i].samples.length / pieces[i].rate; i++; }
+      nextIdx = i; nextOff = skip;
+      t0 = at = c.currentTime + LEAD_SECONDS;
+      pos0 = queued = from;
+      pump();
+      if (finished && !sources.size) settle(true);
+    }
+
+    function startEl(from) {
+      clearWa();
+      if (c.state === "suspended") c.resume(); // Web Audio was paused; it isn't in use now
+      engine = "el";
+      if (!audio) {
+        url = wavUrl(pieces);
+        audio = new Audio(url);
+        audio.preservesPitch = true;
+        audio.addEventListener("playing", begun);
+        audio.addEventListener("ended", () => settle(true));
+      }
+      audio.playbackRate = rate;
+      audio.currentTime = from;
+      if (!paused) audio.play().catch(() => { if (!stopped && engine === "el") { engine = null; startWa(from); } });
+    }
+
+    const h = {
+      push(samples, sr) {
+        if (stopped || !samples.length) return;
+        pieces.push({ samples, rate: sr });
+        if (engine === null) startWa(0);
+        else if (engine === "wa") pump();
+      },
+      finish() {
+        finished = true;
+        if (engine === "wa" && !sources.size && !stopped) settle(started);
+        if (engine === null && !stopped) settle(false);
+      },
+      // Every piece at once (a whole file, or a stream that finished before Listen was tapped).
+      load(all) {
+        if (stopped) return;
+        all.forEach((p) => { if (p.samples.length) pieces.push({ samples: p.samples, rate: p.rate }); });
+        finished = true;
+        if (!pieces.length) { settle(false); return; }
+        startEl(0);
+      },
+      stop() {
+        if (stopped) return;
+        clearWa();
+        if (c.state === "suspended") c.resume();
+        stopped = true;
+        release();
+        resolve(null);
+        if (current === h) current = null;
+        onEnd(false);
+      },
+      pause() {
+        paused = true;
+        if (engine === "el") audio.pause(); else c.suspend();
+      },
+      resume() {
+        paused = false;
+        if (engine === "el") audio.play().catch(() => {}); else c.resume();
+      },
+      // Skip by `delta` seconds (negative goes back).
+      skip(delta) {
+        if (stopped || !started) return;
+        const to = Math.max(0, Math.min(lengthOf() - 0.05, h.position + delta));
+        if (finished) startEl(to); else startWa(to);
+      },
+      // Apply a new speed now, from where it has got to.
+      retime() {
+        if (stopped || !started) return;
+        if (engine === "el") { audio.playbackRate = rate; return; }
+        const from = h.position;
+        if (finished) startEl(from); else startWa(from);
+      },
+      get position() {
+        if (engine === "el") return audio.currentTime;
+        if (engine !== "wa") return 0;
+        return Math.max(pos0, Math.min(queued, pos0 + (c.currentTime - t0) * rate));
+      },
+      get length() { return lengthOf(); },
+      get complete() { return finished; },
+      get paused() { return paused; },
+      get started() { return started; },
+      get stopped() { return stopped; },
+      done,
+    };
+    current = h;
+    onBegin(h);
+    return h;
+  }
+
+  function stopCurrent() {
+    if (current) current.stop();
+  }
+
+  function toFloat(bytes) {
+    const ints = new Int16Array(bytes.buffer, bytes.byteOffset, bytes.length / 2);
+    const out = new Float32Array(ints.length);
+    for (let i = 0; i < ints.length; i++) out[i] = ints[i] / 0x8000;
+    return out;
+  }
+
+  // POST `path` and keep the PCM pieces as they arrive. Playback can follow a feed from its
+  // start at any time, so a feed made early (when the explanation appears) makes Listen instant.
+  // Downloading keeps the request open, so Cloud Run keeps working on it.
+  function feed(path) {
+    const f = { pieces: [], done: false, error: null, listeners: new Set() };
+    const emit = () => f.listeners.forEach((cb) => cb());
+    (async () => {
+      try {
+        const res = await fetch(path, { method: "POST", headers });
+        if (!res.ok || !res.body) {
+          let detail = "Something went wrong. Try again.";
+          try { detail = (await res.json()).detail || detail; } catch {}
+          const err = new Error(detail);
+          err.status = res.status;
+          throw err;
+        }
+        const rate = Number(res.headers.get("X-Sample-Rate")) || 24000;
+        const batch = Math.round(rate * BATCH_SECONDS) * 2;
+        const reader = res.body.getReader();
+        let pending = new Uint8Array(0);
+        const flush = (all) => {
+          const n = pending.length - (pending.length % 2);
+          if (!n || (!all && n < batch)) return;
+          f.pieces.push({ samples: toFloat(pending.slice(0, n)), rate });
+          pending = pending.slice(n);
+          emit();
+        };
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const next = new Uint8Array(pending.length + value.length);
+          next.set(pending);
+          next.set(value, pending.length);
+          pending = next;
+          flush(false);
+        }
+        flush(true);
+      } catch (e) {
+        f.error = e;
+      }
+      f.done = true;
+      emit();
+    })();
+    return f;
+  }
+
+  // Play a feed from its start and follow it to the end. Rejects if it fails before any sound;
+  // a feed cut short after sound has started just ends early. Resolves true if played to the end.
+  function follow(f, hooks) {
+    return new Promise((resolve, reject) => {
+      const h = begin(hooks);
+      h.done.then((pieces) => resolve(!!pieces));
+      if (f.done && !f.error) { h.load(f.pieces); return; } // all in already: play it on the <audio> element
+      let at = 0;
+      const step = () => {
+        if (h.stopped) { f.listeners.delete(step); return; }
+        while (at < f.pieces.length) { const p = f.pieces[at++]; h.push(p.samples, p.rate); }
+        if (!f.done) return;
+        f.listeners.delete(step);
+        if (f.error && !h.started) { reject(f.error); h.stop(); return; }
+        h.finish();
+      };
+      f.listeners.add(step);
+      step();
+    });
+  }
+
+  // Play a whole decoded file (the fallback when streaming fails).
+  function replay(pieces, hooks) {
+    const h = begin(hooks);
+    pieces.forEach((p) => h.push(p.samples, p.rate));
+    h.finish();
+    return h.done;
+  }
+
+  async function playBlob(blob, hooks) {
+    const decoded = await context().decodeAudioData(await blob.arrayBuffer());
+    return replay([{ samples: decoded.getChannelData(0), rate: decoded.sampleRate }], hooks);
+  }
+
+  // The app sets the link's key here; audio requests need it like any letter request.
+  let headers = {};
+
+  return {
+    get headers() { return headers; },
+    set headers(h) { headers = h || {}; },
+    unlock, feed, follow, playBlob, stopCurrent,
+    get current() { return current; },
+    get rate() { return rate; },
+    set rate(r) { rate = r; if (current) current.retime(); },
+  };
+})();

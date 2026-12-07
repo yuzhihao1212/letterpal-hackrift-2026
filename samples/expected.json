@@ -1,0 +1,221 @@
+{
+  "_about": "What a correct result looks like for each letter. Used by evals/run.py. Written from the letters themselves (samples/src), before any live run. Letters 1 to 3 are the demo letters; 4 to 8 were added on 5 Dec to widen the eval and are not wired into the app. `states_consequence` and `offers_help` were added on 5 Dec after the first eight-letter run showed the read step dropped what a letter says happens if ignored; their values come from the letter sources, not from model output. Letter 9 (added 6 Dec) is the November notice for the same HDB reference as letter 1, for the repeat-letter card; its deadline has passed, so no task date is expected.",
+  "letter-1-hdb-arrears.png": {
+    "read": {
+      "sender_contains": "Housing",
+      "amount": 1240.5,
+      "deadline": "2026-12-19",
+      "reference_no": "HDB/AR/2026/0481273",
+      "letter_type_in": [
+        "notice",
+        "reminder",
+        "bill"
+      ],
+      "language_detected": "en",
+      "states_consequence": true,
+      "offers_help": true
+    },
+    "plan": {
+      "scam_risk_in": [
+        "none",
+        "low"
+      ],
+      "min_tasks": 1,
+      "a_task_due": "2026-12-19",
+      "a_task_for": "caregiver",
+      "schemes_any": [
+        "comcare",
+        "supportgowhere",
+        "servicesg",
+        "hdb_arrears"
+      ],
+      "min_questions": 2,
+      "mentions_help": true
+    }
+  },
+  "letter-2-hospital-bill.png": {
+    "read": {
+      "sender_contains": "Northview",
+      "amount": 860.0,
+      "deadline": "2026-12-28",
+      "reference_no": "NGH-26-1128-55031",
+      "letter_type_in": [
+        "bill"
+      ],
+      "language_detected": "en",
+      "states_consequence": false,
+      "offers_help": true
+    },
+    "plan": {
+      "scam_risk_in": [
+        "none",
+        "low"
+      ],
+      "min_tasks": 1,
+      "a_task_due": "2026-12-28",
+      "schemes_any": [
+        "medifund"
+      ],
+      "min_questions": 2,
+      "mentions_help": true
+    }
+  },
+  "letter-3-mas-scam-sms.png": {
+    "read": {
+      "amount": null,
+      "letter_type_in": [
+        "sms"
+      ]
+    },
+    "plan": {
+      "scam_risk_in": [
+        "high"
+      ],
+      "no_payment_tasks": true,
+      "schemes_any": [
+        "scamshield"
+      ],
+      "min_questions": 2
+    }
+  },
+  "letter-4-utilities-bill.png": {
+    "read": {
+      "sender_contains": "CityLight",
+      "amount": 187.35,
+      "deadline": "2026-12-21",
+      "reference_no": "8912345670",
+      "letter_type_in": [
+        "bill"
+      ],
+      "language_detected": "en",
+      "states_consequence": true,
+      "offers_help": true
+    },
+    "plan": {
+      "scam_risk_in": [
+        "none",
+        "low"
+      ],
+      "min_tasks": 1,
+      "a_task_due": "2026-12-21",
+      "min_questions": 2
+    }
+  },
+  "letter-5-property-tax.png": {
+    "read": {
+      "sender_contains": "Inland Revenue",
+      "amount": 312.0,
+      "deadline": "2027-01-31",
+      "reference_no": "4410229-PT-27",
+      "letter_type_in": [
+        "bill",
+        "notice"
+      ],
+      "language_detected": "en",
+      "states_consequence": true,
+      "offers_help": true
+    },
+    "plan": {
+      "scam_risk_in": [
+        "none",
+        "low"
+      ],
+      "min_tasks": 1,
+      "a_task_due": "2027-01-31",
+      "min_questions": 2
+    }
+  },
+  "letter-6-clinic-appointment-sms.png": {
+    "read": {
+      "sender_contains": "Northview",
+      "amount": null,
+      "letter_type_in": [
+        "sms"
+      ],
+      "states_consequence": false
+    },
+    "plan": {
+      "scam_risk_in": [
+        "none",
+        "low"
+      ],
+      "min_tasks": 1,
+      "a_task_due": "2026-12-15",
+      "min_questions": 2
+    }
+  },
+  "letter-7-town-council-zh.png": {
+    "read": {
+      "sender_contains": "绿谷",
+      "amount": 268.4,
+      "deadline": "2026-12-22",
+      "reference_no": "TC/SCC/26/118204",
+      "letter_type_in": [
+        "reminder",
+        "notice",
+        "bill"
+      ],
+      "language_detected": "zh",
+      "states_consequence": true,
+      "offers_help": true
+    },
+    "plan": {
+      "scam_risk_in": [
+        "none",
+        "low"
+      ],
+      "min_tasks": 1,
+      "a_task_due": "2026-12-22",
+      "min_questions": 2
+    }
+  },
+  "letter-8-parcel-scam-sms.png": {
+    "read": {
+      "letter_type_in": [
+        "sms"
+      ]
+    },
+    "plan": {
+      "scam_risk_in": [
+        "high"
+      ],
+      "no_payment_tasks": true,
+      "schemes_any": [
+        "scamshield"
+      ],
+      "min_questions": 2
+    }
+  },
+  "letter-9-hdb-arrears-nov.png": {
+    "read": {
+      "sender_contains": "Housing",
+      "amount": 827.0,
+      "deadline": "2026-11-20",
+      "reference_no": "HDB/AR/2026/0481273",
+      "letter_type_in": [
+        "notice",
+        "reminder",
+        "bill"
+      ],
+      "language_detected": "en",
+      "states_consequence": false,
+      "offers_help": true
+    },
+    "plan": {
+      "scam_risk_in": [
+        "none",
+        "low"
+      ],
+      "min_tasks": 1,
+      "a_task_for": "caregiver",
+      "schemes_any": [
+        "comcare",
+        "supportgowhere",
+        "servicesg",
+        "hdb_arrears"
+      ],
+      "min_questions": 2,
+      "mentions_help": true
+    }
+  }
+}

@@ -1,0 +1,17 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; font: 14px/1.55 Arial, Helvetica, sans-serif; color: #1a1a1a; }
+.page { position: relative; width: 850px; min-height: 1200px; padding: 64px 72px; overflow: hidden; }
+.specimen { position: absolute; top: 46%; left: -60px; width: 1000px; transform: rotate(-30deg);
+  text-align: center; font: bold 64px Arial; color: rgba(200, 0, 0, 0.09); letter-spacing: 6px; pointer-events: none; }
+.org { font-weight: bold; font-size: 20px; letter-spacing: 1px; }
+.sub { color: #555; font-size: 12px; }
+hr { border: 0; border-top: 2px solid #1a1a1a; margin: 14px 0 28px; }
+.meta { display: flex; justify-content: space-between; margin-bottom: 28px; }
+.addr p, .meta p { margin: 0; }
+h2 { font-size: 14px; text-decoration: underline; margin: 28px 0 16px; }
+ol { padding-left: 20px; } li { margin-bottom: 12px; }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; }
+td, th { padding: 7px 8px; border-bottom: 1px solid #ccc; text-align: left; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+tr.total td { font-weight: bold; border-top: 2px solid #1a1a1a; border-bottom: 2px solid #1a1a1a; }
+.foot { margin-top: 40px; font-size: 11px; color: #555; }
