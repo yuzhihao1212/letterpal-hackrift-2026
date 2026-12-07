@@ -11,7 +11,9 @@ from google.genai import types
 from app import schemes
 from pydantic import ValidationError
 
-from app.checks import check_against_ocr, check_boxes, check_quotes, eligibility_claim, is_share_task
+from app.checks import (
+    check_against_ocr, check_boxes, check_quotes, eligibility_claim, is_share_task, mark_fallback_read,
+)
 from app.config import Settings
 from app.gemini import LLM
 from app.schemas import AskAnswer, LetterExtraction, LetterPlan, Task
@@ -47,14 +49,19 @@ def today_sg() -> str:
 
 
 def read_letter(llm: LLM, s: Settings, image: bytes, mime: str) -> dict:
+    answered_by: list[str] = []
     extraction = llm.json(
         step="read", model=s.extract_model, schema=LetterExtraction, thinking=s.extract_thinking,
         system=(PROMPTS / "extract.md").read_text(encoding="utf-8"),
         contents=[types.Part.from_bytes(data=image, mime_type=mime), "Extract the fields from this letter."],
+        answered_by=answered_by,
     )
     checked, notes = check_quotes(extraction)
     checked, box_notes = check_boxes(checked)
     notes += box_notes
+    if answered_by and answered_by[-1] != s.extract_model:
+        checked, fallback_notes = mark_fallback_read(checked, answered_by[-1])
+        notes += fallback_notes
     return {
         "extraction": checked.model_dump(),
         "low_confidence": checked.low_confidence_fields(s.low_confidence),

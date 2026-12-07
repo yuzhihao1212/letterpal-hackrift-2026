@@ -211,3 +211,49 @@ def test_a_timeout_from_the_sdks_http_library_counts_as_a_timeout():
     l, models = llm([ReadTimeout("slow"), GOOD])
     assert call(l).amount.value == 1240.5
     assert models.models == ["m", "fb"]
+
+
+def call_noting(l):
+    used: list[str] = []
+    l.json(step="read", model="m", contents=["x"], schema=LetterExtraction, thinking="low", system="s",
+           answered_by=used)
+    return used
+
+
+def test_answered_by_names_the_main_model_when_it_answers():
+    l, _ = llm([busy(), GOOD])
+    assert call_noting(l) == ["m"]
+
+
+def test_answered_by_names_the_fallback_model_when_it_answers():
+    l, _ = llm([busy(), busy(), GOOD])
+    assert call_noting(l) == ["fb"]
+
+
+def test_answered_by_names_the_model_whose_answer_was_kept():
+    l, _ = llm([busy(), busy(), "{bad", GOOD])  # the fallback's answer was rejected; the main model's kept
+    assert call_noting(l) == ["m"]
+
+
+# ---- read_letter: a read by the fallback model gets every fact marked for a person to check ----
+
+def read_with(replies):
+    from app.pipeline import read_letter
+    models = FakeModels(replies)
+    s = Settings(gemini_api_key="k", retry_wait_s=0, extract_model="m", fallback_model="fb")
+    return read_letter(LLM(SimpleNamespace(models=models), s), s, b"png", "image/png")
+
+
+def test_a_fallback_read_flags_every_fact():
+    r = read_with([busy(), busy(), GOOD])
+    x = r["extraction"]
+    filled = [n for n in ("sender", "amount", "deadline", "required_action", "reference_no") if x[n]["value"] is not None]
+    assert filled and r["low_confidence"] == filled
+    assert all(x[n]["confidence"] <= 0.5 for n in filled)
+    assert any("backup model fb" in n for n in r["check_notes"])
+
+
+def test_a_main_model_read_is_not_flagged_for_the_fallback():
+    r = read_with([busy(), GOOD])
+    assert r["low_confidence"] == []
+    assert not any("backup model" in n for n in r["check_notes"])

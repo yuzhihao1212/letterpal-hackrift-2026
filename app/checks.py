@@ -101,6 +101,18 @@ def check_boxes(e: LetterExtraction) -> tuple[LetterExtraction, list[str]]:
     return e, notes
 
 
+def mark_fallback_read(e: LetterExtraction, model: str) -> tuple[LetterExtraction, list[str]]:
+    """Return a copy with every fact marked for a person to check, because the backup model read
+    the letter. Its readings pass the quote checks yet can still be wrong: on 7 Dec 2026 it read
+    letter 14's $700 MediSave top-up (money paid to the person) as an amount owed."""
+    e = e.model_copy(deep=True)
+    for name in QUOTE_FIELDS:
+        f = getattr(e, name)
+        if f.value is not None:
+            f.confidence = min(f.confidence, UNVERIFIED)
+    return e, [f"read: answered by the backup model {model}, so every fact needs a check"]
+
+
 # ---- Cross-check against a second, independent reading (Cloud Vision, app/ocr.py) ----
 # Gemini copies a quote for each fact; the checks above only prove the value is inside that
 # quote. Here code checks the quote itself is on the letter, by finding it in Vision's text,

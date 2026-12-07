@@ -163,7 +163,7 @@ class LLM:
             if m != model:
                 self.fallbacks.append((step, m))
                 log.warning("step=%s answered by fallback model=%s", step, m)
-            return resp
+            return resp, m
         code = getattr(last, "code", None)
         raise LLMError(f"{step} call failed: {type(last).__name__}{f' {code}' if code else ''}") from last
 
@@ -174,10 +174,11 @@ class LLM:
 
     def json(
         self, *, step: str, model: str, contents: list, schema: type[M], thinking: str,
-        system: str, check: Callable[[M], str | None] | None = None,
+        system: str, check: Callable[[M], str | None] | None = None, answered_by: list[str] | None = None,
     ) -> M:
         """Call the model for JSON matching `schema`. One retry with the error sent back when the answer
-        is invalid; a busy model is handled in _generate."""
+        is invalid; a busy model is handled in _generate. `answered_by`, if given, gets the model whose
+        answer was returned: per call, so it stays right while other requests share this LLM."""
         if not model:
             raise LLMError(f"No model configured for step '{step}'")
         config = self._config(
@@ -190,7 +191,7 @@ class LLM:
         last_error = ""
         for attempt in (1, 2):
             t0 = time.perf_counter()
-            resp = self._generate(step, model, attempt_contents, config)
+            resp, used = self._generate(step, model, attempt_contents, config)
             ms = round((time.perf_counter() - t0) * 1000)
             try:
                 result = schema.model_validate(json.loads(resp.text or ""))
@@ -198,6 +199,8 @@ class LLM:
                 if problem:
                     raise ValueError(problem)
                 log.info("step=%s attempt=%d ms=%d ok", step, attempt, ms)
+                if answered_by is not None:
+                    answered_by.append(used)
                 return result
             except (ValidationError, ValueError, json.JSONDecodeError) as e:
                 last_error = _safe_reason(e)
