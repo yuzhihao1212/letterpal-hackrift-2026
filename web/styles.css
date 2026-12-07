@@ -1508,6 +1508,7 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
   .top-tabs .tab-icon-wrap { display: contents; }
   .top-tabs .tab-label { order: 1; }
   .top-tabs .tab-badge { position: static; order: 2; border: 0; }
+  .top-tabs .tab-join-badge { position: static; order: 2; border: 0; }
 
   .app-chrome-bottom .tab-bar { display: none; }
   .app-chrome-bottom:not(:has(.app-dock)) { display: none; }
@@ -1894,6 +1895,23 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
   justify-content: center;
   border: 2px solid var(--card);
 }
+/* Someone used the senior's join code and waits for a yes: a person on the icon's left corner,
+   so the to-do count keeps the right one. */
+.tab-join-badge {
+  position: absolute;
+  top: -4px;
+  right: calc(50% + 4px);
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-pill);
+  background: var(--hl);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--card);
+}
+.tab-join-badge .icon { width: 12px; height: 12px; stroke-width: 2.75; }
 
 /* Scan, the middle of the bottom bar. Off the Scan page it's a plain tab. On it (.active) it's an
    ink letterbox slot with a letter half posted; arriving from another tab (.is-rising, app.js),

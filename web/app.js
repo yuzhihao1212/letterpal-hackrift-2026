@@ -33,6 +33,7 @@ const ICONS = {
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   minus: '<path d="M5 12h14"/>',
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   listChecks: '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
   history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
@@ -149,6 +150,7 @@ const T = {
     joinNewCode: "New code",
     joinSendLink: "Send a link instead",
     joinWants: (n) => `${n} wants to see your letters`,
+    joinWaitingMany: (n) => `${n} people want to see your letters`,
     allow: "Allow",
     joinNo: "No",
     joinAllowed: (n) => `${n} can now see your letters`,
@@ -370,6 +372,7 @@ const T = {
     joinNewCode: "换一个代码",
     joinSendLink: "改为发送链接",
     joinWants: (n) => `${n} 想查看您的信`,
+    joinWaitingMany: (n) => `${n} 人想查看您的信`,
     allow: "允许",
     joinNo: "不允许",
     joinAllowed: (n) => `${n} 现在可以查看您的信了`,
@@ -591,6 +594,7 @@ const T = {
     joinNewCode: "Kod baharu",
     joinSendLink: "Hantar pautan sahaja",
     joinWants: (n) => `${n} mahu lihat surat kamu`,
+    joinWaitingMany: (n) => `${n} orang mahu lihat surat kamu`,
     allow: "Benarkan",
     joinNo: "Tidak",
     joinAllowed: (n) => `${n} kini boleh lihat surat kamu`,
@@ -812,6 +816,7 @@ const T = {
     joinNewCode: "புதிய குறியீடு",
     joinSendLink: "பதிலாக இணைப்பை அனுப்பு",
     joinWants: (n) => `${n} உங்கள் கடிதங்களைப் பார்க்க விரும்புகிறார்`,
+    joinWaitingMany: (n) => `${n} பேர் உங்கள் கடிதங்களைப் பார்க்க விரும்புகிறார்கள்`,
     allow: "அனுமதி",
     joinNo: "வேண்டாம்",
     joinAllowed: (n) => `${n} இப்போது உங்கள் கடிதங்களைப் பார்க்கலாம்`,
@@ -1743,6 +1748,34 @@ function schemesList(schemes, standalone = false) {
 // so the two numbers always agree.
 const lettersToDo = (tasks) => new Set(tasks.filter((tk) => tk.status !== "done").map((tk) => tk.letter_id)).size;
 
+// People waiting for the senior's yes (someone used a join code), for the person badge on the
+// Family tab. Kept across pages, so the badge doesn't blink off while the next page loads. Each
+// of the senior's pages notes it before drawing its tabs; returns true if it changed.
+let joinWaiting = { hid: "", names: [] };
+function noteJoinWaiting(hid, household) {
+  const names = household && isOwner(household) ? (household.join_requests || []).map((r) => r.name) : [];
+  const changed = joinWaiting.hid !== hid || JSON.stringify(joinWaiting.names) !== JSON.stringify(names);
+  joinWaiting = { hid, names };
+  return changed;
+}
+// Scan and Settings load the household once, so they check for waiting people every 5 s while
+// visible (the Family page does it in its own refresh). Only on the senior's own link. While a
+// sheet is open it checks for itself, and two checks would race on `household`.
+function watchJoins(hid, household, myToken, redraw) {
+  if (!isOwner(household)) return () => {};
+  const timer = setInterval(async () => {
+    if (document.hidden || app.inert) return;
+    try {
+      const fresh = await api(`/api/households/${encodeURIComponent(hid)}`);
+      if (myToken !== viewToken) return;
+      household.join_requests = fresh.join_requests || [];
+      household.members = fresh.members;
+      if (noteJoinWaiting(hid, household)) redraw();
+    } catch {}
+  }, 5000);
+  return () => clearInterval(timer);
+}
+
 // Family, Scan, Settings. Scan sits in the middle, the easiest place for a thumb to reach. On
 // the Scan page it's drawn as a letterbox slot with a letter half posted; elsewhere it's a plain
 // tab. The header tabs (900 px and up) show all three as plain words.
@@ -1764,17 +1797,24 @@ function buildTabBar(active, hid, todoCount, onScanTap, top = false) {
     }
     tabSwitch(active, targetView, url);
   };
-  const tab = (view, url, iconName, label, extra = []) => el("a", {
+  const tab = (view, url, iconName, label, inIcon = [], after = []) => el("a", {
     class: "tab-item" + (active === view ? " active" : ""),
     href: url,
     "aria-current": active === view ? "page" : null,
     onclick: onNavClick(view, url),
-  }, el("span", { class: "tab-icon-wrap" }, icon(iconName), ...extra.slice(0, 1)), el("span", { class: "tab-label" }, label), ...extra.slice(1));
+  }, el("span", { class: "tab-icon-wrap" }, icon(iconName), ...inIcon), el("span", { class: "tab-label" }, label), ...after);
 
+  // Badges are drawn on the icon but read after the name ("Family, 2 To do, Priya wants to see
+  // your letters"), from the hidden spans: the to-do count on the right corner, and a person on
+  // the left while someone waits for the senior's yes.
+  const waiting = joinWaiting.hid === hid ? joinWaiting.names : [];
   const familyItem = tab("family", familyUrl, "inbox", t("navFamily"), [
-    // The count is drawn as a badge but read after the name ("Family, 2 To do"), from the span below.
+    waiting.length ? el("span", { class: "tab-join-badge", "aria-hidden": "true" }, icon("user")) : null,
     todoCount > 0 ? el("span", { class: "tab-badge", "aria-hidden": "true" }, todoCount > 99 ? "99+" : String(todoCount)) : null,
+  ], [
     todoCount > 0 ? el("span", { class: "sr-only" }, `, ${todoCount} ${t("filterTodo")}`) : null,
+    waiting.length ? el("span", { class: "sr-only" },
+      `, ${waiting.length === 1 ? t("joinWants", waiting[0]) : t("joinWaitingMany", waiting.length)}`) : null,
   ]);
   const settingsItem = tab("settings", settingsUrl, "settings", t("navSettings"));
 
@@ -4335,10 +4375,12 @@ async function seniorView(hid, myToken) {
     }
   };
 
+  let stopJoinWatch = () => {};
   activeCleanup = () => {
     stopMedia();
     clearPreview();
     runHeaderCleanups();
+    stopJoinWatch();
   };
 
   const topChrome = el("header", { class: "app-chrome-top" });
@@ -4395,6 +4437,7 @@ async function seniorView(hid, myToken) {
 
 
   function updateTabs() {
+    noteJoinWaiting(hid, household);
     tabSlot.replaceChildren(buildTabBar("scan", hid, openTaskCount, () => idle()));
     topTabSlot.replaceChildren(buildTabBar("scan", hid, openTaskCount, () => idle(), true));
   }
@@ -5363,6 +5406,7 @@ async function seniorView(hid, myToken) {
 
   updateTabs();
   refreshTaskBadge();
+  stopJoinWatch = watchJoins(hid, household, myToken, updateTabs);
   idle();
 }
 
@@ -5778,6 +5822,7 @@ async function familyView(hid, myToken) {
       String(b.created_at).localeCompare(String(a.created_at)));
     const todo = sorted.filter((l) => !isFinished(l));
     const done = sorted.filter(isFinished);
+    noteJoinWaiting(hid, household);
     tabSlot.replaceChildren(buildTabBar("family", hid, todo.length));
     topTabSlot.replaceChildren(buildTabBar("family", hid, todo.length, null, true));
 
@@ -5848,7 +5893,8 @@ async function familyView(hid, myToken) {
       const keep = focusedKey();
       household.join_requests = fresh.join_requests || [];
       household.members = fresh.members;
-      if (peopleChanged) { renderTopChrome(); renderContent(); }
+      if (peopleChanged) renderTopChrome();
+      renderContent(); // redraws the tabs too, with or without the person badge
       renderJoins();
       refocus(keep);
     } catch {}
@@ -5898,7 +5944,8 @@ async function settingsView(hid, myToken) {
   app.classList.remove("is-home", "is-wide");
   let headerCleanups = [];
   const runHeaderCleanups = () => { headerCleanups.forEach((fn) => { try { fn(); } catch {} }); headerCleanups = []; };
-  activeCleanup = runHeaderCleanups;
+  let stopJoinWatch = () => {};
+  activeCleanup = () => { runHeaderCleanups(); stopJoinWatch(); };
   const topChrome = el("header", { class: "app-chrome-top" });
   const scroll = el("div", { class: "app-scroll" });
   const tabSlot = el("div");
@@ -5934,6 +5981,7 @@ async function settingsView(hid, myToken) {
   }
 
   const tabs = () => {
+    noteJoinWaiting(hid, household);
     tabSlot.replaceChildren(buildTabBar("settings", hid, todo));
     topTabSlot.replaceChildren(buildTabBar("settings", hid, todo, null, true));
   };
@@ -6003,6 +6051,7 @@ async function settingsView(hid, myToken) {
 
   render();
   screenReady(t("navSettings"));
+  stopJoinWatch = watchJoins(hid, household, myToken, tabs);
   try {
     const { tasks } = await api(`/api/households/${encodeURIComponent(hid)}/tasks`);
     if (myToken !== viewToken) return;
