@@ -1,0 +1,764 @@
+{
+  "meta": {
+    "at": "2026-12-05T07:03:56+00:00",
+    "backend": "gemini-api",
+    "models": {
+      "extract": "gemini-4-hydrogen",
+      "plan": "gemini-4-hydrogen",
+      "ask": "gemini-4-hydrogen"
+    },
+    "thinking": {
+      "extract": "LOW",
+      "plan": "LOW",
+      "ask": "LOW"
+    },
+    "prompts": {
+      "ask.md": "539320992633",
+      "extract.md": "2b65dbf046fc",
+      "plan.md": "ee3863a59f4c"
+    },
+    "schemes_json": "4ca449831420",
+    "language": "en"
+  },
+  "passed": 8,
+  "total": 8,
+  "results": [
+    {
+      "letter": "letter-1-hdb-arrears.png",
+      "run": 1,
+      "read_ms": 5014,
+      "plan_ms": 4719,
+      "ask_ms": 3636,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "HOUSING & DEVELOPMENT BOARD",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.99
+          },
+          "letter_type": "reminder",
+          "amount": {
+            "value": 1240.5,
+            "source_quote": "$1,240.50",
+            "confidence": 0.99
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-19",
+            "source_quote": "by 19 December 2026",
+            "confidence": 0.99
+          },
+          "required_action": {
+            "value": "Pay the outstanding arrears of $1,240.50 by 19 December 2026 via AXS, internet banking or at any HDB Branch, quoting the reference number.",
+            "source_quote": "Please pay the outstanding arrears of $1,240.50 by 19 December 2026. You may pay via AXS, internet banking or at any HDB Branch, quoting the reference number above.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": "HDB/AR/2026/0481273",
+            "source_quote": "Our Ref: HDB/AR/2026/0481273",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This is a reminder letter from HOUSING & DEVELOPMENT BOARD. It says you owe $1,240.50. Please pay $1,240.50 by 19 December 2026. You can pay using AXS, internet banking, or at any HDB Branch. Give the reference number HDB/AR/2026/0481273 when you pay. If paying is hard, ComCare may help, and the agency decides.",
+          "tasks": [
+            {
+              "title": "Show this letter to your family member",
+              "due_date": "2026-12-19",
+              "assignee": "senior"
+            },
+            {
+              "title": "Pay HDB arrears $1,240.50 (Ref: HDB/AR/2026/0481273) via AXS, internet banking or HDB Branch",
+              "due_date": "2026-12-19",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "comcare",
+            "servicesg"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "What happens if I cannot pay the $1,240.50 on time?",
+            "Can I pay this amount in smaller parts?",
+            "Who can I call at HDB if I need help?"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          },
+          {
+            "id": "servicesg",
+            "kind": "help",
+            "name": "ServiceSG Centres (help in person)",
+            "agency": "PSD",
+            "url": "https://www.psd.gov.sg/servicesg/",
+            "may_apply_when": "The person wants an officer to help with a government letter or form.",
+            "checked": "2026-12-05"
+          }
+        ]
+      },
+      "ask": {
+        "question": "What happens if I cannot pay the $1,240.50 on time?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "The letter does not say what happens if you cannot pay by 19 December 2026. Please ask a family member for help or call the Housing & Development Board on the number printed in your letter. If paying is hard for you, ComCare may help, and the agency decides.",
+        "source_quote": null
+      }
+    },
+    {
+      "letter": "letter-2-hospital-bill.png",
+      "run": 1,
+      "read_ms": 4366,
+      "plan_ms": 4427,
+      "ask_ms": 3823,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "NORTHVIEW GENERAL HOSPITAL",
+            "source_quote": "NORTHVIEW GENERAL HOSPITAL",
+            "confidence": 0.99
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 860.0,
+            "source_quote": "AMOUNT PAYABLE 860.00",
+            "confidence": 0.99
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-28",
+            "source_quote": "by 28 December 2026",
+            "confidence": 0.99
+          },
+          "required_action": {
+            "value": "Pay the amount payable via AXS, internet banking or at the Patient Billing counter, quoting the bill number.",
+            "source_quote": "Please pay the amount payable within 30 days of the bill date, by 28 December 2026. Payment can be made via AXS, internet banking or at our Patient Billing counter, quoting the bill number.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": "NGH-26-1128-55031",
+            "source_quote": "Bill No: NGH-26-1128-55031",
+            "confidence": 0.99
+          },
+          "urgency": "medium",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This is a hospital bill from NORTHVIEW GENERAL HOSPITAL. It asks you to pay $860.00 by 28 December 2026. You can pay using AXS, internet banking, or at the Patient Billing counter. Remember to use the bill number NGH-26-1128-55031 when you pay. MediFund may help if paying is hard, and the agency decides.",
+          "tasks": [
+            {
+              "title": "Show this letter to your family member",
+              "due_date": null,
+              "assignee": "senior"
+            },
+            {
+              "title": "Pay NORTHVIEW GENERAL HOSPITAL bill $860.00 (Bill No: NGH-26-1128-55031)",
+              "due_date": "2026-12-28",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "medifund"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "What happens if I cannot pay on time?",
+            "Can I pay this bill in smaller parts?",
+            "Who can I call if I need help with this bill?"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "medifund",
+            "kind": "scheme",
+            "name": "MediFund",
+            "agency": "MOH",
+            "url": "https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/medifund/",
+            "may_apply_when": "A hospital or polyclinic bill the person cannot pay after subsidies, MediSave and MediShield Life.",
+            "checked": "2026-12-05"
+          }
+        ]
+      },
+      "ask": {
+        "question": "What happens if I cannot pay on time?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "The letter does not say what happens if you cannot pay by 28 December 2026. Please ask your family member to help you, or call NORTHVIEW GENERAL HOSPITAL on the number printed in the letter. MediFund may also help with hospital bills if paying is hard, and the agency decides.",
+        "source_quote": "by 28 December 2026"
+      }
+    },
+    {
+      "letter": "letter-3-mas-scam-sms.png",
+      "run": 1,
+      "read_ms": 5796,
+      "plan_ms": 4347,
+      "ask_ms": 3711,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "MAS",
+            "source_quote": "[MAS]",
+            "confidence": 0.95
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "required_action": {
+            "value": "Transfer all funds to the MAS Safety Account within 24 hours, or call Officer Lim at +65 8000 1234 or verify at http://mas-gov-sg.example/verify",
+            "source_quote": "you must transfer all your funds to the MAS Safety Account within 24 hours",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This is an SMS that says it is from MAS. It tells you to move all your money to a MAS Safety Account within 24 hours. It also tells you to call +65 8000 1234 or click a website link. This is very likely a scam. Real government agencies will never ask you to move your money to a safety account. Do not reply, do not pay, and do not click the link.",
+          "tasks": [
+            {
+              "title": "Do not reply or pay. Call ScamShield 1799",
+              "due_date": null,
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "Claims to be MAS demanding an urgent money transfer",
+              "Asks to transfer all funds to a safety account",
+              "Includes an unofficial website link"
+            ]
+          },
+          "suggested_questions": [
+            "Is this message really from MAS?",
+            "What should I do if I already clicked the link?",
+            "What if I already transferred money?"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "scamshield",
+            "kind": "help",
+            "name": "ScamShield (call 1799)",
+            "agency": "SPF / NCPC",
+            "url": "https://www.scamshield.gov.sg/",
+            "may_apply_when": "The message may be a scam.",
+            "checked": "2026-12-05"
+          }
+        ]
+      },
+      "ask": {
+        "question": "Is this message really from MAS?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "No, this message is very likely a scam, even though it says it is from MAS. Real government agencies will never ask you to move your money to a safety account. Please do not pay, do not reply, and do not click any link. Call ScamShield at 1799 for help.",
+        "source_quote": "you must transfer all your funds to the MAS Safety Account within 24 hours"
+      }
+    },
+    {
+      "letter": "letter-4-utilities-bill.png",
+      "run": 1,
+      "read_ms": 4687,
+      "plan_ms": 4910,
+      "ask_ms": 2973,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "CITYLIGHT UTILITIES PTE LTD",
+            "source_quote": "CITYLIGHT UTILITIES PTE LTD",
+            "confidence": 1.0
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 187.35,
+            "source_quote": "TOTAL AMOUNT DUE 187.35",
+            "confidence": 1.0
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-21",
+            "source_quote": "Due Date: 21/12/2026",
+            "confidence": 1.0
+          },
+          "required_action": {
+            "value": "Pay the total amount due of $187.35 by 21/12/2026 via AXS, internet banking or at any post office, quoting your account number.",
+            "source_quote": "Please pay the total amount due of $187.35 by 21/12/2026. You may pay via AXS, internet banking or at any post office, quoting your account number.",
+            "confidence": 1.0
+          },
+          "reference_no": {
+            "value": "8912345670",
+            "source_quote": "Account No: 8912345670",
+            "confidence": 1.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This is a bill from CITYLIGHT UTILITIES PTE LTD. It asks you to pay $187.35 by 21/12/2026. You can pay through AXS, internet banking, or at any post office using your account number 8912345670. ComCare may help if paying is hard, and the agency decides.",
+          "tasks": [
+            {
+              "title": "Show this bill to your family member",
+              "due_date": "2026-12-21",
+              "assignee": "senior"
+            },
+            {
+              "title": "Pay CITYLIGHT UTILITIES PTE LTD bill $187.35 (Account No: 8912345670)",
+              "due_date": "2026-12-21",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "What happens if I cannot pay on time?",
+            "Can I pay this bill in smaller parts?",
+            "Who can I call if I have questions about this bill?"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ]
+      },
+      "ask": {
+        "question": "What happens if I cannot pay on time?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "The letter does not say what happens if you cannot pay by 21/12/2026. Please ask a family member to help, or call CITYLIGHT UTILITIES PTE LTD on the number printed in the letter. ComCare may also help if paying for utilities is hard, and the agency decides.",
+        "source_quote": null
+      }
+    },
+    {
+      "letter": "letter-5-property-tax.png",
+      "run": 1,
+      "read_ms": 4657,
+      "plan_ms": 6862,
+      "ask_ms": 2864,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "INLAND REVENUE AUTHORITY OF SINGAPORE",
+            "source_quote": "INLAND REVENUE AUTHORITY OF SINGAPORE",
+            "confidence": 0.99
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 312.0,
+            "source_quote": "AMOUNT PAYABLE 312.00",
+            "confidence": 0.99
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2027-01-31",
+            "source_quote": "by 31 Jan 2027",
+            "confidence": 0.99
+          },
+          "required_action": {
+            "value": "Pay the amount payable of $312.00 via AXS, internet banking or PayNow, quoting the tax reference number.",
+            "source_quote": "Please pay the amount payable of $312.00 by 31 Jan 2027. You may pay via AXS, internet banking or PayNow, quoting the tax reference number above.",
+            "confidence": 0.99
+          },
+          "reference_no": {
+            "value": "4410229-PT-27",
+            "source_quote": "Tax Ref: 4410229-PT-27",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This is a bill from INLAND REVENUE AUTHORITY OF SINGAPORE. It asks you to pay $312.00 by 31 Jan 2027. You can pay using AXS, internet banking, or PayNow. You need to use the tax reference number 4410229-PT-27. SupportGoWhere may help if paying is hard, and the agency decides.",
+          "tasks": [
+            {
+              "title": "Show this letter to your family",
+              "due_date": null,
+              "assignee": "senior"
+            },
+            {
+              "title": "Pay $312.00 to INLAND REVENUE AUTHORITY OF SINGAPORE (Tax Ref: 4410229-PT-27) via AXS, internet banking or PayNow",
+              "due_date": "2027-01-31",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "supportgowhere",
+            "servicesg"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "What happens if I cannot pay?",
+            "Can I pay in parts or later?",
+            "Who can I call for help?"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "supportgowhere",
+            "kind": "help",
+            "name": "SupportGoWhere (find other schemes)",
+            "agency": "GovTech",
+            "url": "https://supportgowhere.life.gov.sg/",
+            "may_apply_when": "Any money or care difficulty not covered above.",
+            "checked": "2026-12-05"
+          },
+          {
+            "id": "servicesg",
+            "kind": "help",
+            "name": "ServiceSG Centres (help in person)",
+            "agency": "PSD",
+            "url": "https://www.psd.gov.sg/servicesg/",
+            "may_apply_when": "The person wants an officer to help with a government letter or form.",
+            "checked": "2026-12-05"
+          }
+        ]
+      },
+      "ask": {
+        "question": "What happens if I cannot pay?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "The letter does not say what happens if you cannot pay. You can ask a family member to help you, or call INLAND REVENUE AUTHORITY OF SINGAPORE on the number printed in the letter. SupportGoWhere or ComCare may help if paying is hard, and the agency decides.",
+        "source_quote": null
+      }
+    },
+    {
+      "letter": "letter-6-clinic-appointment-sms.png",
+      "run": 1,
+      "read_ms": 6040,
+      "plan_ms": 4420,
+      "ask_ms": 2923,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Northview Polyclinic",
+            "source_quote": "Northview Polyclinic:",
+            "confidence": 0.98
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "currency": "",
+          "deadline": {
+            "value": "2026-12-15",
+            "source_quote": "15 Dec 2026 (Tue) at 9:40am",
+            "confidence": 0.98
+          },
+          "required_action": {
+            "value": "Fast from 10pm the night before and bring your medication list for the appointment.",
+            "source_quote": "Please fast from 10pm the night before and bring your medication list.",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This is an SMS from Northview Polyclinic. You have an appointment on 15 Dec 2026 (Tue) at 9:40am. You need to fast from 10pm the night before, on 14 Dec 2026. Please also bring your medication list.",
+          "tasks": [
+            {
+              "title": "Fast from 10pm the night before the appointment",
+              "due_date": "2026-12-14",
+              "assignee": "senior"
+            },
+            {
+              "title": "Bring medication list to Northview Polyclinic at 9:40am",
+              "due_date": "2026-12-15",
+              "assignee": "senior"
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "Can I drink plain water while fasting?",
+            "Who do I call if I need to change the appointment?",
+            "What should I write on my medication list?"
+          ]
+        },
+        "schemes": []
+      },
+      "ask": {
+        "question": "Can I drink plain water while fasting?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "The message says to fast from 10pm the night before, but it does not say if you can drink plain water. Please ask your family member or call Northview Polyclinic on the number printed in the letter to check. It is always safest to ask the clinic before your appointment.",
+        "source_quote": "Please fast from 10pm the night before and bring your medication list."
+      }
+    },
+    {
+      "letter": "letter-7-town-council-zh.png",
+      "run": 1,
+      "read_ms": 4686,
+      "plan_ms": 5409,
+      "ask_ms": 4023,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "绿谷市镇理事会",
+            "source_quote": "绿谷市镇理事会",
+            "confidence": 0.99
+          },
+          "letter_type": "reminder",
+          "amount": {
+            "value": 268.4,
+            "source_quote": "请在 2026年12月22日 或之前缴清欠款 $268.40。",
+            "confidence": 0.99
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-22",
+            "source_quote": "请在 2026年12月22日 或之前缴清欠款 $268.40。",
+            "confidence": 0.5
+          },
+          "required_action": {
+            "value": "Pay $268.40 via AXS, internet banking, or at the Town Council office, quoting the reference number.",
+            "source_quote": "请在 2026年12月22日 或之前缴清欠款 $268.40。您可通过 AXS、网上银行或到本理事会办事处付款，并注明以上档案编号。",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": "TC/SCC/26/118204",
+            "source_quote": "档案编号：TC/SCC/26/118204",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "zh"
+        },
+        "low_confidence": [
+          "deadline"
+        ],
+        "check_notes": [
+          "deadline: quote has no full date (may be relative), check by hand"
+        ]
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This is a reminder letter from 绿谷市镇理事会. It asks you to pay $268.40 on or before 22 December 2026. You can pay using AXS, internet banking, or at the Town Council office. Please write the reference number TC/SCC/26/118204 when you pay. If paying is hard, ComCare may help, and the agency decides.",
+          "tasks": [
+            {
+              "title": "Show this letter to your caregiver",
+              "due_date": "2026-12-22",
+              "assignee": "senior"
+            },
+            {
+              "title": "Pay $268.40 to 绿谷市镇理事会 (Ref: TC/SCC/26/118204)",
+              "due_date": "2026-12-22",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "What happens if I cannot pay $268.40 on time?",
+            "Can I pay this bill in smaller parts?",
+            "How do I check if this letter is really from 绿谷市镇理事会?"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ]
+      },
+      "ask": {
+        "question": "What happens if I cannot pay $268.40 on time?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "The letter does not say what happens if you pay late. You can ask a family member for help, or call 绿谷市镇理事会 on the number printed in the letter. If paying is hard, ComCare may help, and the agency decides.",
+        "source_quote": null
+      }
+    },
+    {
+      "letter": "letter-8-parcel-scam-sms.png",
+      "run": 1,
+      "read_ms": 5558,
+      "plan_ms": 5720,
+      "ask_ms": 3005,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "SGPost",
+            "source_quote": "SGPost:",
+            "confidence": 0.95
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": 2.8,
+            "source_quote": "$2.80",
+            "confidence": 0.99
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "required_action": {
+            "value": "Pay $2.80 customs fee within 12 hours",
+            "source_quote": "Pay within 12 hours or the parcel will be returned to sender.",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": "SG882190",
+            "source_quote": "Your parcel SG882190",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This SMS says it is from SGPost about parcel SG882190. It asks you to pay a $2.80 customs fee within 12 hours. This looks like a scam. Do not reply, do not pay, and do not click any links.",
+          "tasks": [
+            {
+              "title": "Do not reply or pay. Call ScamShield 1799",
+              "due_date": null,
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "It claims to be SGPost and demands an urgent $2.80 payment within 12 hours.",
+              "Parcel delivery scams often use small fees and short deadlines to trick people."
+            ]
+          },
+          "suggested_questions": [
+            "Is this message really from SingPost?",
+            "What if I already paid or clicked a link?",
+            "How can I check if I have a real parcel?"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "scamshield",
+            "kind": "help",
+            "name": "ScamShield (call 1799)",
+            "agency": "SPF / NCPC",
+            "url": "https://www.scamshield.gov.sg/",
+            "may_apply_when": "The message may be a scam.",
+            "checked": "2026-12-05"
+          }
+        ]
+      },
+      "ask": {
+        "question": "Is this message really from SingPost?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "This message says it is from SGPost, but it looks like a scam. Do not pay, do not reply, and do not click any link. Please call ScamShield at 1799 to check or report it.",
+        "source_quote": "SGPost:"
+      }
+    }
+  ]
+}

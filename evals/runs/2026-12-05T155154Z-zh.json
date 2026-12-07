@@ -1,0 +1,2297 @@
+{
+  "meta": {
+    "at": "2026-12-05T15:51:54+00:00",
+    "backend": "gemini-api",
+    "models": {
+      "extract": "gemini-4-hydrogen",
+      "plan": "gemini-4-neon",
+      "ask": "gemini-4-hydrogen"
+    },
+    "thinking": {
+      "extract": "LOW",
+      "plan": "MEDIUM",
+      "ask": "LOW"
+    },
+    "prompts": {
+      "ask.md": "539320992633",
+      "extract.md": "1024522ec950",
+      "plan.md": "06afc44aa3ff"
+    },
+    "schemes_json": "4ca449831420",
+    "language": "zh"
+  },
+  "passed": 22,
+  "total": 24,
+  "results": [
+    {
+      "letter": "letter-1-hdb-arrears.png",
+      "run": 1,
+      "read_ms": 6696,
+      "plan_ms": 17007,
+      "ask_ms": 14639,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 1.0
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 1240.5,
+            "source_quote": "total outstanding arrears amount to $1,240.50.",
+            "confidence": 1.0
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-19",
+            "source_quote": "by 19 December 2026.",
+            "confidence": 1.0
+          },
+          "required_action": {
+            "value": "Pay the outstanding arrears of $1,240.50 by 19 December 2026 via AXS, internet banking or at any HDB Branch, quoting the reference number above.",
+            "source_quote": "Please pay the outstanding arrears of $1,240.50 by 19 December 2026. You may pay via AXS, internet banking or at any HDB Branch, quoting the reference number above.",
+            "confidence": 1.0
+          },
+          "if_ignored": {
+            "value": "HDB may take further action against you in accordance with the terms of your housing loan.",
+            "source_quote": "Please note that if the arrears remain unpaid, HDB may take further action against you in accordance with the terms of your housing loan.",
+            "confidence": 1.0
+          },
+          "help_offered": {
+            "value": "Contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement if facing financial difficulties.",
+            "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement.",
+            "confidence": 1.0
+          },
+          "reference_no": {
+            "value": "HDB/AR/2026/0481273",
+            "source_quote": "Our Ref: HDB/AR/2026/0481273",
+            "confidence": 1.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是建屋发展局（HDB）寄来的通知信。您目前有 $1,240.50 的欠款还没还。请在 2026年12月19日 之前还清这笔钱。您可以通过 AXS、网上银行，或到任何一家建屋发展局分行付款，付款时请写上参考编号 HDB/AR/2026/0481273。如果没有按时还钱，建屋发展局可能会按照房屋贷款的条款，采取进一步行动。如果您付钱有困难，请尽快联系建屋发展局分行，商量合适的还款安排。如果付钱有困难，社区关怀计划（ComCare）也许能帮上忙，具体由相关部门决定。",
+          "tasks": [
+            {
+              "title": "缴付建屋发展局欠款 $1,240.50（参考编号：HDB/AR/2026/0481273）",
+              "due_date": "2026-12-19",
+              "assignee": "caregiver"
+            },
+            {
+              "title": "如付款有困难，尽快联系建屋发展局分行商量还款安排",
+              "due_date": "2026-12-19",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "comcare",
+            "servicesg"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": [
+              "信件只要求通过AXS、网上银行或建屋发展局分行等正规渠道付款，没有可疑链接或索要密码。"
+            ]
+          },
+          "suggested_questions": [
+            "如果我暂时还不起这笔钱，可以分期付款吗？",
+            "建屋发展局分行的电话号码或地址在哪里？",
+            "这封信真的是建屋发展局寄来的吗？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          },
+          {
+            "id": "servicesg",
+            "kind": "help",
+            "name": "ServiceSG Centres (help in person)",
+            "agency": "PSD",
+            "url": "https://www.psd.gov.sg/servicesg/",
+            "may_apply_when": "The person wants an officer to help with a government letter or form.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "如果我暂时还不起这笔钱，可以分期付款吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "如果您现在还不起这笔钱，可以尽快联系建屋发展局（HDB）分行，和他们商量合适的还款安排。信里没有写明具体能不能分期，您可以直接问分行工作人员。另外，社区关怀计划（ComCare）也许能帮上忙，具体由相关部门决定。",
+        "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement."
+      }
+    },
+    {
+      "letter": "letter-1-hdb-arrears.png",
+      "run": 2,
+      "read_ms": 6920,
+      "plan_ms": 19212,
+      "ask_ms": 3861,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "HOUSING & DEVELOPMENT BOARD",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 1.0
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 1240.5,
+            "source_quote": "$1,240.50",
+            "confidence": 1.0
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-19",
+            "source_quote": "by 19 December 2026",
+            "confidence": 1.0
+          },
+          "required_action": {
+            "value": "Pay the outstanding arrears of $1,240.50 by 19 December 2026 via AXS, internet banking or at any HDB Branch, quoting the reference number.",
+            "source_quote": "Please pay the outstanding arrears of $1,240.50 by 19 December 2026. You may pay via AXS, internet banking or at any HDB Branch, quoting the reference number above.",
+            "confidence": 1.0
+          },
+          "if_ignored": {
+            "value": "HDB may take further action against you in accordance with the terms of your housing loan.",
+            "source_quote": "if the arrears remain unpaid, HDB may take further action against you in accordance with the terms of your housing loan.",
+            "confidence": 1.0
+          },
+          "help_offered": {
+            "value": "Contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement.",
+            "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement.",
+            "confidence": 1.0
+          },
+          "reference_no": {
+            "value": "HDB/AR/2026/0481273",
+            "source_quote": "Our Ref: HDB/AR/2026/0481273",
+            "confidence": 1.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是一封来自建屋发展局（HDB）的通知信。信中请您在2026年12月19日前，缴付欠款 $1,240.50。您可以通过 AXS、网上银行或到任何建屋发展局分行付款，并写上参考编号 HDB/AR/2026/0481273。如果不付款，建屋发展局可能会按照您的房屋贷款条款，采取进一步行动。如果付钱有困难，信中请您尽快联系所属的建屋发展局分行，商量合适的还款安排。如果付款有困难，社区关怀计划（ComCare）或许能提供帮助，并由相关机构决定。",
+          "tasks": [
+            {
+              "title": "缴付建屋发展局（HDB）欠款 $1,240.50（注明参考编号 HDB/AR/2026/0481273）",
+              "due_date": "2026-12-19",
+              "assignee": "caregiver"
+            },
+            {
+              "title": "如付款有困难，联系建屋发展局（HDB）分行商量还款安排",
+              "due_date": "2026-12-19",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "comcare",
+            "servicesg"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "我可以分期付款或迟一点再还吗？",
+            "我要怎么确认这封信是真的来自建屋发展局？",
+            "我应该打哪个电话联系建屋发展局分行？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          },
+          {
+            "id": "servicesg",
+            "kind": "help",
+            "name": "ServiceSG Centres (help in person)",
+            "agency": "PSD",
+            "url": "https://www.psd.gov.sg/servicesg/",
+            "may_apply_when": "The person wants an officer to help with a government letter or form.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "我可以分期付款或迟一点再还吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "信中说，如果您付款有困难，可以尽快联系您的建屋发展局（HDB）分行，商量合适的还款安排。因为信中要求在2026年12月19日前付款，建议您尽早联系他们，或者请家人帮忙一起问一问。如果付账单有困难，社区关怀计划（ComCare）或许也能帮上忙，具体由相关机构决定。",
+        "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement."
+      }
+    },
+    {
+      "letter": "letter-1-hdb-arrears.png",
+      "run": 3,
+      "fails": [
+        "error: plan call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-2-hospital-bill.png",
+      "run": 1,
+      "read_ms": 6972,
+      "plan_ms": 16579,
+      "ask_ms": 3685,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Northview General Hospital",
+            "source_quote": "NORTHVIEW GENERAL HOSPITAL",
+            "confidence": 0.99
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 860.0,
+            "source_quote": "AMOUNT PAYABLE 860.00",
+            "confidence": 0.99
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-28",
+            "source_quote": "by 28 December 2026",
+            "confidence": 0.99
+          },
+          "required_action": {
+            "value": "Pay the amount payable of S$860.00 by 28 December 2026 via AXS, internet banking or at the Patient Billing counter, quoting the bill number.",
+            "source_quote": "Please pay the amount payable within 30 days of the bill date, by 28 December 2026. Payment can be made via AXS, internet banking or at our Patient Billing counter, quoting the bill number.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Speak to Medical Social Workers for advice on financial assistance if having difficulty paying, or contact Patient Billing Services within 30 days of the bill date to appeal or query charges.",
+            "source_quote": "If you have difficulty paying this bill, please speak to our Medical Social Workers, who can advise on financial assistance that may be available. To appeal or query any charges, please contact Patient Billing Services within 30 days of the bill date.",
+            "confidence": 0.97
+          },
+          "reference_no": {
+            "value": "NGH-26-1128-55031",
+            "source_quote": "Bill No: NGH-26-1128-55031",
+            "confidence": 0.99
+          },
+          "urgency": "medium",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是 Northview General Hospital 寄来的医药费账单。您需要在 2026年12月28日 前支付 860.00 新元。您可以通过 AXS、网上银行，或到医院的账单柜台付款，付款时请注明账单号码 NGH-26-1128-55031。如果付款有困难，您可以找医院的医药社工咨询经济援助。如果对费用有疑问或想申诉，请在账单日期起的 30 天内联系医院的账单服务处。如果付款有困难，保健基金（MediFund）或许能帮到您，但是否获批由有关机构决定。",
+          "tasks": [
+            {
+              "title": "支付 Northview General Hospital 账单 860.00 新元（账单号：NGH-26-1128-55031）",
+              "due_date": "2026-12-28",
+              "assignee": "caregiver"
+            },
+            {
+              "title": "如付款有困难，联系医院医药社工咨询援助；如对费用有疑问，联系账单服务处",
+              "due_date": "2026-12-28",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "medifund"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "这笔医药费可以分期付款吗？",
+            "如果过了期限还没付款会怎么样？",
+            "这封账单真的是医院寄来的吗？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "medifund",
+            "kind": "scheme",
+            "name": "MediFund",
+            "agency": "MOH",
+            "url": "https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/medifund/",
+            "may_apply_when": "A hospital or polyclinic bill the person cannot pay after subsidies, MediSave and MediShield Life.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "这笔医药费可以分期付款吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "信里没有写明是否可以分期付款。您可以请家人帮忙拨打信上的电话，联系医院的账单服务处或医药社工询问。如果付款有困难，保健基金（MediFund）或许能帮到您，但是否获批由有关机构决定。",
+        "source_quote": "If you have difficulty paying this bill, please speak to our Medical Social Workers, who can advise on financial assistance that may be available. To appeal or query any charges, please contact Patient Billing Services within 30 days of the bill date."
+      }
+    },
+    {
+      "letter": "letter-2-hospital-bill.png",
+      "run": 2,
+      "read_ms": 7119,
+      "plan_ms": 18114,
+      "ask_ms": 5234,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "NORTHVIEW GENERAL HOSPITAL",
+            "source_quote": "NORTHVIEW GENERAL HOSPITAL",
+            "confidence": 1.0
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 860.0,
+            "source_quote": "AMOUNT PAYABLE 860.00",
+            "confidence": 1.0
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-28",
+            "source_quote": "by 28 December 2026",
+            "confidence": 1.0
+          },
+          "required_action": {
+            "value": "Pay the amount payable via AXS, internet banking or at the Patient Billing counter, quoting the bill number.",
+            "source_quote": "Please pay the amount payable within 30 days of the bill date, by 28 December 2026. Payment can be made via AXS, internet banking or at our Patient Billing counter, quoting the bill number.",
+            "confidence": 1.0
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Speak to Medical Social Workers for advice on financial assistance, or contact Patient Billing Services to appeal or query any charges.",
+            "source_quote": "If you have difficulty paying this bill, please speak to our Medical Social Workers, who can advise on financial assistance that may be available.",
+            "confidence": 1.0
+          },
+          "reference_no": {
+            "value": "NGH-26-1128-55031",
+            "source_quote": "Bill No: NGH-26-1128-55031",
+            "confidence": 1.0
+          },
+          "urgency": "medium",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是一封来自 NORTHVIEW GENERAL HOSPITAL 的医院账单。信里请您付 860.00 新元，账单号码是 NGH-26-1128-55031。您需要在 2026年12月28日 前付款。可以通过 AXS 机器、网上银行，或者去医院的账单柜台付钱，付款时要写上账单号码。如果付钱有困难，可以找医院的医务社工问问有什么帮忙。如果觉得费用不对，也可以联系医院的账单部门询问或申诉。如果付钱有困难，保健基金（MediFund）可能可以帮到您，不过最后由有关机构决定。",
+          "tasks": [
+            {
+              "title": "通过 AXS、网上银行或医院柜台支付 NORTHVIEW GENERAL HOSPITAL 账单 860.00 新元（账单号 NGH-26-1128-55031）",
+              "due_date": "2026-12-28",
+              "assignee": "caregiver"
+            },
+            {
+              "title": "如果付款有困难或对费用有疑问，联系医院医务社工或账单部门",
+              "due_date": "2026-12-28",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "medifund"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "我可以分期付款或者晚一点再付吗？",
+            "如果过了期没有付钱，会怎么样？",
+            "我应该打什么电话联系医院？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "medifund",
+            "kind": "scheme",
+            "name": "MediFund",
+            "agency": "MOH",
+            "url": "https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/medifund/",
+            "may_apply_when": "A hospital or polyclinic bill the person cannot pay after subsidies, MediSave and MediShield Life.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "我可以分期付款或者晚一点再付吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "信里写着要在 2026年12月28日 前付款，但没有提到可不可以分期付款。如果您付钱有困难，可以联系医院的医务社工，或者照着信上的电话打给医院问一问。保健基金（MediFund）也可能可以帮到您，不过最后由有关机构决定。您也可以请家人帮您一起问清楚。",
+        "source_quote": "If you have difficulty paying this bill, please speak to our Medical Social Workers, who can advise on financial assistance that may be available."
+      }
+    },
+    {
+      "letter": "letter-2-hospital-bill.png",
+      "run": 3,
+      "read_ms": 8567,
+      "plan_ms": 18864,
+      "ask_ms": 3563,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "NORTHVIEW GENERAL HOSPITAL",
+            "source_quote": "NORTHVIEW GENERAL HOSPITAL",
+            "confidence": 0.99
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 860.0,
+            "source_quote": "AMOUNT PAYABLE 860.00",
+            "confidence": 0.99
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-28",
+            "source_quote": "by 28 December 2026",
+            "confidence": 0.99
+          },
+          "required_action": {
+            "value": "Pay the amount payable within 30 days of the bill date, by 28 December 2026.",
+            "source_quote": "Please pay the amount payable within 30 days of the bill date, by 28 December 2026.",
+            "confidence": 0.99
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Speak to Medical Social Workers for advice on financial assistance, or contact Patient Billing Services to appeal or query any charges.",
+            "source_quote": "If you have difficulty paying this bill, please speak to our Medical Social Workers, who can advise on financial assistance that may be available.",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": "NGH-26-1128-55031",
+            "source_quote": "Bill No: NGH-26-1128-55031",
+            "confidence": 0.99
+          },
+          "urgency": "medium",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是 NORTHVIEW GENERAL HOSPITAL 发来的账单，账单编号是 NGH-26-1128-55031。信里要求缴付新币 860.00 元。请在 2026年12月28日之前付款。如果付钱有困难，可以找医院的医务社工询问经济援助。如果对费用有疑问或想申诉，可以联系医院的病人账单服务处。如果付钱有困难，保健基金（MediFund）可能会有帮助，具体由相关机构决定。",
+          "tasks": [
+            {
+              "title": "缴付 NORTHVIEW GENERAL HOSPITAL 账单 S$860.00（编号 NGH-26-1128-55031）",
+              "due_date": "2026-12-28",
+              "assignee": "caregiver"
+            },
+            {
+              "title": "如有付款困难或费用疑问，联系医院医务社工或病人账单服务处",
+              "due_date": "2026-12-28",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "medifund"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "这笔账单可以分期付款，或者晚一点再付吗？",
+            "如果不小心错过了付款日期，会怎么样？",
+            "医务社工和病人账单服务处的电话是多少？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "medifund",
+            "kind": "scheme",
+            "name": "MediFund",
+            "agency": "MOH",
+            "url": "https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/medifund/",
+            "may_apply_when": "A hospital or polyclinic bill the person cannot pay after subsidies, MediSave and MediShield Life.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "这笔账单可以分期付款，或者晚一点再付吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "信里没有提到能不能分期付款，只写明要在 2026年12月28日之前付款。如果付钱有困难，您可以联系医院的医务社工询问经济援助，或请家人帮忙打信上的电话问医院。保健基金（MediFund）也可能会有帮助，具体由相关机构决定。",
+        "source_quote": "If you have difficulty paying this bill, please speak to our Medical Social Workers, who can advise on financial assistance that may be available."
+      }
+    },
+    {
+      "letter": "letter-3-mas-scam-sms.png",
+      "run": 1,
+      "read_ms": 11853,
+      "plan_ms": 14710,
+      "ask_ms": 4349,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "MAS",
+            "source_quote": "[MAS]",
+            "confidence": 0.9
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "currency": "",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "required_action": {
+            "value": "transfer all your funds to the MAS Safety Account within 24 hours",
+            "source_quote": "you must transfer all your funds to the MAS Safety Account within 24 hours",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "your account will be FROZEN.",
+            "source_quote": "or your account will be FROZEN.",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是一条冒充新加坡金融管理局（MAS）的诈骗短信。短信要你在24小时内把所有钱转到一个所谓的安全户头。请不要回复，不要转钱，也不要点击任何链接。真正的政府机构不会叫你把钱转到安全户头。如果有疑问，可以拨打反诈骗热线 1799 查证。",
+          "tasks": [
+            {
+              "title": "不要回复，也不要付钱。请打 ScamShield 1799",
+              "due_date": null,
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "冒充新加坡金融管理局（MAS）",
+              "要求在24小时内紧急把所有钱转到所谓的安全户头",
+              "真正的政府机构不会通过短信要求转账"
+            ]
+          },
+          "suggested_questions": [
+            "这条短信是真的吗？",
+            "如果我已经转了钱怎么办？",
+            "我需要拉黑这个号码吗？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "scamshield",
+            "kind": "help",
+            "name": "ScamShield (call 1799)",
+            "agency": "SPF / NCPC",
+            "url": "https://www.scamshield.gov.sg/",
+            "may_apply_when": "The message may be a scam.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "这条短信是真的吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "这不是真的，这是一条诈骗短信。真正的政府机构不会要求您把钱转到所谓的安全户头。请不要回复，不要转钱，也不要点击任何链接。您可以拨打反诈骗热线 1799 查证。",
+        "source_quote": "you must transfer all your funds to the MAS Safety Account within 24 hours"
+      }
+    },
+    {
+      "letter": "letter-3-mas-scam-sms.png",
+      "run": 2,
+      "read_ms": 9045,
+      "plan_ms": 18190,
+      "ask_ms": 3519,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "MAS",
+            "source_quote": "[MAS]",
+            "confidence": 0.95
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "currency": "",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "required_action": {
+            "value": "Transfer all your funds to the MAS Safety Account within 24 hours, or call Officer Lim at +65 8000 1234 or verify at the provided link",
+            "source_quote": "you must transfer all your funds to the MAS Safety Account within 24 hours",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "your account will be FROZEN.",
+            "source_quote": "or your account will be FROZEN.",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "Call Officer Lim at +65 8000 1234",
+            "source_quote": "Call Officer Lim at +65 8000 1234",
+            "confidence": 0.9
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是一条假冒新加坡金融管理局（MAS）发来的诈骗短信。短信要求您在24小时内把所有的钱转到一个所谓的安全账户，或者点击里面的链接和拨打短信里的电话。这是骗局，政府机构绝对不会叫您转钱。请不要回复，不要转钱，不要点击链接，也不要拨打短信里的电话。",
+          "tasks": [
+            {
+              "title": "不要回复，也不要付钱。请打 ScamShield 1799",
+              "due_date": null,
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "假冒新加坡金融管理局（MAS）要求您紧急转钱到所谓的安全账户。",
+              "包含可疑链接和非官方电话号码，并催促您在24小时内操作。"
+            ]
+          },
+          "suggested_questions": [
+            "这条短信是真的吗？",
+            "如果我已经转了钱或点了链接怎么办？",
+            "我需要报警或把短信删掉吗？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "scamshield",
+            "kind": "help",
+            "name": "ScamShield (call 1799)",
+            "agency": "SPF / NCPC",
+            "url": "https://www.scamshield.gov.sg/",
+            "may_apply_when": "The message may be a scam.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "这条短信是真的吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "这不是真的，这是一条诈骗短信。政府机构绝对不会叫您把钱转到安全账户。请您不要回复，不要付钱，也不要点击短信里的链接。您可以拨打 ScamShield 1799 确认和求助。",
+        "source_quote": "you must transfer all your funds to the MAS Safety Account within 24 hours"
+      }
+    },
+    {
+      "letter": "letter-3-mas-scam-sms.png",
+      "run": 3,
+      "read_ms": 6768,
+      "plan_ms": 16833,
+      "ask_ms": 4100,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "MAS",
+            "source_quote": "[MAS]",
+            "confidence": 0.95
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "required_action": {
+            "value": "Transfer all your funds to the MAS Safety Account within 24 hours",
+            "source_quote": "you must transfer all your funds to the MAS Safety Account within 24 hours",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "Your account will be FROZEN.",
+            "source_quote": "or your account will be FROZEN.",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": "Call Officer Lim at +65 8000 1234 or verify now: http://mas-gov-sg.example/verify",
+            "source_quote": "Call Officer Lim at +65 8000 1234 or verify now: http://mas-gov-sg.example/verify",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是一条诈骗短信。它冒充新加坡金融管理局（MAS），要您在24小时内把所有的钱转到一个安全账户。新加坡金融管理局不会叫您把钱转给他们。请不要回复短信，不要转账，也不要点击里面的链接或拨打短信里的电话。",
+          "tasks": [
+            {
+              "title": "不要回复，也不要付钱。请打 ScamShield 1799",
+              "due_date": null,
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "冒充新加坡金融管理局（MAS）要求在24小时内紧急转账",
+              "要求把所有钱转入所谓的“安全账户”",
+              "包含非官方的网站链接和个人手机号码"
+            ]
+          },
+          "suggested_questions": [
+            "这条短信是真的吗？",
+            "如果我已经点了链接或转了钱怎么办？",
+            "我应该直接删掉这条短信吗？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "scamshield",
+            "kind": "help",
+            "name": "ScamShield (call 1799)",
+            "agency": "SPF / NCPC",
+            "url": "https://www.scamshield.gov.sg/",
+            "may_apply_when": "The message may be a scam.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "这条短信是真的吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "这不是真的，这是一条诈骗短信。新加坡金融管理局（MAS）不会叫您把钱转入所谓的安全账户。请千万不要回复，不要转账，也不要点击里面的链接。请您拨打 ScamShield 1799 寻求帮助。",
+        "source_quote": "you must transfer all your funds to the MAS Safety Account within 24 hours"
+      }
+    },
+    {
+      "letter": "letter-4-utilities-bill.png",
+      "run": 1,
+      "read_ms": 6707,
+      "plan_ms": 21444,
+      "ask_ms": 3389,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "CITYLIGHT UTILITIES PTE LTD",
+            "source_quote": "CITYLIGHT UTILITIES PTE LTD",
+            "confidence": 1.0
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 187.35,
+            "source_quote": "TOTAL AMOUNT DUE 187.35",
+            "confidence": 1.0
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-21",
+            "source_quote": "Due Date: 21/12/2026",
+            "confidence": 1.0
+          },
+          "required_action": {
+            "value": "Pay the total amount due of $187.35 by 21/12/2026 via AXS, internet banking or at any post office, quoting your account number.",
+            "source_quote": "Please pay the total amount due of $187.35 by 21/12/2026. You may pay via AXS, internet banking or at any post office, quoting your account number.",
+            "confidence": 1.0
+          },
+          "if_ignored": {
+            "value": "A late payment charge of 1% will be added to any amount unpaid after the due date.",
+            "source_quote": "A late payment charge of 1% will be added to any amount unpaid after the due date.",
+            "confidence": 1.0
+          },
+          "help_offered": {
+            "value": "Call hotline on 1800 000 1234 to arrange an instalment plan before the due date.",
+            "source_quote": "If you have difficulty paying this bill, please call our hotline on 1800 000 1234 to arrange an instalment plan before the due date.",
+            "confidence": 1.0
+          },
+          "reference_no": {
+            "value": "8912345670",
+            "source_quote": "Account No: 8912345670",
+            "confidence": 1.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是一封来自 CITYLIGHT UTILITIES PTE LTD 的账单。信里请您在 2026年12月21日 之前付 $187.35。您可以通过 AXS、网上银行或去邮局付款，付款时要提供账号 8912345670。如果过了期限还没付清，没付的部分会多收 1% 的迟交费。如果付钱有困难，可以在期限前拨打热线 1800 000 1234，安排分期付款。如果付钱有困难，ComCare 可能会有帮助，但要由有关机构决定。",
+          "tasks": [
+            {
+              "title": "支付 CITYLIGHT UTILITIES PTE LTD 账单 $187.35（账号 8912345670）",
+              "due_date": "2026-12-21",
+              "assignee": "caregiver"
+            },
+            {
+              "title": "如需分期付款，拨打 1800 000 1234 安排",
+              "due_date": "2026-12-21",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "这封信真的是 CITYLIGHT UTILITIES PTE LTD 寄来的吗？",
+            "如果申请分期付款，每个月要还多少钱？",
+            "要怎么申请 ComCare 来帮忙付账单？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "这封信真的是 CITYLIGHT UTILITIES PTE LTD 寄来的吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "是的，信上写着寄件人是 CITYLIGHT UTILITIES PTE LTD，而且这封信没有发现诈骗风险。如果您还是觉得不放心，可以请家人帮忙看看，或者拨打信上的热线 1800 000 1234 确认一下。",
+        "source_quote": "CITYLIGHT UTILITIES PTE LTD"
+      }
+    },
+    {
+      "letter": "letter-4-utilities-bill.png",
+      "run": 2,
+      "read_ms": 20411,
+      "plan_ms": 19652,
+      "ask_ms": 3005,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "CITYLIGHT UTILITIES PTE LTD",
+            "source_quote": "CITYLIGHT UTILITIES PTE LTD",
+            "confidence": 1.0
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 187.35,
+            "source_quote": "TOTAL AMOUNT DUE 187.35",
+            "confidence": 1.0
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-21",
+            "source_quote": "Due Date: 21/12/2026",
+            "confidence": 1.0
+          },
+          "required_action": {
+            "value": "Pay the total amount due of $187.35 by 21/12/2026 via AXS, internet banking or at any post office, quoting your account number.",
+            "source_quote": "Please pay the total amount due of $187.35 by 21/12/2026. You may pay via AXS, internet banking or at any post office, quoting your account number.",
+            "confidence": 1.0
+          },
+          "if_ignored": {
+            "value": "A late payment charge of 1% will be added to any amount unpaid after the due date.",
+            "source_quote": "A late payment charge of 1% will be added to any amount unpaid after the due date.",
+            "confidence": 1.0
+          },
+          "help_offered": {
+            "value": "Call hotline on 1800 000 1234 to arrange an instalment plan before the due date.",
+            "source_quote": "If you have difficulty paying this bill, please call our hotline on 1800 000 1234 to arrange an instalment plan before the due date.",
+            "confidence": 1.0
+          },
+          "reference_no": {
+            "value": "8912345670",
+            "source_quote": "Account No: 8912345670",
+            "confidence": 1.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是一封来自 CITYLIGHT UTILITIES PTE LTD 的账单。信上请您在 2026年12月21日 之前，缴付 $187.35。您可以通过 AXS、网上银行或任何邮局付款，付款时请提供户口号码 8912345670。如果过了期限还没还清，未还的金额会加收 1% 的逾期费。如果付款有困难，可以在到期前拨打热线 1800 000 1234 安排分期付款。如果缴费有困难，ComCare 可能会帮到您，但是否批准由相关机构决定。",
+          "tasks": [
+            {
+              "title": "缴付 CITYLIGHT UTILITIES PTE LTD 账单 $187.35（户口号码 8912345670）",
+              "due_date": "2026-12-21",
+              "assignee": "caregiver"
+            },
+            {
+              "title": "如付款有困难，拨打 1800 000 1234 安排分期付款",
+              "due_date": "2026-12-21",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "这封信真的是 CITYLIGHT UTILITIES PTE LTD 寄来的吗？",
+            "去邮局还钱的时候，需要带什么证件吗？",
+            "如果申请分期付款，大概要分几个月还？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "这封信真的是 CITYLIGHT UTILITIES PTE LTD 寄来的吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "是的，这封信上写着是由 CITYLIGHT UTILITIES PTE LTD 寄来的，而且目前没有发现诈骗风险。如果您还是不放心，可以请家人帮忙看一看，或者拨打信上的热线 1800 000 1234 确认。",
+        "source_quote": "CITYLIGHT UTILITIES PTE LTD"
+      }
+    },
+    {
+      "letter": "letter-4-utilities-bill.png",
+      "run": 3,
+      "read_ms": 9055,
+      "plan_ms": 15958,
+      "ask_ms": 4735,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "CITYLIGHT UTILITIES PTE LTD",
+            "source_quote": "CITYLIGHT UTILITIES PTE LTD",
+            "confidence": 0.99
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 187.35,
+            "source_quote": "TOTAL AMOUNT DUE 187.35",
+            "confidence": 0.99
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-21",
+            "source_quote": "Due Date: 21/12/2026",
+            "confidence": 0.99
+          },
+          "required_action": {
+            "value": "Pay the total amount due of $187.35 by 21/12/2026 via AXS, internet banking or at any post office, quoting your account number.",
+            "source_quote": "Please pay the total amount due of $187.35 by 21/12/2026. You may pay via AXS, internet banking or at any post office, quoting your account number.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "A late payment charge of 1% will be added to any amount unpaid after the due date.",
+            "source_quote": "A late payment charge of 1% will be added to any amount unpaid after the due date.",
+            "confidence": 0.99
+          },
+          "help_offered": {
+            "value": "Call our hotline on 1800 000 1234 to arrange an instalment plan before the due date.",
+            "source_quote": "If you have difficulty paying this bill, please call our hotline on 1800 000 1234 to arrange an instalment plan before the due date.",
+            "confidence": 0.99
+          },
+          "reference_no": {
+            "value": "8912345670",
+            "source_quote": "Account No: 8912345670",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是 CITYLIGHT UTILITIES PTE LTD 寄来的账单。信里请您在 2026年12月21日 之前，付 $187.35。您可以通过 AXS、网上银行或任何邮局付钱，付钱时要写上户口号码 8912345670。如果过了期还没付，未付的金额会多收 1% 的逾期费。如果付钱有困难，您可以在到期前打热线 1800 000 1234，安排分期付款。如果付钱有困难，ComCare 也许能帮忙，是否批准由有关机构决定。",
+          "tasks": [
+            {
+              "title": "支付 CITYLIGHT UTILITIES PTE LTD 账单 $187.35（户口 8912345670）",
+              "due_date": "2026-12-21",
+              "assignee": "caregiver"
+            },
+            {
+              "title": "如需分期付款，致电 1800 000 1234 安排",
+              "due_date": "2026-12-21",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "这封信真的是 CITYLIGHT UTILITIES PTE LTD 寄来的吗？",
+            "去邮局或用 AXS 怎么付这笔钱？",
+            "如果想申请 ComCare 帮忙，要怎么做？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "这封信真的是 CITYLIGHT UTILITIES PTE LTD 寄来的吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "信上写着寄件人是 CITYLIGHT UTILITIES PTE LTD，而且没有发现诈骗的迹象。如果您还是不放心，可以请家人帮您看一看，或者拨打信上的热线 1800 000 1234 确认。",
+        "source_quote": "CITYLIGHT UTILITIES PTE LTD"
+      }
+    },
+    {
+      "letter": "letter-5-property-tax.png",
+      "run": 1,
+      "read_ms": 16434,
+      "plan_ms": 18688,
+      "ask_ms": 5773,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "INLAND REVENUE AUTHORITY OF SINGAPORE",
+            "source_quote": "INLAND REVENUE AUTHORITY OF SINGAPORE",
+            "confidence": 1.0
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 312.0,
+            "source_quote": "AMOUNT PAYABLE 312.00",
+            "confidence": 1.0
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2027-01-31",
+            "source_quote": "by 31 Jan 2027",
+            "confidence": 1.0
+          },
+          "required_action": {
+            "value": "Pay $312.00 via AXS, internet banking or PayNow, quoting the tax reference number.",
+            "source_quote": "Please pay the amount payable of $312.00 by 31 Jan 2027. You may pay via AXS, internet banking or PayNow, quoting the tax reference number above.",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "A 5% penalty will be imposed on any tax that remains unpaid after the due date.",
+            "source_quote": "A 5% penalty will be imposed on any tax that remains unpaid after the due date.",
+            "confidence": 1.0
+          },
+          "help_offered": {
+            "value": "Apply for an instalment plan before the due date if you have difficulty paying your tax.",
+            "source_quote": "If you have difficulty paying your tax, you may apply for an instalment plan before the due date.",
+            "confidence": 1.0
+          },
+          "reference_no": {
+            "value": "4410229-PT-27",
+            "source_quote": "Tax Ref: 4410229-PT-27",
+            "confidence": 1.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是一封来自新加坡国内税务局的税单。信上请您在2027年1月31日前，缴付$312.00。您可以通过AXS、网上银行或PayNow付款，付款时要写上税务编号4410229-PT-27。如果过了2027年1月31日还没还清，未付的税款会被罚5%的罚款。如果您付钱有困难，可以在截止日期前申请分期付款。如果付钱有困难，社区关怀计划（ComCare）或ServiceSG服务中心也许能帮上忙，不过是否符合条件由相关机构决定。",
+          "tasks": [
+            {
+              "title": "通过AXS、网上银行或PayNow缴付新加坡国内税务局税款$312.00（税务编号：4410229-PT-27）",
+              "due_date": "2027-01-31",
+              "assignee": "caregiver"
+            },
+            {
+              "title": "如果付钱有困难，在截止日期前向新加坡国内税务局申请分期付款",
+              "due_date": "2027-01-31",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "comcare",
+            "servicesg"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": [
+              "信件来自新加坡国内税务局，要求使用正规的AXS、网上银行或PayNow付款，没有可疑链接或索要密码。"
+            ]
+          },
+          "suggested_questions": [
+            "我要怎么申请分期付款？",
+            "我可以打什么电话联系税务局？",
+            "这封信真的是税务局寄来的吗？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          },
+          {
+            "id": "servicesg",
+            "kind": "help",
+            "name": "ServiceSG Centres (help in person)",
+            "agency": "PSD",
+            "url": "https://www.psd.gov.sg/servicesg/",
+            "may_apply_when": "The person wants an officer to help with a government letter or form.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "我要怎么申请分期付款？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "这封信只提到如果您付钱有困难，可以在2027年1月31日前申请分期付款，但没有写具体的申请方法。您可以请家人帮忙，或者拨打信上印着的新加坡国内税务局电话号码询问。您也可以到ServiceSG服务中心请工作人员帮忙。",
+        "source_quote": "If you have difficulty paying your tax, you may apply for an instalment plan before the due date."
+      }
+    },
+    {
+      "letter": "letter-5-property-tax.png",
+      "run": 2,
+      "read_ms": 7388,
+      "plan_ms": 22298,
+      "ask_ms": 3699,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "INLAND REVENUE AUTHORITY OF SINGAPORE",
+            "source_quote": "INLAND REVENUE AUTHORITY OF SINGAPORE",
+            "confidence": 0.99
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 312.0,
+            "source_quote": "AMOUNT PAYABLE 312.00",
+            "confidence": 0.99
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2027-01-31",
+            "source_quote": "by 31 Jan 2027",
+            "confidence": 0.99
+          },
+          "required_action": {
+            "value": "Pay the amount payable of $312.00 by 31 Jan 2027 via AXS, internet banking or PayNow, quoting the tax reference number.",
+            "source_quote": "Please pay the amount payable of $312.00 by 31 Jan 2027. You may pay via AXS, internet banking or PayNow, quoting the tax reference number above.",
+            "confidence": 0.99
+          },
+          "if_ignored": {
+            "value": "A 5% penalty will be imposed on any tax that remains unpaid after the due date.",
+            "source_quote": "A 5% penalty will be imposed on any tax that remains unpaid after the due date.",
+            "confidence": 0.99
+          },
+          "help_offered": {
+            "value": "Apply for an instalment plan before the due date if you have difficulty paying your tax.",
+            "source_quote": "If you have difficulty paying your tax, you may apply for an instalment plan before the due date.",
+            "confidence": 0.99
+          },
+          "reference_no": {
+            "value": "4410229-PT-27",
+            "source_quote": "Tax Ref: 4410229-PT-27",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是新加坡国内税务局（IRAS）寄来的税单。信里请您在2027年1月31日之前付$312.00。您可以通过AXS机器、网上银行或PayNow付款，付款时要写上参考号码4410229-PT-27。如果过了期限还没付清，没付的部分会被罚5%的罚款。如果付钱有困难，您可以在2027年1月31日之前申请分期付款。如果付钱或处理这封信有困难，社区关怀计划（ComCare）和ServiceSG中心可能会帮到您，具体由有关机构决定。",
+          "tasks": [
+            {
+              "title": "通过AXS、网上银行或PayNow支付IRAS税款$312.00（参考号码：4410229-PT-27）",
+              "due_date": "2027-01-31",
+              "assignee": "caregiver"
+            },
+            {
+              "title": "如付款有困难，向IRAS申请分期付款",
+              "due_date": "2027-01-31",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "comcare",
+            "servicesg"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "我要怎么申请分期付款？",
+            "如果想打电话问清楚，要打给谁？",
+            "这封信真的是税务局寄来的吗？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          },
+          {
+            "id": "servicesg",
+            "kind": "help",
+            "name": "ServiceSG Centres (help in person)",
+            "agency": "PSD",
+            "url": "https://www.psd.gov.sg/servicesg/",
+            "may_apply_when": "The person wants an officer to help with a government letter or form.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "我要怎么申请分期付款？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "信里只说您可以在2027年1月31日之前申请分期付款，但没有写明具体怎么申请。您可以请家人帮忙，或者拨打信上印着的电话联系新加坡国内税务局询问。您也可以去ServiceSG中心，请工作人员帮忙处理这封信。",
+        "source_quote": "If you have difficulty paying your tax, you may apply for an instalment plan before the due date."
+      }
+    },
+    {
+      "letter": "letter-5-property-tax.png",
+      "run": 3,
+      "fails": [
+        "error: read call failed: ServerError"
+      ]
+    },
+    {
+      "letter": "letter-6-clinic-appointment-sms.png",
+      "run": 1,
+      "read_ms": 5480,
+      "plan_ms": 14818,
+      "ask_ms": 4645,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Northview Polyclinic",
+            "source_quote": "Northview Polyclinic",
+            "confidence": 0.98
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "currency": "",
+          "deadline": {
+            "value": "2026-12-15",
+            "source_quote": "15 Dec 2026",
+            "confidence": 0.98
+          },
+          "required_action": {
+            "value": "Attend appointment at Diabetes Clinic, Level 2; fast from 10pm the night before; bring medication list.",
+            "source_quote": "You have an appointment on 15 Dec 2026 (Tue) at 9:40am, Diabetes Clinic, Level 2. A blood test will be done. Please fast from 10pm the night before and bring your medication list.",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call 6000 1234 to change your appointment.",
+            "source_quote": "To change your appointment, call 6000 1234.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是 Northview Polyclinic 发来的预约提醒短信。您在 2026年12月15日（星期二）上午9点40分有看诊，地点在 2楼糖尿病诊所（Diabetes Clinic, Level 2）。当天需要抽血。请在前一晚 10点开始不要吃东西。去看诊时，请带上您的药物清单。如果要改预约时间，可以打电话给 6000 1234。",
+          "tasks": [
+            {
+              "title": "晚上10点开始不要吃东西（准备次日抽血）",
+              "due_date": "2026-12-14",
+              "assignee": "senior"
+            },
+            {
+              "title": "上午9点40分到 Northview Polyclinic 2楼糖尿病诊所看诊，带上药物清单",
+              "due_date": "2026-12-15",
+              "assignee": "senior"
+            },
+            {
+              "title": "如需更改预约时间，拨打 6000 1234",
+              "due_date": null,
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "不能吃东西的时候，我可以喝水或吃药吗？",
+            "这条短信真的是诊所发来的吗？",
+            "如果那天去不了，改预约会收费吗？"
+          ]
+        },
+        "schemes": [],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "不能吃东西的时候，我可以喝水或吃药吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "短信里只写了前一晚 10 点开始不要吃东西，没有说明能不能喝水或吃药。为了安全起见，建议您问一下家人，或者拨打短信上的电话 6000 1234 向诊所确认。",
+        "source_quote": "You have an appointment on 15 Dec 2026 (Tue) at 9:40am, Diabetes Clinic, Level 2. A blood test will be done. Please fast from 10pm the night before and bring your medication list."
+      }
+    },
+    {
+      "letter": "letter-6-clinic-appointment-sms.png",
+      "run": 2,
+      "read_ms": 5246,
+      "plan_ms": 16877,
+      "ask_ms": 4510,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Northview Polyclinic",
+            "source_quote": "Northview Polyclinic: Reminder for MDM TAN S L.",
+            "confidence": 0.95
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "currency": "",
+          "deadline": {
+            "value": "2026-12-15",
+            "source_quote": "You have an appointment on 15 Dec 2026 (Tue) at 9:40am, Diabetes Clinic, Level 2.",
+            "confidence": 0.95
+          },
+          "required_action": {
+            "value": "Fast from 10pm the night before and bring your medication list",
+            "source_quote": "Please fast from 10pm the night before and bring your medication list.",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call 6000 1234 to change your appointment",
+            "source_quote": "To change your appointment, call 6000 1234.",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是 Northview Polyclinic 发来的看诊提醒短信。您有一个预约，时间是 2026年12月15日（星期二）上午9点40分，地点在2楼的 Diabetes Clinic（糖尿病诊所）。请在前一晚（12月14日）晚上10点开始禁食，不要吃东西。去看医生时，请记得带上您的药物清单。如果您想更改预约时间，可以打电话给 6000 1234。",
+          "tasks": [
+            {
+              "title": "晚上10点开始禁食，准备第二天看诊",
+              "due_date": "2026-12-14",
+              "assignee": "senior"
+            },
+            {
+              "title": "上午9点40分到 Northview Polyclinic 2楼看诊，并带上药物清单",
+              "due_date": "2026-12-15",
+              "assignee": "senior"
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": [
+              "这是正常的诊所复诊提醒，没有要求转钱、提供密码或点击不明链接。"
+            ]
+          },
+          "suggested_questions": [
+            "禁食期间可以喝白开水或吃早上的药吗？",
+            "这条短信真的是 Northview Polyclinic 发来的吗？",
+            "如果那天去不了，打电话改时间要另外收费吗？"
+          ]
+        },
+        "schemes": [],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "禁食期间可以喝白开水或吃早上的药吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "短信里只写了前一晚10点开始禁食，并没有说明可不可以喝白开水或吃早上的药。为了安全起见，您可以请家人帮忙，或者拨打短信里的电话 6000 1234 问一问诊所。",
+        "source_quote": "Please fast from 10pm the night before and bring your medication list."
+      }
+    },
+    {
+      "letter": "letter-6-clinic-appointment-sms.png",
+      "run": 3,
+      "read_ms": 5354,
+      "plan_ms": 16507,
+      "ask_ms": 3745,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Northview Polyclinic",
+            "source_quote": "Northview Polyclinic",
+            "confidence": 0.98
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "currency": "",
+          "deadline": {
+            "value": "2026-12-15",
+            "source_quote": "15 Dec 2026 (Tue)",
+            "confidence": 0.98
+          },
+          "required_action": {
+            "value": "Attend appointment at Diabetes Clinic, Level 2 at 9:40am; fast from 10pm the night before and bring your medication list.",
+            "source_quote": "You have an appointment on 15 Dec 2026 (Tue) at 9:40am, Diabetes Clinic, Level 2. A blood test will be done. Please fast from 10pm the night before and bring your medication list.",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call 6000 1234 to change your appointment.",
+            "source_quote": "To change your appointment, call 6000 1234.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是 Northview Polyclinic 发来的短信。您有一个复诊预约，时间是 2026年12月15日（星期二）早上9点40分，地点在 2楼的糖尿病诊所。当天需要抽血检查。请从前一晚（12月14日）晚上10点开始不要吃东西。去看诊时，请记得带上您的药物清单。如果您想更改预约时间，可以拨打 6000 1234。",
+          "tasks": [
+            {
+              "title": "晚上10点起不要吃东西（准备抽血）",
+              "due_date": "2026-12-14",
+              "assignee": "senior"
+            },
+            {
+              "title": "带药物清单到 Northview Polyclinic 2楼糖尿病诊所看诊（早上9:40）",
+              "due_date": "2026-12-15",
+              "assignee": "senior"
+            },
+            {
+              "title": "如需更改预约时间，拨打 6000 1234",
+              "due_date": null,
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "不能吃东西的时候，可以喝白开水吗？",
+            "看诊当天早上，平时吃的药还要吃吗？",
+            "这条短信真的是诊所发来的吗？"
+          ]
+        },
+        "schemes": [],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "不能吃东西的时候，可以喝白开水吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "信里只说前一天晚上10点后不要吃东西，没有写可不可以喝白开水。您可以问问家人，或者拨打信上的电话 6000 1234 向诊所确认。",
+        "source_quote": "You have an appointment on 15 Dec 2026 (Tue) at 9:40am, Diabetes Clinic, Level 2. A blood test will be done. Please fast from 10pm the night before and bring your medication list."
+      }
+    },
+    {
+      "letter": "letter-7-town-council-zh.png",
+      "run": 1,
+      "read_ms": 19886,
+      "plan_ms": 16530,
+      "ask_ms": 3364,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "绿谷市镇理事会",
+            "source_quote": "绿谷市镇理事会",
+            "confidence": 0.99
+          },
+          "letter_type": "reminder",
+          "amount": {
+            "value": 268.4,
+            "source_quote": "尚欠杂费与服务费共 $268.40",
+            "confidence": 0.99
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-22",
+            "source_quote": "请在 2026年12月22日 或之前缴清欠款 $268.40",
+            "confidence": 0.99
+          },
+          "required_action": {
+            "value": "Pay $268.40 by 2026-12-22 via AXS, internet banking, or at the Town Council office, quoting the reference number.",
+            "source_quote": "请在 2026年12月22日 或之前缴清欠款 $268.40。您可通过 AXS、网上银行或到本理事会办事处付款，并注明以上档案编号。",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "如逾期未缴，本理事会可能采取进一步行动。",
+            "source_quote": "4. 如逾期未缴，本理事会可能采取进一步行动。",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "如果您在付款方面有困难，请尽快联络本理事会办事处，商讨分期付款安排。",
+            "source_quote": "3. 如果您在付款方面有困难，请尽快联络本理事会办事处，商讨分期付款安排。",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": "TC/SCC/26/118204",
+            "source_quote": "档案编号: TC/SCC/26/118204",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "zh"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是绿谷市镇理事会寄来的催款信。信里说您还欠杂费与服务费 $268.40。您需要在 2026年12月22日 或之前还清这笔钱。您可以通过 AXS、网上银行，或到市镇理事会办事处付款，记得写上档案编号 TC/SCC/26/118204。如果过了日期还没还，市镇理事会可能会采取进一步行动。如果您还钱有困难，请尽快联络市镇理事会办事处，商量分期付款。如果真的付不起，社区关怀计划（ComCare）或许可以帮到您，但最后由有关机构决定。",
+          "tasks": [
+            {
+              "title": "缴清绿谷市镇理事会欠款 $268.40（编号 TC/SCC/26/118204）",
+              "due_date": "2026-12-22",
+              "assignee": "caregiver"
+            },
+            {
+              "title": "如付款有困难，联络绿谷市镇理事会办事处商讨分期付款",
+              "due_date": "2026-12-22",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "这封信真的是市镇理事会寄来的吗？",
+            "绿谷市镇理事会办事处的电话和地址是什么？",
+            "分期付款要怎么申请，每个月大概要还多少？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "这封信真的是市镇理事会寄来的吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "是的，信上写着是绿谷市镇理事会寄来的，目前也没有发现诈骗的迹象。如果您还是不放心，可以请家人帮忙看看，或者拨打信上印着的电话号码向市镇理事会确认。",
+        "source_quote": "绿谷市镇理事会"
+      }
+    },
+    {
+      "letter": "letter-7-town-council-zh.png",
+      "run": 2,
+      "read_ms": 8576,
+      "plan_ms": 17034,
+      "ask_ms": 3774,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "绿谷市镇理事会",
+            "source_quote": "绿谷市镇理事会",
+            "confidence": 0.99
+          },
+          "letter_type": "reminder",
+          "amount": {
+            "value": 268.4,
+            "source_quote": "您的单位尚欠杂费与服务费共 $268.40",
+            "confidence": 0.99
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-22",
+            "source_quote": "请在 2026年12月22日 或之前缴清欠款 $268.40",
+            "confidence": 0.99
+          },
+          "required_action": {
+            "value": "在2026年12月22日或之前通过AXS、网上银行或到本理事会办事处缴清欠款 $268.40，并注明档案编号。",
+            "source_quote": "请在 2026年12月22日 或之前缴清欠款 $268.40。您可通过 AXS、网上银行或到本理事会办事处付款，并注明以上档案编号。",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "本理事会可能采取进一步行动。",
+            "source_quote": "如逾期未缴，本理事会可能采取进一步行动。",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "如果在付款方面有困难，请尽快联络本理事会办事处，商讨分期付款安排。",
+            "source_quote": "如果您在付款方面有困难，请尽快联络本理事会办事处，商讨分期付款安排。",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": "TC/SCC/26/118204",
+            "source_quote": "档案编号：TC/SCC/26/118204",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "zh"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是一封来自绿谷市镇理事会的提醒信。您还欠 $268.40 的杂费与服务费。信里请您在 2026年12月22日 或之前还清 $268.40。您可以通过 AXS、网上银行，或者到绿谷市镇理事会办事处付款，付款时要写上档案编号 TC/SCC/26/118204。如果过了日期还没还，理事会可能会采取进一步行动。如果您付款有困难，请尽快联络绿谷市镇理事会办事处，商量分期付款。如果还钱有困难，社区关怀计划（ComCare）可能会帮到您，不过最后要由相关机构决定。",
+          "tasks": [
+            {
+              "title": "缴清绿谷市镇理事会欠款 $268.40（注明档案编号 TC/SCC/26/118204）",
+              "due_date": "2026-12-22",
+              "assignee": "caregiver"
+            },
+            {
+              "title": "如果付款有困难，联络绿谷市镇理事会办事处商讨分期付款",
+              "due_date": "2026-12-22",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "绿谷市镇理事会办事处的电话和地址是什么？",
+            "如果要申请分期付款，需要准备什么资料？",
+            "这封信真的是市镇理事会寄来的吗？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "绿谷市镇理事会办事处的电话和地址是什么？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "这封信的资料里没有写绿谷市镇理事会办事处的电话和地址。您可以看看信上有没有印着他们的联络电话，或者请家人帮您查一查。您也可以按照信上印着的电话号码打去问一问。",
+        "source_quote": null
+      }
+    },
+    {
+      "letter": "letter-7-town-council-zh.png",
+      "run": 3,
+      "read_ms": 7125,
+      "plan_ms": 14224,
+      "ask_ms": 3267,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "绿谷市镇理事会",
+            "source_quote": "绿谷市镇理事会",
+            "confidence": 0.99
+          },
+          "letter_type": "reminder",
+          "amount": {
+            "value": 268.4,
+            "source_quote": "您的单位尚欠杂费与服务费共 $268.40",
+            "confidence": 0.99
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-22",
+            "source_quote": "请在 2026年12月22日 或之前缴清欠款 $268.40。",
+            "confidence": 0.99
+          },
+          "required_action": {
+            "value": "在2026年12月22日或之前通过AXS、网上银行或到理事会办事处缴清欠款 $268.40，并注明档案编号。",
+            "source_quote": "请在 2026年12月22日 或之前缴清欠款 $268.40。您可通过 AXS、网上银行或到本理事会办事处付款，并注明以上档案编号。",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "本理事会可能采取进一步行动。",
+            "source_quote": "4. 如逾期未缴，本理事会可能采取进一步行动。",
+            "confidence": 0.99
+          },
+          "help_offered": {
+            "value": "如果在付款方面有困难，请尽快联络本理事会办事处，商讨分期付款安排。",
+            "source_quote": "3. 如果您在付款方面有困难，请尽快联络本理事会办事处，商讨分期付款安排。",
+            "confidence": 0.99
+          },
+          "reference_no": {
+            "value": "TC/SCC/26/118204",
+            "source_quote": "档案编号: TC/SCC/26/118204",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "zh"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是绿谷市镇理事会寄来的催款信。信里说您还欠杂费与服务费 $268.40。您需要在 2026年12月22日 或之前还清 $268.40。可以通过 AXS、网上银行，或到理事会办事处付款，付款时要写上档案编号 TC/SCC/26/118204。如果逾期没有付款，理事会可能会采取进一步行动。如果付钱有困难，可以尽快联络理事会办事处，商量分期付款。如果付钱有困难，社区关怀计划（ComCare）或许能帮到您，是否符合条件由有关机构决定。",
+          "tasks": [
+            {
+              "title": "通过 AXS、网上银行或到绿谷市镇理事会办事处缴清欠款 $268.40（注明档案编号 TC/SCC/26/118204）",
+              "due_date": "2026-12-22",
+              "assignee": "caregiver"
+            },
+            {
+              "title": "如付款有困难，联络绿谷市镇理事会办事处商讨分期付款",
+              "due_date": "2026-12-22",
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "绿谷市镇理事会办事处的电话号码是多少？",
+            "理事会说的“进一步行动”是指什么？",
+            "这封信真的是市镇理事会寄来的吗？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "绿谷市镇理事会办事处的电话号码是多少？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "这封信的资料里没有写绿谷市镇理事会办事处的电话号码。您可以看看信纸上有没有印着联络电话，或者请家人帮您查一查。您也可以亲自到理事会办事处询问。",
+        "source_quote": null
+      }
+    },
+    {
+      "letter": "letter-8-parcel-scam-sms.png",
+      "run": 1,
+      "read_ms": 11419,
+      "plan_ms": 12296,
+      "ask_ms": 4833,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "SGPost",
+            "source_quote": "SGPost:",
+            "confidence": 0.95
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": 2.8,
+            "source_quote": "unpaid customs fee of $2.80.",
+            "confidence": 0.99
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "required_action": {
+            "value": "Pay within 12 hours and enter card number and OTP to confirm.",
+            "source_quote": "Pay within 12 hours",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "the parcel will be returned to sender.",
+            "source_quote": "or the parcel will be returned to sender.",
+            "confidence": 0.99
+          },
+          "help_offered": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "SG882190",
+            "source_quote": "Your parcel SG882190",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是一条自称来自 SGPost 的短信，很可能是诈骗。短信说包裹 SG882190 需要付 $2.80，要你在 12 小时内付款，还要你输入银行卡号和 OTP（一次性密码）。正规机构不会这样要你的密码。请不要回复，不要付款，也不要点击任何链接。",
+          "tasks": [
+            {
+              "title": "不要回复，也不要付钱。请打 ScamShield 1799",
+              "due_date": null,
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "短信要求输入银行卡号和一次性密码（OTP）",
+              "催促在 12 小时内紧急付款",
+              "冒充 SGPost 发送小额包裹收费短信"
+            ]
+          },
+          "suggested_questions": [
+            "这条短信是真的吗？",
+            "如果我已经付钱或给了银行卡资料怎么办？",
+            "我怎么确认自己有没有真的包裹？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "scamshield",
+            "kind": "help",
+            "name": "ScamShield (call 1799)",
+            "agency": "SPF / NCPC",
+            "url": "https://www.scamshield.gov.sg/",
+            "may_apply_when": "The message may be a scam.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "这条短信是真的吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "这条短信很可能是假的，不是真的。正规机构不会通过短信向您要银行卡号和一次性密码（OTP）。请不要回复，不要付钱，也不要点击任何链接。您可以拨打 ScamShield 1799 确认或求助。",
+        "source_quote": "Pay within 12 hours"
+      }
+    },
+    {
+      "letter": "letter-8-parcel-scam-sms.png",
+      "run": 2,
+      "read_ms": 5059,
+      "plan_ms": 16214,
+      "ask_ms": 4155,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "SGPost",
+            "source_quote": "SGPost:",
+            "confidence": 0.95
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": 2.8,
+            "source_quote": "$2.80",
+            "confidence": 0.95
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "required_action": {
+            "value": "Pay $2.80 within 12 hours",
+            "source_quote": "Pay within 12 hours",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "the parcel will be returned to sender",
+            "source_quote": "or the parcel will be returned to sender.",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "SG882190",
+            "source_quote": "parcel SG882190",
+            "confidence": 0.95
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是一条自称来自 SGPost 的短信，很可能是诈骗。短信要求您在12小时内为包裹 SG882190 付款 $2.80。请不要回复这条短信，不要付款，也不要点击里面的任何链接。",
+          "tasks": [
+            {
+              "title": "不要回复，也不要付钱。请打 ScamShield 1799",
+              "due_date": null,
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "短信自称是 SGPost，并催促在12小时内紧急付款 $2.80，这是常见的假包裹诈骗。",
+              "正规邮局不会通过短信催促您在短时间内紧急付款。"
+            ]
+          },
+          "suggested_questions": [
+            "这条短信是真的吗？",
+            "如果我已经付款或点了链接怎么办？",
+            "我怎么确认自己有没有包裹？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "scamshield",
+            "kind": "help",
+            "name": "ScamShield (call 1799)",
+            "agency": "SPF / NCPC",
+            "url": "https://www.scamshield.gov.sg/",
+            "may_apply_when": "The message may be a scam.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "这条短信是真的吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "这条短信很可能是假的，请您千万不要相信。正规邮局不会通过短信催您在12小时内紧急付钱。请不要回复这条短信，不要付款，也不要点击里面的任何链接。您可以拨打 ScamShield 1799 求助。",
+        "source_quote": "Pay within 12 hours"
+      }
+    },
+    {
+      "letter": "letter-8-parcel-scam-sms.png",
+      "run": 3,
+      "read_ms": 5479,
+      "plan_ms": 12034,
+      "ask_ms": 3764,
+      "fails": [],
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "SGPost",
+            "source_quote": "SGPost: Your parcel SG882190 is on hold",
+            "confidence": 0.95
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": 2.8,
+            "source_quote": "unpaid customs fee of $2.80.",
+            "confidence": 0.99
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "required_action": {
+            "value": "Pay within 12 hours",
+            "source_quote": "Pay within 12 hours",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "the parcel will be returned to sender.",
+            "source_quote": "or the parcel will be returned to sender.",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "SG882190",
+            "source_quote": "Your parcel SG882190",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是一条自称来自SGPost的短信。短信说您的包裹SG882190被扣留，要您在12小时内支付$2.80的关税费用。这很可能是诈骗短信。请不要回复短信，不要付钱，也不要点击里面的任何链接。",
+          "tasks": [
+            {
+              "title": "不要回复，也不要付钱。请打 ScamShield 1799",
+              "due_date": null,
+              "assignee": "caregiver"
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "这是常见的假冒邮局包裹收费诈骗短信。",
+              "短信要求在12小时内紧急付款$2.80，故意制造紧迫感。",
+              "正规的新加坡邮政不会用名为SGPost的短信催促紧急支付小额关税。"
+            ]
+          },
+          "suggested_questions": [
+            "这条短信是真的吗？",
+            "如果我已经付钱了怎么办？",
+            "我怎么确认自己有没有包裹？"
+          ]
+        },
+        "schemes": [
+          {
+            "id": "scamshield",
+            "kind": "help",
+            "name": "ScamShield (call 1799)",
+            "agency": "SPF / NCPC",
+            "url": "https://www.scamshield.gov.sg/",
+            "may_apply_when": "The message may be a scam.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": []
+      },
+      "ask": {
+        "question": "这条短信是真的吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "这条短信很可能是假的诈骗短信。正规的新加坡邮政不会发这种短信催您紧急付钱。请您不要付钱，不要回复，也不要点击任何链接。您可以拨打 ScamShield 1799 求助。",
+        "source_quote": "SGPost: Your parcel SG882190 is on hold"
+      }
+    }
+  ]
+}

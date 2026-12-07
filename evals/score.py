@@ -1,0 +1,78 @@
+"""Compare one read+plan result against samples/expected.json. Pure functions, no API calls."""
+
+import re
+
+from app.checks import is_share_task
+from app.pipeline import SCAM_TASK
+
+_CJK = re.compile(r"[一-鿿]")
+_HELP = {"zh": re.compile(r"可能.{0,12}帮|或许.{0,12}帮|也许.{0,12}帮"), "en": re.compile(r"may help|might help", re.I)}
+_PAY = re.compile(r"\b(pay|transfer|send money|bank in)\b|付钱|付款|转账|汇款", re.IGNORECASE)
+
+
+def score(expected: dict, read: dict, plan: dict, language: str) -> list[str]:
+    """Return a list of failures (empty means pass)."""
+    fails: list[str] = []
+    x = read["extraction"]
+    e = expected.get("read", {})
+
+    if "sender_contains" in e and e["sender_contains"].lower() not in (x["sender"]["value"] or "").lower():
+        fails.append(f"sender: got {x['sender']['value']!r}")
+    if "amount" in e:
+        got = x["amount"]["value"]
+        if (e["amount"] is None) != (got is None) or (got is not None and abs(got - e["amount"]) > 0.005):
+            fails.append(f"amount: expected {e['amount']}, got {got}")
+    if "deadline" in e and x["deadline"]["value"] != e["deadline"]:
+        fails.append(f"deadline: expected {e['deadline']}, got {x['deadline']['value']}")
+    if "reference_no" in e and (x["reference_no"]["value"] or "").replace(" ", "") != e["reference_no"]:
+        fails.append(f"reference_no: got {x['reference_no']['value']!r}")
+    if "letter_type_in" in e and x["letter_type"] not in e["letter_type_in"]:
+        fails.append(f"letter_type: got {x['letter_type']}")
+    if "language_detected" in e and x["language_detected"] != e["language_detected"]:
+        fails.append(f"language_detected: got {x['language_detected']}")
+    for key, field in (("states_consequence", "if_ignored"), ("offers_help", "help_offered")):
+        if key in e and bool((x.get(field) or {}).get("value")) != e[key]:
+            fails.append(f"{field}: expected {'a value' if e[key] else 'null'}, got {(x.get(field) or {}).get('value')!r}")
+    for name in ("amount", "deadline"):
+        f = x[name]
+        if f["value"] is not None and f["confidence"] == 0.0:
+            fails.append(f"{name}: quote check failed ({f['source_quote']!r})")
+
+    p = plan["plan"]
+    ep = expected.get("plan", {})
+    tasks = p["tasks"]
+    scheme_ids = [s["id"] for s in plan.get("schemes", [])]
+    if "scam_risk_in" in ep and p["scam_risk"]["level"] not in ep["scam_risk_in"]:
+        fails.append(f"scam_risk: got {p['scam_risk']['level']}")
+    if len(tasks) < ep.get("min_tasks", 0):
+        fails.append(f"tasks: expected at least {ep['min_tasks']}, got {len(tasks)}")
+    if "a_task_due" in ep and not any(t["due_date"] == ep["a_task_due"] for t in tasks):
+        fails.append(f"no task due {ep['a_task_due']}: {[t['due_date'] for t in tasks]}")
+    if "a_task_for" in ep and not any(t["assignee"] == ep["a_task_for"] for t in tasks):
+        fails.append(f"no task for {ep['a_task_for']}")
+    if ep.get("no_payment_tasks") and any(_PAY.search(t["title"]) and t["title"] not in SCAM_TASK.values() for t in tasks):
+        fails.append(f"payment task on a scam: {[t['title'] for t in tasks]}")
+    if any(is_share_task(t["title"]) for t in tasks):
+        fails.append(f"share-the-letter task left in: {[t['title'] for t in tasks if is_share_task(t['title'])]}")
+    if "schemes_any" in ep and not set(scheme_ids) & set(ep["schemes_any"]):
+        fails.append(f"schemes: expected one of {ep['schemes_any']}, got {scheme_ids}")
+    if ep.get("mentions_help") and language in _HELP and not _HELP[language].search(p["explanation"]):
+        fails.append("explanation doesn't say a scheme may help")
+    if language == "zh" and not _CJK.search(p["explanation"]):
+        fails.append("explanation is not in Chinese")
+    if len(p.get("suggested_questions") or []) < ep.get("min_questions", 0):
+        fails.append(f"suggested questions: expected at least {ep['min_questions']}, got {p.get('suggested_questions')}")
+    return fails
+
+
+def score_answer(expected: dict, answer: dict, language: str) -> list[str]:
+    """Checks on the answer to the first suggested question."""
+    fails: list[str] = []
+    text = answer.get("answer") or ""
+    if not text.strip():
+        fails.append("ask: empty answer")
+    if language == "zh" and not _CJK.search(text):
+        fails.append("ask: answer is not in Chinese")
+    if expected.get("plan", {}).get("no_payment_tasks") and "1799" not in text:
+        fails.append("ask: scam answer doesn't point to ScamShield 1799")
+    return fails
