@@ -66,9 +66,8 @@ const T = {
     shareWho: "Who should get this?",
     sendAction: "Send",
     notNow: "Not now",
-    addHelper: "Add a helper",
-    helperInviteTitle: "Share letters with family",
-    helperInviteBody: "They see what's due and can remind you.",
+    helperInviteTitle: "Share your letters",
+    helperInviteBody: "Family, a friend or a social worker can see what's due and remind you.",
     langBtn: "Language",
     chooseLanguage: "Choose language",
     photoPromise: "Photos are read once, never saved",
@@ -159,7 +158,6 @@ const T = {
     copied: "Link copied",
     another: "Scan another letter",
     back: "Scan",
-    proofOn: (label) => `${label}: where it is on the letter`,
     changeTitle: (n) => `${n}${n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th"} letter about this`,
     changeSince: (d) => `Same reference number as the letter you scanned on ${d}.`,
     changeSinceToday: "Same reference number as a letter you scanned today.",
@@ -169,7 +167,6 @@ const T = {
     dueInDays: (n) => (n === 1 ? "Due tomorrow" : `Due in ${n} days`),
     dueTodayLong: "Due today",
     overdueBy: (n) => `Overdue by ${n} day${n === 1 ? "" : "s"}`,
-    from: "From",
     amount: "Amount",
     due: "Pay by",
     whatToDo: "What to do",
@@ -202,10 +199,10 @@ const T = {
     noScamSigns: "No scam signs found",
     demo: "Demo",
     remindMe: "Remind me",
+    onTheLetter: "On the letter",
     copy: "Copy",
     copiedShort: "Copied",
     aboutLetter: "About this letter",
-    fromTheLetter: "From the letter",
     howToPay: "How to pay",
     ifIgnored: "If you don't pay",
     ifHard: "If paying is hard",
@@ -263,9 +260,8 @@ const T = {
     shareWho: "要发给谁？",
     sendAction: "发送",
     notNow: "以后再说",
-    addHelper: "添加家人",
-    helperInviteTitle: "与家人共享信件",
-    helperInviteBody: "家人能看到要办的事，也能提醒您。",
+    helperInviteTitle: "共享您的信件",
+    helperInviteBody: "家人、朋友或社工能看到要办的事，也能提醒您。",
     langBtn: "语言 · 中文",
     chooseLanguage: "选择语言",
     photoPromise: "照片只读取一次，绝不保存",
@@ -321,7 +317,7 @@ const T = {
     lostAsk: "请家人再发一次链接。",
     audioFailed: "音频没有加载出来。",
     familyWho: "谁能看到这些信",
-    addSomeone: "添加家人",
+    addSomeone: "添加联系人",
     removeMember: "移除",
     removeConfirm: (n) => `${n} 将不能再看到这些信。`,
     addedOn: (d) => `${d} 加入`,
@@ -356,7 +352,6 @@ const T = {
     copied: "链接已复制",
     another: "再拍一封信",
     back: "拍信",
-    proofOn: (label) => `${label}在信上的位置`,
     changeTitle: (n) => `关于这件事的第 ${n} 封信`,
     changeSince: (d) => `和您 ${d} 扫描的信是同一个编号。`,
     changeSinceToday: "和您今天扫描的一封信是同一个编号。",
@@ -366,7 +361,6 @@ const T = {
     dueInDays: (n) => `还有 ${n} 天到期`,
     dueTodayLong: "今天到期",
     overdueBy: (n) => `已逾期 ${n} 天`,
-    from: "寄信人",
     amount: "金额",
     due: "截止日期",
     whatToDo: "需要做什么",
@@ -399,10 +393,10 @@ const T = {
     noScamSigns: "未发现诈骗迹象",
     demo: "演示",
     remindMe: "提醒我",
+    onTheLetter: "对照原信",
     copy: "复制",
     copiedShort: "已复制",
     aboutLetter: "关于这封信",
-    fromTheLetter: "信中原文",
     howToPay: "如何付款",
     ifIgnored: "如果不付款",
     ifHard: "如果付款有困难",
@@ -460,9 +454,8 @@ const T = {
     shareWho: "Siapa yang patut terima ini?",
     sendAction: "Hantar",
     notNow: "Bukan sekarang",
-    addHelper: "Tambah penjaga",
-    helperInviteTitle: "Kongsi surat dengan keluarga",
-    helperInviteBody: "Mereka nampak apa yang perlu dibuat dan boleh ingatkan kamu.",
+    helperInviteTitle: "Kongsi surat kamu",
+    helperInviteBody: "Keluarga, kawan atau pekerja sosial boleh nampak apa yang perlu dibuat dan ingatkan kamu.",
     langBtn: "Bahasa · MS",
     chooseLanguage: "Pilih bahasa",
     photoPromise: "Gambar dibaca sekali sahaja, tidak disimpan",
@@ -553,7 +546,6 @@ const T = {
     copied: "Pautan disalin",
     another: "Imbas surat lain",
     back: "Imbas",
-    proofOn: (label) => `${label}: di mana pada surat`,
     changeTitle: (n) => `Surat ke-${n} tentang perkara ini`,
     changeSince: (d) => `Nombor rujukan sama dengan surat yang anda imbas pada ${d}.`,
     changeSinceToday: "Nombor rujukan sama dengan surat yang anda imbas hari ini.",
@@ -563,7 +555,6 @@ const T = {
     dueInDays: (n) => `Tarikh akhir dalam ${n} hari`,
     dueTodayLong: "Tarikh akhir hari ini",
     overdueBy: (n) => `Lewat ${n} hari`,
-    from: "Daripada",
     amount: "Jumlah",
     due: "Bayar sebelum",
     whatToDo: "Perlu dilakukan",
@@ -596,10 +587,10 @@ const T = {
     noScamSigns: "Tiada tanda penipuan ditemui",
     demo: "Demo",
     remindMe: "Ingatkan saya",
+    onTheLetter: "Lihat pada surat",
     copy: "Salin",
     copiedShort: "Disalin",
     aboutLetter: "Tentang surat ini",
-    fromTheLetter: "Daripada surat",
     howToPay: "Cara membayar",
     ifIgnored: "Jika anda tidak membayar",
     ifHard: "Jika sukar membayar",
@@ -657,9 +648,8 @@ const T = {
     shareWho: "இதை யாருக்கு அனுப்ப வேண்டும்?",
     sendAction: "அனுப்பு",
     notNow: "இப்போது வேண்டாம்",
-    addHelper: "உதவியாளரைச் சேர்",
-    helperInviteTitle: "குடும்பத்துடன் கடிதங்களைப் பகிருங்கள்",
-    helperInviteBody: "செய்ய வேண்டியதை அவர்கள் பார்த்து உங்களுக்கு நினைவூட்டலாம்.",
+    helperInviteTitle: "உங்கள் கடிதங்களைப் பகிருங்கள்",
+    helperInviteBody: "குடும்பத்தினர், நண்பர் அல்லது சமூக சேவகர் செய்ய வேண்டியதைப் பார்த்து உங்களுக்கு நினைவூட்டலாம்.",
     langBtn: "மொழி · TA",
     chooseLanguage: "மொழியைத் தேர்ந்தெடுக்கவும்",
     photoPromise: "புகைப்படங்கள் ஒருமுறை மட்டும் படிக்கப்படும், சேமிக்கப்படாது",
@@ -750,7 +740,6 @@ const T = {
     copied: "இணைப்பு நகலெடுக்கப்பட்டது",
     another: "மற்றொரு கடிதத்தை ஸ்கேன் செய்",
     back: "ஸ்கேன்",
-    from: "அனுப்புநர்",
     amount: "தொகை",
     due: "செலுத்த வேண்டிய தேதி",
     whatToDo: "செய்ய வேண்டியது",
@@ -783,10 +772,10 @@ const T = {
     noScamSigns: "மோசடி அறிகுறிகள் எதுவும் இல்லை",
     demo: "மாதிரி",
     remindMe: "எனக்கு நினைவூட்டு",
+    onTheLetter: "கடிதத்தில் பார்க்கவும்",
     copy: "நகலெடு",
     copiedShort: "நகலெடுக்கப்பட்டது",
     aboutLetter: "இந்தக் கடிதம் பற்றி",
-    fromTheLetter: "கடிதத்திலிருந்து",
     howToPay: "எப்படிச் செலுத்துவது",
     ifIgnored: "செலுத்தாவிட்டால்",
     ifHard: "செலுத்துவது கடினமாக இருந்தால்",
@@ -825,7 +814,6 @@ const T = {
     recordingUnclear: "(பதிவு தெளிவாக இல்லை)",
     overdue: "காலாவதியானது",
     today: "இன்று",
-    proofOn: (label) => `${label}: கடிதத்தில் இது இருக்கும் இடம்`,
     changeTitle: (n) => `இது பற்றிய ${n}-\u2060வது கடிதம்`, // U+2060 keeps "2-வது" on one line
     changeSince: (d) => `${d} அன்று நீங்கள் ஸ்கேன் செய்த கடிதத்தின் அதே குறிப்பு எண்.`,
     changeSinceToday: "இன்று நீங்கள் ஸ்கேன் செய்த ஒரு கடிதத்தின் அதே குறிப்பு எண்.",
@@ -3742,11 +3730,21 @@ function helperSheet() {
 // and the phone's Back button close it. It takes a history step so Back closes the photo rather
 // than leaving the result.
 let closePhotoViewer = null;
-function openPhoto(url) {
+// `marks` are fact boxes ([ymin, xmin, ymax, xmax], 0-1000) whose lines get a highlighter band
+// across the photo. The band spans the line because Gemini's boxes get the line right but can sit
+// a few characters left or right; the senior finds the number inside it.
+function openPhoto(url, marks = []) {
   if (!url || closePhotoViewer) return;
   const before = document.activeElement;
   const img = el("img", { class: "photo-viewer-img", src: url, alt: t("yourPhoto") });
-  const zoom = el("button", { type: "button", class: "photo-viewer-zoom", "aria-label": t("zoomIn") }, img);
+  const bands = marks.map(([y0, , y1]) => {
+    const band = el("span", { class: "photo-viewer-band", "aria-hidden": "true" });
+    band.style.setProperty("--mid", `${((y0 + y1) / 20).toFixed(2)}%`);
+    band.style.setProperty("--tall", `${((y1 - y0) / 10).toFixed(2)}%`);
+    return band;
+  });
+  const sheet = el("span", { class: "photo-viewer-sheet" }, img, bands);
+  const zoom = el("button", { type: "button", class: "photo-viewer-zoom", "aria-label": t("zoomIn") }, sheet);
   const scroller = el("div", { class: "photo-viewer-scroll" }, zoom);
   const closeBtn = el("button", { type: "button", class: "photo-viewer-close", "aria-label": t("close") }, icon("x"));
   const viewer = el("div", { class: "photo-viewer", role: "dialog", "aria-modal": "true", "aria-label": t("yourPhoto") }, scroller, closeBtn);
@@ -4413,97 +4411,10 @@ async function seniorView(hid, myToken) {
     screenReady(t("scanTitle"));
   }
 
-  // Where each fact came from, on the photo: the whole page, small, with a band on each fact's
-  // line; tap a fact and its band turns solid. A phone can't show a page-wide line at a readable
-  // size (about a third of a line fits at 16 px), so the map only says where to look and the quote
-  // under each fact says what it reads. Bands span the line because Gemini's boxes get the line
-  // right but can sit a few characters left or right. Boxes are [ymin, xmin, ymax, xmax], 0-1000,
-  // already checked in code. The photo stays in this browser; it's never stored.
-  function pageMap(photoUrl, boxes, labels) {
-    const img = el("img", { class: "page-img", src: photoUrl, alt: "" });
-    const bands = {};
-    Object.entries(boxes).forEach(([key, [y0, , y1]]) => {
-      const band = el("span", { class: "page-band", "aria-hidden": "true" });
-      band.style.setProperty("--mid", `${((y0 + y1) / 20).toFixed(2)}%`);
-      band.style.setProperty("--tall", `${((y1 - y0) / 10).toFixed(2)}%`);
-      bands[key] = band;
-    });
-    const sheet = el("div", { class: "page-sheet" }, img, Object.values(bands));
-    const frame = el("div", { class: "proof-frame", role: "img" }, sheet);
-
-    img.addEventListener("load", () => {
-      const w = img.naturalWidth, h = img.naturalHeight;
-      if (!w || !h) return;
-      sheet.style.aspectRatio = `${w} / ${h}`;
-      sheet.classList.toggle("is-wide", w / h > 1.5); // a landscape photo fits the frame's width
-    });
-    img.addEventListener("error", () => frame.closest(".proof")?.remove());
-    return {
-      node: el("div", { class: "proof" }, frame,
-        el("button", { type: "button", class: "proof-open", "aria-label": t("seePhoto"), onclick: () => openPhoto(photoUrl) }, icon("maximize"))),
-      show(key) {
-        Object.entries(bands).forEach(([k, band]) => band.classList.toggle("is-on", k === key));
-        frame.setAttribute("aria-label", t("proofOn", labels[key]));
-      },
-    };
-  }
-
-  function buildFactsSection(r, photoUrl = null) {
-    const x = r.extraction || {};
-    const flagged = new Set(r.low_confidence || []);
-    const items = [
-      ["sender", t("from"), tidyName(x.sender && x.sender.value)],
-      ["amount", t("amount"), x.amount && x.amount.value != null ? money(x.amount.value) : null],
-      ["deadline", t("due"), x.deadline && x.deadline.value ? niceDate(x.deadline.value) : null],
-    ].filter(([, , val]) => val != null && val !== "");
-
-    const boxes = {};
-    items.forEach(([key]) => { if (x[key] && Array.isArray(x[key].box) && x[key].box.length === 4) boxes[key] = x[key].box; });
-    const keys = Object.keys(boxes);
-    const proof = photoUrl && keys.length
-      ? pageMap(photoUrl, boxes, Object.fromEntries(items.map(([key, label]) => [key, label])))
-      : null;
-    const buttons = [];
-
-    const rows = items.map(([key, label]) => {
-      const f = x[key];
-      // The sender's name heads the page and the amount and date are big in What to do; here each
-      // keeps only the line it was read from, so the reader can check it against the photo.
-      if (!(f && f.source_quote)) return null;
-      const isFlagged = flagged.has(key);
-      const tappable = proof && boxes[key];
-      const inner = [
-        el("span", { class: "from-label" }, label,
-          tappable ? icon("eye", "detail-eye") : null,
-          isFlagged ? el("span", { class: "badge flag" }, t("checkField")) : null),
-        el("span", { class: "from-quote", lang: letterLangOf(x) }, `“${f.source_quote}”`),
-      ];
-      const cls = "detail-row from-row" + (isFlagged ? " is-flag" : "");
-      if (!tappable) return el("div", { class: cls }, inner);
-      const btn = el("button", {
-        type: "button",
-        class: cls + " is-proof",
-        "aria-pressed": "false",
-        onclick: () => pick(key),
-      }, inner);
-      btn.dataset.fact = key;
-      buttons.push(btn);
-      return btn;
-    }).filter(Boolean);
-
-    function pick(key) {
-      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.fact === key)));
-      proof.show(key);
-    }
-    if (proof) pick(boxes.amount ? "amount" : keys[0]);
-
-    if (!rows.length) return null;
-    return fromGroup(proof ? proof.node : null, el("div", { class: "from-rows" }, rows));
-  }
-
-  // From the letter: the quiet group at the foot of the result (the photo, the lines it was read from).
-  function fromGroup(...parts) {
-    return el("section", { class: "from-letter" }, el("h2", { class: "from-head" }, t("fromTheLetter")), ...parts);
+  // The fact boxes behind What to do, for the photo viewer's bands. Boxes are [ymin, xmin, ymax, xmax],
+  // 0-1000, already checked in code. The photo stays in this browser; it's never stored.
+  function factMarks(x, keys) {
+    return keys.map((key) => x[key] && x[key].box).filter((box) => Array.isArray(box) && box.length === 4);
   }
 
   function changeCard(h, x, dueShown = false) {
@@ -4534,7 +4445,7 @@ async function seniorView(hid, myToken) {
   // summary (audit M1: on a phone they used to start 876 px down). Only when the letter has one of
   // them; never on a scam. The amount is "owed or billed" (schemas.py), so it reads "Pay $X". With a
   // date and no amount, the plan's own task for that date says what to do.
-  function todoCard(r, tasks, stored = []) {
+  function todoCard(r, tasks, stored = [], photoUrl = null) {
     const x = r.extraction || {};
     const flagged = new Set(r.low_confidence || []);
     const amount = x.amount && x.amount.value != null ? money(x.amount.value) : null;
@@ -4560,16 +4471,25 @@ async function seniorView(hid, myToken) {
     // as "Add to calendar" in Family). No date, or no open task with one: no button.
     const open = (stored || []).filter((k) => k.due_date && k.status !== "done");
     const remind = date ? open.find((k) => k.due_date === date) || open[0] : null;
+    const remindBtn = remind
+      ? el("a", {
+          class: "btn todo-remind",
+          href: `/api/households/${encodeURIComponent(hid)}/tasks/${encodeURIComponent(remind.id)}/calendar.ics`,
+        }, icon("bell"), el("span", {}, t("remindMe")))
+      : null;
+    // On the letter: the senior's photo full screen, with a band on the lines this card was read
+    // from. It replaces the From the letter card that sat at the foot of the result: the proof is
+    // one tap away from the claim instead of a card most people never scrolled to.
+    const marks = factMarks(x, amount ? ["amount", "deadline"] : ["deadline"]);
+    const letterBtn = photoUrl
+      ? el("button", { type: "button", class: "btn todo-letter", onclick: () => openPhoto(photoUrl, marks) },
+          icon("doc"), el("span", {}, t("onTheLetter")))
+      : null;
     return el("section", { class: "todo-card" },
       el("div", { class: "todo-head" }, icon("listChecks"), el("h2", {}, t("whatToDo"))),
       el("p", { class: "todo-main" + (task ? " is-task" : "") }, main),
       when ? el("p", { class: "todo-when" + (left != null && left < 0 ? " is-late" : "") }, icon("clock", "todo-clock"), when) : null,
-      remind
-        ? el("a", {
-            class: "btn todo-remind",
-            href: `/api/households/${encodeURIComponent(hid)}/tasks/${encodeURIComponent(remind.id)}/calendar.ics`,
-          }, icon("bell"), el("span", {}, t("remindMe")))
-        : null,
+      remindBtn || letterBtn ? el("div", { class: "todo-actions" }, remindBtn, letterBtn) : null,
     );
   }
 
@@ -4731,18 +4651,15 @@ async function seniorView(hid, myToken) {
     aids.done();
 
     scroll.className = "app-scroll";
-    const factsSection = buildFactsSection(r, previewUrl);
     const planSlot = el("div", { class: "stack-md" });
-    // Left column on a wide screen: the photo (hidden on a phone), then the key details.
-    // The page map already shows the photo; plan() puts the full photo back if a scam removes the facts.
+    // Left column on a wide screen: the photo (hidden on a phone).
     const photo = previewUrl
       ? el("figure", { class: "result-photo" }, photoOpener(previewUrl, "photo-open"))
       : null;
-    const hasMap = !!(factsSection && factsSection.querySelector(".proof"));
-    const side = el("div", { class: "result-side stack-md" }, ...[hasMap ? null : photo, factsSection].filter(Boolean));
+    const side = el("div", { class: "result-side stack-md" }, photo);
     const resultStack = el("div", { class: "stack-md result-grid" }, planSlot, side);
     scroll.replaceChildren(resultStack);
-    plan(r.letter_id, resultStack, planSlot, factsSection, side, r.cached, r, photo, startedAt);
+    plan(r.letter_id, resultStack, planSlot, side, r.cached, r, photo, startedAt);
   }
 
   // The top of an ordinary letter's result: who sent it, and the scam check's finding. Never
@@ -4829,7 +4746,7 @@ async function seniorView(hid, myToken) {
     return row;
   }
 
-  async function plan(lid, resultStack, planSlot, factsSection, side, readCached, r = {}, photo = null, startedAt = Date.now()) {
+  async function plan(lid, resultStack, planSlot, side, readCached, r = {}, photo = null, startedAt = Date.now()) {
     const letterLang = letterLangOf(r.extraction);
     const steps = progress(LETTER_STEPS, true);
     planSlot.replaceChildren(el("div", { class: "group-box group-pad" }, steps.node));
@@ -4852,7 +4769,7 @@ async function seniorView(hid, myToken) {
           el("button", {
             type: "button",
             class: "btn primary",
-            onclick: () => plan(lid, resultStack, planSlot, factsSection, side, readCached, r, photo),
+            onclick: () => plan(lid, resultStack, planSlot, side, readCached, r, photo),
           }, t("tryAgain")),
         ),
       );
@@ -4879,29 +4796,22 @@ async function seniorView(hid, myToken) {
         )
       : null;
 
-    if (scam && factsSection && factsSection.parentNode) {
-      factsSection.remove(); // Never show "pay by" facts on a high-risk scam
-      // The page map went with the facts: show the full photo so the wide layout's left column isn't empty.
-      if (photo && !photo.isConnected) side.prepend(photo);
-    }
-
     const x = r.extraction || {};
     const cached = !!(r.cached || p.cached);
     const demoChip = () => (cached ? el("span", { class: "badge cached demo-chip" }, t("demo")) : null);
-
-    // On a phone the side column's photo is hidden, so a row in From the letter opens it.
-    const photoUrl = photo && photo.querySelector("img") ? photo.querySelector("img").src : null;
-    const photoRow = photoUrl ? photoRowButton(photoUrl) : null;
-    let from = factsSection && factsSection.isConnected ? factsSection : null;
-    if (!from && photoRow) { from = fromGroup(); side.append(from); }
-    if (from && photoRow) from.querySelector(".from-head").after(photoRow);
 
     const schemesSection = !scam && p.schemes && p.schemes.length
       ? el("section", { class: "schemes-plain" }, schemesList(p.schemes, true))
       : null;
 
     const sender = tidyName(x.sender && x.sender.value) || t("letterDefault");
-    const todo = scam ? null : todoCard(r, p.plan.tasks, p.tasks);
+    // What to do carries the photo (On the letter). Without that card (a scam, or a letter with no
+    // amount or date), a phone gets a Your photo row instead, since the side column's photo is hidden there.
+    const photoUrl = photo && photo.querySelector("img") ? photo.querySelector("img").src : null;
+    const todo = scam ? null : todoCard(r, p.plan.tasks, p.tasks, photoUrl);
+    if (photoUrl && !(todo && todo.querySelector(".todo-letter")) && !side.querySelector(".photo-row")) {
+      side.append(photoRowButton(photoUrl));
+    }
     resultStack.replaceChildren(
       ...[
         // A scam's sender is whoever it pretends to be, so it gets no name badge: the warning leads.
@@ -5548,7 +5458,7 @@ async function familyView(hid, myToken) {
             await shareFamily(hid, household, () => { renderTopChrome(); renderContent(); });
           } catch {}
         },
-      }, icon("plus"), el("span", {}, t("addHelper"))),
+      }, icon("plus"), el("span", {}, t("addSomeone"))),
     ));
 
     const list = activeFilter === "done" ? done : todo;

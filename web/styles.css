@@ -1333,7 +1333,6 @@ body.welcoming #app .brand { visibility: hidden; }
   }
   .app-shell.is-wide .result-photo img { display: block; width: 100%; max-height: 260px; object-fit: contain; }
   .app-shell.is-wide .photo-row { display: none; } /* the side column shows the photo itself */
-  .app-shell.is-wide .from-letter:not(:has(.from-rows, .proof)) { display: none; } /* only the photo row was in it */
 
   .app-shell.is-wide .family-cards {
     display: grid;
@@ -1971,7 +1970,6 @@ button.settings-row:active { background: var(--bg); }
 .legal-other:focus-visible,
 .family-sheet-close:focus-visible,
 .photo-open:focus-visible,
-.proof-open:focus-visible,
 .photo-row:focus-visible,
 .photo-viewer-close:focus-visible,
 .photo-viewer-zoom:focus-visible,
@@ -2412,27 +2410,6 @@ button.detail-row:not(.is-flag):hover {
   color: var(--text);
 }
 
-.detail-row.is-proof[aria-pressed="true"] {
-  box-shadow: inset 4px 0 0 var(--text);
-}
-
-.detail-eye {
-  width: 18px;
-  height: 18px;
-  color: var(--muted);
-}
-
-.detail-row.is-proof[aria-pressed="true"] .detail-eye {
-  color: var(--text);
-}
-
-/* Proof on the photo: the whole page, small, with a band on each fact's line. The text on it
-   isn't meant to be read; the quote under each fact is the readable copy. */
-.proof {
-  position: relative;
-  margin-bottom: var(--sp-3);
-}
-
 /* ---------- The senior's photo: openers and the full-screen viewer ---------- */
 .photo-open {
   position: relative;
@@ -2444,8 +2421,7 @@ button.detail-row:not(.is-flag):hover {
   cursor: zoom-in;
 }
 
-.photo-open-mark,
-.proof-open {
+.photo-open-mark {
   position: absolute;
   right: var(--sp-2);
   bottom: var(--sp-2);
@@ -2458,13 +2434,7 @@ button.detail-row:not(.is-flag):hover {
   color: var(--on-primary);
 }
 
-.proof-open {
-  border: 0;
-  cursor: zoom-in;
-}
-
-.photo-open-mark .icon,
-.proof-open .icon { width: 18px; height: 18px; }
+.photo-open-mark .icon { width: 18px; height: 18px; }
 
 .photo-row {
   display: flex;
@@ -2518,6 +2488,27 @@ button.detail-row:not(.is-flag):hover {
   cursor: zoom-in;
 }
 
+/* The photo and its bands move together when it zooms. */
+.photo-viewer-sheet {
+  position: relative;
+  display: block;
+}
+
+/* On the letter: a highlighter band across each line What to do was read from, behind the ink
+   (multiply keeps the print dark). The band spans the line because the boxes can sit a few
+   characters left or right; the senior finds the number inside it. */
+.photo-viewer-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--mid);
+  height: max(calc(var(--tall) + 1%), 10px);
+  transform: translateY(-50%);
+  background: var(--hl);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
 .photo-viewer-img {
   display: block;
   max-width: 100vw;
@@ -2554,58 +2545,6 @@ button.detail-row:not(.is-flag):hover {
 }
 
 .photo-viewer-close .icon { width: 24px; height: 24px; }
-
-.proof-frame {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  height: 196px;
-  padding: 10px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--r-group);
-}
-
-.page-sheet {
-  position: relative;
-  height: 100%;
-  aspect-ratio: 17 / 24; /* until the photo loads */
-  overflow: hidden;
-  background: var(--card);
-  box-shadow: 0 0 0 1px var(--line);
-}
-
-.page-sheet.is-wide {
-  width: 100%;
-  height: auto;
-}
-
-.page-img {
-  display: block;
-  width: 100%;
-}
-
-/* A highlighter band behind the ink on each fact's line (multiply keeps the print dark), at least
-   5 px so it shows at page scale. The chosen fact's band is solid with an ink tick; the others faint. */
-.page-band {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: var(--mid);
-  height: max(calc(var(--tall) + 2px), 5px);
-  transform: translateY(-50%);
-  background: var(--hl);
-  opacity: 0.4;
-  mix-blend-mode: multiply;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
-.page-band.is-on {
-  opacity: 1;
-  box-shadow: inset 3px 0 0 var(--text);
-}
 
 /* What to do: the amount and the date at the top of the result, before the summary (audit M1). */
 .todo-card {
@@ -2773,7 +2712,19 @@ button.detail-row:not(.is-flag):hover {
   vertical-align: -3px;
 }
 
-.btn.todo-remind { margin-top: var(--sp-3); }
+/* Remind me and On the letter: side by side, each dropping to its own line when the labels can't
+   both fit (Tamil, large text). */
+.todo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.todo-actions > .btn {
+  flex: 1 1 auto;
+  width: auto;
+}
 
 .about-card {
   padding: var(--sp-4);
@@ -2844,62 +2795,6 @@ button.detail-row:not(.is-flag):hover {
 .ask-box {
   display: flex;
   flex-direction: column;
-}
-
-.from-letter {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  padding: var(--sp-3);
-  border: 1px solid var(--line);
-  border-radius: var(--r-group);
-}
-
-.from-head {
-  margin: 0;
-  padding: 0 var(--sp-2);
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.from-letter .photo-row { background: transparent; }
-.from-letter .proof { margin-bottom: 0; }
-
-.detail-row.from-row,
-button.detail-row.from-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2px var(--sp-3);
-  min-height: 44px;
-  padding: var(--sp-2);
-  background: transparent;
-  border-top: 1px solid var(--line);
-}
-
-.from-rows > .from-row:first-child { border-top: 0; }
-
-.from-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.from-quote {
-  flex: 1 1 10em;
-  min-width: 0;
-  text-align: right;
-  font-family: Georgia, "Songti SC", serif;
-  font-style: italic;
-  color: var(--muted);
-  line-height: 1.4;
-  overflow-wrap: anywhere;
 }
 
 .result-another {
@@ -2982,12 +2877,6 @@ button.detail-row.from-row {
   gap: var(--sp-2);
   font-size: 0.875rem;
   font-weight: 600;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .page-band {
-    transition: none;
-  }
 }
 
 .detail-row.is-flag .quote-chip,
