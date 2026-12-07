@@ -2,6 +2,21 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-07 · Cross-check every quote against a second reading by Cloud Vision
+- **From → to:** code only checked that a fact's value is inside the quote Gemini copied, and the highlight on the photo was a box Gemini guessed → Cloud Vision (`DOCUMENT_TEXT_DETECTION`) reads the same photo at the same time. Each fact's quote must be found in Vision's text (letters and digits only, with small OCR slips allowed: 85% similar, exact for quotes under 6 characters). A quote that isn't found drops to 0.5 confidence, so the screen marks it for a person to check, and it loses its box. A found quote of sender, amount or deadline takes its box from Vision's words. If Vision fails or is slow (10 s), the letter reads as before; `ocr` in the result says `checked` or `unavailable`.
+- **Why:** Yu chose Cloud Vision from three options (chat, 7 Dec), for the rubric's Technical Execution line and the spec's "the model is never the last line of defence".
+- **Problem it solves:** nothing proved a quote is on the letter, so a misread or made-up line passed every check. Gemini's box missed "$268.40" on 4 of 7 reads of the Chinese letter (v1 evals).
+- **Why this way:** a second Gemini call copying the text isn't independent and gives no reliable boxes. Tesseract.js on the phone is free and private, but needs a large Chinese model download and reads photos worse. No new library: Vision is called over REST with `google-auth`, which was already installed; matching uses the standard library.
+- **Trade-offs:**
+  - **Cost:** 1,000 images a month free, then US$1.50 per 1,000 (Google's pricing page, checked 7 Dec).
+  - **Speed:** expected to add little, since Vision runs during the 5–6 s Gemini read (not measured live yet). Matching took 11 ms on a page-length text (measured locally).
+  - **Privacy:** the photo also goes to Vision, which has no Singapore endpoint (global is used; not checked further). It is still never stored.
+  - **Setup:** the Vision API must be on (`deploy.sh` now enables it). On Cloud Run the call runs as the service account, with no key; locally it needs `gcloud auth application-default login` and `GOOGLE_CLOUD_PROJECT`.
+- **Risks to watch:** a 403 from Vision on Cloud Run (`ocr unavailable: vision answered 403` in the logs) would mean the service account needs a role, likely `roles/serviceusage.serviceUsageConsumer`. Quotes Gemini tidies up (fixing a typo the letter has, merging two lines) may be flagged when they shouldn't be; the photographed set will show how often.
+- **Fake mode:** never calls Vision. It applies saved readings from `samples/cache` (`"ocr"`, recorded by `scripts/record_ocr.py`, 9 live calls), and a letter without one reads as before. The cache keeps Gemini's reading and Vision's apart, and the cross-check runs on top each time. Tests turn OCR off and fail on any live Vision call (`tests/conftest.py`).
+- **Verified:** 24 new tests (parsing, matching with spaces, case, OCR slips and Chinese, flagging, boxes, failure, fake mode, recording); the fake-mode server answers an upload with `ocr: unavailable` and the result page shows the letter. **Not run yet:** a live Vision call, the recording, the deploy.
+- **Status:** built, not committed.
+
 ## 2026-12-07 · Ask by voice records on iPhone again
 - **From → to:** the Ask tap set Safari's audio session to `playback` and only then opened the mic, and the recorder made its AudioContext after waiting for the mic → the tap sets `play-and-record` and makes the AudioContext first, then opens the mic. When the recording stops, is cancelled or is refused, the session goes back to `playback`. The player is unlocked on both the start tap (so a recording that the 30 s timer ends, with no tap, can still play its answer) and the stop tap (to restore `playback`); the timer gap was found by a review in a forked session.
 - **Why:** Yu found ask by voice not working on the live app (chat, 7 Dec).

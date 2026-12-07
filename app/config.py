@@ -35,6 +35,11 @@ class Settings:
     # reads as the November HDB letter), so the UI can be changed and clicked through for free.
     # For local work only: the app refuses to start with it on Cloud Run (main.py).
     fake_gemini: bool = field(default_factory=lambda: _env("FAKE_GEMINI", "false").lower() in ("1", "true", "yes"))
+    # vision: a second reading by Google Cloud Vision, to check Gemini's quotes against the letter
+    # and mark them on the photo from Vision's word boxes. off: Gemini's reading only (as before).
+    # Under FAKE_GEMINI, OCR answers come from samples/cache only, never from Vision.
+    ocr: str = field(default_factory=lambda: _env("OCR", "vision").lower())
+    ocr_timeout_s: float = field(default_factory=lambda: float(_env("OCR_TIMEOUT_S", "10")))
     max_upload_mb: float = field(default_factory=lambda: float(_env("MAX_UPLOAD_MB", "10")))
     # Fields below this confidence are highlighted for a person to check.
     low_confidence: float = field(default_factory=lambda: float(_env("LOW_CONFIDENCE", "0.7")))

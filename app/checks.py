@@ -1,7 +1,9 @@
 """Deterministic checks that the model's values match the text it quoted."""
 
 import re
+import unicodedata
 from datetime import date, datetime
+from difflib import SequenceMatcher
 
 from app.schemas import BoxedField, LetterExtraction
 
@@ -96,6 +98,99 @@ def check_boxes(e: LetterExtraction) -> tuple[LetterExtraction, list[str]]:
         if problem:
             notes.append(f"{name}: box {problem}, dropped")
             f.box = []
+    return e, notes
+
+
+# ---- Cross-check against a second, independent reading (Cloud Vision, app/ocr.py) ----
+# Gemini copies a quote for each fact; the checks above only prove the value is inside that
+# quote. Here code checks the quote itself is on the letter, by finding it in Vision's text,
+# and takes the fact's box from the words Vision found there.
+
+QUOTE_FIELDS = ("sender", "amount", "deadline", "required_action", "if_ignored", "help_offered", "reference_no")
+_NOT_WORD = re.compile(r"[\W_]+")
+FUZZY_MIN = 0.85  # OCR slips (0/O, 1/l, a dropped stroke) still match; a different sentence doesn't
+FUZZY_MIN_LEN = 6  # shorter quotes must match exactly: a few characters match too much by chance
+
+
+def _norm(text: str) -> str:
+    """Compare letters and digits only: no spaces, punctuation or case. NFKC folds full-width
+    forms, so Gemini's "１２" and Vision's "12" agree; Chinese characters are kept."""
+    return _NOT_WORD.sub("", unicodedata.normalize("NFKC", text).casefold())
+
+
+class OcrText:
+    """Vision's words joined into one comparable string, remembering which word each part came from."""
+
+    def __init__(self, words: list):
+        self.text = ""
+        self._spans: list[tuple[int, int, list[int]]] = []
+        for text, box in words:
+            n = _norm(text)
+            if n:
+                self._spans.append((len(self.text), len(self.text) + len(n), box))
+                self.text += n
+
+    def find(self, quote: str) -> tuple[int, int] | None:
+        """Where the quote is in the text, exactly or with a few OCR slips; None if it isn't there."""
+        q = _norm(quote)
+        if not q or not self.text:
+            return None
+        at = self.text.find(q)
+        if at >= 0:
+            return at, at + len(q)
+        if len(q) < FUZZY_MIN_LEN:
+            return None
+        # Try only windows that line up with a 3-character piece of the quote.
+        starts = set()
+        for j in range(len(q) - 2):
+            k = self.text.find(q[j:j + 3])
+            while k >= 0:
+                starts.add(max(0, k - j))
+                k = self.text.find(q[j:j + 3], k + 1)
+        best: tuple[float, int, int] | None = None
+        for s in starts:
+            for size in (len(q) - 1, len(q), len(q) + 1):
+                window = self.text[s:s + size]
+                m = SequenceMatcher(None, q, window, autojunk=False)
+                if m.quick_ratio() < FUZZY_MIN:
+                    continue
+                r = m.ratio()
+                if r >= FUZZY_MIN and (best is None or r > best[0]):
+                    best = (r, s, s + len(window))
+        return (best[1], best[2]) if best else None
+
+    def box(self, start: int, end: int) -> list[int] | None:
+        """One box around every word the span touches."""
+        boxes = [b for s, e, b in self._spans if s < end and e > start]
+        if not boxes:
+            return None
+        return [min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)]
+
+
+def check_against_ocr(e: LetterExtraction, ocr: dict) -> tuple[LetterExtraction, list[str]]:
+    """Return a copy where every fact's quote was found in Vision's reading, or was marked for a
+    person to check (and lost its box); boxes of found quotes come from Vision's words."""
+    e = e.model_copy(deep=True)
+    doc = OcrText(ocr.get("words", []))
+    if not doc.text:  # a blank or blurred photo to Vision: no evidence either way, so change nothing
+        return e, ["ocr: no text found, quotes not cross-checked"]
+    notes: list[str] = []
+    for name in QUOTE_FIELDS:
+        f = getattr(e, name)
+        if f.value is None or not f.source_quote.strip():
+            continue
+        span = doc.find(f.source_quote)
+        if span is None:
+            f.confidence = min(f.confidence, UNVERIFIED)
+            notes.append(f"{name}: quote not found on the letter")
+            if isinstance(f, BoxedField):
+                f.box = []
+            continue
+        if isinstance(f, BoxedField):
+            box = doc.box(*span)
+            if box and not box_problem(box):
+                f.box = box
+            # else keep the box already checked by check_boxes (a quote over many lines, say)
     return e, notes
 
 

@@ -125,7 +125,7 @@ gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:SERVI
 
 The TTL policy deletes a household nobody has touched for 90 days (`STORE_RETENTION_DAYS`). `scripts/deploy.sh` doesn't do these steps yet. Tests run the store against an in-repo fake; to test against the real thing, run the Firestore emulator and set `FIRESTORE_EMULATOR_HOST` (see `tests/test_store.py`).
 
-On demo day add `MIN_INSTANCES=1` so the first request isn't a cold start. `DEMO_RECORD=true` saves live results to the demo cache (see Hackathon shortcuts).
+The deploy turns on Cloud Vision, which reads each photo beside Gemini to check every quote is really on the letter; `OCR=off` turns that off. On demo day add `MIN_INSTANCES=1` so the first request isn't a cold start. `DEMO_RECORD=true` saves live results to the demo cache (see Hackathon shortcuts).
 
 ## Eval (real Gemini, 9 synthetic letters)
 

@@ -13,7 +13,7 @@ This is what Letterpal does and what this week adds, written as behaviour. The a
 | App | FastAPI (`app/`) serving a plain JS front end (`web/`) | — |
 | AI | Gemini through `google-genai`: `gemini-4-hydrogen` to read, explain and answer; `gemini-3.8-flash-tts` to speak | — |
 | Data | In memory, or Firestore with `STORE=firestore` (one document per household, 90-day expiry). Households are reached by an unguessable link | — |
-| OCR | — | **New:** Google Cloud Vision `DOCUMENT_TEXT_DETECTION`, for a second reading with word boxes, independent of Gemini |
+| OCR | — | **New (built 7 Dec, `app/ocr.py`):** Google Cloud Vision `DOCUMENT_TEXT_DETECTION`, for a second reading with word boxes, independent of Gemini. Quote check and boxes in `checks.check_against_ocr`; not yet used by the ask step |
 | Deploy | Cloud Run in `asia-southeast1` through `scripts/deploy.sh`, service `letterpal`, on any project the signed-in account owns | — |
 
 **To check on day 1:**

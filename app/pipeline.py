@@ -9,7 +9,9 @@ from zoneinfo import ZoneInfo
 from google.genai import types
 
 from app import schemes
-from app.checks import check_boxes, check_quotes, eligibility_claim, is_share_task
+from pydantic import ValidationError
+
+from app.checks import check_against_ocr, check_boxes, check_quotes, eligibility_claim, is_share_task
 from app.config import Settings
 from app.gemini import LLM
 from app.schemas import AskAnswer, LetterExtraction, LetterPlan, Task
@@ -57,6 +59,26 @@ def read_letter(llm: LLM, s: Settings, image: bytes, mime: str) -> dict:
         "extraction": checked.model_dump(),
         "low_confidence": checked.low_confidence_fields(s.low_confidence),
         "check_notes": notes,
+    }
+
+
+def apply_ocr(result: dict, ocr: dict | None, s: Settings) -> dict:
+    """The read result cross-checked against Vision's reading of the same photo. Runs on live and
+    cached reads alike, so the demo cache keeps Gemini's raw reading and OCR is applied on top.
+    `ocr` in the result says which happened: "checked", or "unavailable" (Gemini's reading only)."""
+    if not ocr:
+        return {**result, "ocr": "unavailable"}
+    try:
+        extraction = LetterExtraction.model_validate(result["extraction"])
+    except (KeyError, ValidationError):
+        return {**result, "ocr": "unavailable"}
+    checked, notes = check_against_ocr(extraction, ocr)
+    return {
+        **result,
+        "extraction": checked.model_dump(),
+        "low_confidence": checked.low_confidence_fields(s.low_confidence),
+        "check_notes": [*result.get("check_notes", []), *notes],
+        "ocr": "checked",
     }
 
 

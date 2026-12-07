@@ -21,13 +21,13 @@ from starlette.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app import demo_cache, logs
+from app import demo_cache, logs, ocr
 from app.calendar import task_ics
 from app.history import related
 from app.checks import is_share_task
 from app.config import Settings, get_settings
 from app.gemini import LLM, STREAM_RATE, LLMError, make_client, make_tts_client, pcm_to_wav, wav_to_pcm
-from app.pipeline import LANGUAGES, ask_letter, plan_letter, read_letter
+from app.pipeline import LANGUAGES, apply_ocr, ask_letter, plan_letter, read_letter
 from app.store import MEMBER_PREFIX, Store, make_store
 
 logs.setup()
@@ -239,6 +239,7 @@ def health() -> dict:
         "models": {"extract": s.extract_model or None, "plan": s.plan_model, "tts": s.tts_model},
         "region": s.region,
         "store": type(_store).__name__,
+        "ocr": "cache" if s.fake_gemini and s.ocr != "off" else s.ocr,
     }
 
 
@@ -363,19 +364,26 @@ async def upload_letter(
         key = demo_cache.FAKE_KEY  # any other photo reads as the stand-in letter
         demo = await run_in_threadpool(demo_cache.load_key, key)
     cached = False
+    # Vision reads the photo while Gemini does, so the cross-check adds little or no wait.
+    ocr_task = asyncio.create_task(_ocr_step(s, demo, image))
     try:
         # Off the event loop: a blocking Gemini call here would stall every other request.
         result = await _gemini_step(s, bool(demo and "read" in demo), read_letter, get_llm(), s, image, mime)
     except (LLMError, HTTPException) as e:
         if not demo or "read" not in demo:
+            ocr_task.cancel()
             log.warning("read failed, no demo cache: %s", e)
             raise HTTPException(503, TRY_AGAIN)
         result, cached = demo["read"], True
     else:
         if s.demo_record:
-            demo_cache.record(key, "read", result)
+            demo_cache.record(key, "read", result)  # Gemini's own reading; OCR is applied on top below
             if demo_cache.parse_fingerprint(fingerprint):
                 demo_cache.record(key, "fingerprint", fingerprint)
+    words, ocr_live = await ocr_task
+    if ocr_live and s.demo_record:
+        demo_cache.record(key, "ocr", words)
+    result = apply_ocr(result, words, s)
     # The image itself is never stored; only its demo-cache key (a hash, or a matched demo letter).
     try:
         lid = store.add_letter(hid, {"language": language, "image_key": key, "read": result, "cached": cached,
@@ -387,6 +395,22 @@ async def upload_letter(
     if history:
         store.update_letter(lid, history=history)
     return {"letter_id": lid, "cached": cached, **result, "history": history}
+
+
+async def _ocr_step(s: Settings, demo: dict | None, image: bytes) -> tuple[dict | None, bool]:
+    """Vision's reading of the photo, and whether it came from a live call. Never raises: without
+    it the letter reads as before, from Gemini alone. FAKE_GEMINI never calls Vision."""
+    saved = (demo or {}).get("ocr")
+    if s.ocr == "off":
+        return None, False
+    if s.fake_gemini:
+        return saved, False
+    try:
+        with anyio.fail_after(s.ocr_timeout_s + 2):
+            return await anyio.to_thread.run_sync(ocr.read_text, image, s, abandon_on_cancel=True), True
+    except (ocr.OCRError, TimeoutError) as e:
+        log.warning("ocr unavailable: %s", e)
+        return saved, False
 
 
 async def _gemini_step(s: Settings, demo_ready: bool, fn: Callable, *args):

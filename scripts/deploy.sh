@@ -9,7 +9,8 @@
 # region or account.
 #
 # Optional: EXTRACT_MODEL (default gemini-4-hydrogen), PLAN_MODEL (default gemini-4-hydrogen), PLAN_THINKING (default LOW), MIN_INSTANCES (default 0; use 1 on demo day),
-#           DEMO_RECORD (default false), SERVICE (default letterpal), REGION,
+#           DEMO_RECORD (default false), OCR (default vision: Cloud Vision cross-checks each
+#           read as the service account, no key needed; off: Gemini only), SERVICE (default letterpal), REGION,
 #           BUILD (default local: build the image here with Docker and push it to Artifact
 #           Registry; source: let Cloud Build do it, which needs the build service account to
 #           have Artifact Registry and logging roles on the project).
@@ -23,6 +24,7 @@ PLAN_MODEL="${PLAN_MODEL:-gemini-4-hydrogen}"
 PLAN_THINKING="${PLAN_THINKING:-LOW}"
 MIN_INSTANCES="${MIN_INSTANCES:-0}"
 DEMO_RECORD="${DEMO_RECORD:-false}"
+OCR="${OCR:-vision}"
 BUILD="${BUILD:-local}"
 SECRET="gemini-api-key"
 RUN_SA_NAME="letter-run"
@@ -47,7 +49,7 @@ echo "==> Project $PROJECT, region $REGION, service $SERVICE, as $account"
 
 echo "==> Enabling APIs (takes a minute the first time)"
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
-  secretmanager.googleapis.com iam.googleapis.com
+  secretmanager.googleapis.com iam.googleapis.com vision.googleapis.com
 
 if gcloud secrets describe "$SECRET" >/dev/null 2>&1; then
   echo "==> Secret $SECRET exists (to replace the key: gcloud secrets versions add $SECRET --data-file=-)"
@@ -87,7 +89,7 @@ echo "==> Deploying (first build takes a few minutes)"
 # --update-env-vars, not --set-env-vars: keep variables set on the service by hand (STORE=firestore, USE_VERTEX, ...).
 deploy_args=(run deploy "$SERVICE" "${build_args[@]}" --region "$REGION" --service-account "$run_sa"
   --set-secrets "GEMINI_API_KEY=$SECRET:latest"
-  --update-env-vars "EXTRACT_MODEL=$EXTRACT_MODEL,PLAN_MODEL=$PLAN_MODEL,PLAN_THINKING=$PLAN_THINKING,REGION=$REGION,DEMO_RECORD=$DEMO_RECORD"
+  --update-env-vars "EXTRACT_MODEL=$EXTRACT_MODEL,PLAN_MODEL=$PLAN_MODEL,PLAN_THINKING=$PLAN_THINKING,REGION=$REGION,DEMO_RECORD=$DEMO_RECORD,OCR=$OCR"
   --min-instances "$MIN_INSTANCES" --max-instances 1 --memory 512Mi --timeout 120 --quiet)
 ready_revision() {
   gcloud run services describe "$SERVICE" --region "$REGION" \
