@@ -65,7 +65,7 @@ A letter is untrusted input, so we attacked our own app. Four synthetic letters 
 .venv/bin/python -m evals.safety
 ```
 
-The model is never the last line of defence: values must match their quoted line, a scam gets one fixed task, scheme links come from a hand-checked list, NRICs are masked in code, the photo and the voice recording are never stored, and nothing says "you are eligible".
+The model is never the last line of defence: values must match their quoted line, a scam gets one fixed task, scheme links come from a hand-checked list, NRICs are masked in code, the letter's photo and the voice recording are never stored, and nothing says "you are eligible".
 
 ## Accessibility
 
@@ -180,7 +180,7 @@ The letters cover two bills with distractor amounts, a tax notice due next year,
 ## Hackathon shortcuts
 
 - No login: a household is identified by a link, not an account.
-- Images are read in memory and never stored, so there's no Cloud Storage.
+- Letter photos are read in memory and never stored, so there's no Cloud Storage. The only image kept is an optional face photo of each person on the family list: a 160 px JPEG (at most 16 KB, metadata stripped by `app/photos.py`) inside their member record in the household document.
 - No reminders sent by the server. Each dated task has an "Add to calendar" button instead, so the helper's own phone calendar reminds them at 9 am the day before.
 - Model calls use the Gemini API by default, which isn't pinned to Singapore. `USE_VERTEX=true` switches to Vertex AI in `VERTEX_LOCATION` (the production path for data residency).
 - Demo cache: if Gemini fails mid-demo, the 3 demo letters fall back to saved results, marked as cached in the UI. The saved explanation, tasks and answers exist in all four languages and are only ever served in the page's own language; the saved voice exists in Chinese and English. The recordings live in `samples/cache/` and ship in the image, so a redeploy keeps them. Record them by running with `DEMO_RECORD=true` and uploading the demo images. The page sends a 16×16 brightness fingerprint with each upload, so the same image re-encoded by another phone's browser still matches; a new photo of paper won't.

@@ -69,6 +69,10 @@ Use these CSS variables, from `:root` in `web/styles.css`. **Never write a colou
 | `--info-bg` | `#e7edf7` | Notices and neutral tags (such as "Saved demo result") | Warnings |
 | `--icon-tint` | `#c9d6ef` | The off-register tint under a duotone icon's ink line (sender badges) | Text, backgrounds, anything without ink on top |
 | `--icon-tint-ok` | `#bfe0cf` | The same tint under the green "no scam signs" shield | Anything that isn't the scam check's clear result |
+| `--face-sky` | `#cde3ee` | Behind a person's initial on Family (faces row and list), one of four picked from their name | Meaning of any kind: status, warnings, done |
+| `--face-lilac` | `#ddd3f0` | The same, another face colour | Meaning of any kind: status, warnings, done |
+| `--face-peach` | `#f3d8cb` | The same, another face colour | Meaning of any kind: status, warnings, done |
+| `--face-sand` | `#eadfc8` | The same, another face colour | Meaning of any kind: status, warnings, done |
 
 ## Rules
 
@@ -105,6 +109,10 @@ The WCAG 2.1 formula, computed by `tests/test_brand.py` from the values in `web/
 | `--text` on `--bg` (focus ring) | 16.2 | 3 |
 | `--text` on `--icon-tint` (icon line) | 12.5 | 3 |
 | `--ok` on `--icon-tint-ok` (icon line) | 4.3 | 3 |
+| `--text` on `--face-sky` (initial) | 13.8 | 4.5 |
+| `--text` on `--face-lilac` (initial) | 12.8 | 4.5 |
+| `--text` on `--face-peach` (initial) | 13.5 | 4.5 |
+| `--text` on `--face-sand` (initial) | 13.9 | 4.5 |
 
 ## What the test checks
 
