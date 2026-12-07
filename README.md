@@ -107,10 +107,10 @@ FAKE_GEMINI=true .venv/bin/uvicorn app.main:app --reload --port 8080
 
 ## Deploy (Cloud Run, Singapore)
 
-Log in with the event's `@gcplab.me` account first. The script refuses any other account, so to deploy to your own project, remove that check near the top of `scripts/deploy.sh`. It enables the APIs, stores the key in Secret Manager (asks for it, never echoes it), deploys and checks `/health`. Safe to run again.
+You need a Google Cloud project with billing on, `gcloud` signed in with an account that owns it, and Docker running. The script checks the account can see the project. It enables the APIs, stores the key in Secret Manager (asks for it, never echoes it), deploys the `letterpal` service and checks `/health`. It never changes your default gcloud project or region. Safe to run again.
 
 ```bash
-PROJECT=justbuildlah26sin-XXXX scripts/deploy.sh
+PROJECT=your-project-id scripts/deploy.sh
 ```
 
 ### Saving data in Firestore

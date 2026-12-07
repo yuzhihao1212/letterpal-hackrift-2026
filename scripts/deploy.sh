@@ -1,20 +1,24 @@
 #!/usr/bin/env bash
-# One-command setup and deploy to Cloud Run (asia-southeast1) on the event's temporary project.
+# One-command setup and deploy to Cloud Run (asia-southeast1) on your Google Cloud project.
 # Safe to run again: it skips what already exists. Run it yourself; it changes cloud resources.
 #
-#   PROJECT=justbuildlah26sin-XXXX scripts/deploy.sh
+#   PROJECT=your-project-id scripts/deploy.sh
+#
+# Needs: gcloud signed in with an account that owns or edits PROJECT, billing on for PROJECT,
+# and Docker running (unless BUILD=source). It never changes your default gcloud project,
+# region or account.
 #
 # Optional: EXTRACT_MODEL (default gemini-4-hydrogen), PLAN_MODEL (default gemini-4-hydrogen), PLAN_THINKING (default LOW), MIN_INSTANCES (default 0; use 1 on demo day),
-#           DEMO_RECORD (default false), SERVICE (default letter-to-action), REGION,
+#           DEMO_RECORD (default false), SERVICE (default letterpal), REGION,
 #           BUILD (default local: build the image here with Docker and push it to Artifact
 #           Registry; source: let Cloud Build do it, which needs the build service account to
-#           have roles our event account can't grant).
+#           have Artifact Registry and logging roles on the project).
 set -euo pipefail
 
-: "${PROJECT:?Set PROJECT to the event project ID (aistudio.google.com/projects)}"
+: "${PROJECT:?Set PROJECT to your Google Cloud project ID (console.cloud.google.com, project picker)}"
 EXTRACT_MODEL="${EXTRACT_MODEL:-gemini-4-hydrogen}"
 REGION="${REGION:-asia-southeast1}"
-SERVICE="${SERVICE:-letter-to-action}"
+SERVICE="${SERVICE:-letterpal}"
 PLAN_MODEL="${PLAN_MODEL:-gemini-4-hydrogen}"
 PLAN_THINKING="${PLAN_THINKING:-LOW}"
 MIN_INSTANCES="${MIN_INSTANCES:-0}"
@@ -25,15 +29,21 @@ RUN_SA_NAME="letter-run"
 
 cd "$(dirname "$0")/.." || exit 1
 
-account="$(gcloud config get-value account 2>/dev/null)"
-if [[ "$account" != *@gcplab.me ]]; then
-  echo "Active gcloud account is '$account', not the event @gcplab.me account. Run: gcloud auth login --no-launch-browser" >&2
+# Every gcloud call below uses this project and region, without touching the user's gcloud config.
+export CLOUDSDK_CORE_PROJECT="$PROJECT" CLOUDSDK_RUN_REGION="$REGION"
+
+account="$(gcloud config get-value account 2>/dev/null || true)"
+if [[ -z "$account" ]]; then
+  echo "No gcloud account is signed in. Run: gcloud auth login" >&2
+  exit 1
+fi
+if ! gcloud projects describe "$PROJECT" --format='value(projectId)' >/dev/null 2>&1; then
+  echo "Account '$account' can't see project '$PROJECT'. Check the ID, or sign in with the account that owns it:" >&2
+  echo "  gcloud auth login   (then pick it with: gcloud config set account YOUR_ACCOUNT)" >&2
   exit 1
 fi
 
-echo "==> Project $PROJECT, region $REGION, service $SERVICE"
-gcloud config set project "$PROJECT" >/dev/null
-gcloud config set run/region "$REGION" >/dev/null
+echo "==> Project $PROJECT, region $REGION, service $SERVICE, as $account"
 
 echo "==> Enabling APIs (takes a minute the first time)"
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
@@ -53,7 +63,7 @@ fi
 run_sa="$RUN_SA_NAME@$PROJECT.iam.gserviceaccount.com"
 if ! gcloud iam service-accounts describe "$run_sa" >/dev/null 2>&1; then
   echo "==> Creating service account $run_sa (it can read the API key secret and nothing else)"
-  gcloud iam service-accounts create "$RUN_SA_NAME" --display-name="Letter-to-Action on Cloud Run"
+  gcloud iam service-accounts create "$RUN_SA_NAME" --display-name="Letterpal on Cloud Run"
   sleep 5
 fi
 gcloud secrets add-iam-policy-binding "$SECRET" --member="serviceAccount:$run_sa" \

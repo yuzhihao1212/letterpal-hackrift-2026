@@ -2,6 +2,19 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-07 · The deploy script works on any project you own
+- **From → to:** `scripts/deploy.sh` refused any account but the old event's `@gcplab.me` one, and set the gcloud default project and region as it ran → it accepts any signed-in account, checks that the account can see `PROJECT`, and passes the project and region to gcloud only for its own run. The default service name is now `letterpal` (was `letter-to-action`), and the service account's display name is "Letterpal on Cloud Run".
+- **Why:** Yu asked to fix it for the new Google Cloud project (chat, 7 Dec). The event account and its project are gone.
+- **Problem it solves:** run on the new project, the script stopped at the account check. Run with the old version, it would also have left gcloud pointing at the new project for every later command.
+- **Why this way:** deleting the check alone would have kept the global config change and given a confusing error later if the project ID were wrong. A check for one particular account would break again the next time the project changes.
+- **Trade-offs:**
+  - **New URL:** the first deploy creates a fresh `letterpal-…run.app` address. `SERVICE=letter-to-action` keeps the old name.
+  - **Docker still needed:** the image is still built locally. `BUILD=source` hands the build to Cloud Build, but that needs roles on the project's build service account.
+  - **Not set up yet:** Firestore and the Cloud Vision API (OCR) still aren't enabled by the script.
+- **Risks to watch:** a project with billing off fails at "Enabling APIs" with Google's error, not one of ours.
+- **Verified:** `bash -n` passes. A dry run with stub `gcloud`, `docker` and `curl` covers the full flow. A missing account, a project the account can't see, and a missing `PROJECT` each stop with their own message. Nothing was deployed.
+- **Status:** built, not committed.
+
 ## 2026-12-07 · Bring the working Letterpal app into this repo as it is
 - **From → to:** a fresh rebuild from `docs/rebuild-spec.md` in a new stack (see "Rebuild from an empty repo" and "Stack" below) → the full Letterpal app as it stood at `letter-to-action` commit `9d0d8c1`. It keeps the same FastAPI back end, web front end, tests, evals, sample letters and docs, and lands in five commits by layer.
 - **Why:** Yu asked the organisers in person on 7 Dec. The earlier idea, design and back-end logic may be used; the only condition is a new repo started at the event. They also said the earlier project doesn't need to be mentioned. Yu then asked for a 1:1 replica, split into phases instead of one commit.

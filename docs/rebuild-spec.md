@@ -14,7 +14,7 @@ This is what Letterpal does and what this week adds, written as behaviour. The a
 | AI | Gemini through `google-genai`: `gemini-4-hydrogen` to read, explain and answer; `gemini-3.8-flash-tts` to speak | — |
 | Data | In memory, or Firestore with `STORE=firestore` (one document per household, 90-day expiry). Households are reached by an unguessable link | — |
 | OCR | — | **New:** Google Cloud Vision `DOCUMENT_TEXT_DETECTION`, for a second reading with word boxes, independent of Gemini |
-| Deploy | Cloud Run in `asia-southeast1` through `scripts/deploy.sh` | **Change first:** the script only accepts the old event's `@gcplab.me` account |
+| Deploy | Cloud Run in `asia-southeast1` through `scripts/deploy.sh`, service `letterpal`, on any project the signed-in account owns | — |
 
 **To check on day 1:**
 - The Cloud Vision price and how well it reads Chinese from a photo.
