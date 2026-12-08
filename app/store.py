@@ -37,6 +37,11 @@ def _member(name: str, created_at: str) -> dict:
 JOIN_PREFIX = "j."
 JOIN_CODE_S = 600
 JOIN_REQUEST_S = 1800
+# On an open step: who said "I'll do it", and who last reminded the senior, each with a time.
+# Ticking the step done clears them all.
+TASK_MARKS = ("claimed_by", "claimed_at", "reminded_by", "reminded_at")
+# Phones of the senior's that asked for reminders (Web Push addresses), newest kept.
+MAX_PUSH = 5
 
 
 def utcnow() -> datetime:
@@ -241,6 +246,22 @@ class MemoryStore:
         with self._lock:
             self.households[hid]["senior_name"] = name
 
+    def add_push(self, hid: str, pid: str, sub: dict) -> None:
+        """A phone of the senior's that wants reminders; the oldest goes past MAX_PUSH."""
+        with self._lock:
+            subs = self.households[hid].setdefault("push", {})
+            subs[pid] = {**sub, "created_at": utcnow().isoformat()}
+            for old in sorted(subs, key=lambda k: subs[k]["created_at"])[:-MAX_PUSH]:
+                del subs[old]
+
+    def remove_push(self, hid: str, pid: str) -> None:
+        with self._lock:
+            self.households.get(hid, {}).get("push", {}).pop(pid, None)
+
+    def list_push(self, hid: str) -> dict:
+        with self._lock:
+            return dict(self.households.get(hid, {}).get("push", {}))
+
     def list_letters(self, hid: str) -> list[dict]:
         with self._lock:  # the Family refresh runs on another thread than the writers
             items = [l for l in self.letters.values() if l["household_id"] == hid]
@@ -308,6 +329,22 @@ class MemoryStore:
             else:
                 t.pop("done_by", None)
                 t.pop("done_at", None)
+            if status == "done":  # dealt with: nobody is "on it" any more, and no reminder stays
+                for k in TASK_MARKS:
+                    t.pop(k, None)
+            return t
+
+    def set_task_marks(self, tid: str, marks: dict) -> dict | None:
+        """Who took a step on, or who last reminded the senior (TASK_MARKS); None removes one."""
+        with self._lock:
+            if tid not in self.tasks:
+                return None
+            t = self.tasks[tid]
+            for k, v in marks.items():
+                if v is None:
+                    t.pop(k, None)
+                else:
+                    t[k] = v
             return t
 
     def add_answer(self, hid: str, lid: str, data: dict) -> dict:
@@ -361,7 +398,11 @@ class Store(Protocol):
     def save_plan(self, lid: str, plan: dict, tasks: list[dict]) -> list[dict] | None: ...
     def list_tasks(self, hid: str) -> list[dict]: ...
     def set_task_status(self, tid: str, status: str, by: str | None = None) -> dict | None: ...
+    def set_task_marks(self, tid: str, marks: dict) -> dict | None: ...
     def set_senior_name(self, hid: str, name: str) -> None: ...
+    def add_push(self, hid: str, pid: str, sub: dict) -> None: ...
+    def remove_push(self, hid: str, pid: str) -> None: ...
+    def list_push(self, hid: str) -> dict: ...
     def add_answer(self, hid: str, lid: str, data: dict) -> dict: ...
     def get_answer(self, aid: str) -> dict | None: ...
     def list_answers(self, lid: str) -> list[dict]: ...
@@ -703,6 +744,23 @@ class FirestoreStore:
     def set_senior_name(self, hid: str, name: str) -> None:
         self._write(hid, {"senior_name": name}, {})
 
+    def add_push(self, hid: str, pid: str, sub: dict) -> None:
+        from google.cloud.firestore import DELETE_FIELD
+
+        subs = self.list_push(hid)
+        subs[pid] = {**sub, "created_at": self._now().isoformat()}
+        drop = sorted(subs, key=lambda k: subs[k]["created_at"])[:-MAX_PUSH]
+        self._write(hid, {field_path("push", pid): subs[pid], **{field_path("push", k): DELETE_FIELD for k in drop}}, {})
+
+    def remove_push(self, hid: str, pid: str) -> None:
+        from google.cloud.firestore import DELETE_FIELD
+
+        if pid in self.list_push(hid):
+            self._write(hid, {field_path("push", pid): DELETE_FIELD}, {})
+
+    def list_push(self, hid: str) -> dict:
+        return dict((self._doc(hid) or {}).get("push", {}))
+
     def get_household(self, hid: str) -> dict | None:
         doc = self._doc(hid)
         return {k: doc.get(k) for k in ("id", "caregiver_name", "senior_name", "created_at", "deleted_until")} if doc else None
@@ -791,10 +849,21 @@ class FirestoreStore:
         if not found:
             return None
         mark = {"done_by": by, "done_at": self._now().isoformat()} if status == "done" and by else {}
+        gone = ("done_by", "done_at", *(TASK_MARKS if status == "done" else ()))
         self._write(found[0], {field_path("tasks", tid, "status"): status,
-                               **{field_path("tasks", tid, k): mark.get(k, DELETE_FIELD) for k in ("done_by", "done_at")}}, {})
-        out = {k: v for k, v in found[1].items() if k not in ("done_by", "done_at")}
+                               **{field_path("tasks", tid, k): mark.get(k, DELETE_FIELD) for k in gone}}, {})
+        out = {k: v for k, v in found[1].items() if k not in gone}
         return {**out, "status": status, **mark}
+
+    def set_task_marks(self, tid: str, marks: dict) -> dict | None:
+        from google.cloud.firestore import DELETE_FIELD
+
+        found = self._item("tasks", tid)
+        if not found:
+            return None
+        self._write(found[0], {field_path("tasks", tid, k): DELETE_FIELD if v is None else v for k, v in marks.items()}, {})
+        out = {**found[1], **marks}
+        return {k: v for k, v in out.items() if v is not None}
 
     def add_answer(self, hid: str, lid: str, data: dict) -> dict:
         aid = _id()

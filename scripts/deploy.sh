@@ -27,6 +27,7 @@ DEMO_RECORD="${DEMO_RECORD:-false}"
 OCR="${OCR:-vision}"
 BUILD="${BUILD:-local}"
 SECRET="gemini-api-key"
+VAPID_SECRET="vapid-private-key" # signs phone reminders (app/push.py)
 RUN_SA_NAME="letter-run"
 
 cd "$(dirname "$0")/.." || exit 1
@@ -62,14 +63,27 @@ else
   unset key
 fi
 
+# The phone-reminder key is made here once and goes straight into Secret Manager (never printed or
+# saved). Replacing it later stops reminders on every phone that turned them on, until they do again.
+if gcloud secrets describe "$VAPID_SECRET" >/dev/null 2>&1; then
+  echo "==> Secret $VAPID_SECRET exists"
+else
+  echo "==> Creating the phone-reminder key ($VAPID_SECRET)"
+  py=".venv/bin/python"; [[ -x "$py" ]] || py="python3"
+  "$py" -c 'from app.push import new_private_key; print(new_private_key(), end="")' |
+    gcloud secrets create "$VAPID_SECRET" --replication-policy=user-managed --locations="$REGION" --data-file=-
+fi
+
 run_sa="$RUN_SA_NAME@$PROJECT.iam.gserviceaccount.com"
 if ! gcloud iam service-accounts describe "$run_sa" >/dev/null 2>&1; then
-  echo "==> Creating service account $run_sa (it can read the API key secret and nothing else)"
+  echo "==> Creating service account $run_sa (it can read its two secrets and nothing else)"
   gcloud iam service-accounts create "$RUN_SA_NAME" --display-name="Letterpal on Cloud Run"
   sleep 5
 fi
-gcloud secrets add-iam-policy-binding "$SECRET" --member="serviceAccount:$run_sa" \
-  --role=roles/secretmanager.secretAccessor --condition=None >/dev/null
+for s in "$SECRET" "$VAPID_SECRET"; do
+  gcloud secrets add-iam-policy-binding "$s" --member="serviceAccount:$run_sa" \
+    --role=roles/secretmanager.secretAccessor --condition=None >/dev/null
+done
 
 if [[ "$BUILD" == "local" ]]; then
   host="$REGION-docker.pkg.dev"
@@ -88,7 +102,7 @@ fi
 echo "==> Deploying (first build takes a few minutes)"
 # --update-env-vars, not --set-env-vars: keep variables set on the service by hand (STORE=firestore, USE_VERTEX, ...).
 deploy_args=(run deploy "$SERVICE" "${build_args[@]}" --region "$REGION" --service-account "$run_sa"
-  --set-secrets "GEMINI_API_KEY=$SECRET:latest"
+  --set-secrets "GEMINI_API_KEY=$SECRET:latest,VAPID_PRIVATE_KEY=$VAPID_SECRET:latest"
   --update-env-vars "EXTRACT_MODEL=$EXTRACT_MODEL,PLAN_MODEL=$PLAN_MODEL,PLAN_THINKING=$PLAN_THINKING,REGION=$REGION,DEMO_RECORD=$DEMO_RECORD,OCR=$OCR"
   --min-instances "$MIN_INSTANCES" --max-instances 1 --memory 512Mi --timeout 120 --quiet)
 ready_revision() {

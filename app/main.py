@@ -2,6 +2,7 @@
 
 import asyncio
 import base64
+import hashlib
 import json
 import logging
 import os
@@ -22,9 +23,9 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool, model_validator
 
-from app import demo_cache, logs, ocr, photos
+from app import demo_cache, logs, ocr, photos, push
 from app.calendar import task_ics
 from app.history import related
 from app.checks import is_share_task
@@ -858,19 +859,134 @@ def speak_answer_stream(aid: str, access: Access = Depends(key_access), store: S
 
 
 class TaskUpdate(BaseModel):
-    status: Literal["todo", "done"]
+    """One change at a time: tick or untick, take the step on ("I'll do it") or give it back,
+    or remind the senior about it."""
+    status: Literal["todo", "done"] | None = None
+    claim: StrictBool | None = None
+    remind: Literal[True] | None = None
+
+    @model_validator(mode="after")
+    def _one(self) -> "TaskUpdate":
+        if sum(v is not None for v in (self.status, self.claim, self.remind)) != 1:
+            raise ValueError("Send one of status, claim or remind.")
+        return self
 
 
 @app.patch("/api/tasks/{tid}")
-def update_task(tid: str, body: TaskUpdate, access: Access = Depends(key_access),
-                store: Store = Depends(get_store)) -> dict:
-    if not any(t["id"] == tid for t in store.list_tasks(access.hid)):
+def update_task(tid: str, body: TaskUpdate, request: Request, access: Access = Depends(key_access),
+                store: Store = Depends(get_store), s: Settings = Depends(get_settings)) -> dict:
+    current = next((t for t in store.list_tasks(access.hid) if t["id"] == tid), None)
+    if not current:
         raise HTTPException(404, "Task not found.")
-    # Who ticked it, so the others see "Priya · 3:20 pm" and nobody wonders whether it was paid.
-    task = store.set_task_status(tid, body.status, access.member["id"] if access.member else "owner")
+    current = dict(current)  # as it was: the memory store changes its own dict in place
+    me = access.member["id"] if access.member else "owner"
+    if body.status is not None:
+        # Who ticked it, so the others see "Priya · 3:20 pm" and nobody wonders whether it was paid.
+        task = store.set_task_status(tid, body.status, me)
+    elif current["status"] == "done":
+        raise HTTPException(409, "This step is already done.")
+    elif body.claim:
+        task = store.set_task_marks(tid, {"claimed_by": me, "claimed_at": utcnow().isoformat()})
+    elif body.claim is False:
+        # Only the person who took it on gives it back; someone else takes it over with claim.
+        if current.get("claimed_by") != me:
+            raise HTTPException(403, "Only the person doing this step can give it back.")
+        task = store.set_task_marks(tid, {"claimed_by": None, "claimed_at": None})
+    else:
+        # A helper reminds the senior; the senior sees "Priya reminded you" on the step, and her
+        # phones that asked for reminders get a notification (see remind_phones).
+        if not access.member:
+            raise HTTPException(403, "Only family can send a reminder.")
+        task = store.set_task_marks(tid, {"reminded_by": me, "reminded_at": utcnow().isoformat()})
+        if task:
+            return {**task, "push": remind_phones(access, current, store, s, request)}
     if not task:
         raise HTTPException(404, "Task not found.")
     return task
+
+
+# What her lock screen says, in the language she reads her letters in: who reminded her, nothing
+# from the letter (anyone can see a lock screen).
+REMIND_PUSH = {
+    "en": "{name} reminded you about a letter",
+    "zh": "{name}提醒您看一封信",
+    "ms": "{name} mengingatkan anda tentang sepucuk surat",
+    "ta": "{name} ஒரு கடிதம் பற்றி நினைவூட்டினார்",
+}
+REMIND_AGAIN_S = 10 * 60  # one notification per step per 10 minutes, however often Remind is tapped
+
+
+def remind_phones(access: Access, before: dict, store: Store, s: Settings, request: Request) -> str:
+    """Notify the senior's phones. "sent" (at least one got it), "recent" (one went out for this
+    step under 10 minutes ago), "off" (no phone asked, or reminders aren't set up here), or
+    "failed" (none could be reached). Phones whose push service says they're gone are forgotten."""
+    subs = store.list_push(access.hid)
+    if not s.vapid_private_key or not subs:
+        return "off"
+    last = before.get("reminded_at")
+    if last and (utcnow() - datetime.fromisoformat(last)).total_seconds() < REMIND_AGAIN_S:
+        return "recent"
+    letter = store.get_letter(before["letter_id"]) or {}
+    words = REMIND_PUSH.get(letter.get("language"), REMIND_PUSH["en"])
+    message = {"title": "Letterpal", "body": words.format(name=access.member["name"]),
+               "url": f"/?h={access.hid}&v=family", "tag": f"remind-{before['id']}"}
+    subject = f"https://{request.url.hostname}"
+    sent = False
+    for pid, sub in subs.items():
+        status = push.send(sub, message, s.vapid_private_key, subject)
+        sent = sent or 200 <= status < 300
+        if status in (404, 410):
+            store.remove_push(access.hid, pid)
+    log.info("remind push: sent=%s phones=%d", sent, len(subs))
+    return "sent" if sent else "failed"
+
+
+@app.get("/api/push/key")
+def push_key(s: Settings = Depends(get_settings)) -> dict:
+    """The key a phone subscribes with; 404 when phone reminders aren't set up on this server."""
+    if not s.vapid_private_key:
+        raise HTTPException(404, "Phone reminders aren't set up here.")
+    return {"key": push.public_key(s.vapid_private_key)}
+
+
+class PushKeys(BaseModel):
+    p256dh: str = Field(..., max_length=200)
+    auth: str = Field(..., max_length=100)
+
+
+class PushSubscription(BaseModel):
+    endpoint: str = Field(..., max_length=1000)
+    keys: PushKeys
+
+
+def _push_id(endpoint: str) -> str:
+    return hashlib.sha256(endpoint.encode()).hexdigest()[:16]
+
+
+@app.put("/api/households/{hid}/push")
+def add_push(body: PushSubscription, access: Access = Depends(owner_access), store: Store = Depends(get_store)) -> dict:
+    """The senior's phone asks for reminders. Only a known push service's address is kept."""
+    if not push.allowed_endpoint(body.endpoint):
+        raise HTTPException(422, "That isn't a phone's push address.")
+    try:
+        if len(push.unb64u(body.keys.auth)) != 16:
+            raise ValueError
+        push.encrypt(b"", body.keys.p256dh, body.keys.auth)  # a key that isn't on P-256 fails here
+    except (ValueError, TypeError):
+        raise HTTPException(422, "That phone's keys don't work.")
+    pid = _push_id(body.endpoint)
+    try:
+        store.add_push(access.hid, pid, {"endpoint": body.endpoint, "p256dh": body.keys.p256dh, "auth": body.keys.auth})
+    except KeyError:
+        raise HTTPException(404, "Household not found.")
+    return {"id": pid}
+
+
+@app.delete("/api/households/{hid}/push/{pid}", status_code=204)
+def remove_push(pid: str, access: Access = Depends(owner_access), store: Store = Depends(get_store)) -> Response:
+    """This phone stops getting reminders."""
+    store.remove_push(access.hid, pid)
+    return Response(status_code=204)
 
 
 @app.get("/api/households/{hid}/tasks/{tid}/calendar.ics")

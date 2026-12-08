@@ -225,3 +225,52 @@ def test_the_seniors_name_reaches_helpers_and_keeps_the_old_helper_name(client):
     assert view["senior_name"] == "Ah Ma" and view["caregiver_name"] == "Wei Ming"
     assert client.patch(f"/api/households/{priya['code']}", json={"senior_name": "x"}).status_code == 403
     assert client.patch(f"/api/households/{hid}", json={"senior_name": "x" * 41}).status_code == 422
+
+
+def task_seen(c, hid, tid):
+    return next(t for t in c.get(f"/api/households/{hid}/tasks").json()["tasks"] if t["id"] == tid)
+
+
+def test_a_helper_takes_a_step_on_and_only_they_give_it_back(client):
+    hid, lid, tid, _, priya = setup_family(client)
+    ravi = client.post(f"/api/households/{hid}/members", json={"name": "Ravi"}).json()
+    as_key(client, priya["code"])
+    on = client.patch(f"/api/tasks/{tid}", json={"claim": True}).json()
+    assert on["claimed_by"] == priya["id"] and on["claimed_at"] and on["status"] == "todo"
+    as_key(client, ravi["code"])
+    assert client.patch(f"/api/tasks/{tid}", json={"claim": False}).status_code == 403  # not Ravi's to give back
+    assert client.patch(f"/api/tasks/{tid}", json={"claim": True}).json()["claimed_by"] == ravi["id"]  # he takes it over
+    assert client.patch(f"/api/tasks/{tid}", json={"claim": False}).status_code == 200
+    as_key(client, hid)
+    assert "claimed_by" not in task_seen(client, hid, tid) and "claimed_at" not in task_seen(client, hid, tid)
+
+
+def test_a_helper_reminds_the_senior_and_the_senior_cannot_remind_themself(client):
+    hid, lid, tid, _, priya = setup_family(client)
+    assert client.patch(f"/api/tasks/{tid}", json={"remind": True}).status_code == 403  # the senior's own key
+    as_key(client, priya["code"])
+    sent = client.patch(f"/api/tasks/{tid}", json={"remind": True}).json()
+    assert sent["reminded_by"] == priya["id"] and sent["reminded_at"]
+    as_key(client, hid)
+    assert task_seen(client, hid, tid)["reminded_by"] == priya["id"]
+
+
+def test_ticking_a_step_clears_who_was_on_it_and_the_reminder(client):
+    hid, lid, tid, _, priya = setup_family(client)
+    as_key(client, priya["code"])
+    client.patch(f"/api/tasks/{tid}", json={"claim": True})
+    client.patch(f"/api/tasks/{tid}", json={"remind": True})
+    done = client.patch(f"/api/tasks/{tid}", json={"status": "done"}).json()
+    assert not {"claimed_by", "claimed_at", "reminded_by", "reminded_at"} & done.keys()
+    as_key(client, hid)
+    assert not {"claimed_by", "claimed_at", "reminded_by", "reminded_at"} & task_seen(client, hid, tid).keys()
+    assert client.patch(f"/api/tasks/{tid}", json={"claim": True}).status_code == 409  # nothing left to take on
+
+
+def test_a_task_change_is_exactly_one_of_status_claim_or_remind(client):
+    hid, lid, tid, _, _ = setup_family(client)
+    for body in ({}, {"status": "done", "claim": True}, {"remind": False}, {"claim": "yes"}):
+        assert client.patch(f"/api/tasks/{tid}", json=body).status_code == 422, body
+    other = client.post("/api/households").json()["id"]
+    as_key(client, other)
+    assert client.patch(f"/api/tasks/{tid}", json={"claim": True}).status_code == 404  # another family's step

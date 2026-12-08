@@ -60,6 +60,9 @@ class Settings:
     store: str = field(default_factory=lambda: _env("STORE", "memory").lower())
     firestore_database: str = field(default_factory=lambda: _env("FIRESTORE_DATABASE", "(default)"))
     store_retention_days: int = field(default_factory=lambda: int(_env("STORE_RETENTION_DAYS", "90")))
+    # Phone reminders (Web Push): our VAPID key, the 32-byte P-256 secret in base64url, from Secret
+    # Manager on Cloud Run (scripts/deploy.sh makes it once). Empty: reminders stay in the app only.
+    vapid_private_key: str = field(default_factory=lambda: _env("VAPID_PRIVATE_KEY"))
 
 
 def get_settings() -> Settings:

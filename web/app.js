@@ -3,6 +3,9 @@
 // Letter and model text is always set with textContent (guardrail 10). Only the constant
 // icon markup below is set as HTML.
 const ICONS = {
+  chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  hand: '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
   camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
   scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="8" width="10" height="8" rx="1.5"/><path d="m7.5 9 4.5 3.5L16.5 9"/>',
   inbox: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
@@ -172,6 +175,32 @@ const T = {
     photoPromptBody: "So they know it's you.",
     photoFailed: "Couldn't use that photo. Try another.",
     keepTitle: "Keep your letters",
+    dueOn: (date) => `Due ${date}`,
+    forPerson: (n) => `For ${n}`,
+    forFamily: "For family",
+    illDoIt: "I'll do it",
+    cantDoIt: "I can't do it",
+    youOnIt: "You're on it",
+    onIt: (n) => `${n} is on it`,
+    remindPerson: (n) => `Remind ${n}`,
+    remindSend: "Send a reminder",
+    remindSent: (when) => `Reminder sent · ${when}`,
+    remindSentBy: (n, when) => `${n} sent a reminder · ${when}`,
+    remindedYou: (n, when) => `${n} reminded you · ${when}`,
+    remindPushed: "Reminder sent to their phone",
+    remindRecent: "Their phone got a reminder a few minutes ago",
+    remindOff: "Reminders aren't on for their phone",
+    remindFailed: "Their phone couldn't be reached",
+    remindOffBody: "They'll see it on this step next time they open Letterpal.",
+    waSend: "Send on WhatsApp",
+    waAlso: "Also send on WhatsApp",
+    waRemind: (from, title, due) => `Reminder${from ? ` from ${from}` : ""}: ${title}${due ? ` (due ${due})` : ""}. Open Letterpal to see it.`,
+    pushTitle: "Get reminders on this phone",
+    pushBody: "When family reminds you about a letter.",
+    pushTurnOn: "Turn on",
+    pushOn: "Reminders are on",
+    pushBlocked: "Reminders are blocked in this phone's settings.",
+    pushFailed: "Couldn't turn on reminders. Try again.",
     keepBody: "Your link is the only way back to them. Save it somewhere safe.",
     keepSend: "Send my link to myself",
     keepInstall: "Add to home screen",
@@ -423,6 +452,32 @@ const T = {
     photoPromptBody: "这样他们一眼就认出是您。",
     photoFailed: "这张照片用不了，请换一张。",
     keepTitle: "保存好您的信",
+    dueOn: (date) => `${date}截止`,
+    forPerson: (n) => `由${n}处理`,
+    forFamily: "由家人处理",
+    illDoIt: "我来做",
+    cantDoIt: "我做不了",
+    youOnIt: "你在处理",
+    onIt: (n) => `${n}在处理`,
+    remindPerson: (n) => `提醒${n}`,
+    remindSend: "发提醒",
+    remindSent: (when) => `已提醒 · ${when}`,
+    remindSentBy: (n, when) => `${n}已提醒 · ${when}`,
+    remindedYou: (n, when) => `${n}提醒了您 · ${when}`,
+    remindPushed: "提醒已发到对方手机",
+    remindRecent: "几分钟前已提醒过对方手机",
+    remindOff: "对方手机还没开启提醒",
+    remindFailed: "联系不到对方手机",
+    remindOffBody: "对方下次打开 Letterpal 时会在这一项看到。",
+    waSend: "用 WhatsApp 发送",
+    waAlso: "也用 WhatsApp 发送",
+    waRemind: (from, title, due) => `${from ? `${from}提醒您` : "提醒"}：${title}${due ? `（${due}截止）` : ""}。打开 Letterpal 查看。`,
+    pushTitle: "在这部手机上接收提醒",
+    pushBody: "家人提醒您看信时会通知您。",
+    pushTurnOn: "开启",
+    pushOn: "提醒已开启",
+    pushBlocked: "这部手机的设置不允许提醒。",
+    pushFailed: "没能开启提醒，请再试一次。",
     keepBody: "您的链接是打开这些信的唯一方式。请把它保存在安全的地方。",
     keepSend: "把链接发给自己",
     keepInstall: "添加到主屏幕",
@@ -674,6 +729,32 @@ const T = {
     photoPromptBody: "Supaya mereka tahu ini kamu.",
     photoFailed: "Foto itu tidak boleh digunakan. Cuba yang lain.",
     keepTitle: "Simpan surat kamu",
+    dueOn: (date) => `Tarikh akhir ${date}`,
+    forPerson: (n) => `Untuk ${n}`,
+    forFamily: "Untuk keluarga",
+    illDoIt: "Saya buat",
+    cantDoIt: "Saya tak dapat buat",
+    youOnIt: "Anda sedang uruskan",
+    onIt: (n) => `${n} sedang uruskan`,
+    remindPerson: (n) => `Ingatkan ${n}`,
+    remindSend: "Hantar peringatan",
+    remindSent: (when) => `Peringatan dihantar · ${when}`,
+    remindSentBy: (n, when) => `${n} hantar peringatan · ${when}`,
+    remindedYou: (n, when) => `${n} mengingatkan anda · ${when}`,
+    remindPushed: "Peringatan dihantar ke telefon mereka",
+    remindRecent: "Telefon mereka dapat peringatan beberapa minit lalu",
+    remindOff: "Peringatan belum dihidupkan di telefon mereka",
+    remindFailed: "Telefon mereka tidak dapat dihubungi",
+    remindOffBody: "Mereka akan nampak di langkah ini bila buka Letterpal nanti.",
+    waSend: "Hantar melalui WhatsApp",
+    waAlso: "Hantar juga melalui WhatsApp",
+    waRemind: (from, title, due) => `Peringatan${from ? ` daripada ${from}` : ""}: ${title}${due ? ` (tarikh akhir ${due})` : ""}. Buka Letterpal untuk melihatnya.`,
+    pushTitle: "Terima peringatan di telefon ini",
+    pushBody: "Bila keluarga mengingatkan anda tentang surat.",
+    pushTurnOn: "Hidupkan",
+    pushOn: "Peringatan dihidupkan",
+    pushBlocked: "Tetapan telefon ini menyekat peringatan.",
+    pushFailed: "Tidak dapat menghidupkan peringatan. Cuba lagi.",
     keepBody: "Pautan kamu satu-satunya cara untuk membukanya semula. Simpan di tempat yang selamat.",
     keepSend: "Hantar pautan kepada diri sendiri",
     keepInstall: "Tambah ke skrin utama",
@@ -925,6 +1006,32 @@ const T = {
     photoPromptBody: "அது நீங்கள்தான் என்று அவர்களுக்குத் தெரியும்.",
     photoFailed: "அந்தப் புகைப்படத்தைப் பயன்படுத்த முடியவில்லை. வேறொன்றை முயலுங்கள்.",
     keepTitle: "உங்கள் கடிதங்களைப் பாதுகாத்திடுங்கள்",
+    dueOn: (date) => `கடைசி நாள் ${date}`,
+    forPerson: (n) => `${n} செய்ய வேண்டியது`,
+    forFamily: "குடும்பம் செய்ய வேண்டியது",
+    illDoIt: "நான் செய்கிறேன்",
+    cantDoIt: "என்னால் முடியாது",
+    youOnIt: "நீங்கள் செய்கிறீர்கள்",
+    onIt: (n) => `${n} செய்கிறார்`,
+    remindPerson: (n) => `நினைவூட்டு: ${n}`,
+    remindSend: "நினைவூட்டல் அனுப்பு",
+    remindSent: (when) => `நினைவூட்டல் அனுப்பப்பட்டது · ${when}`,
+    remindSentBy: (n, when) => `${n} நினைவூட்டினார் · ${when}`,
+    remindedYou: (n, when) => `${n} நினைவூட்டினார் · ${when}`,
+    remindPushed: "அவர்களின் ஃபோனுக்கு நினைவூட்டல் அனுப்பப்பட்டது",
+    remindRecent: "சில நிமிடங்களுக்கு முன் அவர்களின் ஃபோனுக்கு நினைவூட்டல் சென்றது",
+    remindOff: "அவர்களின் ஃபோனில் நினைவூட்டல்கள் இயக்கப்படவில்லை",
+    remindFailed: "அவர்களின் ஃபோனை அடைய முடியவில்லை",
+    remindOffBody: "அடுத்த முறை Letterpal-ஐத் திறக்கும்போது இந்தப் படியில் பார்ப்பார்கள்.",
+    waSend: "WhatsApp-இல் அனுப்பு",
+    waAlso: "WhatsApp-இலும் அனுப்பு",
+    waRemind: (from, title, due) => `${from ? `${from} அனுப்பிய ` : ""}நினைவூட்டல்: ${title}${due ? ` (கடைசி நாள் ${due})` : ""}. பார்க்க Letterpal-ஐத் திறக்கவும்.`,
+    pushTitle: "இந்த ஃபோனில் நினைவூட்டல்களைப் பெறுங்கள்",
+    pushBody: "குடும்பத்தினர் ஒரு கடிதம் பற்றி நினைவூட்டும்போது.",
+    pushTurnOn: "இயக்கு",
+    pushOn: "நினைவூட்டல்கள் இயக்கப்பட்டன",
+    pushBlocked: "இந்த ஃபோனின் அமைப்புகள் நினைவூட்டல்களைத் தடுக்கின்றன.",
+    pushFailed: "நினைவூட்டல்களை இயக்க முடியவில்லை. மீண்டும் முயலுங்கள்.",
     keepBody: "இவற்றை மீண்டும் திறக்க உங்கள் இணைப்பு மட்டுமே வழி. அதைப் பாதுகாப்பான இடத்தில் சேமியுங்கள்.",
     keepSend: "என் இணைப்பை எனக்கே அனுப்பு",
     keepInstall: "முகப்புத் திரையில் சேர்",
@@ -5663,6 +5770,70 @@ function installSheet(onDone) {
   doneBtn.focus();
 }
 
+// ---------- phone reminders ----------
+// A helper's Remind goes three ways: a note on the step (always), a notification on the senior's
+// phones that turned reminders on (Web Push, sent by the server), and, if the helper wants, a
+// WhatsApp message they send themselves. The sheet says which happened and offers WhatsApp.
+const pushSupported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+let pushKeyAsk = null; // the server's key, asked once per page; null when reminders aren't set up
+const pushKey = () => (pushKeyAsk ||= api("/api/push/key").then((r) => r.key).catch(() => null));
+const pushAskedKey = (hid) => `lp_push_${hid}`;
+function pushAsked(hid) {
+  try { return !!localStorage.getItem(pushAskedKey(hid)); } catch { return true; }
+}
+function markPushAsked(hid, value = "no") {
+  try { localStorage.setItem(pushAskedKey(hid), value); } catch {}
+}
+const b64uBytes = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+
+// The phone's own permission box, then this phone's push address saved for the senior. Resolves
+// "on", "blocked" (she said no, or the phone's settings block it) or throws to show "try again".
+async function turnOnPush(hid, key) {
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted") return "blocked";
+  const reg = await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.ready;
+  const sub = (await reg.pushManager.getSubscription())
+    || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(key) });
+  const out = await api(`/api/households/${encodeURIComponent(hid)}/push`, {
+    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sub.toJSON()),
+  });
+  markPushAsked(hid, out.id);
+  return "on";
+}
+
+// After Remind: what reached the senior, and WhatsApp as the next step (the main one when her
+// phone got nothing). The message is written in the language she reads her letters in.
+function remindSheet(state, message) {
+  const before = document.activeElement;
+  const beforeKey = before && before.dataset && before.dataset.key; // the page redraws behind the sheet
+  const got = state === "sent" || state === "recent";
+  const title = { sent: t("remindPushed"), recent: t("remindRecent"), failed: t("remindFailed") }[state] || t("remindOff");
+  const wa = el("a", {
+    class: "btn" + (got ? "" : " primary"), href: `https://wa.me/?text=${encodeURIComponent(message)}`,
+    target: "_blank", rel: "noopener", onclick: () => close(),
+  }, icon("chat"), el("span", {}, got ? t("waAlso") : t("waSend")));
+  const doneBtn = el("button", { type: "button", class: "btn" + (got ? " primary" : ""), onclick: () => close() }, t("installDone"));
+  const sheet = el("section", { class: "helper-sheet remind-sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "remind-q" },
+    el("h2", { id: "remind-q" }, got ? icon("checkCircle", "remind-ok") : null, el("span", {}, title)),
+    got ? null : el("p", {}, t("remindOffBody")),
+    wa, doneBtn);
+  const backdrop = el("div", { class: "helper-backdrop", onclick: (e) => { if (e.target === backdrop) close(); } }, sheet);
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  function close() {
+    document.removeEventListener("keydown", onKey);
+    backdrop.inert = true;
+    app.inert = false;
+    playClose(backdrop, () => backdrop.remove());
+    const back = before && before.isConnected ? before : beforeKey && app.querySelector(`[data-key="${CSS.escape(beforeKey)}"]`);
+    if (back && back.focus) back.focus();
+  }
+  document.addEventListener("keydown", onKey);
+  document.body.append(backdrop);
+  app.inert = true;
+  (got ? doneBtn : wa).focus();
+}
+
 async function familyView(hid, myToken) {
   runCleanup();
   lang = localStorage.getItem("familyLang") || storedLang();
@@ -5740,7 +5911,11 @@ async function familyView(hid, myToken) {
     // Who can see the letters, as a row of faces: a tap on one opens the list (send again,
     // remove); the owner's + opens it with the name field ready. With nobody yet the invite card
     // below asks instead, so the row stays empty (replaceChildren(null) would print "null").
-    const people = familyPeople(household);
+    // On a helper's phone the senior comes first: these are her letters, and the row isn't just "me".
+    const people = [
+      ...(!isOwner(household) && household.senior_name ? [{ name: household.senior_name }] : []),
+      ...familyPeople(household),
+    ];
     const open = (opts) => familySheet(hid, household, familyChanged, opts);
     const face = (person, i) => el("li", {}, el("button", {
       type: "button", class: "family-face", "data-key": `face:${i}`, "aria-haspopup": "dialog", onclick: () => open(),
@@ -5787,6 +5962,45 @@ async function familyView(hid, myToken) {
           } catch {}
         },
       }, icon("smartphone"), el("span", {}, t("keepInstall"))),
+    ));
+  }
+
+  // "Get reminders on this phone": the senior's own phone only (a shared phone would show her
+  // reminders to someone else), once someone is in the family who could remind her, and only
+  // where the server is set up for it. On an iPhone, Safari can't get them: the button shows the
+  // home-screen steps, and the card comes back in the home-screen app, where it works.
+  let vapidKey = null;
+  let pushNote = ""; // the answer to her last tap, kept on the card until she closes it
+  let pushOk = false; // turned on: the card says so until she closes it
+  const pushOffered = () => isOwner(household) && !!vapidKey && familyNames(household).length > 0 && !pushAsked(hid)
+    && (ownDevice() || isInstalled())
+    && ((pushSupported() && Notification.permission !== "denied") || (isIOS() && !isInstalled()));
+  function renderPushCard() {
+    const close = () => { markPushAsked(hid); pushNote = ""; pushOk = false; renderContent(); app.querySelector('[data-key="filter:todo"]')?.focus(); };
+    const turnOn = async () => {
+      if (isIOS() && !isInstalled()) { installSheet(); return; }
+      try {
+        const out = await turnOnPush(hid, vapidKey);
+        if (out === "blocked") { markPushAsked(hid); pushNote = t("pushBlocked"); }
+        else { pushNote = ""; pushOk = true; }
+      } catch {
+        pushNote = t("pushFailed");
+      }
+      renderContent();
+      app.querySelector('[data-key="filter:todo"]')?.focus();
+    };
+    const blocked = pushNote && pushAsked(hid);
+    inviteSlot.replaceChildren(el("section", { class: "group-box group-pad helper-invite keep-card" },
+      el("div", { class: "keep-head" },
+        el("span", { class: "helper-invite-icon", "aria-hidden": "true" }, icon("bell")),
+        el("button", { type: "button", class: "photo-prompt-close", "aria-label": t("close"), onclick: close }, icon("x")),
+      ),
+      el("h2", {}, t("pushTitle")),
+      el("p", {}, t("pushBody")),
+      pushNote ? el("p", { class: "error", role: "alert" }, pushNote) : null,
+      pushOk ? el("p", { class: "push-ok", role: "status" }, icon("checkCircle"), el("span", {}, t("pushOn"))) : null,
+      blocked || pushOk ? null : el("button", { type: "button", class: "btn primary", "data-key": "push-on", onclick: turnOn },
+        icon("bell"), el("span", {}, t("pushTurnOn"))),
     ));
   }
 
@@ -5905,6 +6119,18 @@ async function familyView(hid, myToken) {
     return el("span", { class: "due-pill" + (!done && d != null && d <= 3 ? " due-soon" : "") }, label);
   }
 
+  // The letter's deadline, said as one: "Due 19 Dec · in 11 days" (the received date sits beside
+  // the amount, so a bare date here could be either).
+  function cardDueLabel(date) {
+    const d = daysUntil(date);
+    const day = new Date(date + "T00:00:00");
+    const shown = day.toLocaleDateString(LOCALES[lang] || "en-SG", {
+      day: "numeric", month: "short", ...(day.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}),
+    });
+    const left = d < 0 ? t("overdue") : d === 0 ? t("today") : t("inDays", d);
+    return el("span", { class: "due-pill" + (d != null && d <= 3 ? " due-soon" : "") }, `${t("dueOn", shown)} · ${left}`);
+  }
+
   // The reference number lives in the letter's details, so a trailing "(Ref: …)" only makes the task long.
   const shortTitle = (title) => title.replace(/\s*\((?:ref|reference|our ref|bill no|invoice)[^)]*\)\s*$/i, "") || title;
 
@@ -5912,26 +6138,68 @@ async function familyView(hid, myToken) {
   // buttons (Mark done, Add to calendar), so a stray tap on the words never ticks anything.
   // The open row is kept by id, so a redraw (the 5 s refresh) doesn't close it.
   let openTask = null;
+  // The WhatsApp reminder, in the language the senior reads her letters in, from this helper.
+  function waMessage(task, letter) {
+    const l = (letter && T[letter.language]) ? letter.language : lang;
+    const me = (household.members || []).find((m) => m.id === household.me);
+    const due = task.due_date ? new Date(task.due_date + "T00:00:00").toLocaleDateString(LOCALES[l] || "en-SG", { day: "numeric", month: "short" }) : "";
+    return `${T[l].waRemind(me ? me.name : "", shortTitle(task.title), due)}\n${location.origin}`;
+  }
+
+  // A time as people say it: "today 3:20 pm", or "8 Dec 3:20 pm".
+  function whenText(iso) {
+    const at = new Date(iso);
+    const loc = LOCALES[lang] || "en-SG";
+    const time = at.toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit" });
+    return at.toDateString() === new Date().toDateString()
+      ? t("todayAt", time)
+      : `${at.toLocaleDateString(loc, { day: "numeric", month: "short" })} ${time}`;
+  }
+  const myId = () => (isOwner(household) ? "owner" : household.me);
+  // Someone named on a step ("owner" is the senior): their name and face, or null once they've left.
+  const personOn = (id) => id === "owner"
+    ? (household.senior_name ? { name: household.senior_name } : null)
+    : (household.members || []).find((m) => m.id === id) || null;
+  const markLine = (person, text, kind = "") =>
+    el("span", { class: "task-ticked" + kind }, person ? faceAvatar(person, "is-mini") : icon("bell"), el("span", {}, text));
+
   // Who ticked a step and when ("Priya · today 3:20 pm"), so nobody wonders whether it was paid.
   function tickedLine(task) {
     if (!task.done_by || !task.done_at) return null;
-    const member = (household.members || []).find((m) => m.id === task.done_by);
-    const mine = task.done_by === (isOwner(household) ? "owner" : household.me);
-    const name = mine ? t("you") : task.done_by === "owner" ? household.senior_name : member && member.name;
-    if (!name) return null;
-    const at = new Date(task.done_at);
-    const loc = LOCALES[lang] || "en-SG";
-    const time = at.toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit" });
-    const when = at.toDateString() === new Date().toDateString()
-      ? t("todayAt", time)
-      : `${at.toLocaleDateString(loc, { day: "numeric", month: "short" })} ${time}`;
-    return el("span", { class: "task-ticked" },
-      faceAvatar(member || { name: household.senior_name || name }, "is-mini"),
-      el("span", {}, t("tickedAt", name, when)),
-    );
+    const person = personOn(task.done_by);
+    const name = task.done_by === myId() ? t("you") : person && person.name;
+    return name ? markLine(person || { name }, t("tickedAt", name, whenText(task.done_at))) : null;
   }
 
-  function taskRow(task, cardDue) {
+  // On an open step: who said "I'll do it", so two helpers don't both pay the same bill.
+  function claimLine(task) {
+    if (!task.claimed_by) return null;
+    const person = personOn(task.claimed_by);
+    if (task.claimed_by === myId()) return markLine(person || { name: t("you") }, t("youOnIt"));
+    return person ? markLine(person, t("onIt", person.name)) : null;
+  }
+
+  // The last reminder about an open step: the senior sees who sent it, helpers that it went.
+  function remindLine(task) {
+    if (!task.reminded_by || !task.reminded_at) return null;
+    const person = personOn(task.reminded_by);
+    const when = whenText(task.reminded_at);
+    const text = isOwner(household) ? person && t("remindedYou", person.name, when)
+      : task.reminded_by === myId() ? t("remindSent", when)
+      : person && t("remindSentBy", person.name, when);
+    return text ? markLine(isOwner(household) ? person : null, text, " is-remind") : null;
+  }
+
+  // Whose step this is, from the plan: a helper sees "For Ah Ma" on hers; the senior sees only
+  // "For family" on the ones that aren't hers (every other step is hers anyway).
+  function ownerTag(task) {
+    const text = task.assignee === "caregiver" ? t("forFamily")
+      : isOwner(household) || !household.senior_name ? null
+      : t("forPerson", household.senior_name);
+    return text ? el("span", { class: "task-owner" }, text) : null;
+  }
+
+  function taskRow(task, cardDue, isScam, letter) {
     const done = task.status === "done";
     const title = shortTitle(task.title);
     const isOpen = openTask === task.id;
@@ -5959,14 +6227,44 @@ async function familyView(hid, myToken) {
       onclick: () => { openTask = isOpen ? null : task.id; renderContent(); },
     },
       el("span", { class: "task-body" },
-        el("span", { class: "task-title" }, title),
+        el("span", { class: "task-title", id: `task-title-${task.id}` }, title),
         task.due_date && task.due_date !== cardDue
           ? el("span", { class: "task-meta" }, dueLabel(task.due_date, done))
           : null,
-        done ? tickedLine(task) : null,
+        done ? null : ownerTag(task),
+        done ? tickedLine(task) : claimLine(task),
+        done ? null : remindLine(task),
       ),
       icon("chevronDown", "task-chev"),
     );
+    // A helper's two answers to "is this mine?": take it on, or remind the senior (her steps only).
+    // Not on a scam, whose only step is "don't pay".
+    const mark = async (body) => {
+      try {
+        const out = await api(`/api/tasks/${encodeURIComponent(task.id)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (body.remind) remindSheet(out.push, waMessage(task, letter));
+      } catch (e) {
+        announce(e.message);
+      }
+      refresh();
+    };
+    const mine = task.claimed_by === myId();
+    const helpRow = !done && !isScam && !isOwner(household)
+      ? el("div", { class: "task-help" },
+          el("button", {
+            type: "button", class: "btn compact", "data-key": `claim:${task.id}`, "aria-describedby": `task-title-${task.id}`,
+            onclick: () => mark({ claim: !mine }),
+          }, icon(mine ? "undo" : "hand"), el("span", {}, mine ? t("cantDoIt") : t("illDoIt"))),
+          task.assignee === "caregiver" ? null : el("button", {
+            type: "button", class: "btn compact", "data-key": `remind:${task.id}`, "aria-describedby": `task-title-${task.id}`,
+            onclick: () => mark({ remind: true }),
+          }, icon("bell"), el("span", {}, household.senior_name ? t("remindPerson", household.senior_name) : t("remindSend"))),
+        )
+      : null;
     const row = el("div", { class: "task-row" + (done ? " done" : "") + (isOpen ? " is-open" : "") },
       el("div", { class: "task-line" },
         el("button", {
@@ -5979,6 +6277,7 @@ async function familyView(hid, myToken) {
         }, el("span", { class: "check-box" }, icon("check"))),
         openBtn,
       ),
+      helpRow,
       isOpen
         ? el("div", { class: "task-actions", id: actionsId },
             el("button", {
@@ -6108,7 +6407,7 @@ async function familyView(hid, myToken) {
             el("div", { class: "letter-sub" }, [amount, received].filter(Boolean).join(" · ")),
           ),
         ),
-        isScam ? el("span", { class: "badge scam" }, t("scamBadge")) : cardDue ? dueLabel(cardDue, false) : null,
+        isScam ? el("span", { class: "badge scam" }, t("scamBadge")) : cardDue ? cardDueLabel(cardDue) : null,
       ),
       changeLine(l, isScam, x),
       // The scam's own task already says "don't reply or pay", so the card adds only the warning line and the call.
@@ -6118,7 +6417,7 @@ async function familyView(hid, myToken) {
             el("a", { class: "scam-call-link", href: "tel:1799" }, icon("phone"), el("span", {}, t("callScamShield"))),
           )
         : null,
-      tasks.length ? el("div", { class: "letter-tasks" }, tasks.map((tk) => taskRow(tk, cardDue))) : null,
+      tasks.length ? el("div", { class: "letter-tasks" }, tasks.map((tk) => taskRow(tk, cardDue, isScam, l))) : null,
       maybe.length
         ? el("div", { class: "letter-pad letter-maybe" },
             el("div", { class: "letter-maybe-label" }, t("ifNeeded")),
@@ -6229,6 +6528,7 @@ async function familyView(hid, myToken) {
     // to add someone waits until that's answered.
     if (!isOwner(household)) renderPhotoPrompt();
     else if (latestLetters.length && !keptLink(hid)) renderKeepCard();
+    else if (pushOffered() || pushNote || pushOk) renderPushCard();
     else inviteSlot.replaceChildren(familyNames(household).length ? "" : el("section", { class: "group-box group-pad helper-invite" },
       el("span", { class: "helper-invite-icon", "aria-hidden": "true" }, icon("users")),
       el("h2", {}, t("helperInviteTitle")),
@@ -6314,6 +6614,7 @@ async function familyView(hid, myToken) {
   renderTopChrome();
   renderDangerZone();
   await refresh(true);
+  if (isOwner(household)) pushKey().then((key) => { vapidKey = key; if (key && myToken === viewToken) renderContent(); });
   if (myToken !== viewToken) return;
   screenReady(t("familyTitle"));
   renderJoins();
