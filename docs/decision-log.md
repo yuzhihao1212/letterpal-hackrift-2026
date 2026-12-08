@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-08 · No agent for HackRift: the question step stays one checked call
+- **From → to:** considered a bounded agent for the question step (read-only tools: check a number or link, find a quoted line, count days, look up a checked scheme, list what's due; at most 3 calls, about 8 s, behind a setting) → not built. Reading, explaining and answering stay fixed steps checked by code.
+- **Why:** Yu, "okay skip it" (chat, 8 Dec), after the gain was weighed.
+- **Problem it solves:** the question "should we use an agent?" before the deadline (11:00 am 10 Dec), with no deck or video yet.
+- **Why this way:** most of what the agent would do already happens: code scam signs run on every number and link in the letter at read time, the 8 Dec eval found no date errors in 120 results, the question step already has the 9 checked schemes, and "ask across letters" covers what's due. The only new ability is checking a number that isn't in the letter. Estimated gain about +0.15 on the weighted score (Innovation 8 → 8.5) against about +0.5 from a deck and video; 2–3 hours of work, answers expected 1–3 s slower, and the 36/36 safety result would go stale for questions.
+- **Trade-offs:** no "agent with tools" line in the pitch; a judge may ask "where's the agent?". Answer: a letter is untrusted input, so the model never chooses the next step; the fixed steps are what the 120/120 eval and 36/36 safety test measure.
+- **Risks to watch:** if pilot users ask about numbers a caller gave them, revisit: "check a number someone gave you" goes on the roadmap slide as the first pilot feature.
+- **Verified:** read `app/pipeline.py` (`ask_letter`), `app/scam_signals.py` and `app/schemes.json` (9 schemes) to confirm what the app already does. The score figures are estimates, not measured.
+- **Status:** decided, nothing built.
+
 ## 2026-12-08 · AI waits get blooming drops; the walking Pal goes
 - **From → to:** the reading screen showed a walking Pal; "Explaining", the question steps, the mic and the guide's picture had their own marks → all show three ink drops blooming out of one and turning, on a yellow tile. Finishes the entry below.
 - **Why:** Yu asked for a circular, different motion for "thinking" and picked T1: "use T1 for explaining" (chat, 8 Dec). Claude read "explaining" as every AI wait.
