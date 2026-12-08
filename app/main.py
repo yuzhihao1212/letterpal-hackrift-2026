@@ -913,6 +913,13 @@ REMIND_PUSH = {
     "ms": "{name} mengingatkan anda tentang sepucuk surat",
     "ta": "{name} ஒரு கடிதம் பற்றி நினைவூட்டினார்",
 }
+# Sent once when a phone turns reminders on, so she sees what one looks like straight away.
+TEST_PUSH = {
+    "en": "Reminders are working. Family can now remind you about a letter.",
+    "zh": "提醒已开启。家人现在可以提醒您看信了。",
+    "ms": "Peringatan berfungsi. Keluarga kini boleh mengingatkan anda tentang surat.",
+    "ta": "நினைவூட்டல்கள் வேலை செய்கின்றன. இனி குடும்பத்தினர் கடிதம் பற்றி உங்களுக்கு நினைவூட்டலாம்.",
+}
 REMIND_AGAIN_S = 10 * 60  # one notification per step per 10 minutes, however often Remind is tapped
 
 
@@ -957,6 +964,7 @@ class PushKeys(BaseModel):
 class PushSubscription(BaseModel):
     endpoint: str = Field(..., max_length=1000)
     keys: PushKeys
+    lang: Literal["en", "zh", "ms", "ta"] = "en"  # for the test notification
 
 
 def _push_id(endpoint: str) -> str:
@@ -964,8 +972,10 @@ def _push_id(endpoint: str) -> str:
 
 
 @app.put("/api/households/{hid}/push")
-def add_push(body: PushSubscription, access: Access = Depends(owner_access), store: Store = Depends(get_store)) -> dict:
-    """The senior's phone asks for reminders. Only a known push service's address is kept."""
+def add_push(body: PushSubscription, request: Request, access: Access = Depends(owner_access),
+             store: Store = Depends(get_store), s: Settings = Depends(get_settings)) -> dict:
+    """The senior's phone asks for reminders. Only a known push service's address is kept. It gets
+    one test notification at once; "test" says whether the push service took it."""
     if not push.allowed_endpoint(body.endpoint):
         raise HTTPException(422, "That isn't a phone's push address.")
     try:
@@ -976,10 +986,18 @@ def add_push(body: PushSubscription, access: Access = Depends(owner_access), sto
         raise HTTPException(422, "That phone's keys don't work.")
     pid = _push_id(body.endpoint)
     try:
-        store.add_push(access.hid, pid, {"endpoint": body.endpoint, "p256dh": body.keys.p256dh, "auth": body.keys.auth})
+        sub = {"endpoint": body.endpoint, "p256dh": body.keys.p256dh, "auth": body.keys.auth}
+        store.add_push(access.hid, pid, sub)
     except KeyError:
         raise HTTPException(404, "Household not found.")
-    return {"id": pid}
+    test = "off"
+    if s.vapid_private_key:
+        message = {"title": "Letterpal", "body": TEST_PUSH[body.lang],
+                   "url": f"/?h={access.hid}&v=family", "tag": "test"}
+        status = push.send(sub, message, s.vapid_private_key, f"https://{request.url.hostname}")
+        test = "sent" if 200 <= status < 300 else "failed"
+        log.info("test push: %s", test)
+    return {"id": pid, "test": test}
 
 
 @app.delete("/api/households/{hid}/push/{pid}", status_code=204)

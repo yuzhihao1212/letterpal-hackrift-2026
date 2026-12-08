@@ -206,6 +206,12 @@ const T = {
     pushOn: "Reminders are on",
     pushBlocked: "Reminders are blocked in this phone's settings.",
     pushFailed: "Couldn't turn on reminders. Try again.",
+    pushOffHint: "Turn them off any time in Settings.",
+    remindersLabel: "Reminders",
+    remindersSub: "When family reminds you",
+    remindersOff: "Reminders are off",
+    remindersBlocked: "Blocked in this phone's settings",
+    remindersInstall: "Add Letterpal to your home screen first",
     keepBody: "Your link is the only way back to them. Save it somewhere safe.",
     keepSend: "Send my link to myself",
     keepInstall: "Add to home screen",
@@ -488,6 +494,12 @@ const T = {
     pushOn: "提醒已开启",
     pushBlocked: "这部手机的设置不允许提醒。",
     pushFailed: "没能开启提醒，请再试一次。",
+    pushOffHint: "可随时在设置中关闭。",
+    remindersLabel: "提醒",
+    remindersSub: "家人提醒您时",
+    remindersOff: "提醒已关闭",
+    remindersBlocked: "这部手机的设置不允许提醒",
+    remindersInstall: "请先把 Letterpal 添加到主屏幕",
     keepBody: "您的链接是打开这些信的唯一方式。请把它保存在安全的地方。",
     keepSend: "把链接发给自己",
     keepInstall: "添加到主屏幕",
@@ -770,6 +782,12 @@ const T = {
     pushOn: "Peringatan dihidupkan",
     pushBlocked: "Tetapan telefon ini menyekat peringatan.",
     pushFailed: "Tidak dapat menghidupkan peringatan. Cuba lagi.",
+    pushOffHint: "Matikan bila-bila masa dalam Tetapan.",
+    remindersLabel: "Peringatan",
+    remindersSub: "Apabila keluarga mengingatkan anda",
+    remindersOff: "Peringatan dimatikan",
+    remindersBlocked: "Disekat oleh tetapan telefon ini",
+    remindersInstall: "Tambah Letterpal ke skrin utama dahulu",
     keepBody: "Pautan kamu satu-satunya cara untuk membukanya semula. Simpan di tempat yang selamat.",
     keepSend: "Hantar pautan kepada diri sendiri",
     keepInstall: "Tambah ke skrin utama",
@@ -1052,6 +1070,12 @@ const T = {
     pushOn: "நினைவூட்டல்கள் இயக்கப்பட்டன",
     pushBlocked: "இந்த ஃபோனின் அமைப்புகள் நினைவூட்டல்களைத் தடுக்கின்றன.",
     pushFailed: "நினைவூட்டல்களை இயக்க முடியவில்லை. மீண்டும் முயலுங்கள்.",
+    pushOffHint: "அமைப்புகளில் எப்போது வேண்டுமானாலும் நிறுத்தலாம்.",
+    remindersLabel: "நினைவூட்டல்கள்",
+    remindersSub: "குடும்பத்தினர் நினைவூட்டும்போது",
+    remindersOff: "நினைவூட்டல்கள் நிறுத்தப்பட்டன",
+    remindersBlocked: "இந்த ஃபோனின் அமைப்புகள் தடுக்கின்றன",
+    remindersInstall: "முதலில் Letterpal ஐ முகப்புத் திரையில் சேருங்கள்",
     keepBody: "இவற்றை மீண்டும் திறக்க உங்கள் இணைப்பு மட்டுமே வழி. அதைப் பாதுகாப்பான இடத்தில் சேமியுங்கள்.",
     keepSend: "என் இணைப்பை எனக்கே அனுப்பு",
     keepInstall: "முகப்புத் திரையில் சேர்",
@@ -5907,6 +5931,88 @@ function pushAsked(hid) {
 function markPushAsked(hid, value = "no") {
   try { localStorage.setItem(pushAskedKey(hid), value); } catch {}
 }
+// This phone's id while it gets reminders for this family (turnOnPush keeps it); null otherwise.
+function pushPhoneId(hid) {
+  let v = null;
+  try { v = localStorage.getItem(pushAskedKey(hid)); } catch {}
+  return v && v !== "no" && v !== "off" ? v : null;
+}
+// Off for this family only: the server forgets this phone. The browser keeps its push address, so
+// another family on the same phone keeps its reminders.
+async function turnOffPush(hid) {
+  const pid = pushPhoneId(hid);
+  if (pid) await api(`/api/households/${encodeURIComponent(hid)}/push/${encodeURIComponent(pid)}`, { method: "DELETE" });
+  markPushAsked(hid, "off");
+}
+
+// The reminders card turns into its own confirmation, holds, then leaves, and the letters glide up
+// into its place. Opacity and transform do the work; the two height changes are short and eased so
+// nothing below jumps. A finger or pointer on the card, or focus in it, holds it there. With reduced
+// motion the words swap and the card fades out, with nothing moving. Returns { finish } to end early.
+function celebratePush(card, oldBody, newBody, onEnd) {
+  const still = motionReduced();
+  const HOLD_MS = 4500;
+  const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)"; // quick start, soft landing: things appearing
+  const EASE_MOVE = "cubic-bezier(0.4, 0, 0.2, 1)"; // gentle start and stop: the list below moving
+  let timer = null, left = HOLD_MS, since = 0, ended = false;
+  const done = (a) => a.finished.catch(() => {});
+
+  const finish = async () => {
+    if (ended) return;
+    ended = true;
+    clearTimeout(timer);
+    if (!card.isConnected) return;
+    if (still) {
+      await done(card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }));
+    } else {
+      const fade = card.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(0.96)" }],
+        { duration: 260, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" });
+      await new Promise((ok) => setTimeout(ok, 140)); // the list starts moving up while the card is still fading
+      const cs = getComputedStyle(card);
+      const box = (h, mb, pt, pb, bt, bb) => ({ height: h, marginBottom: mb, paddingTop: pt, paddingBottom: pb, borderTopWidth: bt, borderBottomWidth: bb });
+      await done(card.animate([
+        box(`${card.offsetHeight}px`, cs.marginBottom, cs.paddingTop, cs.paddingBottom, cs.borderTopWidth, cs.borderBottomWidth),
+        box("0px", "0px", "0px", "0px", "0px", "0px"),
+      ], { duration: 420, easing: EASE_MOVE, fill: "forwards" }));
+      await done(fade);
+    }
+    if (card.isConnected) onEnd();
+  };
+  const run = () => { if (ended || timer) return; since = Date.now(); timer = setTimeout(finish, left); };
+  const hold = () => { if (!timer) return; clearTimeout(timer); timer = null; left = Math.max(1500, left - (Date.now() - since)); };
+  card.addEventListener("pointerenter", hold);
+  card.addEventListener("pointerleave", run);
+  card.addEventListener("focusin", hold);
+  card.addEventListener("focusout", (e) => { if (!card.contains(e.relatedTarget)) run(); });
+
+  (async () => {
+    if (still) { oldBody.replaceWith(newBody); run(); return; }
+    const from = card.offsetHeight;
+    await done(oldBody.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-6px)" }],
+      { duration: 180, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }));
+    if (!card.isConnected) return;
+    oldBody.replaceWith(newBody);
+    const to = card.offsetHeight;
+    card.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 400, easing: EASE_MOVE });
+    newBody.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
+      { duration: 360, delay: 60, easing: EASE_OUT, fill: "backwards" });
+    const mark = newBody.querySelector(".push-done-mark");
+    if (mark) {
+      mark.animate([{ transform: "scale(0.4)", opacity: 0 }, { transform: "scale(1.08)", opacity: 1, offset: 0.55 }, { transform: "scale(1)", opacity: 1 }],
+        { duration: 520, delay: 80, easing: EASE_OUT, fill: "backwards" });
+      const [ring, tick] = mark.querySelectorAll("circle, path");
+      ring.setAttribute("transform", "rotate(-90 12 12)"); // the ring draws from the top, clockwise
+      for (const [line, delay, ms] of [[ring, 120, 480], [tick, 460, 300]]) {
+        line.setAttribute("pathLength", "1");
+        line.style.strokeDasharray = "1";
+        line.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
+          { duration: ms, delay, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "backwards" });
+      }
+    }
+    run();
+  })();
+  return { finish };
+}
 const b64uBytes = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 
 // The phone's own permission box, then this phone's push address saved for the senior. Resolves
@@ -5919,7 +6025,7 @@ async function turnOnPush(hid, key) {
   const sub = (await reg.pushManager.getSubscription())
     || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(key) });
   const out = await api(`/api/households/${encodeURIComponent(hid)}/push`, {
-    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sub.toJSON()),
+    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...sub.toJSON(), lang }),
   });
   markPushAsked(hid, out.id);
   return "on";
@@ -6095,37 +6201,49 @@ async function familyView(hid, myToken) {
   // home-screen steps, and the card comes back in the home-screen app, where it works.
   let vapidKey = null;
   let pushNote = ""; // the answer to her last tap, kept on the card until she closes it
-  let pushOk = false; // turned on: the card says so until she closes it
+  let pushOk = false; // just turned on: the card is showing its confirmation, then leaves by itself
+  let pushCard = null; // that card, while it does
   const pushOffered = () => isOwner(household) && !!vapidKey && familyNames(household).length > 0 && !pushAsked(hid)
     && (ownDevice() || isInstalled())
     && ((pushSupported() && Notification.permission !== "denied") || (isIOS() && !isInstalled()));
   function renderPushCard() {
-    const close = () => { markPushAsked(hid); pushNote = ""; pushOk = false; renderContent(); app.querySelector('[data-key="filter:todo"]')?.focus(); };
+    if (pushOk && pushCard && inviteSlot.contains(pushCard)) return; // mid-confirmation: the 5-second refresh leaves it be
+    let confirming = null;
+    const toList = () => app.querySelector('[data-key="filter:todo"]')?.focus({ preventScroll: true });
+    const close = () => {
+      if (confirming) { confirming.finish(); return; }
+      markPushAsked(hid); pushNote = ""; pushOk = false; renderContent(); toList();
+    };
     const turnOn = async () => {
       if (isIOS() && !isInstalled()) { installSheet(); return; }
-      try {
-        const out = await turnOnPush(hid, vapidKey);
-        if (out === "blocked") { markPushAsked(hid); pushNote = t("pushBlocked"); }
-        else { pushNote = ""; pushOk = true; }
-      } catch {
-        pushNote = t("pushFailed");
-      }
-      renderContent();
-      app.querySelector('[data-key="filter:todo"]')?.focus();
+      let out;
+      try { out = await turnOnPush(hid, vapidKey); }
+      catch { pushNote = t("pushFailed"); renderContent(); toList(); return; }
+      if (out === "blocked") { markPushAsked(hid); pushNote = t("pushBlocked"); renderContent(); toList(); return; }
+      pushNote = ""; pushOk = true;
+      toList(); // the button is about to go; the confirmation is read out from its status line
+      const confirmation = el("div", { class: "push-done", role: "status" },
+        icon("checkCircle", "push-done-mark"),
+        el("h2", {}, t("pushOn")),
+        el("p", {}, t("pushOffHint")),
+      );
+      confirming = celebratePush(card, body, confirmation, () => { pushOk = false; pushCard = null; renderContent(); });
     };
     const blocked = pushNote && pushAsked(hid);
-    inviteSlot.replaceChildren(el("section", { class: "group-box group-pad helper-invite keep-card" },
-      el("div", { class: "keep-head" },
-        el("span", { class: "helper-invite-icon", "aria-hidden": "true" }, icon("bell")),
-        el("button", { type: "button", class: "photo-prompt-close", "aria-label": t("close"), onclick: close }, icon("x")),
-      ),
+    const body = el("div", { class: "push-card-body" },
+      el("span", { class: "helper-invite-icon", "aria-hidden": "true" }, icon("bell")),
       el("h2", {}, t("pushTitle")),
       el("p", {}, t("pushBody")),
       pushNote ? el("p", { class: "error", role: "alert" }, pushNote) : null,
-      pushOk ? el("p", { class: "push-ok", role: "status" }, icon("checkCircle"), el("span", {}, t("pushOn"))) : null,
-      blocked || pushOk ? null : el("button", { type: "button", class: "btn primary", "data-key": "push-on", onclick: turnOn },
+      blocked ? null : el("button", { type: "button", class: "btn primary", "data-key": "push-on", onclick: turnOn },
         icon("bell"), el("span", {}, t("pushTurnOn"))),
-    ));
+    );
+    const card = el("section", { class: "group-box group-pad helper-invite keep-card push-card" },
+      el("button", { type: "button", class: "photo-prompt-close push-card-close", "aria-label": t("close"), onclick: close }, icon("x")),
+      body,
+    );
+    pushCard = card;
+    inviteSlot.replaceChildren(card);
   }
 
   let photoPromptErr = "";
@@ -6783,6 +6901,9 @@ async function settingsView(hid, myToken) {
   if (!T[lang]) lang = "en";
   document.documentElement.lang = lang;
   let todo = 0;
+  // Reminders on this phone (the senior's own link only): shown once the server says it can send them.
+  let remindKey = null, remindBusy = false, remindErr = "";
+  if (owner) pushKey().then((k) => { if (k && myToken === viewToken) { remindKey = k; render(); } });
 
   function setLang(code) {
     lang = code;
@@ -6852,6 +6973,8 @@ async function settingsView(hid, myToken) {
     const device = row({ "data-key": "device", onclick: () => deviceSheet(render) },
       "smartphone", t("thisPhone"), t(ownDevice() ? "phoneMine" : "phoneShared"));
 
+    const reminders = remindersRow();
+
     const terms = row({ ...linkTo("/terms") }, "doc", t("termsTitle"), null);
     const privacy = row({ ...linkTo("/privacy") }, "lock", t("privacyTitle"), null);
 
@@ -6861,10 +6984,55 @@ async function settingsView(hid, myToken) {
         el("h2", { class: "settings-group-label" }, t("navFamily")),
         el("div", { class: "group-box settings-group" }, people, share, join),
         el("h2", { class: "settings-group-label" }, t("onThisPhone")),
-        el("div", { class: "group-box settings-group" }, device, language, textSize, terms, privacy),
+        el("div", { class: "group-box settings-group" }, device, reminders, language, textSize, terms, privacy),
       ),
     );
     tabs();
+  }
+
+  // One switch: on asks the phone (the same steps as the Family card, test notification included),
+  // off makes the server forget this phone for this family. The switch moves at once and the row is
+  // redrawn when the phone or server has answered; if that failed it moves back with the reason.
+  function remindersRow() {
+    if (!owner || !remindKey) return null;
+    if (isIOS() && !isInstalled()) {
+      return row({ "data-key": "reminders", "aria-haspopup": "dialog", onclick: () => installSheet() },
+        "bell", t("remindersLabel"), t("remindersInstall"));
+    }
+    if (!pushSupported()) return null;
+    if (Notification.permission === "denied") {
+      return el("div", { class: "settings-row is-static" },
+        el("span", { class: "settings-icon" }, icon("bell")),
+        el("span", { class: "settings-text" },
+          el("span", { class: "settings-label" }, t("remindersLabel")),
+          el("span", { class: "settings-sub" }, t("remindersBlocked"))));
+    }
+    const on = Notification.permission === "granted" && !!pushPhoneId(hid);
+    const knob = el("span", { class: "switch" + (on ? " is-on" : ""), "aria-hidden": "true" });
+    const r = row({
+      role: "switch", "aria-checked": String(on), "data-key": "reminders",
+      onclick: async () => {
+        if (remindBusy) return;
+        remindBusy = true;
+        remindErr = "";
+        r.setAttribute("aria-checked", String(!on));
+        knob.classList.toggle("is-on", !on);
+        try {
+          if (on) { await turnOffPush(hid); announce(t("remindersOff")); }
+          else if (await turnOnPush(hid, remindKey) === "on") announce(t("pushOn"));
+        } catch {
+          remindErr = t(on ? "errorGeneric" : "pushFailed");
+          announce(remindErr);
+        }
+        remindBusy = false;
+        await new Promise((ok) => setTimeout(ok, motionReduced() ? 0 : 260)); // let the knob land first
+        render();
+        app.querySelector('[data-key="reminders"]')?.focus();
+      },
+    }, "bell", t("remindersLabel"), remindErr || t("remindersSub"), knob);
+    r.classList.add("has-switch");
+    if (remindErr) r.querySelector(".settings-sub")?.classList.add("is-error");
+    return r;
   }
 
   render();

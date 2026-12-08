@@ -84,6 +84,7 @@ def test_without_a_key_phone_reminders_are_off(client, monkeypatch):  # noqa: F8
     monkeypatch.delenv("VAPID_PRIVATE_KEY", raising=False)
     assert client.get("/api/push/key").status_code == 404
     hid, lid, tid, _, priya = setup_family(client)
+    assert client.put(f"/api/households/{hid}/push", json=SUB).json()["test"] == "off"
     as_key(client, priya["code"])
     assert client.patch(f"/api/tasks/{tid}", json={"remind": True}).json()["push"] == "off"
 
@@ -103,9 +104,27 @@ def test_only_the_senior_adds_her_phone_and_only_a_push_address(client, sent):  
     assert "push" not in seen and SUB["endpoint"] not in json.dumps(seen)  # never shown, not even to her
 
 
+def test_turning_on_sends_one_test_in_her_language(client, sent):  # noqa: F811
+    hid, *_ = setup_family(client)
+    out = client.put(f"/api/households/{hid}/push", json={**SUB, "lang": "zh"}).json()
+    assert out["test"] == "sent" and len(sent) == 1
+    endpoint, message, _ = sent[0]
+    assert endpoint == SUB["endpoint"] and message["body"] == main.TEST_PUSH["zh"]
+    assert message["url"] == f"/?h={hid}&v=family"
+    assert client.put(f"/api/households/{hid}/push", json={**SUB, "lang": "xx"}).status_code == 422
+
+
+def test_a_failed_test_still_keeps_the_phone(client, sent):  # noqa: F811
+    hid, *_ = setup_family(client)
+    sent.status = 0  # the push service couldn't be reached
+    out = client.put(f"/api/households/{hid}/push", json=SUB).json()
+    assert out["test"] == "failed" and out["id"] in main._store.list_push(hid)
+
+
 def test_remind_notifies_her_phone_once_per_ten_minutes(client, sent):  # noqa: F811
     hid, lid, tid, _, priya = setup_family(client)
     client.put(f"/api/households/{hid}/push", json=SUB)
+    sent.clear()  # the test notification
     as_key(client, priya["code"])
     first = client.patch(f"/api/tasks/{tid}", json={"remind": True}).json()
     assert first["push"] == "sent" and len(sent) == 1
@@ -120,7 +139,7 @@ def test_remind_notifies_her_phone_once_per_ten_minutes(client, sent):  # noqa: 
 def test_a_phone_that_turned_reminders_off_is_forgotten(client, sent):  # noqa: F811
     hid, lid, tid, _, priya = setup_family(client)
     client.put(f"/api/households/{hid}/push", json=SUB)
-    sent.status = 410
+    sent.status = 410  # (the test went out before this)
     as_key(client, priya["code"])
     assert client.patch(f"/api/tasks/{tid}", json={"remind": True}).json()["push"] == "failed"
     assert main._store.list_push(hid) == {}

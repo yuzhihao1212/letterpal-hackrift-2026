@@ -320,6 +320,11 @@ body.welcoming #app .brand { visibility: hidden; }
   z-index: 20;
 }
 
+/* The header is chrome, not reading: Letterpal's own text size (which scales the root font) leaves
+   it alone, so the name, the family line and the Guide and language buttons never run into each
+   other at 200%. Its sizes are in px; the phone's own zoom still scales them. */
+.app-header .lang-select,
+.app-header .guide-btn { font-size: 14px; }
 .app-header {
   display: flex;
   align-items: center;
@@ -380,7 +385,7 @@ body.welcoming #app .brand { visibility: hidden; }
 
 .brand .name {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 20px; /* px: the header keeps its size when the text size changes (see .app-header) */
   font-weight: 800;
   letter-spacing: -0.03em;
   color: var(--text);
@@ -388,7 +393,7 @@ body.welcoming #app .brand { visibility: hidden; }
 }
 
 .brand.large .name {
-  font-size: 1.375rem;
+  font-size: 22px;
 }
 
 .header-titles {
@@ -397,7 +402,7 @@ body.welcoming #app .brand { visibility: hidden; }
 
 .header-title {
   font-family: var(--font-display);
-  font-size: 1.0625rem;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.015em;
   color: var(--text);
@@ -408,7 +413,7 @@ body.welcoming #app .brand { visibility: hidden; }
 }
 
 .header-sub {
-  font-size: 0.875rem;
+  font-size: 14px;
   font-weight: 600;
   color: var(--muted);
   line-height: 1.25;
@@ -429,7 +434,7 @@ body.welcoming #app .brand { visibility: hidden; }
   background: transparent;
   color: var(--text);
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1019,8 +1024,14 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
 .remind-sheet h2 { display: flex; align-items: flex-start; gap: 8px; font-family: var(--font-display); font-size: 1.375rem; }
 .remind-sheet .remind-ok { width: 28px; height: 28px; flex: none; color: var(--ok); }
 .remind-sheet .btn { width: 100%; margin-top: var(--sp-2); }
-.push-ok { display: flex; align-items: center; gap: var(--sp-2); margin: 0; font-weight: 600; }
-.push-ok .icon { width: 24px; height: 24px; flex: none; color: var(--ok); }
+/* "Get reminders on this phone": the close sits in the corner so the bell and the words can swap
+   for the confirmation as one piece (celebratePush in app.js animates the swap and the exit). */
+.push-card { position: relative; }
+.push-card-close { position: absolute; top: calc(var(--sp-4) - 10px); right: calc(var(--sp-4) - 10px); }
+.push-card-body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); align-self: stretch; }
+.push-card-body .btn { align-self: stretch; }
+.push-done { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); align-self: stretch; padding: var(--sp-2) 0; text-align: center; }
+.push-done .push-done-mark { width: 52px; height: 52px; margin-bottom: var(--sp-1); color: var(--ok); stroke-width: 2.25; }
 
 /* Joining by code: the senior's code (in the family sheet), someone waiting for a yes (the sheet
    and the Family page), and /join, where family type the code. */
@@ -2071,6 +2082,21 @@ button.settings-row:active { background: var(--bg); }
 .settings-label { font-family: var(--font-display); font-size: 1.0625rem; font-weight: 700; }
 .settings-sub { color: var(--muted); font-size: 0.9375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .settings-row .row-chev { flex: none; }
+.settings-sub.is-error { color: var(--danger-text); white-space: normal; }
+/* An on/off switch at the end of a row (Reminders). Off is an outlined track, on is filled green;
+   the whole row is the switch, so the tap target is the row. */
+/* At the largest text sizes the switch moves under the words instead of a long word (Tamil
+   "Reminders") breaking in the middle. The sub-line adds nothing to the row's minimum width. */
+.settings-row.has-switch { flex-wrap: wrap; row-gap: var(--sp-2); }
+.settings-row.has-switch .settings-text { min-width: min-content; }
+.settings-row.has-switch .settings-label { overflow-wrap: normal; }
+.settings-row.has-switch .settings-sub { width: 0; min-width: 100%; }
+.settings-row.has-switch .switch { margin-left: auto; }
+.switch { flex: none; position: relative; width: 52px; height: 32px; border: 2px solid var(--muted); border-radius: var(--r-pill); background: var(--card); transition: background-color 0.2s ease, border-color 0.2s ease; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: var(--r-pill); background: var(--muted); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease; }
+.switch.is-on { border-color: var(--ok); background: var(--ok); }
+.switch.is-on::after { transform: translateX(20px); background: var(--card); }
+@media (prefers-reduced-motion: reduce) { .switch, .switch::after { transition: none; } }
 
 /* ---------- Buttons (Ink = sole main button per screen; all others = white card buttons) ---------- */
 .btn {
