@@ -18,6 +18,7 @@ Built for **JustBuildLah with Gemini 4 for Everyone** (Google Singapore, 5 Dec 2
 | [07-submission.md](07-submission.md) | Copy-paste submission text, links, stack and team |
 | [08-safety-eval.md](08-safety-eval.md) | Prompt-injection and safety test on the live service: 4 attack letters, 36 checks |
 | [09-accessibility.md](09-accessibility.md) | WCAG 2.2 and usability heuristics: what's met, partly met and untested, and how each was checked |
+| [10-pilot-and-scaling.md](10-pilot-and-scaling.md) | Who could help with a pilot, funding, a shadow-mode pilot plan, and how the tech would scale (8 Dec) |
 | [brand.md](brand.md) | Name, logo, colour tokens and WCAG AAA contrast rules (checked by `pytest`) |
 | [decision-log.md](decision-log.md) | Engineering, model and design decisions with timestamps |
 
