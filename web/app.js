@@ -2612,6 +2612,203 @@ const TOUR_EXPLAIN = {
 };
 const TOUR_LANG_NAMES = [["en", "English"], ["zh", "中文"], ["ms", "Melayu"], ["ta", "தமிழ்"]];
 
+// The guide's own words, in the reader's app language. Words the app already has (Listen, Amount,
+// Allow, Send to…) come from T through t(), so the phone in the guide says what the app says.
+// `scenes` follows TOUR_SCENES: when (the situation), title and body; the opening (0) has none.
+// The HDB letter stays in English everywhere: it's the English letter the app explains.
+// The Malay and Tamil need a native speaker's check.
+const GUIDE = {
+  en: {
+    title: "How to use Letterpal",
+    startStep1: "Start with step 1",
+    stepOf: (n, total) => `Step ${n} of ${total}`,
+    stepLabel: (n, title) => `Step ${n}: ${title}`,
+    goodToKnow: "Good to know",
+    readLetter: "Read a letter",
+    start: "Start",
+    startAria: "Start reading a letter",
+    myLetters: "My letters",
+    backToLetters: "Back to my letters",
+    top: "Top",
+    steps: "Steps",
+    backToTop: "Back to top",
+    readingHead: "Reading your letter",
+    explainLabel: "What this letter says",
+    payByDate: "19 Dec 2026",
+    dueShort: "19 Dec",
+    taskPay: "Pay $1,240.50 to HDB",
+    taskCall: "Call HDB if you can't pay in full",
+    anyTime: "Any time",
+    sentTo: (n) => `Sent to ${n}`,
+    scamTitle: "This looks like a scam",
+    scamText: "MAS and banks never ask you to move money by SMS. Don't tap the link and don't reply.",
+    mumAsked: "Mum asked",
+    mumQuestion: "“What if I can't pay it all?”",
+    scenes: [
+      null,
+      { when: "When a letter comes and the words are hard", title: "Take a photo of the letter", body: "Hold your phone over the letter and press the big round button. That's all you need to do." },
+      { when: "When you only need the amount and the date", title: "Letterpal finds what matters", body: "It marks how much to pay and by when, right on the letter, so you can check it yourself." },
+      { when: "When English isn't your first language", title: "Read it in your own language", body: "Plain words, not office words. Pick a language below to see." },
+      { when: "When small print is hard on the eyes", title: "Or just listen", body: "Press Listen and Letterpal reads it out to you. You can ask a question out loud too." },
+      { when: "When there's a date you mustn't miss", title: "Know what to do, and by when", body: "Each job shows its date. One press puts it in your phone's calendar with a reminder." },
+      { when: "When family is busy or lives apart", title: "Your family sees it too", body: "Give your son, daughter or helper a 4-digit code. Once you press Allow, they see what's due and tick it off when it's done." },
+      { when: "When an SMS asks you to pay or tap a link", title: "If it's a scam, Letterpal says so", body: "A scam message gets one clear button: call ScamShield on 1799 before you do anything else." },
+      { title: "Got a letter? Let's read it together.", body: "No sign-up, no password. Photos are read once and never saved." },
+    ],
+    whoTitle: "Made for the whole family",
+    who: [
+      ["If you get the letter", "Take a photo. Hear what it says in your language, and ask anything out loud."],
+      ["If you help them", "See what's due and when. Scam letters get a clear warning."],
+      ["If you're family", "Join with a code to see each letter, and tick off what's done."],
+    ],
+    trust: ["No sign-up or password", "Photos read once, never saved", "Clear scam warnings"],
+    foot: "Letterpal explains letters and lists what to do. It never pays, submits or calls anyone for you.",
+  },
+  zh: {
+    title: "怎样使用 Letterpal",
+    startStep1: "从第 1 步开始",
+    stepOf: (n, total) => `第 ${n} 步，共 ${total} 步`,
+    stepLabel: (n, title) => `第 ${n} 步：${title}`,
+    goodToKnow: "小提醒",
+    readLetter: "读一封信",
+    start: "开始",
+    startAria: "开始读一封信",
+    myLetters: "我的信",
+    backToLetters: "回到我的信",
+    top: "顶部",
+    steps: "步骤",
+    backToTop: "回到顶部",
+    readingHead: "正在读你的信",
+    explainLabel: "这封信说什么",
+    payByDate: "2026年12月19日",
+    dueShort: "12月19日",
+    taskPay: "付 $1,240.50 给建屋局",
+    taskCall: "付不完全额，就打电话给建屋局",
+    anyTime: "随时",
+    sentTo: (n) => `已交给 ${n}`,
+    scamTitle: "这看起来是诈骗",
+    scamText: "金管局和银行绝不会用短信叫你转钱。不要点链接，也不要回复。",
+    mumAsked: "妈妈问",
+    mumQuestion: "“如果我付不完怎么办？”",
+    scenes: [
+      null,
+      { when: "收到信，里面的字很难懂时", title: "给信拍张照", body: "把手机对准信，按下那个大圆按钮。就这么简单。" },
+      { when: "只想知道金额和日期时", title: "Letterpal 找出重点", body: "它直接在信上标出要付多少钱、什么时候前要付，你可以自己核对。" },
+      { when: "英文不是你的母语时", title: "用你自己的语言读", body: "用简单的话，不用公文用语。在下面选一种语言看看。" },
+      { when: "小字看得很吃力时", title: "或者用听的", body: "按“听语音”，Letterpal 就念给你听。你也可以开口问问题。" },
+      { when: "有不能错过的日期时", title: "知道要做什么、什么时候做", body: "每件事都写着日期。按一下就能加进手机日历，到时会提醒你。" },
+      { when: "家人很忙或住得远时", title: "家人也看得到", body: "给你的儿女或帮手一个 4 位数代码。你按“允许”后，他们就能看到要做的事，做完了还能打勾。" },
+      { when: "短信叫你付钱或点链接时", title: "如果是诈骗，Letterpal 会告诉你", body: "诈骗短信只会有一个清楚的按钮：先打 1799 给 ScamShield，再做别的事。" },
+      { title: "收到信了吗？我们一起来读。", body: "不用注册，不用密码。照片只读一次，绝不保存。" },
+    ],
+    whoTitle: "为全家人而做",
+    who: [
+      ["如果信是寄给你的", "拍张照。用你的语言听它说什么，还可以开口问任何问题。"],
+      ["如果你在帮忙", "看到什么要付、什么时候付。诈骗信会有清楚的警告。"],
+      ["如果你是家人", "用代码加入，就能看到每封信，做完的事可以打勾。"],
+    ],
+    trust: ["不用注册或密码", "照片只读一次，绝不保存", "清楚的诈骗警告"],
+    foot: "Letterpal 解释信件，列出要做的事。它绝不会替你付钱、提交或打电话。",
+  },
+  ms: {
+    title: "Cara guna Letterpal",
+    startStep1: "Mula dengan langkah 1",
+    stepOf: (n, total) => `Langkah ${n} daripada ${total}`,
+    stepLabel: (n, title) => `Langkah ${n}: ${title}`,
+    goodToKnow: "Perlu tahu",
+    readLetter: "Baca surat",
+    start: "Mula",
+    startAria: "Mula baca surat",
+    myLetters: "Surat saya",
+    backToLetters: "Kembali ke surat saya",
+    top: "Atas",
+    steps: "Langkah",
+    backToTop: "Kembali ke atas",
+    readingHead: "Membaca surat anda",
+    explainLabel: "Apa kata surat ini",
+    payByDate: "19 Dis 2026",
+    dueShort: "19 Dis",
+    taskPay: "Bayar $1,240.50 kepada HDB",
+    taskCall: "Telefon HDB jika tak dapat bayar penuh",
+    anyTime: "Bila-bila masa",
+    sentTo: (n) => `Dihantar kepada ${n}`,
+    scamTitle: "Ini nampak seperti penipuan",
+    scamText: "MAS dan bank tidak akan minta anda pindahkan wang melalui SMS. Jangan tekan pautan dan jangan balas.",
+    mumAsked: "Emak tanya",
+    mumQuestion: "“Kalau saya tak dapat bayar semua?”",
+    scenes: [
+      null,
+      { when: "Bila surat sampai dan perkataannya susah", title: "Ambil gambar surat", body: "Halakan telefon ke surat dan tekan butang bulat besar. Itu sahaja." },
+      { when: "Bila anda cuma perlu jumlah dan tarikh", title: "Letterpal cari yang penting", body: "Ia tandakan berapa perlu dibayar dan bila, terus pada surat, supaya anda boleh semak sendiri." },
+      { when: "Bila bahasa Inggeris bukan bahasa pertama anda", title: "Baca dalam bahasa anda sendiri", body: "Kata-kata mudah, bukan bahasa pejabat. Pilih bahasa di bawah untuk lihat." },
+      { when: "Bila tulisan kecil susah dibaca", title: "Atau dengar sahaja", body: "Tekan Dengar dan Letterpal bacakan untuk anda. Anda juga boleh bertanya dengan bercakap." },
+      { when: "Bila ada tarikh yang tak boleh terlepas", title: "Tahu apa perlu dibuat, dan bila", body: "Setiap tugas ada tarikhnya. Sekali tekan, ia masuk ke kalendar telefon dengan peringatan." },
+      { when: "Bila keluarga sibuk atau tinggal jauh", title: "Keluarga anda pun nampak", body: "Beri anak atau pembantu anda kod 4 nombor. Selepas anda tekan Benarkan, mereka nampak apa yang perlu dibuat dan tandakan bila sudah siap." },
+      { when: "Bila SMS minta anda bayar atau tekan pautan", title: "Jika ia penipuan, Letterpal beritahu", body: "Mesej penipuan dapat satu butang yang jelas: hubungi ScamShield di 1799 sebelum buat apa-apa." },
+      { title: "Ada surat? Mari baca bersama.", body: "Tiada pendaftaran, tiada kata laluan. Gambar dibaca sekali dan tidak disimpan." },
+    ],
+    whoTitle: "Dibuat untuk seluruh keluarga",
+    who: [
+      ["Jika anda terima surat", "Ambil gambar. Dengar apa katanya dalam bahasa anda, dan tanya apa saja dengan bercakap."],
+      ["Jika anda membantu mereka", "Lihat apa yang perlu dibayar dan bila. Surat penipuan dapat amaran yang jelas."],
+      ["Jika anda keluarga", "Sertai dengan kod untuk lihat setiap surat, dan tandakan yang sudah siap."],
+    ],
+    trust: ["Tiada pendaftaran atau kata laluan", "Gambar dibaca sekali, tidak disimpan", "Amaran penipuan yang jelas"],
+    foot: "Letterpal menerangkan surat dan menyenaraikan apa perlu dibuat. Ia tidak pernah membayar, menghantar borang atau menelefon sesiapa bagi pihak anda.",
+  },
+  ta: {
+    title: "Letterpal-ஐ எப்படிப் பயன்படுத்துவது",
+    startStep1: "படி 1-இலிருந்து தொடங்குங்கள்",
+    stepOf: (n, total) => `படி ${n} / ${total}`,
+    stepLabel: (n, title) => `படி ${n}: ${title}`,
+    goodToKnow: "தெரிந்துகொள்ளுங்கள்",
+    readLetter: "கடிதத்தைப் படியுங்கள்",
+    start: "தொடங்கு",
+    startAria: "கடிதம் படிக்கத் தொடங்கு",
+    myLetters: "என் கடிதங்கள்",
+    backToLetters: "என் கடிதங்களுக்குத் திரும்பு",
+    top: "மேலே",
+    steps: "படிகள்",
+    backToTop: "மேலே செல்",
+    readingHead: "உங்கள் கடிதத்தைப் படிக்கிறது",
+    explainLabel: "இந்தக் கடிதம் என்ன சொல்கிறது",
+    payByDate: "19 டிச. 2026",
+    dueShort: "19 டிச.",
+    taskPay: "HDB-க்கு $1,240.50 செலுத்துங்கள்",
+    taskCall: "முழுவதும் செலுத்த முடியாவிட்டால் HDB-ஐ அழையுங்கள்",
+    anyTime: "எப்போது வேண்டுமானாலும்",
+    sentTo: (n) => `${n}-க்கு அனுப்பப்பட்டது`,
+    scamTitle: "இது மோசடி போலத் தெரிகிறது",
+    scamText: "MAS-உம் வங்கிகளும் SMS மூலம் பணம் அனுப்பச் சொல்வதில்லை. இணைப்பைத் தொடாதீர்கள், பதில் அனுப்பாதீர்கள்.",
+    mumAsked: "அம்மா கேட்டார்",
+    mumQuestion: "“முழுவதும் செலுத்த முடியாவிட்டால் என்ன செய்வது?”",
+    scenes: [
+      null,
+      { when: "கடிதம் வந்து, அதன் சொற்கள் கடினமாக இருக்கும்போது", title: "கடிதத்தைப் படம் எடுங்கள்", body: "கடிதத்தின் மேல் போனைப் பிடித்து, பெரிய வட்டப் பொத்தானை அழுத்துங்கள். அவ்வளவுதான்." },
+      { when: "தொகையும் தேதியும் மட்டும் தேவைப்படும்போது", title: "முக்கியமானதை Letterpal கண்டுபிடிக்கிறது", body: "எவ்வளவு, எப்போதுக்குள் செலுத்த வேண்டும் என்பதைக் கடிதத்திலேயே குறிக்கிறது. நீங்களே சரிபார்க்கலாம்." },
+      { when: "ஆங்கிலம் உங்கள் முதல் மொழி இல்லாதபோது", title: "உங்கள் சொந்த மொழியில் படியுங்கள்", body: "அலுவலகச் சொற்கள் இல்லை, எளிய சொற்கள். பார்க்க, கீழே ஒரு மொழியைத் தேர்ந்தெடுங்கள்." },
+      { when: "சிறிய எழுத்துகள் கண்ணுக்குக் கடினமாக இருக்கும்போது", title: "அல்லது கேளுங்கள்", body: "கேளுங்கள் என்பதை அழுத்தினால் Letterpal உங்களுக்குப் படித்துக் காட்டும். வாய்விட்டுக் கேள்வியும் கேட்கலாம்." },
+      { when: "தவறவிடக் கூடாத தேதி இருக்கும்போது", title: "என்ன செய்ய வேண்டும், எப்போது என்று தெரியும்", body: "ஒவ்வொரு வேலைக்கும் அதன் தேதி உண்டு. ஒரே அழுத்தத்தில் நினைவூட்டலுடன் போனின் நாட்காட்டியில் சேரும்." },
+      { when: "குடும்பத்தினர் வேலையாக அல்லது தொலைவில் இருக்கும்போது", title: "உங்கள் குடும்பமும் பார்க்கும்", body: "உங்கள் மகன், மகள் அல்லது உதவியாளருக்கு 4 இலக்கக் குறியீட்டைக் கொடுங்கள். நீங்கள் அனுமதி என்பதை அழுத்தியதும், செய்ய வேண்டியதை அவர்கள் பார்த்து, முடிந்ததும் குறிக்கலாம்." },
+      { when: "SMS பணம் கேட்கும்போது அல்லது இணைப்பைத் தொடச் சொல்லும்போது", title: "மோசடி என்றால், Letterpal சொல்லும்", body: "மோசடிச் செய்திக்கு ஒரே தெளிவான பொத்தான்: வேறு எதையும் செய்வதற்கு முன் ScamShield-ஐ 1799-இல் அழையுங்கள்." },
+      { title: "கடிதம் வந்ததா? சேர்ந்து படிப்போம்.", body: "பதிவு இல்லை, கடவுச்சொல் இல்லை. படங்கள் ஒருமுறை படிக்கப்படும், சேமிக்கப்படாது." },
+    ],
+    whoTitle: "முழுக் குடும்பத்துக்காகவும்",
+    who: [
+      ["கடிதம் உங்களுக்கு வந்தால்", "படம் எடுங்கள். அது சொல்வதை உங்கள் மொழியில் கேளுங்கள், எதையும் வாய்விட்டுக் கேளுங்கள்."],
+      ["நீங்கள் உதவி செய்தால்", "எதை, எப்போதுக்குள் செலுத்த வேண்டும் என்று பாருங்கள். மோசடிக் கடிதங்களுக்குத் தெளிவான எச்சரிக்கை உண்டு."],
+      ["நீங்கள் குடும்பத்தினர் என்றால்", "குறியீட்டுடன் சேர்ந்து ஒவ்வொரு கடிதத்தையும் பாருங்கள், முடிந்ததைக் குறியுங்கள்."],
+    ],
+    trust: ["பதிவோ கடவுச்சொல்லோ தேவையில்லை", "படங்கள் ஒருமுறை படிக்கப்படும், சேமிக்கப்படாது", "தெளிவான மோசடி எச்சரிக்கைகள்"],
+    foot: "Letterpal கடிதங்களை விளக்கி, செய்ய வேண்டியதைப் பட்டியலிடுகிறது. அது உங்களுக்காகப் பணம் செலுத்துவதோ, சமர்ப்பிப்பதோ, யாரையும் அழைப்பதோ இல்லை.",
+  },
+};
+const gt = (key, ...args) => {
+  const v = (GUIDE[lang] || GUIDE.en)[key] ?? GUIDE.en[key];
+  return typeof v === "function" ? v(...args) : v;
+};
+const sceneWords = (i) => gt("scenes")[i] || {};
+
 // One entry per screen of scrolling. `screen` is what the main phone shows, `focus` the part it
 // zooms to (an id inside the phone), `pose` its turn (degrees), zoom and offset (phone pixels,
 // before fitting to the window). `family` brings the helper's phone in beside it. The phone always
@@ -2623,21 +2820,20 @@ const TOUR_LANG_NAMES = [["en", "English"], ["zh", "中文"], ["ms", "Melayu"], 
 const TOUR_SCENES = [
   { screen: "result", pose: { rx: 12, ry: -24, rz: 3, s: 0.92, x: 0, y: 0 } },
   { screen: "camera", focus: "tp-shutter", pose: { rx: 6, ry: -14, rz: 0, s: 0.95, x: 0, y: 0 },
-    step: 1, icon: "camera", when: "When a letter comes and the words are hard", pic: "/landing/step-1.webp", title: "Take a photo of the letter", body: "Hold your phone over the letter and press the big round button. That's all you need to do." },
+    step: 1, icon: "camera", pic: "/landing/step-1.webp" },
   { screen: "reading", focus: "tp-amount", pose: { rx: 4, ry: -10, rz: 0, s: 0.95, x: 0, y: 0 },
-    step: 2, icon: "scan", when: "When you only need the amount and the date", pic: "/landing/step-2.webp", title: "Letterpal finds what matters", body: "It marks how much to pay and by when, right on the letter, so you can check it yourself." },
+    step: 2, icon: "scan", pic: "/landing/step-2.webp" },
   { screen: "result", focus: "tp-explain", noLens: true, pose: { rx: 4, ry: 10, rz: 0, s: 1.08, x: 0, y: 0 }, langs: true,
-    step: 3, icon: "globe", when: "When English isn't your first language", pic: "/landing/step-3.webp", title: "Read it in your own language", body: "Plain words, not office words. Pick a language below to see." },
+    step: 3, icon: "globe", pic: "/landing/step-3.webp" },
   { screen: "result", focus: "tp-listen", pose: { rx: 6, ry: -12, rz: 0, s: 0.95, x: 0, y: 0 },
-    step: 4, icon: "volume", when: "When small print is hard on the eyes", pic: "/landing/step-4.webp", title: "Or just listen", body: "Press Listen and Letterpal reads it out to you. You can ask a question out loud too." },
+    step: 4, icon: "volume", pic: "/landing/step-4.webp" },
   { screen: "tasks", focus: "tp-task", pose: { rx: 4, ry: 12, rz: 0, s: 0.95, x: 0, y: 0 },
-    step: 5, icon: "calendarPlus", when: "When there's a date you mustn't miss", pic: "/landing/step-5.webp", title: "Know what to do, and by when", body: "Each job shows its date. One press puts it in your phone's calendar with a reminder." },
+    step: 5, icon: "calendarPlus", pic: "/landing/step-5.webp" },
   { screen: "tasks", family: true, pose: { rx: 6, ry: 18, rz: 0, s: 0.8, x: -175, y: 10 },
-    step: 6, icon: "users", when: "When family is busy or lives apart", pic: "/landing/step-6.webp", title: "Your family sees it too", body: "Send one link to your son, daughter or helper. They see what's due and tick it off when it's done." },
+    step: 6, icon: "users", pic: "/landing/step-6.webp" },
   { screen: "scam", focus: "tp-1799", pose: { rx: 4, ry: -10, rz: 0, s: 0.95, x: 0, y: 0 },
-    kicker: "Good to know", icon: "shieldCheck", when: "When an SMS asks you to pay or tap a link", pic: "/landing/step-7.webp", mascot: "stop", title: "If it's a scam, Letterpal says so", body: "A scam message gets one clear button: call ScamShield on 1799 before you do anything else." },
-  { screen: "result", pose: { rx: 10, ry: 20, rz: -2, s: 0.95, x: 0, y: 0 }, end: true, mascot: "wave",
-    title: "Got a letter? Let's read it together.", body: "No sign-up, no password. Photos are read once and never saved." },
+    kicker: true, icon: "shieldCheck", pic: "/landing/step-7.webp", mascot: "stop" },
+  { screen: "result", pose: { rx: 10, ry: 20, rz: -2, s: 0.95, x: 0, y: 0 }, end: true, mascot: "wave" },
 ];
 const TOUR_STEPS = TOUR_SCENES.filter((s) => s.step).length;
 const TOUR_PHONE_W = 300;
@@ -2680,35 +2876,35 @@ function tourPhone() {
       el("div", { class: "tp-shutter-row" },
         el("span", { class: "tp-shutter", id: "tp-shutter" }, el("span", { class: "tp-ripple" })))),
     reading: el("div", { class: "tp-screen tp-reading" },
-      head("Reading your letter"),
+      head(gt("readingHead")),
       tourLetter("tp-read-letter"),
-      el("div", { class: "tp-status" }, el("span", { class: "tp-dots" }, el("i"), el("i"), el("i")), "Finding the amount and date")),
+      el("div", { class: "tp-status" }, el("span", { class: "tp-dots" }, el("i"), el("i"), el("i")), t("sums"))),
     result: el("div", { class: "tp-screen tp-result" },
       head("letterpal"),
-      el("div", { class: "tp-label" }, "What this letter says"),
+      el("div", { class: "tp-label" }, gt("explainLabel")),
       el("div", { class: "tp-explain", id: "tp-explain" }),
       el("div", { class: "tp-facts" },
-        el("div", {}, el("span", {}, "Amount"), el("b", {}, "$1,240.50")),
-        el("div", {}, el("span", {}, "Pay by"), el("b", {}, "19 Dec 2026"))),
+        el("div", {}, el("span", {}, t("amount")), el("b", {}, "$1,240.50")),
+        el("div", {}, el("span", {}, t("due")), el("b", {}, gt("payByDate")))),
       el("div", { class: "tp-dock" },
-        el("span", { class: "tp-listen", id: "tp-listen" }, icon("play"), el("span", { class: "tp-listen-label" }, "Listen"),
+        el("span", { class: "tp-listen", id: "tp-listen" }, icon("play"), el("span", { class: "tp-listen-label" }, t("listen")),
           el("span", { class: "tp-waves" }, el("i"), el("i"), el("i"))),
         el("span", { class: "tp-share" }, icon("send")))),
     tasks: el("div", { class: "tp-screen tp-tasks" },
-      head("What to do"),
+      head(t("whatToDo")),
       el("div", { class: "tp-task", id: "tp-task", "data-task": "0" },
         el("span", { class: "tp-box" }, icon("check")),
-        el("div", {}, el("b", {}, "Pay $1,240.50 to HDB"), el("span", { class: "tp-due" }, "19 Dec · 13 days left")),
+        el("div", {}, el("b", {}, gt("taskPay")), el("span", { class: "tp-due" }, `${gt("dueShort")} · ${t("daysLeft", 13)}`)),
         el("span", { class: "tp-cal" }, icon("calendarPlus"))),
       el("div", { class: "tp-task quiet", "data-task": "1" },
         el("span", { class: "tp-box" }, icon("check")),
-        el("div", {}, el("b", {}, "Call HDB if you can't pay in full"), el("span", { class: "tp-due" }, "Any time"))),
-      el("span", { class: "tp-send" }, icon("send"), el("span", { class: "tp-send-label" }, "Send to Priya"))),
+        el("div", {}, el("b", {}, gt("taskCall")), el("span", { class: "tp-due" }, gt("anyTime")))),
+      el("span", { class: "tp-send" }, icon("send"), el("span", { class: "tp-send-label" }, t("sendTo", "Priya")))),
     scam: el("div", { class: "tp-screen tp-scam" },
       head("letterpal"),
-      el("div", { class: "tp-alert" }, icon("alert"), el("b", {}, "This looks like a scam")),
-      el("p", { class: "tp-scam-text" }, "MAS and banks never ask you to move money by SMS. Don't tap the link and don't reply."),
-      el("span", { class: "tp-1799", id: "tp-1799" }, icon("phone"), "Call ScamShield 1799")),
+      el("div", { class: "tp-alert" }, icon("alert"), el("b", {}, gt("scamTitle"))),
+      el("p", { class: "tp-scam-text" }, gt("scamText")),
+      el("span", { class: "tp-1799", id: "tp-1799" }, icon("phone"), t("callScamShield"))),
   };
   const screen = el("div", { class: "tp-glass" }, Object.values(screens));
   const phone = el("div", { class: "tp-phone" }, tourBody(), el("span", { class: "tp-notch" }), screen);
@@ -2720,17 +2916,17 @@ function tourFamilyPhone() {
   const phone = el("div", { class: "tp-phone family" }, tourBody(), el("span", { class: "tp-notch" }),
     el("div", { class: "tp-glass" },
       el("div", { class: "tp-screen tp-family shown" },
-        el("div", { class: "tp-head" }, el("img", { class: "tp-logo", src: "/brand/mark.svg", alt: "" }), el("span", {}, "Family Inbox")),
+        el("div", { class: "tp-head" }, el("img", { class: "tp-logo", src: "/brand/mark.svg", alt: "" }), el("span", {}, t("familyLetters"))),
         el("div", { class: "tp-fcard" },
-          el("div", { class: "tp-fhead" }, el("b", {}, "Housing & Development Board"), el("span", { class: "tp-due" }, "19 Dec")),
-          el("div", { class: "tp-task" }, box, el("div", {}, el("b", {}, "Pay $1,240.50 to HDB"))),
-          el("div", { class: "tp-asked" }, el("span", {}, "Mum asked"), "“What if I can't pay it all?”")))));
+          el("div", { class: "tp-fhead" }, el("b", {}, "Housing & Development Board"), el("span", { class: "tp-due" }, gt("dueShort"))),
+          el("div", { class: "tp-task" }, box, el("div", {}, el("b", {}, gt("taskPay")))),
+          el("div", { class: "tp-asked" }, el("span", {}, gt("mumAsked")), gt("mumQuestion"))))));
   return phone;
 }
 
 function landingView() {
   runCleanup();
-  document.documentElement.lang = "en";
+  document.documentElement.lang = lang;
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Someone who came here from their letters (the logo) goes back to them, not to a new household.
@@ -2743,7 +2939,7 @@ function landingView() {
     e.preventDefault();
     wipeTo(target);
   };
-  const ctaLabel = (label, extra) => !back ? label : extra === "small" ? "My letters" : "Back to my letters";
+  const ctaLabel = (label, extra) => !back ? label : extra === "small" ? gt("myLetters") : gt("backToLetters");
   const cta = (label, extra = "") => el("a", { class: "btn primary land-cta " + extra, href: target, onclick: go }, ctaLabel(label, extra), icon("arrowRight"));
 
   // ----- the phones -----
@@ -2834,7 +3030,7 @@ function landingView() {
       all(".tp-send").forEach((b) => {
         b.classList.add("is-sent");
         b.querySelector(".icon").replaceWith(icon("check"));
-        b.querySelector(".tp-send-label").textContent = "Sent to Priya";
+        b.querySelector(".tp-send-label").textContent = gt("sentTo", "Priya");
       });
       tapTimer = setTimeout(() => goScene(FAMILY), reduced ? 0 : 700);
     } else if (is("tp-share")) {
@@ -2845,7 +3041,7 @@ function landingView() {
   }
 
   // ----- language (hero headline, phone explanation, step 3's buttons) -----
-  let phoneLang = "zh";
+  let phoneLang = lang;
   let pickedLang = null;
   const explain = phone.querySelector("#tp-explain");
   const listenLabel = phone.querySelector(".tp-listen-label");
@@ -2871,16 +3067,17 @@ function landingView() {
     if (i === 0) {
       return el("section", { class: "tour-step hero" },
         el("div", { class: "tour-cap hero" },
-          el("h1", { class: "land-kicker has-mascot" }, mascot("wave", "land-mascot"), "How to use Letterpal"),
+          el("h1", { class: "land-kicker has-mascot" }, mascot("wave", "land-mascot"), gt("title")),
           el("p", { class: "land-letter", lang: "en" },
             "Our records show outstanding arrears of ", el("mark", {}, "$1,240.50"),
             " on your housing loan account. Please settle the amount ", el("mark", { class: "two" }, "by 19 December 2026"), " via AXS…"),
           el("span", { class: "land-arrow", "aria-hidden": "true" }, icon("arrowRight")),
           plain,
           el("div", { class: "land-actions" },
-            el("button", { type: "button", class: "tour-more", onclick: () => jumpTo(1) }, "Start with step 1", icon("chevronDown")))));
+            el("button", { type: "button", class: "tour-more", onclick: () => jumpTo(1) }, gt("startStep1"), icon("chevronDown")))));
     }
-    const kicker = sc.step ? `Step ${sc.step} of ${TOUR_STEPS}` : sc.kicker;
+    const words = sceneWords(i);
+    const kicker = sc.step ? gt("stepOf", sc.step, TOUR_STEPS) : sc.kicker ? gt("goodToKnow") : null;
     return el("section", { class: "tour-step" + (sc.end ? " end" : "") + (sc.pic ? " has-pic" : ""), "aria-labelledby": `tour-h-${i}` },
       sc.pic ? el("span", { class: "tour-snap", "aria-hidden": "true" }) : null,
       el("div", { class: "tour-cap" },
@@ -2888,19 +3085,19 @@ function landingView() {
         kicker ? el("div", { class: "tour-tag" },
           sc.icon ? el("span", { class: "tour-icon" }, icon(sc.icon)) : null,
           el("p", { class: "tour-kicker" }, kicker)) : null,
-        sc.mascot ? el("div", { class: "tour-head" }, mascot(sc.mascot, "tour-mascot"), el("h2", { id: `tour-h-${i}` }, sc.title))
-          : el("h2", { id: `tour-h-${i}` }, sc.title),
-        el("p", { class: "tour-body" }, sc.body),
-        sc.when ? el("p", { class: "tour-when" }, sc.when) : null,
-        sc.langs ? el("div", { class: "tour-langs", role: "group", "aria-label": "Language" }, langButtons) : null,
-        sc.end ? cta("Read a letter", "big") : null,
+        sc.mascot ? el("div", { class: "tour-head" }, mascot(sc.mascot, "tour-mascot"), el("h2", { id: `tour-h-${i}` }, words.title))
+          : el("h2", { id: `tour-h-${i}` }, words.title),
+        el("p", { class: "tour-body" }, words.body),
+        words.when ? el("p", { class: "tour-when" }, words.when) : null,
+        sc.langs ? el("div", { class: "tour-langs", role: "group", "aria-label": t("languageLabel") }, langButtons) : null,
+        sc.end ? cta(gt("readLetter"), "big") : null,
         reduced ? tourStill(sc, screens, family) : null));
   });
 
-  const dots = el("nav", { class: "tour-dots", "aria-label": "Steps" },
+  const dots = el("nav", { class: "tour-dots", "aria-label": gt("steps") },
     TOUR_SCENES.map((sc, i) => el("button", {
       type: "button", class: "tour-dot",
-      "aria-label": i === 0 ? "Top" : sc.step ? `Step ${sc.step}: ${sc.title}` : sc.title,
+      "aria-label": i === 0 ? gt("top") : sc.step ? gt("stepLabel", sc.step, sceneWords(i).title) : sceneWords(i).title,
       onclick: () => jumpTo(i),
     }, el("span"))));
 
@@ -2912,29 +3109,25 @@ function landingView() {
 
   // ----- the rest of the page -----
   const who = el("section", { class: "land-who", "aria-labelledby": "land-who-title" },
-    el("h2", { id: "land-who-title" }, "Made for the whole family"),
+    el("h2", { id: "land-who-title" }, gt("whoTitle")),
     el("ul", {},
-      [
-        ["mailOpen", "If you get the letter", "Take a photo. Hear what it says in your language, and ask anything out loud."],
-        ["heartHandshake", "If you help them", "See what's due and when. Scam letters get a clear warning."],
-        ["users", "If you're family", "Open the shared link to see each letter, and tick off what's done."],
-      ].map(([ic, head, body]) =>
+      ["mailOpen", "heartHandshake", "users"].map((ic, n) => [ic, ...gt("who")[n]]).map(([ic, head, body]) =>
         el("li", { class: "land-card" },
           el("span", { class: "land-card-icon" }, icon(ic)),
           el("div", {}, el("h3", {}, head), el("p", {}, body)))),
     ),
   );
   const trust = el("ul", { class: "land-trust" },
-    [["globe", "English, 中文, Melayu, தமிழ்"], ["lock", "No sign-up or password"], ["shieldCheck", "Photos read once, never saved"], ["alert", "Clear scam warnings"]]
+    [["globe", "English, 中文, Melayu, தமிழ்"], ...["lock", "shieldCheck", "alert"].map((ic, n) => [ic, gt("trust")[n]])]
       .map(([ic, text]) => el("li", {}, icon(ic), el("span", {}, text))));
   const foot = el("footer", { class: "land-foot" },
     brand(false),
-    el("p", {}, "Letterpal explains letters and lists what to do. It never pays, submits or calls anyone for you."));
+    el("p", {}, gt("foot")));
 
   // Back to the top, on a phone (a laptop has the step dots' Top): it waits at the opening and
   // shows once you've scrolled a screen down, the end of the tour included.
   const topBtn = el("button", {
-    type: "button", class: "header-icon-btn land-top is-waiting", "aria-label": "Back to top",
+    type: "button", class: "header-icon-btn land-top is-waiting", "aria-label": gt("backToTop"),
     onclick: (e) => {
       backToTop();
       // From a keyboard, keep focus on something that stays: the logo.
@@ -2951,8 +3144,8 @@ function landingView() {
 
   // The header's copy of the button says just "Start", so it fits beside Back to top on a phone;
   // the last step's keeps "Read a letter". Its spoken name says what starts.
-  const headStart = cta("Start", "small");
-  if (!back) headStart.setAttribute("aria-label", "Start reading a letter");
+  const headStart = cta(gt("start"), "small");
+  if (!back) headStart.setAttribute("aria-label", gt("startAria"));
   const page = el("div", { class: "land" },
     el("header", { class: "land-nav" }, brand(true, null, true),
       el("div", { class: "land-nav-actions" }, topBtn, headStart)),
@@ -2998,8 +3191,9 @@ function landingView() {
     who.classList.add("in");
   }
 
-  // The headline cycles through the four languages; the phone follows it until someone picks one.
-  let li = 0;
+  // The headline cycles through the four languages, starting with the reader's own; the phone
+  // follows it until someone picks one.
+  let li = Math.max(0, LANDING.findIndex((v) => v.lang === lang));
   function pass() {
     const v = LANDING[li];
     plain.replaceChildren(...v.plain.split("\n").map((line) => el("span", {}, line)));
