@@ -356,7 +356,7 @@ const T = {
     tooManyToday: "Letterpal has done a lot today. Try again tomorrow, or ask a family member.",
     languageLabel: "Language",
     voiceGuide: "Voice guide",
-    voiceGuideSub: "Says the welcome out loud by itself. Listen always plays.",
+    voiceGuideSub: "Says the welcome out loud.",
   },
   zh: {
     addToCalendar: "加到日历",
@@ -651,7 +651,7 @@ const T = {
     tooManyToday: "Letterpal 今天已经处理了很多，请明天再试，或者请家人帮忙。",
     languageLabel: "语言",
     voiceGuide: "语音引导",
-    voiceGuideSub: "自动说出欢迎语。按“听语音”时总会播放。",
+    voiceGuideSub: "自动说出欢迎语。",
   },
   ms: {
     addToCalendar: "Tambah ke kalendar",
@@ -946,7 +946,7 @@ const T = {
     tooManyToday: "Letterpal sudah banyak bekerja hari ini. Cuba lagi esok, atau minta bantuan ahli keluarga.",
     languageLabel: "Bahasa",
     voiceGuide: "Panduan suara",
-    voiceGuideSub: "Sebut ucapan selamat datang dengan sendiri. Dengar sentiasa berfungsi.",
+    voiceGuideSub: "Sebut ucapan selamat datang.",
   },
   ta: {
     addToCalendar: "நாட்காட்டியில் சேர்க்கவும்",
@@ -1241,7 +1241,7 @@ const T = {
     tooManyToday: "Letterpal இன்று நிறைய வேலை செய்துவிட்டது. நாளை மீண்டும் முயலவும், அல்லது குடும்பத்தினரின் உதவியைக் கேளுங்கள்.",
     languageLabel: "மொழி",
     voiceGuide: "குரல் வழிகாட்டி",
-    voiceGuideSub: "வரவேற்பைத் தானாகச் சொல்லும். கேளுங்கள் எப்போதும் இயங்கும்.",
+    voiceGuideSub: "வரவேற்பைச் சொல்லும்.",
   },
 };
 

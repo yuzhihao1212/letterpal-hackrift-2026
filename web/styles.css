@@ -2128,7 +2128,7 @@ button.settings-row:active { background: var(--bg); }
 .settings-row.has-switch { flex-wrap: wrap; row-gap: var(--sp-2); }
 .settings-row.has-switch .settings-text { min-width: min-content; }
 .settings-row.has-switch .settings-label { overflow-wrap: normal; }
-.settings-row.has-switch .settings-sub { width: 0; min-width: 100%; }
+.settings-row.has-switch .settings-sub { width: 0; min-width: 100%; white-space: normal; } /* says what the switch does: read in full */
 .settings-row.has-switch .switch { margin-left: auto; }
 .switch { flex: none; position: relative; width: 52px; height: 32px; border: 2px solid var(--muted); border-radius: var(--r-pill); background: var(--card); transition: background-color 0.2s ease, border-color 0.2s ease; }
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: var(--r-pill); background: var(--muted); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease; }
