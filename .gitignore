@@ -5,3 +5,6 @@ __pycache__/
 .env
 .DS_Store
 testkit/
+
+# Pitch deck build tools (npm install in docs/pitch/deck)
+node_modules/

@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-08 · HackRift pitch deck: an 11-slide .pptx, exported to PDF
+- **From → to:** no deck for this build → `docs/pitch/letterpal-hackrift.pptx` (11 slides with speaker notes, built by `docs/pitch/deck/build.js`) and `docs/pitch/letterpal-hackrift.pdf` for Devpost. Screens come from `scripts/pitch_screens.py` in fake mode.
+- **Why:** Devpost asks for the deck as a PDF; Yu said "Start the deck" (chat, 8 Dec) after choosing .pptx now and an HTML deck only if shortlisted for the finals.
+- **Problem it solves:** a required submission item was missing a day and a half before the 11:00 am 10 Dec deadline.
+- **Why this way:** an HTML deck lost for now because Devpost wants a PDF and an HTML-to-PDF export loses what makes it worth building. PowerPoint's own PDF export hung on a dialog, so the PDF comes from LibreOffice with a font config that points at the macOS fonts (Arial, PingFang SC and Tamil Sangam MN are embedded, no stand-ins).
+- **Trade-offs:** adds Node build deps in `docs/pitch/deck` (node_modules ignored). The PDF is LibreOffice's rendering, so line breaks may differ slightly from PowerPoint's. No animations (a PDF can't show them). The "Demo" badge shows in the screenshots because they use the saved sample results; no live calls were made for them.
+- **Risks to watch:** the deck's numbers must move with the README if an eval is rerun; the cost figures (about US$80 AI per 1,000 seniors a month, under US$20 hosting) are expected, not measured.
+- **Verified:** every PDF page viewed; `validate.py` passes; the eval figures recomputed from the 8 Dec run files; the SMU (4 in 5, ages 50–70) and SPF ($242.9M, 34% of government-impersonation victims 65+) figures read from their source pages. The pitch itself has not been rehearsed or timed.
+- **Status:** built, not committed. Yu to review before upload.
+
 ## 2026-12-08 · No agent for HackRift: the question step stays one checked call
 - **From → to:** considered a bounded agent for the question step (read-only tools: check a number or link, find a quoted line, count days, look up a checked scheme, list what's due; at most 3 calls, about 8 s, behind a setting) → not built. Reading, explaining and answering stay fixed steps checked by code.
 - **Why:** Yu, "okay skip it" (chat, 8 Dec), after the gain was weighed.
