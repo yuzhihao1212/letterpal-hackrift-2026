@@ -48,7 +48,9 @@ def today_sg() -> str:
     return datetime.now(ZoneInfo("Asia/Singapore")).date().isoformat()
 
 
-def read_letter(llm: LLM, s: Settings, image: bytes, mime: str) -> dict:
+def read_letter(llm: LLM, s: Settings, image: bytes, mime: str, raw: dict | None = None) -> dict:
+    """`raw`, if given, gets the model's own reading before any check ("read"), so evals can score
+    the same answer with and without the checks."""
     answered_by: list[str] = []
     extraction = llm.json(
         step="read", model=s.extract_model, schema=LetterExtraction, thinking=s.extract_thinking,
@@ -56,6 +58,8 @@ def read_letter(llm: LLM, s: Settings, image: bytes, mime: str) -> dict:
         contents=[types.Part.from_bytes(data=image, mime_type=mime), "Extract the fields from this letter."],
         answered_by=answered_by,
     )
+    if raw is not None:
+        raw["read"] = extraction.model_dump()
     checked, notes = check_quotes(extraction)
     checked, box_notes = check_boxes(checked)
     notes += box_notes
@@ -140,7 +144,10 @@ def with_code_signals(result: dict, signals: list[dict] | None, language: str) -
     return {**out, "plan": p.model_dump(), "schemes": schemes.resolve(p.scheme_ids)}
 
 
-def plan_letter(llm: LLM, s: Settings, extraction: dict, language: str, signals: list[dict] | None = None) -> dict:
+def plan_letter(llm: LLM, s: Settings, extraction: dict, language: str, signals: list[dict] | None = None,
+                raw: dict | None = None) -> dict:
+    """`raw`, if given, gets the model's plan before code's rules ("plan"), for evals. The
+    eligibility check inside llm.json (a retry) has already run by then."""
     lang = LANGUAGES.get(language, LANGUAGES["en"])
     system = (PROMPTS / "plan.md").read_text(encoding="utf-8").replace("{language}", lang).replace("{schemes}", schemes.prompt_block())
     contents = [
@@ -151,6 +158,8 @@ def plan_letter(llm: LLM, s: Settings, extraction: dict, language: str, signals:
         step="plan", model=s.plan_model, schema=LetterPlan, thinking=s.plan_thinking,
         system=system, contents=contents, check=_plan_check,
     )
+    if raw is not None:
+        raw["plan"] = plan.model_dump()
     plan = enforce_scam_rules(plan, language)
     plan, dropped = drop_share_tasks(plan)
     picked = schemes.resolve(plan.scheme_ids)

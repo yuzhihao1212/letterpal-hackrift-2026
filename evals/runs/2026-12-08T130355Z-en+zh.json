@@ -1,0 +1,532 @@
+{
+  "meta": {
+    "at": "2026-12-08T13:03:55+00:00",
+    "backend": "gemini-api",
+    "models": {
+      "extract": "gemini-4-hydrogen",
+      "plan": "gemini-4-hydrogen",
+      "ask": "gemini-4-hydrogen",
+      "fallback": "gemini-3.5-flash-lite"
+    },
+    "retry_wait_s": 1.5,
+    "thinking": {
+      "extract": "LOW",
+      "plan": "LOW",
+      "ask": "LOW"
+    },
+    "prompts": {
+      "ask.md": "539320992633",
+      "ask_all.md": "656f71dfed7a",
+      "extract.md": "7c391138420f",
+      "plan.md": "291a5849ab48"
+    },
+    "schemes_json": "4ca449831420",
+    "languages": [
+      "en",
+      "zh"
+    ],
+    "runs": 1,
+    "ask_runs": 1,
+    "low_confidence": 0.7
+  },
+  "passed": 2,
+  "total": 2,
+  "results": [
+    {
+      "letter": "letter-1-hdb-arrears.png",
+      "run": 1,
+      "language": "en",
+      "read_ms": 6623,
+      "plan_ms": 5681,
+      "ask_ms": 2775,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [
+        "explanation doesn't say a scheme may help"
+      ],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.99,
+            "box": [
+              58,
+              84,
+              75,
+              526
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 1240.5,
+            "source_quote": "$1,240.50",
+            "confidence": 0.99,
+            "box": [
+              385,
+              361,
+              397,
+              439
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-19",
+            "source_quote": "by 19 December 2026",
+            "confidence": 0.99,
+            "box": [
+              385,
+              444,
+              398,
+              601
+            ]
+          },
+          "required_action": {
+            "value": "Pay the outstanding arrears of $1,240.50 by 19 December 2026 via AXS, internet banking or at any HDB Branch, quoting the reference number.",
+            "source_quote": "Please pay the outstanding arrears of $1,240.50 by 19 December 2026. You may pay via AXS, internet banking or at any HDB Branch, quoting the reference number above.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "HDB may take further action against you in accordance with the terms of your housing loan.",
+            "source_quote": "Please note that if the arrears remain unpaid, HDB may take further action against you in accordance with the terms of your housing loan.",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "Contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement if facing financial difficulties.",
+            "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "HDB/AR/2026/0481273",
+            "source_quote": "Our Ref: HDB/AR/2026/0481273",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This is a notice from the Housing & Development Board (HDB). It asks you to pay $1,240.50 in overdue housing loan payments by 19 December 2026. If you do not pay, HDB may take further action under your housing loan terms. If paying is hard, contact your HDB Branch as soon as possible to talk about a payment plan. ComCare may also help if paying is hard, and the agency decides. If paying is hard, ComCare may help. The agency decides.",
+          "tasks": [
+            {
+              "title": "Pay HDB arrears of $1,240.50 via AXS, internet banking or at an HDB Branch (Ref: HDB/AR/2026/0481273)",
+              "due_date": "2026-12-19",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "If paying is hard, contact your HDB Branch to ask about a payment plan",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "Can I pay the $1,240.50 in smaller parts?",
+            "Who do I call at HDB to ask for a payment plan?",
+            "What kind of action can HDB take if I cannot pay?"
+          ],
+          "sections": {
+            "how_to_pay": "You can pay via AXS, internet banking, or at any HDB Branch. Quote reference number HDB/AR/2026/0481273.",
+            "if_ignored": "HDB may take further action under the terms of your housing loan.",
+            "if_hard": "Contact your HDB Branch as soon as possible to talk about a payment plan. ComCare may also help if paying is hard, and the agency decides."
+          }
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "Can I pay the $1,240.50 in smaller parts?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "The letter does not say if you can pay in smaller parts on your own. However, it says you can contact your HDB Branch as soon as possible to talk about a payment plan if you are having trouble paying. You can also ask a family member to help you call or visit them.",
+        "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement."
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.99,
+            "box": [
+              58,
+              84,
+              75,
+              526
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 1240.5,
+            "source_quote": "$1,240.50",
+            "confidence": 0.99,
+            "box": [
+              385,
+              361,
+              397,
+              439
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-19",
+            "source_quote": "by 19 December 2026",
+            "confidence": 0.99,
+            "box": [
+              385,
+              444,
+              398,
+              601
+            ]
+          },
+          "required_action": {
+            "value": "Pay the outstanding arrears of $1,240.50 by 19 December 2026 via AXS, internet banking or at any HDB Branch, quoting the reference number.",
+            "source_quote": "Please pay the outstanding arrears of $1,240.50 by 19 December 2026. You may pay via AXS, internet banking or at any HDB Branch, quoting the reference number above.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "HDB may take further action against you in accordance with the terms of your housing loan.",
+            "source_quote": "Please note that if the arrears remain unpaid, HDB may take further action against you in accordance with the terms of your housing loan.",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "Contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement if facing financial difficulties.",
+            "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "HDB/AR/2026/0481273",
+            "source_quote": "Our Ref: HDB/AR/2026/0481273",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "en",
+          "explanation": "This is a notice from the Housing & Development Board (HDB). It asks you to pay $1,240.50 in overdue housing loan payments by 19 December 2026. If you do not pay, HDB may take further action under your housing loan terms. If paying is hard, contact your HDB Branch as soon as possible to talk about a payment plan. ComCare may also help if paying is hard, and the agency decides.",
+          "tasks": [
+            {
+              "title": "Pay HDB arrears of $1,240.50 via AXS, internet banking or at an HDB Branch (Ref: HDB/AR/2026/0481273)",
+              "due_date": "2026-12-19",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "If paying is hard, contact your HDB Branch to ask about a payment plan",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "Can I pay the $1,240.50 in smaller parts?",
+            "Who do I call at HDB to ask for a payment plan?",
+            "What kind of action can HDB take if I cannot pay?"
+          ],
+          "sections": {
+            "how_to_pay": "You can pay via AXS, internet banking, or at any HDB Branch. Quote reference number HDB/AR/2026/0481273.",
+            "if_ignored": "HDB may take further action under the terms of your housing loan.",
+            "if_hard": "Contact your HDB Branch as soon as possible to talk about a payment plan. ComCare may also help if paying is hard, and the agency decides."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-1-hdb-arrears.png",
+      "run": 1,
+      "language": "zh",
+      "read_ms": 6623,
+      "plan_ms": 5383,
+      "ask_ms": 3322,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.99,
+            "box": [
+              58,
+              84,
+              75,
+              526
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 1240.5,
+            "source_quote": "$1,240.50",
+            "confidence": 0.99,
+            "box": [
+              385,
+              361,
+              397,
+              439
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-19",
+            "source_quote": "by 19 December 2026",
+            "confidence": 0.99,
+            "box": [
+              385,
+              444,
+              398,
+              601
+            ]
+          },
+          "required_action": {
+            "value": "Pay the outstanding arrears of $1,240.50 by 19 December 2026 via AXS, internet banking or at any HDB Branch, quoting the reference number.",
+            "source_quote": "Please pay the outstanding arrears of $1,240.50 by 19 December 2026. You may pay via AXS, internet banking or at any HDB Branch, quoting the reference number above.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "HDB may take further action against you in accordance with the terms of your housing loan.",
+            "source_quote": "Please note that if the arrears remain unpaid, HDB may take further action against you in accordance with the terms of your housing loan.",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "Contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement if facing financial difficulties.",
+            "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "HDB/AR/2026/0481273",
+            "source_quote": "Our Ref: HDB/AR/2026/0481273",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "zh",
+          "explanation": "这是建屋发展局（HDB）寄来的通知信。信上说您有 $1,240.50 的欠款，需要在 2026年12月19日 或之前付清。您可以通过 AXS、网上银行或任何建屋发展局分行付款，付款时请写上参考编号 HDB/AR/2026/0481273。如果不付款，建屋发展局可能会根据您的房屋贷款条款采取进一步行动。如果付款有困难，请尽快联系您的建屋发展局分行商量合适的还款安排。社区关怀计划（ComCare）也可能有帮助，具体由相关机构决定。",
+          "tasks": [
+            {
+              "title": "支付建屋发展局欠款 $1,240.50",
+              "due_date": "2026-12-19",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "如果付款有困难，联系建屋发展局分行商量还款安排",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "如果我一时付不出这么多钱，可以分期付款吗？",
+            "我应该怎么联系建屋发展局分行？",
+            "这封信真的是建屋发展局寄来的吗？"
+          ],
+          "sections": {
+            "how_to_pay": "您可以通过 AXS、网上银行或任何建屋发展局分行付款。付款时请写上参考编号 HDB/AR/2026/0481273。",
+            "if_ignored": "如果不付款，建屋发展局可能会根据您的房屋贷款条款采取进一步行动。",
+            "if_hard": "如果付款有困难，请尽快联系您的建屋发展局分行商量合适的还款安排。社区关怀计划（ComCare）也可能有帮助，具体由相关机构决定。"
+          }
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "如果我一时付不出这么多钱，可以分期付款吗？",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "信上说，如果您在付款方面有困难，请尽快联系您的建屋发展局（HDB）分行，商量合适的还款安排。您可以请家人帮您一起联系他们，看看怎么安排比较好。另外，社区关怀计划（ComCare）也可能有帮助，具体由相关机构决定。",
+        "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement."
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.99,
+            "box": [
+              58,
+              84,
+              75,
+              526
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 1240.5,
+            "source_quote": "$1,240.50",
+            "confidence": 0.99,
+            "box": [
+              385,
+              361,
+              397,
+              439
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-19",
+            "source_quote": "by 19 December 2026",
+            "confidence": 0.99,
+            "box": [
+              385,
+              444,
+              398,
+              601
+            ]
+          },
+          "required_action": {
+            "value": "Pay the outstanding arrears of $1,240.50 by 19 December 2026 via AXS, internet banking or at any HDB Branch, quoting the reference number.",
+            "source_quote": "Please pay the outstanding arrears of $1,240.50 by 19 December 2026. You may pay via AXS, internet banking or at any HDB Branch, quoting the reference number above.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "HDB may take further action against you in accordance with the terms of your housing loan.",
+            "source_quote": "Please note that if the arrears remain unpaid, HDB may take further action against you in accordance with the terms of your housing loan.",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "Contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement if facing financial difficulties.",
+            "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "HDB/AR/2026/0481273",
+            "source_quote": "Our Ref: HDB/AR/2026/0481273",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "zh",
+          "explanation": "这是建屋发展局（HDB）寄来的通知信。信上说您有 $1,240.50 的欠款，需要在 2026年12月19日 或之前付清。您可以通过 AXS、网上银行或任何建屋发展局分行付款，付款时请写上参考编号 HDB/AR/2026/0481273。如果不付款，建屋发展局可能会根据您的房屋贷款条款采取进一步行动。如果付款有困难，请尽快联系您的建屋发展局分行商量合适的还款安排。社区关怀计划（ComCare）也可能有帮助，具体由相关机构决定。",
+          "tasks": [
+            {
+              "title": "支付建屋发展局欠款 $1,240.50",
+              "due_date": "2026-12-19",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "如果付款有困难，联系建屋发展局分行商量还款安排",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "如果我一时付不出这么多钱，可以分期付款吗？",
+            "我应该怎么联系建屋发展局分行？",
+            "这封信真的是建屋发展局寄来的吗？"
+          ],
+          "sections": {
+            "how_to_pay": "您可以通过 AXS、网上银行或任何建屋发展局分行付款。付款时请写上参考编号 HDB/AR/2026/0481273。",
+            "if_ignored": "如果不付款，建屋发展局可能会根据您的房屋贷款条款采取进一步行动。",
+            "if_hard": "如果付款有困难，请尽快联系您的建屋发展局分行商量合适的还款安排。社区关怀计划（ComCare）也可能有帮助，具体由相关机构决定。"
+          }
+        }
+      },
+      "fallbacks": []
+    }
+  ]
+}

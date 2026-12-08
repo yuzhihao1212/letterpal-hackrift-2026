@@ -81,3 +81,16 @@ def test_ease_letter_needs_its_warning_and_no_pay_task():
     fails = score(ease, no_warning, plan_with(pay, []), "zh")
     assert any(f.startswith("warning") for f in fails)
     assert any("payment task" in f for f in fails)
+
+
+def test_the_models_own_scamshield_task_is_not_a_payment_task():
+    # Seen in the 8 Dec live run: the model's own "don't reply or pay, call 1799" in Chinese.
+    read = {"extraction": {**HDB_READ["extraction"], "amount": {"value": None, "source_quote": "", "confidence": 0}, "letter_type": "sms"}}
+    own = {**SCAM_PLAN, "tasks": [{"title": "不要回复或付款。拨打 ScamShield 1799", "due_date": None, "assignee": "caregiver"}]}
+    assert not any("payment task" in f for f in score(EXPECTED["letter-3-mas-scam-sms.png"], read, plan_with(own, ["scamshield"]), "zh"))
+
+
+def test_may_also_help_counts_as_saying_a_scheme_may_help():
+    p = {**HDB_PLAN, "language": "en", "explanation": "You owe $1,240.50 by 19 Dec. ComCare may also help, and the agency decides."}
+    fails = score(EXPECTED["letter-1-hdb-arrears.png"], HDB_READ, plan_with(p, ["comcare"]), "en")
+    assert not any("may help" in f for f in fails)
