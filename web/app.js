@@ -19,6 +19,7 @@ const ICONS = {
   pause: '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
   send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
+  checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
   link: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
   smartphone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
@@ -89,7 +90,7 @@ const T = {
     kpPhoto: "Photos of your letters go to Google's Gemini to be read. We don't save them.",
     kpKeep: "We keep the letter's details, with account numbers partly hidden, until you delete them or 90 days after you last use Letterpal.",
     kpLink: "Anyone with your family link can see your letters. Share it only with people you trust.",
-    kpDelete: "Delete everything at any time with “Delete all family data” on your Family page.",
+    kpDelete: "Delete everything at any time with “Delete all family data” on your Family page. You can undo it for 24 hours.",
     qLanguage: "Which language do you read best?",
     qTextSize: "Pick a size you can read easily",
     textSample: "Pay $1,240.50 by 19 Dec",
@@ -272,9 +273,20 @@ const T = {
     today: "today",
     inDays: (d) => `in ${d} day${d === 1 ? "" : "s"}`,
     deleteAll: "Delete all family data",
-    deleteConfirm: "Delete all letters and tasks for this family? This can't be undone.",
+    deleteTitle: "Delete everything?",
+    deleteCounts: (l, k) => [l ? `${l} letter${l === 1 ? "" : "s"}` : null, k ? `${k} to-do${k === 1 ? "" : "s"}` : null].filter(Boolean).join(", "),
+    deleteLoseAccess: (names) => `${names} will lose access`,
+    deleteUndoNote: "You can undo this for 24 hours.",
+    keepEverything: "Keep everything",
+    deleteEverything: "Delete everything",
+    deletedTitle: "Everything is deleted",
+    deletedEarlier: "You deleted everything",
+    undoUntil: (time, today) => `You can undo this until ${time} ${today ? "today" : "tomorrow"}.`,
+    undo: "Undo",
+    removeLetter: "Remove this letter",
+    removeLetterConfirm: "Remove this letter and its to-dos? You can't undo this.",
+    keep: "Keep",
     cancel: "Cancel",
-    confirmDelete: "Delete all",
     letterDefault: "Letter",
     errorGeneric: "Something went wrong. Try again.",
     languageLabel: "Language",
@@ -311,7 +323,7 @@ const T = {
     kpPhoto: "你的信件照片会发送给 Google 的 Gemini 读取。我们不保存这些照片。",
     kpKeep: "我们会保存信件内容（账号部分隐藏），直到你删除，或你最后一次使用后满90天。",
     kpLink: "任何拿到你家庭链接的人都能看到你的信件。只分享给你信任的人。",
-    kpDelete: "随时可在“家人”页面点“删除所有家庭数据”，删除全部内容。",
+    kpDelete: "随时可在“家人”页面点“删除所有家庭数据”，删除全部内容。24 小时内可以撤销。",
     qLanguage: "你最习惯读哪种语言？",
     qTextSize: "选一个您看得清楚的字体大小",
     textSample: "12月19日前还 $1,240.50",
@@ -494,9 +506,20 @@ const T = {
     today: "今天",
     inDays: (d) => `还有 ${d} 天`,
     deleteAll: "删除所有家庭数据",
-    deleteConfirm: "要删除此家庭的所有信件和待办事项吗？删除后无法恢复。",
+    deleteTitle: "删除全部内容？",
+    deleteCounts: (l, k) => [l ? `${l} 封信` : null, k ? `${k} 项待办` : null].filter(Boolean).join("，"),
+    deleteLoseAccess: (names) => `${names}将不能再查看`,
+    deleteUndoNote: "24 小时内可以撤销。",
+    keepEverything: "全部保留",
+    deleteEverything: "全部删除",
+    deletedTitle: "已全部删除",
+    deletedEarlier: "你已删除全部内容",
+    undoUntil: (time, today) => `${today ? "今天" : "明天"} ${time} 之前可以撤销。`,
+    undo: "撤销",
+    removeLetter: "删除这封信",
+    removeLetterConfirm: "删除这封信和它的待办事项吗？删除后无法恢复。",
+    keep: "保留",
     cancel: "取消",
-    confirmDelete: "确认删除",
     letterDefault: "信件",
     errorGeneric: "出错了，请再试一次。",
     languageLabel: "语言",
@@ -533,7 +556,7 @@ const T = {
     kpPhoto: "Foto surat anda dihantar ke Gemini milik Google untuk dibaca. Kami tidak menyimpannya.",
     kpKeep: "Kami simpan butiran surat, dengan nombor akaun disembunyikan sebahagian, sehingga anda memadamnya atau 90 hari selepas kali terakhir anda menggunakan Letterpal.",
     kpLink: "Sesiapa yang ada pautan keluarga anda boleh melihat surat anda. Kongsi dengan orang yang anda percayai sahaja.",
-    kpDelete: "Padam semuanya bila-bila masa dengan “Padam semua data keluarga” di halaman Keluarga.",
+    kpDelete: "Padam semuanya bila-bila masa dengan “Padam semua data keluarga” di halaman Keluarga. Anda boleh membatalkannya dalam masa 24 jam.",
     qLanguage: "Bahasa apa yang paling mudah anda baca?",
     qTextSize: "Pilih saiz yang mudah anda baca",
     textSample: "Bayar $1,240.50 sebelum 19 Dis",
@@ -716,9 +739,20 @@ const T = {
     today: "hari ini",
     inDays: (d) => `dalam ${d} hari`,
     deleteAll: "Padam semua data keluarga",
-    deleteConfirm: "Padam semua surat dan tugasan keluarga ini? Data yang dipadam tidak dapat dikembalikan.",
+    deleteTitle: "Padam semuanya?",
+    deleteCounts: (l, k) => [l ? `${l} surat` : null, k ? `${k} tugasan` : null].filter(Boolean).join(", "),
+    deleteLoseAccess: (names) => `${names} tidak akan dapat lihat lagi`,
+    deleteUndoNote: "Anda boleh membatalkannya dalam masa 24 jam.",
+    keepEverything: "Simpan semua",
+    deleteEverything: "Padam semuanya",
+    deletedTitle: "Semuanya sudah dipadam",
+    deletedEarlier: "Anda telah memadam semuanya",
+    undoUntil: (time, today) => `Anda boleh membatalkannya sehingga ${time} ${today ? "hari ini" : "esok"}.`,
+    undo: "Batal padam",
+    removeLetter: "Buang surat ini",
+    removeLetterConfirm: "Buang surat ini dan tugasannya? Ini tidak boleh dibatalkan.",
+    keep: "Simpan",
     cancel: "Batal",
-    confirmDelete: "Padam semua",
     letterDefault: "Surat",
     errorGeneric: "Maaf, ada masalah. Sila cuba sekali lagi.",
     languageLabel: "Bahasa",
@@ -755,7 +789,7 @@ const T = {
     kpPhoto: "உங்கள் கடிதங்களின் புகைப்படங்கள் படிக்கப்பட Google இன் Gemini க்கு அனுப்பப்படும். நாங்கள் அவற்றைச் சேமிப்பதில்லை.",
     kpKeep: "கடிதத்தின் விவரங்களை (கணக்கு எண்கள் பகுதியாக மறைக்கப்பட்டு) நீங்கள் நீக்கும் வரை, அல்லது நீங்கள் கடைசியாக Letterpal ஐப் பயன்படுத்தி 90 நாட்கள் வரை வைத்திருப்போம்.",
     kpLink: "உங்கள் குடும்ப இணைப்பு உள்ள எவரும் உங்கள் கடிதங்களைப் பார்க்கலாம். நம்பிக்கையானவர்களுடன் மட்டுமே பகிருங்கள்.",
-    kpDelete: "குடும்பப் பக்கத்தில் “அனைத்து குடும்பத் தரவையும் நீக்கு” மூலம் எப்போது வேண்டுமானாலும் அனைத்தையும் நீக்கலாம்.",
+    kpDelete: "குடும்பப் பக்கத்தில் “அனைத்து குடும்பத் தரவையும் நீக்கு” மூலம் எப்போது வேண்டுமானாலும் அனைத்தையும் நீக்கலாம். 24 மணி நேரத்திற்குள் திரும்பப் பெறலாம்.",
     qLanguage: "எந்த மொழியை நீங்கள் நன்றாகப் படிப்பீர்கள்?",
     qTextSize: "எளிதாகப் படிக்கக்கூடிய அளவைத் தேர்ந்தெடுங்கள்",
     textSample: "டிசம்பர் 19-க்குள் $1,240.50 செலுத்துங்கள்",
@@ -938,9 +972,20 @@ const T = {
     overdueBy: (n) => `${n} நாள் தாமதம்`,
     inDays: (d) => `${d} நாட்களில்`,
     deleteAll: "அனைத்து குடும்பத் தரவையும் நீக்கு",
-    deleteConfirm: "இந்தக் குடும்பத்தின் அனைத்து கடிதங்களையும் பணிகளையும் நீக்கவா? இதை மீட்டெடுக்க முடியாது.",
+    deleteTitle: "அனைத்தையும் நீக்கவா?",
+    deleteCounts: (l, k) => [l ? `${l} கடிதங்கள்` : null, k ? `${k} பணிகள்` : null].filter(Boolean).join(", "),
+    deleteLoseAccess: (names) => `${names} இனி பார்க்க முடியாது`,
+    deleteUndoNote: "24 மணி நேரத்திற்குள் இதைத் திரும்பப் பெறலாம்.",
+    keepEverything: "அனைத்தையும் வைத்திரு",
+    deleteEverything: "அனைத்தையும் நீக்கு",
+    deletedTitle: "அனைத்தும் நீக்கப்பட்டது",
+    deletedEarlier: "நீங்கள் அனைத்தையும் நீக்கினீர்கள்",
+    undoUntil: (time, today) => `${today ? "இன்று" : "நாளை"} ${time} வரை இதைத் திரும்பப் பெறலாம்.`,
+    undo: "திரும்பப் பெறு",
+    removeLetter: "இந்தக் கடிதத்தை நீக்கு",
+    removeLetterConfirm: "இந்தக் கடிதத்தையும் அதன் பணிகளையும் நீக்கவா? இதை மீட்டெடுக்க முடியாது.",
+    keep: "வைத்திரு",
     cancel: "ரத்து செய்",
-    confirmDelete: "அனைத்தையும் நீக்கு",
     letterDefault: "கடிதம்",
     errorGeneric: "ஏதோ தவறு நடந்துவிட்டது. மீண்டும் முயற்சிக்கவும்.",
     languageLabel: "மொழி",
@@ -1191,8 +1236,9 @@ async function api(path, opts = {}) {
   if (!res.ok) {
     let detail = t("errorGeneric");
     try { detail = (await res.json()).detail || detail; } catch {}
-    const err = new Error(detail);
+    const err = new Error(typeof detail === "object" ? detail.message : detail);
     err.status = res.status;
+    if (typeof detail === "object") err.info = detail; // e.g. 410: when the undo of "Delete all" ends
     throw err;
   }
   if (res.status === 204) return null;
@@ -2459,16 +2505,14 @@ function landingView() {
     if (i === 0) {
       return el("section", { class: "tour-step hero" },
         el("div", { class: "tour-cap hero" },
-          el("h1", { class: "land-kicker has-mascot" }, mascot("wave", "land-mascot"), "Letters, made plain."),
+          el("h1", { class: "land-kicker has-mascot" }, mascot("wave", "land-mascot"), "How to use Letterpal"),
           el("p", { class: "land-letter", lang: "en" },
             "Our records show outstanding arrears of ", el("mark", {}, "$1,240.50"),
             " on your housing loan account. Please settle the amount ", el("mark", { class: "two" }, "by 19 December 2026"), " via AXS…"),
           el("span", { class: "land-arrow", "aria-hidden": "true" }, icon("arrowRight")),
           plain,
-          el("p", { class: "land-sub" }, "Take a photo of a letter, bill or SMS. Letterpal tells you what it says in your language, what to do, and by when."),
           el("div", { class: "land-actions" },
-            cta("Read a letter", "hero"),
-            el("button", { type: "button", class: "tour-more", onclick: () => jumpTo(1) }, "See how it works", icon("chevronDown")))));
+            el("button", { type: "button", class: "tour-more", onclick: () => jumpTo(1) }, "Start with step 1", icon("chevronDown")))));
     }
     const kicker = sc.step ? `Step ${sc.step} of ${TOUR_STEPS}` : sc.kicker;
     return el("section", { class: "tour-step" + (sc.end ? " end" : "") + (sc.pic ? " has-pic" : ""), "aria-labelledby": `tour-h-${i}` },
@@ -2540,7 +2584,7 @@ function landingView() {
   app.addEventListener("scroll", syncTop, { passive: true });
 
   // The header's copy of the button says just "Start", so it fits beside Back to top on a phone;
-  // the opening's and the last step's keep "Read a letter". Its spoken name says what starts.
+  // the last step's keeps "Read a letter". Its spoken name says what starts.
   const headStart = cta("Start", "small");
   if (!back) headStart.setAttribute("aria-label", "Start reading a letter");
   const page = el("div", { class: "land" },
@@ -2552,10 +2596,10 @@ function landingView() {
   app.replaceChildren(page);
   page.addEventListener("click", onPhoneTap);
 
-  // One "Read a letter" on screen at a time: the header's button ("Start") waits while the hero's or the
-  // last step's shows, and slides in otherwise. Where the captions scroll (a laptop, reduced
-  // motion) it waits while either button is in view. On a phone the tour pins its captions and
-  // fades them by scroll, so it waits while the opening or last caption shows (update() sets
+  // One "Read a letter" on screen at a time: the header's button ("Start") waits while the last
+  // step's shows, and slides in otherwise. Where the captions scroll (a laptop, reduced
+  // motion) it waits while that button is in view. On a phone the tour pins its captions and
+  // fades them by scroll, so it waits while the last caption shows (update() sets
   // ctaCaption) and the tour is in view.
   const headCta = page.querySelector(".land-nav .land-cta");
   const inView = new Set();
@@ -2574,7 +2618,7 @@ function landingView() {
       syncHeadCta();
     }, { root: app, rootMargin: "-64px 0px 0px 0px" });
     ctaWatch.observe(track);
-    page.querySelectorAll(".land-cta.hero, .land-cta.big").forEach((c) => ctaWatch.observe(c));
+    page.querySelectorAll(".land-cta.big").forEach((c) => ctaWatch.observe(c));
   }
 
   // Fade the family cards in when they scroll into view.
@@ -2871,7 +2915,7 @@ function landingView() {
         cap.style.visibility = op > 0.01 ? "" : "hidden";
       });
     }
-    const capCta = pinned ? c < 0.5 || c > last - 0.5 : null;
+    const capCta = pinned ? c > last - 0.5 : null;
     if (capCta !== ctaCaption) { ctaCaption = capCta; syncHeadCta(); }
 
     const zoom = p.s / fit;
@@ -3690,7 +3734,7 @@ const LEGAL = {
         "Letterpal and its database run on Google Cloud in Singapore. To read your letters, Gemini may process them in other countries where Google has facilities. Google's terms with us limit how it may use this data: under our paid service, only to provide the service, detect abuse and meet legal duties. By using Letterpal, you consent to this transfer."],
       ["keep", "How long we keep it",
         ["Photos of letters and voice recordings: not kept. They're dropped as soon as they've been read.",
-          "Letters, explanations, to-dos, questions and family details (with any photos of people): until you tap \"Delete all family data\", or deleted automatically 90 days after anyone last used your household.",
+          "Letters, explanations, to-dos, questions and family details (with any photos of people): until 24 hours after you tap \"Delete all family data\" (you can undo it until then; if no one opens the link again, removal can take up to a day longer), or deleted automatically 90 days after anyone last used your household.",
           "Request logs: for a limited period set by our hosting provider, then deleted."],
         "We don't keep personal data once we no longer need it for these purposes or by law."],
       ["protect", "How we protect it",
@@ -3829,6 +3873,62 @@ function lostView() {
 
   app.replaceChildren(topChrome, scroll, bottomChrome);
   screenReady(t("lostTitle"));
+}
+
+// 404: the link leads nowhere. 410: the senior's own link after "Delete all", still inside the undo.
+const gone = (e) => e.status === 404 || e.status === 410;
+function goneView(hid, e) {
+  return e.status === 410 && e.info && e.info.undo_until ? deletedView(hid, e.info.undo_until, false) : lostView();
+}
+
+// After "Delete all": every helper's link has stopped, but the senior can undo it until a set
+// time a day later. The time is shown, never a countdown (WCAG 2.2.1). The device keeps this
+// link, so opening Letterpal again before then comes back here with Undo.
+function deletedView(hid, until, justNow) {
+  runCleanup();
+  document.documentElement.lang = lang;
+  const end = new Date(until);
+  const time = end.toLocaleTimeString(LOCALES[lang] || "en-SG", { hour: "numeric", minute: "2-digit" });
+  const today = end.toDateString() === new Date().toDateString();
+  const title = t(justNow ? "deletedTitle" : "deletedEarlier");
+
+  const err = el("p", { class: "error", role: "alert" });
+  const undoBtn = el("button", {
+    type: "button",
+    class: "btn dock-main",
+    onclick: async () => {
+      undoBtn.setAttribute("aria-busy", "true");
+      try {
+        await api(`/api/households/${encodeURIComponent(hid)}/restore`, { method: "POST" });
+        route(); // back to the same page, now whole again
+      } catch (e) {
+        undoBtn.removeAttribute("aria-busy");
+        if (e.status === 404) return lostView(); // the undo had just ended
+        err.textContent = e.message;
+      }
+    },
+  }, icon("rotateCcw"), el("span", {}, t("undo")));
+
+  const topChrome = el("header", { class: "app-chrome-top" },
+    headerRow(el("div", { class: "header-left" }, brand(true, null, true)), null),
+  );
+  const scroll = el("div", { class: "app-scroll is-fit" },
+    el("div", { class: "idle-hero" },
+      el("div", { class: "viewfinder-badge" + (justNow ? " is-done" : "") }, icon(justNow ? "check" : "trash")),
+      el("h1", {}, title),
+      el("p", { class: "idle-desc" }, t("undoUntil", time, today)),
+      err,
+    ),
+  );
+  const bottomChrome = el("div", { class: "app-chrome-bottom no-tabs" },
+    el("div", { class: "app-dock is-stacked" },
+      undoBtn,
+      // Start again forgets this link on the device; the undo still works from the link itself.
+      el("a", { class: "btn primary dock-main", ...linkTo("/"), onclick: (e) => { rememberReturn(null); linkTo("/").onclick(e); } }, t("startAgain")),
+    ),
+  );
+  app.replaceChildren(topChrome, scroll, bottomChrome);
+  screenReady(title);
 }
 
 // The photo the senior took, full screen, so they can check the original against what Letterpal
@@ -4333,7 +4433,7 @@ async function seniorView(hid, myToken) {
   try { household = await api(`/api/households/${encodeURIComponent(hid)}`); }
   catch (e) {
     if (myToken !== viewToken) return;
-    return e.status === 404 ? lostView() : app.replaceChildren(el("div", { class: "app-scroll" }, el("p", { class: "error" }, e.message)));
+    return gone(e) ? goneView(hid, e) : app.replaceChildren(el("div", { class: "app-scroll" }, el("p", { class: "error" }, e.message)));
   }
   if (myToken !== viewToken) return;
   rememberReturn(location.pathname + location.search);
@@ -5421,7 +5521,7 @@ async function familyView(hid, myToken) {
   try { household = await api(`/api/households/${encodeURIComponent(hid)}`); }
   catch (e) {
     if (myToken !== viewToken) return;
-    return e.status === 404 ? lostView() : app.replaceChildren(el("div", { class: "app-scroll" }, el("p", { class: "error" }, e.message)));
+    return gone(e) ? goneView(hid, e) : app.replaceChildren(el("div", { class: "app-scroll" }, el("p", { class: "error" }, e.message)));
   }
   if (myToken !== viewToken) return;
   rememberReturn(location.pathname + location.search);
@@ -5431,6 +5531,7 @@ async function familyView(hid, myToken) {
   let latestLetters = [];
   let lastSnapshot = null;
   let confirmDeleteOpen = false;
+  let removingLetter = null; // the letter whose "Remove this letter" is asking to confirm
   const openDetails = new Set();
 
   let pollTimer = null;
@@ -5564,36 +5665,45 @@ async function familyView(hid, myToken) {
     }
     const delBtn = el("button", {
       type: "button",
-      class: "btn danger",
+      class: "btn danger-line",
       onclick: async () => {
         delBtn.setAttribute("aria-busy", "true");
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
         try {
-          await api(`/api/households/${encodeURIComponent(hid)}`, { method: "DELETE" });
-          if (myToken === viewToken) lostView();
+          const out = await api(`/api/households/${encodeURIComponent(hid)}`, { method: "DELETE" });
+          if (myToken === viewToken) deletedView(hid, out.undo_until, true);
         } catch (e) {
           delBtn.removeAttribute("aria-busy");
           delErr.textContent = e.message;
         }
       },
-    }, t("confirmDelete"));
+    }, t("deleteEverything"));
     const delErr = el("p", { class: "error", role: "alert" });
-    const question = el("p", { class: "confirm-text", id: "delete-q", tabindex: "-1" }, t("deleteConfirm"));
+    const close = () => {
+      confirmDeleteOpen = false;
+      renderDangerZone();
+      dangerZone.querySelector("button").focus();
+    };
+    // What goes, in the senior's own terms: how many letters, and who loses access, by face.
+    const counts = t("deleteCounts", latestLetters.length, latestTasks.length);
+    const people = (household.members || []);
+    const names = people.length
+      ? new Intl.ListFormat(LOCALES[lang] || "en-SG", { type: "conjunction" }).format(people.map((m) => m.name))
+      : "";
 
     dangerZone.replaceChildren(
-      el("div", { class: "confirm-bar", role: "alertdialog", "aria-label": t("deleteAll"), "aria-describedby": "delete-q" },
-        question,
+      el("div", { class: "confirm-bar delete-confirm", role: "alertdialog", "aria-labelledby": "delete-q", "aria-describedby": "delete-what" },
+        el("h2", { class: "confirm-title", id: "delete-q", tabindex: "-1" }, t("deleteTitle")),
+        el("ul", { class: "delete-what", id: "delete-what" },
+          counts ? el("li", {}, el("span", { class: "delete-what-icon" }, icon("doc")), el("span", {}, counts)) : null,
+          people.length
+            ? el("li", {}, el("span", { class: "delete-faces" }, people.slice(0, 3).map((m) => faceAvatar(m))), el("span", {}, t("deleteLoseAccess", names)))
+            : null,
+          el("li", { class: "delete-undo-note" }, el("span", { class: "delete-what-icon" }, icon("rotateCcw")), el("span", {}, t("deleteUndoNote"))),
+        ),
         delErr,
-        el("div", { class: "confirm-actions" },
-          el("button", {
-            type: "button",
-            class: "btn",
-            onclick: () => {
-              confirmDeleteOpen = false;
-              renderDangerZone();
-              dangerZone.querySelector("button").focus();
-            },
-          }, t("cancel")),
+        el("div", { class: "confirm-actions is-stacked" },
+          el("button", { type: "button", class: "btn primary", onclick: close }, t("keepEverything")),
           delBtn,
         ),
       ),
@@ -5773,6 +5883,8 @@ async function familyView(hid, myToken) {
                 )),
               )
             : null,
+          // The senior can remove any letter; a helper only one they scanned (the server checks too).
+          isOwner(household) || (l.added_by && l.added_by === household.me) ? letterRemove(l) : null,
         ))
       : null;
 
@@ -5802,6 +5914,60 @@ async function familyView(hid, myToken) {
     );
   }
 
+  // One letter out, with its to-dos and answers, without touching the rest.
+  function letterRemove(l) {
+    const key = `remove-${l.id}`;
+    if (removingLetter !== l.id) {
+      return el("div", { class: "letter-pad letter-remove" },
+        el("button", {
+          type: "button", class: "btn destructive-link", "data-key": key,
+          onclick: () => {
+            removingLetter = l.id;
+            renderContent();
+            document.getElementById(`${key}-q`)?.focus();
+          },
+        }, icon("trash"), el("span", {}, t("removeLetter"))),
+      );
+    }
+    const err = el("p", { class: "error", role: "alert" });
+    const yes = el("button", {
+      type: "button", class: "btn danger-line", "data-key": `${key}-yes`,
+      onclick: async () => {
+        yes.setAttribute("aria-busy", "true");
+        try {
+          await api(`/api/households/${encodeURIComponent(hid)}/letters/${encodeURIComponent(l.id)}`, { method: "DELETE" });
+          removingLetter = null;
+          openDetails.delete(l.id);
+          latestLetters = latestLetters.filter((x) => x.id !== l.id);
+          latestTasks = latestTasks.filter((x) => x.letter_id !== l.id);
+          lastSnapshot = null;
+          renderContent();
+          filterBar.querySelector('[aria-pressed="true"]')?.focus();
+        } catch (e) {
+          yes.removeAttribute("aria-busy");
+          err.textContent = e.message;
+        }
+      },
+    }, t("removeMember"));
+    return el("div", { class: "letter-pad letter-remove" },
+      el("div", { class: "confirm-bar", role: "alertdialog", "aria-labelledby": `${key}-q` },
+        el("p", { class: "confirm-text", id: `${key}-q`, tabindex: "-1" }, t("removeLetterConfirm")),
+        err,
+        el("div", { class: "confirm-actions" },
+          el("button", {
+            type: "button", class: "btn", "data-key": `${key}-keep`,
+            onclick: () => {
+              removingLetter = null;
+              renderContent();
+              app.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus();
+            },
+          }, t("keep")),
+          yes,
+        ),
+      ),
+    );
+  }
+
   // Open this letter's Details and bring its questions into view, with focus, for keyboard users too.
   function openQuestions(lid) {
     openDetails.add(lid);
@@ -5826,16 +5992,19 @@ async function familyView(hid, myToken) {
     tabSlot.replaceChildren(buildTabBar("family", hid, todo.length));
     topTabSlot.replaceChildren(buildTabBar("family", hid, todo.length, null, true));
 
-    filterBar.replaceChildren(
-      ...[["todo", t("filterTodo"), todo.length], ["done", t("filterDone"), done.length]].map(([id, label, n]) =>
+    // One switch, two sides that look different: To do has a clock and a yellow count (it needs
+    // you), Done a green tick and a green count. A count of 0 goes grey.
+    filterBar.replaceChildren(el("div", { class: "seg-track" },
+      ...[["todo", "clock", t("filterTodo"), todo.length], ["done", "checkCircle", t("filterDone"), done.length]].map(([id, ic, label, n]) =>
         el("button", {
           type: "button",
-          class: "filter-pill" + (activeFilter === id ? " active" : ""),
+          class: `filter-pill is-${id}` + (activeFilter === id ? " active" : ""),
           "data-key": `filter:${id}`,
           "aria-pressed": String(activeFilter === id),
           onclick: () => { activeFilter = id; renderContent(); },
-        }, `${label} · ${n}`)),
-    );
+        }, el("span", { class: "filter-inner" },
+          icon(ic, "filter-icon"), el("span", { class: "filter-label" }, label), el("span", { class: "filter-count" + (n ? "" : " is-zero") }, String(n))))),
+    ));
 
     // A helper without a photo is asked once for one (they have their own face on their phone).
     // The senior with nobody named yet (they started without one) is asked to add someone.
@@ -5915,9 +6084,9 @@ async function familyView(hid, myToken) {
       renderContent();
     } catch (e) {
       if (myToken !== viewToken) return;
-      if (e.status === 404) {
+      if (gone(e)) {
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-        return lostView();
+        return goneView(hid, e);
       }
     }
   }
@@ -5956,7 +6125,7 @@ async function settingsView(hid, myToken) {
   try { household = await api(`/api/households/${encodeURIComponent(hid)}`); }
   catch (e) {
     if (myToken !== viewToken) return;
-    return e.status === 404 ? lostView() : scroll.replaceChildren(el("p", { class: "error" }, e.message));
+    return gone(e) ? goneView(hid, e) : scroll.replaceChildren(el("p", { class: "error" }, e.message));
   }
   if (myToken !== viewToken) return;
   rememberReturn(location.pathname + location.search);

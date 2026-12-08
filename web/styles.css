@@ -13,6 +13,7 @@
   --hl: #ffd60a;          /* highlighter: "look here" (logo, focus); a fill behind ink, never text */
   --hl-soft: #fff1a6;     /* a field to check */
   --ok: #16704a;          /* done */
+  --ok-bg: #e1efe7;       /* behind the Done count on Family */
   --danger: #b3261e;      /* scam, overdue, recording: fills */
   --danger-bg: #fbe9e7;   /* danger banner background */
   --danger-text: #8a1c15; /* danger text */
@@ -681,18 +682,52 @@ body.welcoming #app .brand { visibility: hidden; }
   transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 
-/* Family: two tabs (To do, Done) that share the width instead of a scrolling row of pills */
-.filter-bar.is-seg {
+/* Family: To do and Done as one switch (a paper track, the chosen side white with an ink edge)
+   that shares the width. Each side has its own icon and count colour, so they don't look alike. */
+.filter-bar.is-seg { display: block; overflow: visible; }
+.seg-track {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  overflow: visible;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  border-radius: var(--r-group);
+  background: var(--bg);
 }
-
-/* Long labels (Tamil, large browser text) wrap inside the tab instead of pushing Done off screen. */
-.filter-bar.is-seg .filter-pill {
+.seg-track .filter-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
+  padding: var(--sp-1) var(--sp-2);
   white-space: normal;
+  border-color: transparent;
+  border-radius: var(--r-control);
+  background: none;
+  color: var(--muted);
+  font-size: min(0.9375rem, 20px); /* stops growing at 20 px, like the tab labels: the Tamil To do's longest word (161 px at 28 px) must fit half of a 320 px phone */
 }
+.seg-track .filter-pill.active { background: var(--card); border-color: var(--text); color: var(--text); }
+@media (hover: hover) { .seg-track .filter-pill:not(.active):hover { color: var(--text); } }
+/* Icon, name and count run as one line of text, so long names (Tamil, large text) wrap between
+   words, not mid-word or into a stack of separate pieces. */
+.filter-inner { text-align: center; }
+.filter-icon { width: 18px; height: 18px; margin-inline-end: 6px; vertical-align: -3px; }
+.filter-pill.is-done .filter-icon { color: var(--ok); }
+.filter-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.7em;
+  height: 1.7em;
+  padding: 0 0.45em;
+  margin-inline-start: 6px;
+  vertical-align: 1px;
+  border-radius: var(--r-pill);
+  font-size: min(0.8125rem, 17px); /* grows with the text, a step under the name */
+  line-height: 1;
+}
+.filter-pill.is-todo .filter-count { background: var(--hl); color: var(--text); }
+.filter-pill.is-done .filter-count { background: var(--ok-bg); color: var(--ok); }
+.filter-pill .filter-count.is-zero { background: none; color: var(--muted); }
 
 .filter-pill.active {
   background: var(--primary);
@@ -3817,6 +3852,73 @@ button.detail-row:not(.is-flag):hover {
   gap: var(--sp-2);
 }
 
+/* "Delete all": what goes, in the senior's own terms (counts, then faces), and Keep as the big
+   default on top, so a quick second tap lands on Keep, not Delete. */
+.confirm-actions.is-stacked { grid-template-columns: 1fr; }
+
+.confirm-title {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  color: var(--danger-text);
+  line-height: 1.3;
+}
+
+.delete-what {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.delete-what li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.delete-what-icon {
+  display: inline-flex;
+  justify-content: center;
+  width: 32px;
+  flex: none;
+  color: var(--danger-text);
+}
+
+.delete-what-icon .icon { width: 22px; height: 22px; }
+
+.delete-faces { display: inline-flex; flex: none; min-width: 32px; }
+
+.delete-faces .family-avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 0.875rem;
+  border: 2px solid var(--danger-bg);
+}
+
+.delete-faces .family-avatar + .family-avatar { margin-left: -10px; }
+
+.btn.danger-line {
+  background: transparent;
+  border-color: var(--danger);
+  color: var(--danger-text);
+}
+
+/* After "Delete all": Undo above Start again, both full width. */
+.app-dock.is-stacked {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.viewfinder-badge.is-done {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
 .empty-state {
   color: var(--muted);
   text-align: center;
@@ -3934,20 +4036,6 @@ body.is-landing {
 }
 .land-cta.big { min-height: 60px; margin-top: var(--sp-6); padding: 14px 34px; font-size: 1.3125rem; }
 
-/* The opening's main button: one ink pill with a plain arrow that slides on hover. */
-.land-cta.hero {
-  gap: 12px;
-  min-height: 64px;
-  padding: 12px 30px;
-  font-size: 1.25rem;
-}
-.land-cta.hero .icon {
-  width: 22px;
-  height: 22px;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.land-cta.hero:hover .icon { transform: translateX(4px); }
-
 /* The opening: a line of office words, highlighted, then the same thing said plainly. */
 .land-kicker {
   display: inline-flex;
@@ -4007,14 +4095,6 @@ body.is-landing {
 }
 .land-plain span { display: block; }
 .land-plain[lang="ta"] { font-size: clamp(1.375rem, 2.9vw, 2.375rem); line-height: 1.25; }
-
-.land-sub {
-  max-width: 26em;
-  margin: 0 0 var(--sp-5);
-  color: var(--muted);
-  font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
-  line-height: 1.5;
-}
 
 .land-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 

@@ -63,6 +63,7 @@ Use these CSS variables, from `:root` in `web/styles.css`. **Never write a colou
 | `--hl` | `#ffd60a` | Highlighter, meaning "look here": the logo tile, the focus ring, the "Check" badge | Text. Anything on paper without ink on top (1.25:1) |
 | `--hl-soft` | `#fff1a6` | Background of a field the senior should check | |
 | `--ok` | `#16704a` | Done: the ticked task box | Anything that isn't finished |
+| `--ok-bg` | `#e1efe7` | Behind the Done count on Family, with `--ok` text | Anything that isn't finished |
 | `--danger` | `#b3261e` | Fills for scam, overdue and recording | Brand, decoration, "important" |
 | `--danger-bg` | `#fbe9e7` | Danger banner background | |
 | `--danger-text` | `#8a1c15` | Danger text | |
@@ -106,6 +107,7 @@ The WCAG 2.1 formula, computed by `tests/test_brand.py` from the values in `web/
 | `--on-primary` on `--danger` | 6.5 | 4.5, large bold text only |
 | `--on-primary` on `--ok` | 6.1 | 3, icon only |
 | `--ok` on `--bg` (tick box) | 5.4 | 3 |
+| `--ok` on `--ok-bg` (Done count) | 5.1 | 4.5 |
 | `--text` on `--bg` (focus ring) | 16.2 | 3 |
 | `--text` on `--icon-tint` (icon line) | 12.5 | 3 |
 | `--ok` on `--icon-tint-ok` (icon line) | 4.3 | 3 |
