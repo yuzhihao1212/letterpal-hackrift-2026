@@ -78,7 +78,7 @@ const T = {
     chooseLanguage: "Choose language",
     photoPromise: "Photos are read once, never saved",
     guide: "Guide",
-    startTitle: "Letters, made plain.",
+    startTitle: "Letters, made easy.",
     agreeContinue: "Agree and continue",
     agreed: "Agreed",
     termsLine: "By continuing, you confirm you're 18 or over and agree to our {x} and {y}.",
@@ -373,7 +373,7 @@ const T = {
     chooseLanguage: "选择语言",
     photoPromise: "照片只读取一次，绝不保存",
     guide: "指南",
-    startTitle: "来信，说得明白。",
+    startTitle: "来信，说得明白",
     agreeContinue: "同意并继续",
     agreed: "已同意",
     termsLine: "继续即表示你确认已满18岁，并同意我们的{x}和{y}。",
@@ -4027,14 +4027,19 @@ function softStep(dir, put, done = () => {}) {
     if (!live()) return;
     put();
     const body = app.querySelector(".setup-body, .setup-hero");
-    const items = body ? [...body.children, ...softParts().filter((n) => !n.contains(body))] : softParts();
+    // Step 1's welcome moves its own parts ("Welcome" pops, the title rises). A script animation on
+    // those parts would win over their CSS ones while it ran, then hand back with a jump (the title
+    // showed, then vanished; the word snapped to double size), so that hero only fades in, whole.
+    const own = !!(body && body.classList.contains("is-welcome"));
+    const items = body ? [...(own ? [] : body.children), ...softParts().filter((n) => !n.contains(body))] : softParts();
     if (reduced) {
       Promise.all(softParts().map((n) => softPlay(n, [{ opacity: 0 }, { opacity: 1 }], { duration: SOFT.fadeMs }))).then(settle);
       return;
     }
+    if (own) softPlay(body, [{ opacity: 0 }, { opacity: 1 }], { duration: SOFT.inMs, easing: SOFT.ease, fill: "backwards" });
     Promise.all(items.map((n, i) => softPlay(n,
       [{ opacity: 0, transform: `translateX(${24 * dir}px)` }, { opacity: 1, transform: "none" }],
-      { duration: SOFT.inMs, delay: i * SOFT.staggerMs, easing: SOFT.ease, fill: "backwards" }))).then(settle);
+      { duration: SOFT.inMs, delay: (i + (own ? 1 : 0)) * SOFT.staggerMs, easing: SOFT.ease, fill: "backwards" }))).then(settle);
   };
   if (reduced) { enter(); return; }
   Promise.all(softParts().map((n) => softPlay(n,
