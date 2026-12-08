@@ -4,8 +4,8 @@ Submitted on Devpost. Opens 12:00 am SGT Wed 9 Dec 2026; **closes 11:00 am SGT T
 
 ## Devpost checklist
 
-- [ ] Every teammate has clicked **Join hackathon** with the same SIT email they registered with.
-- [ ] The team lead has made **one project** under My projects, and every teammate has accepted and shows on it. Teams are **3–5 people**.
+- [ ] Yu has clicked **Join hackathon** with the same SIT email used to register.
+- [ ] **TODO (Yu): solo entry.** The announcement says teams of 3–5; Letterpal is entered solo. Get the organisers' OK in writing before 10 Dec, then make the one project under My projects.
 - [ ] **TODO (Yu):** exact registered HackRift team name.
 - [ ] Project title, tagline and description (below).
 - [ ] **TODO:** pitch deck **as a PDF**. None exists for this build yet.
@@ -81,4 +81,4 @@ Python, FastAPI, Gemini API (google-genai SDK), Google Cloud Vision, vanilla Jav
 
 ## Team
 
-Yu ZhiHao, Muhammad Raees Irfan (TODO: confirm for HackRift). Devpost needs 3–5 people on the project, so two names isn't enough: list everyone registered.
+Yu ZhiHao (solo). Muhammad Raees Irfan built the start screen and the one-tap sample letters in an earlier version that this app grew from.

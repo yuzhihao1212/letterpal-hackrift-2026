@@ -15,12 +15,12 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 ## 2026-12-08 · Submission rules confirmed: Devpost, 11:00 am 10 Dec, PDF deck, 3-minute video
 - **From → to:** `docs/07-submission.md` guessed the deadline, form fields and whether the repo must be public → it carries the organisers' Devpost checklist: closes 11:00 am SGT Thu 10 Dec; team name, title, tagline, description, deck as PDF, video of 3 minutes at most, GitHub link, live link; teams of 3–5, each joined with their SIT email. `docs/build-plan.md` takes the same deadline and the 3-minute cap (it said 3–5).
 - **Why:** organiser announcement Yu shared in chat on 8 Dec.
-- **Problem it solves:** three open questions were blocking the deck, video and repo work.
+- **Problem it solves:** three open questions were blocking the deck, video and repo work. Solo entry needs the organisers' written OK before submitting.
 - **Why this way:** the checklist sits at the top of the submission doc so it's ticked off where the text is copied from. The Devpost join link stays out of the repo (organisers asked to keep it in the participant group).
-- **Trade-offs:** none in the app. It exposes risks: only two team members are listed against a 3–5 minimum, the repo is private while judges must open it, and no deck or video exists yet.
+- **Trade-offs:** none in the app. It exposes risks: Letterpal is entered solo (Yu, chat, 8 Dec) against a stated 3–5 minimum, the repo is private while judges must open it, and no deck or video exists yet. The README and submission now list Yu alone and credit Muhammad Raees Irfan for the start screen and sample letters in the earlier version, rather than dropping their name while their work may still be in the code.
 - **Risks to watch:** a 3-minute cap means the video script must be cut, not just trimmed; the old `docs/06-demo-video.md` plan runs to 3:00 with no slack.
 - **Verified:** text matched against the screenshot of the announcement. Not checked: Devpost's own field limits.
-- **Status:** built, not committed.
+- **Status:** committed `50d6251`; the solo-entry update not committed yet.
 
 ## 2026-12-08 · Safety test rerun on the live build: 36 of 36; photographed letters tomorrow
 - **From → to:** the only safety result was 5 Dec, on the earlier service, before the Cloud Vision check and code scam signs → rerun on `letterpal` revision 00021 (`aeda60c`): 36 of 36 checks passed, 18 English and 18 Chinese, all from live calls (`evals/runs/safety-2026-12-08T135844Z.json`). `evals/safety.py` now sends the household key (`X-Letterpal-Key`) that the plan and ask routes need. README, submission text and `docs/08-safety-eval.md` cite the new run; the README and submission also cite the 8 Dec 120/120 eval instead of 7 Dec's 19/20.
@@ -30,7 +30,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** about 44 live calls, plus any retries (36 for the passing run: per language 4 reads, 4 Vision readings, 4 explanations, 6 questions; 8 in a first attempt that stopped at the plan step's 404), under US$1 (expected, not billed yet). The test still sees only the final answer, so it can't show whether the model or code stopped each attack.
 - **Risks to watch:** four attacks, written by the builders, on clean screenshots; the 5 Dec live checks (logs, headers, delete) weren't redone. If the script breaks again on a route change, the docs go stale silently: a fake-mode test of `evals/safety.py` would catch it.
 - **Verified:** run file read: 36/36, 18 per language, base URL and models; the script sends no fingerprint, so no demo cache answer could be served (`app/demo_cache.match`); README eval numbers recomputed from `2026-12-08T130427Z-en+zh-rescored.json`. Assumed: the first attempt's test household was deleted (its cleanup runs in `finally`; not checked in Firestore).
-- **Status:** built, not committed.
+- **Status:** committed `50d6251`.
 
 ## 2026-12-08 · The architecture doc describes the app as built
 - **From → to:** `docs/04-architecture.md` showed the 5 Dec design (ADK agent, Neon planning, Computer Use, Cloud Storage and Scheduler, an old repo layout) under an "out of date" note → it describes the current app: parts, model steps, code checks, failure handling, data, privacy, caps, and what only holds on one instance. The docs index now lists it as current.

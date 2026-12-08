@@ -206,7 +206,7 @@ The letters cover bills with distractor amounts, payouts and notices where nothi
 
 ## Team
 
-Yu ZhiHao and Muhammad Raees Irfan.
+Yu ZhiHao (solo entry for HackRift 2026). Muhammad Raees Irfan built the start screen and the one-tap sample letters in an earlier version that this app grew from.
 
 ## License
 
