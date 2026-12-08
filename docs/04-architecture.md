@@ -1,5 +1,7 @@
 # Architecture
 
+_Written on 5 Dec 2026 for an earlier version of Letterpal, and may be out of date. The [README](../README.md#what-gemini-does-and-what-code-checks) shows the current checks._
+
 > **Updated 5 Dec 2026 (see `decision-log.md`):** for the hackathon build, Cloud Storage and Cloud Scheduler are dropped (images are never stored; due dates show on the task list), ADK is used only for the Computer Use stretch, and scheme links come from a fixed `app/schemes.json`. The diagram below is the full design.
 
 > **Updated after the architecture review (5 Dec 2026):** model calls go to the Gemini API by default, which is not pinned to Singapore; `USE_VERTEX=true` switches to Vertex AI in a chosen region. Audio is generated on tap and never stored. Tasks live in memory on one Cloud Run instance first; the Firestore model below is used only if on plan at 13:00. See guardrails below and `decision-log.md`.

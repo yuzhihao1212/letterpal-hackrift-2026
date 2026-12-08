@@ -1,5 +1,7 @@
 # Project Plan — Hackathon Day
 
+_Written on 5 Dec 2026 for an earlier version of Letterpal, and may be out of date. See the [README](../README.md) for the current build and [build-plan.md](build-plan.md) for the current plan._
+
 ## Goal
 
 A deployed, working **main path** and a 3-minute demo that judges believe.

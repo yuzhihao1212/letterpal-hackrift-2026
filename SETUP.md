@@ -2,6 +2,8 @@
 
 For judges and anyone else who wants to run it locally. It takes about 5 minutes.
 
+> **TODO (Yu):** the repository `letterpal-hackrift-2026` is private for now, so the clone and download links below only work with access. Check them once the public address is settled, then delete this note.
+
 **Just want to try it?** You don't need to install anything. Open the live app at **https://letterpal-n64wsjkiaa-as.a.run.app** on your phone or laptop and follow [Try it in 60 seconds](README.md#try-it-in-60-seconds). It's also the best way to test the microphone on a phone, because browsers only allow the mic on `https://` pages or on `localhost`.
 
 ## Pick a mode
@@ -9,14 +11,14 @@ For judges and anyone else who wants to run it locally. It takes about 5 minutes
 | | Demo mode | Full mode |
 | --- | --- | --- |
 | Gemini API key | Not needed | Needed |
-| The three sample letters (HDB bill, Hospital bill, Scam SMS) | Work, from results saved earlier with Gemini. The page shows "Saved demo result" | Work, live from Gemini |
-| Suggested questions | Answered for the sample letters | Work |
-| Listen (voice) | English and Chinese for the sample letters | All four languages |
+| The four sample letters (HDB bill, Hospital bill, Scam SMS, HDB Nov notice) | Work, from results saved earlier with Gemini. The page shows "Saved demo result" | Work, live from Gemini |
+| Suggested questions | Answered for the first three sample letters | Work |
+| Listen (voice) | Saved voice in English and Chinese for the sample letters | All four languages |
 | Your own photo of a letter, questions you speak | Not available | Work |
 
 Start in demo mode if you don't have a key. You can add one later without reinstalling.
 
-To get a key, sign in at https://aistudio.google.com/apikey and create one. It's free to create; the app costs about US$0.03 a letter at list prices.
+To get a key, sign in at https://aistudio.google.com/apikey and create one. It's free to create; the app cost about US$0.03 a letter at list prices when measured on 5 Dec 2026.
 
 ## What you need
 
@@ -26,7 +28,7 @@ To get a key, sign in at https://aistudio.google.com/apikey and create one. It's
 | **Git** (optional) | Already on most Macs; run `git --version` to check | https://git-scm.com/download/win |
 | **A browser** | Chrome, Edge or Safari | Chrome or Edge |
 
-No Git? On https://github.com/yuzhihao1212/letter-to-action click **Code**, then **Download ZIP**, and unzip it. The folder is called `letter-to-action-main`; use that name wherever the steps below say `letter-to-action`.
+No Git? On https://github.com/yuzhihao1212/letterpal-hackrift-2026 click **Code**, then **Download ZIP**, and unzip it. The folder is called `letterpal-hackrift-2026-main`; use that name wherever the steps below say `letterpal-hackrift-2026`.
 
 Prefer Docker? Skip to [Option B](#option-b-docker-mac-or-windows).
 
@@ -47,11 +49,11 @@ Open **Terminal** (press Cmd + Space, type "Terminal") and run these one at a ti
 2. Get the code and go into the folder.
 
    ```bash
-   git clone https://github.com/yuzhihao1212/letter-to-action.git
+   git clone https://github.com/yuzhihao1212/letterpal-hackrift-2026.git
    ```
 
    ```bash
-   cd letter-to-action
+   cd letterpal-hackrift-2026
    ```
 
 3. Make a private Python environment for the app and install what it needs. This takes about a minute.
@@ -95,11 +97,11 @@ Open **PowerShell** (press the Windows key, type "PowerShell") and run these one
 2. Get the code and go into the folder.
 
    ```powershell
-   git clone https://github.com/yuzhihao1212/letter-to-action.git
+   git clone https://github.com/yuzhihao1212/letterpal-hackrift-2026.git
    ```
 
    ```powershell
-   cd letter-to-action
+   cd letterpal-hackrift-2026
    ```
 
 3. Make a private Python environment for the app and install what it needs. This takes about a minute.
@@ -132,7 +134,7 @@ You don't need to "activate" the environment; calling `.venv\Scripts\python` dir
 
 ## Option B: Docker (Mac or Windows)
 
-Needs Docker Desktop (https://www.docker.com/products/docker-desktop/) running. The commands are the same in Terminal and PowerShell. Get the code as in step 2 above, then, inside the `letter-to-action` folder:
+Needs Docker Desktop (https://www.docker.com/products/docker-desktop/) running. The commands are the same in Terminal and PowerShell. Get the code as in step 2 above, then, inside the `letterpal-hackrift-2026` folder:
 
 1. Create your settings file: `cp .env.example .env` on Mac, `copy .env.example .env` on Windows. Add your key for full mode as in step 4 above.
 
@@ -151,7 +153,7 @@ Needs Docker Desktop (https://www.docker.com/products/docker-desktop/) running. 
 ## Check it works
 
 1. Open http://localhost:8080/health. You should see `"status":"ok"`. `"api_key_set"` is `true` in full mode and `false` in demo mode.
-2. Open http://localhost:8080 and follow the five steps in [Try it in 60 seconds](README.md#try-it-in-60-seconds), starting from **Read a letter**.
+2. Open http://localhost:8080 and follow [Try it in 60 seconds](README.md#try-it-in-60-seconds).
 3. To see it as a phone would, open your browser's developer tools (F12, or Cmd + Option + I on a Mac) and switch on the device toolbar. On a laptop screen it shows a two-column layout instead.
 
 To stop the app, click the Terminal or PowerShell window and press **Ctrl + C**.
@@ -163,7 +165,7 @@ To stop the app, click the Terminal or PowerShell window and press **Ctrl + C**.
 | `No matching distribution found for fastapi==...` or `requires a different Python` | Your Python is older than 3.11. Install 3.12, delete the `.venv` folder and repeat step 3 |
 | `'py' is not recognized` or `'python' is not recognized` (Windows) | Python isn't on your PATH. Re-run the installer, tick **Add python.exe to PATH**, then open a new PowerShell window |
 | `[Errno 48] Address already in use` or `[WinError 10048]` | Something else is on port 8080. Use `--port 8081` (or `-p 8081:8080` with Docker) and open http://localhost:8081 |
-| "Couldn't read this letter right now" on your own photo | You're in demo mode, which only knows the three sample letters. Add a key to `.env` and restart the app |
+| "Couldn't read this letter right now" on your own photo | You're in demo mode, which only knows the four sample letters. Add a key to `.env` and restart the app |
 | `ERROR letter.api gemini not configured: GEMINI_API_KEY is not set` in the terminal | Expected in demo mode. It's the app noting that it used a saved result |
 | `"api_key_set": false` after you added a key | Save `.env`, check the key sits right after `GEMINI_API_KEY=` without quotes, and restart the app (Ctrl + C, then step 5 again) |
 | A Gemini error with your key | Check the models answer for your key. Mac: `.venv/bin/python -m dotenv -f .env run -- .venv/bin/python -m scripts.preflight`. Windows: `.venv\Scripts\python -m dotenv -f .env run -- .venv\Scripts\python -m scripts.preflight`. It prints the real error and the model IDs your key can see |

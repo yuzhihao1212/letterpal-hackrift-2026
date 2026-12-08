@@ -1,12 +1,12 @@
 # Plan — Letter-to-Action
 
+_Written on 5 Dec 2026 for an earlier version of Letterpal, and may be out of date. See the [README](../README.md) for the current build._
+
 Hand-off from planning session (5 Dec 2026, ~08:25 SGT), updated after scope review the same morning. Read this first, then `docs/` and `docs/decision-log.md` (newest decisions win over `docs/01`–`05`).
 
 ## What we are building
 
 **Letter-to-Action**: a senior photographs a letter, bill or SMS. The app explains it in plain language (by voice, in their language) and turns it into dated actions on a family task list, with links to support schemes that *may* apply. A person always approves before anything is submitted.
-
-Context: **JustBuildLah with Gemini 4** hackathon, Google Singapore, today 8:30am–6:30pm, Technical Developers track. Judges want a working demo that pushes Gemini 4 and uses Google Cloud.
 
 Full research and plan: `docs/01`–`05`. The market analysis is done; do not redo research.
 
@@ -71,16 +71,6 @@ The read and plan outputs are defined in `app/schemas.py` (each field is `{value
 6. Stretch goals in order.
 7. **14:30, no matter what:** pitch deck as `.pptx` (5 slides, `docs/05`), with every number checked against its source first; get 2–3 people's feedback before 15:00.
 
-## Event rules (announced 5 Dec, ~09:40)
-
-- **Build:** solo or pairs; start from scratch today (first commit 08:24 today; only the planning docs were prepared earlier); Gemini 4 plus any harnesses; deploy on Cloud Run.
-- **Open source:** publish the code under an approved licence; keep API keys and private data out of the public repo. The repo is private with no LICENSE: add one and make it public before submitting.
-- **Prelims, submit 15:30–16:00:** demo video up to 3 min, public GitHub repo, live Cloud Run project. Judges review on their own.
-- **Finals from 17:00 (shortlisted):** 3 min pitch and demo, 2 min questions. Show the working build and the result the user gets.
-- **Criteria:** use of Gemini and Google services (which part Gemini handles); technical merit (a hard part and how we checked it: quote checks, scam rule in code, eval 3/3); execution (core task end to end on the deployed project); wow factor.
-- **Video:** first 10 s say who it's for and what they get, with the input or result on screen. Show one workflow with an input people recognise, point out the step Gemini handles, end on what the user can now do.
-- **Prizes (Technical Developers):** 1st US$1,500, runner-up US$1,000. Also Best Use of Antigravity and Best Use of Managed Agents (US$500 each). A Google DeepMind judge said using Gemini audio models is a plus.
-
 ## Checkpoints (assumes build starts ~10:00)
 
 - 11:00 bare `/health` deployed on Cloud Run, else fix setup before any feature work
@@ -91,8 +81,6 @@ The read and plan outputs are defined in `app/schemas.py` (each field is `{value
 
 ## Open questions (user to confirm at check-in)
 
-- ~~Judging criteria and submission format~~ Announced 5 Dec (see "Event rules").
-- ~~Whether API credits are provided~~ **Yes.** Each participant gets a temporary `@gcplab.me` account with a pre-provisioned project (`justbuildlah26sin-xxxx`), pre-funded credits (~US$50, plus a US$25 backup credit) and higher Gemini rate limits. Use that project for Cloud Run and the Gemini API key, so Neon is on. **The account, project and Cloud Run URL are deleted after the event:** keep code on GitHub and record the backup video before the end. Checked 5 Dec on `justbuildlah26sin-6583`: the account is Editor plus Cloud Run, Secret Manager and Vertex admin; billing on; public access allowed by org policy; **cannot change project-level IAM**, so `scripts/deploy.sh` builds the image locally and runs it as its own service account.
 - ~~Hydrogen model ID~~ `gemini-4-hydrogen` per the docs, now the default; preflight confirms it live.
 - Is Gemini 4 on Vertex AI in `asia-southeast1`? (decides `USE_VERTEX` and the data-residency wording.) Docs locations table (5 Dec) lists Hydrogen under Asia Pacific but the Singapore column is blank: treat as no, keep `USE_VERTEX=false`.
 - Do free-tier Gemini API terms still allow Google to use inputs to improve products? AI Studio shows our key on a billing account at **Tier 3** (paid), so paid-tier terms apply. Still check the current terms page before claiming it on stage.

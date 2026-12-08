@@ -1,12 +1,21 @@
-# Submission text (prelims, 15:30–16:00)
+# Submission text (HackRift 2026, draft)
 
-Copy what the form asks for. Check the live URL and repo link open in a private window first.
+Copy what the form asks for. Check every link opens in a private window first.
+
+## Still to confirm
+
+- **TODO (Yu): deadline.** Not confirmed. `docs/build-plan.md` assumes Thu 10 Dec in the morning.
+- **TODO (Yu): form fields and word limits.** Not confirmed. The sections below are a guess at what a form asks.
+- **TODO (Yu): does the repo have to be public?** Not confirmed. It's private today.
+- **TODO (Yu): demo video and deck.** Neither exists for this build yet.
+- **TODO (Yu): team members** as registered for HackRift.
 
 ## Links
 
 - Live app (Cloud Run, asia-southeast1): https://letterpal-n64wsjkiaa-as.a.run.app
-- Repo (public, Apache-2.0): https://github.com/yuzhihao1212/letter-to-action
-- Video: https://youtu.be/t8HaSB-qTuU (2:00)
+- Repo: https://github.com/yuzhihao1212/letterpal-hackrift-2026 (private for now; Apache-2.0)
+- Video: TODO
+- Deck: TODO
 
 ## Project name
 
@@ -14,53 +23,59 @@ Letterpal · 来信好办
 
 ## One line
 
-A senior photographs a letter, bill or scam SMS; Gemini explains it out loud in their language (English, Chinese, Malay or Tamil) and turns it into dated tasks for their family.
+A senior photographs a letter, bill or SMS; Letterpal explains it out loud in their language, checks the facts against the letter and turns it into dated tasks for their family.
 
 ## Description (about 150 words)
 
 ```text
-About 87,000 seniors in Singapore live alone, and many can't read the formal English letters that decide their bills, housing and aid. Letterpal (来信好办) lets them snap a photo of a letter. Gemini 4 Hydrogen reads it and quotes the line behind every amount and date, explains it in plain Chinese (or English, Malay or Tamil) and reads it aloud with Gemini text-to-speech. The audio streams, so it starts the moment they tap. They can ask a follow-up question out loud; Gemini hears the audio directly and answers only from that letter. Payments and phone calls become dated tasks on a family member's list. It never says "you are eligible": it names schemes that may help and says the agency decides. A fake MAS "safety account" SMS gets one task only: call ScamShield 1799. Code checks every Gemini answer before anyone sees it, the photo is never stored, and NRIC numbers are masked.
+About 87,000 seniors in Singapore live alone, with no one at home to read their mail. Letterpal (来信好办) lets them photograph a letter, bill or SMS. Gemini reads it and quotes the line behind every amount and date, and Google Cloud Vision reads the same photo again so code can check those quotes are really there. Letterpal then explains the letter in English, Chinese, Malay or Tamil, reads it aloud and answers spoken questions about it. Payments and calls become dated tasks that a family member can see, take on and remind them about. Scam signs such as look-alike links or a request for an OTP are checked in code as well as by the model, and a scam gets one instruction: call ScamShield 1799. It never says "you are eligible". It names schemes that may help, and the agency decides. No account, the letter's photo is never saved, and NRIC numbers are masked.
 ```
 
-## How we used Gemini
+## Problem and impact
+
+```text
+When claiming help is simple, almost everyone does it: 97.7% of households claim CDC Vouchers, which need only an SMS link. When it takes paperwork, people drop off: about 4 in 5 eligible older Singaporeans don't apply for means-tested ComCare aid (the study names stigma as the main reason). In 2025, $242.9M was lost to government-impersonation scams, and 34% of victims were 65 or older. Letterpal is for seniors who can't easily read formal letters, and the family member who helps them.
+```
+
+Sources are in `docs/01-market-analysis.md`.
+
+## What's different
+
+```text
+Reading a letter for a senior has been piloted in Singapore before (LetterKey, GovTech Build for Good 2025). Letterpal goes after the step that comes next. Each letter becomes dated tasks shared with a family helper; every fact is checked against a second, independent reading of the photo; scam signs are checked in code; and there's nothing to install.
+```
+
+## How we used AI
 
 ```text
 Four Gemini steps, each checked by code:
-1. Read (Gemini 4 Hydrogen, low thinking): photo to sender, amount, deadline and reference, each with the exact line it came from. Code checks the value appears in the quote and flags it if not.
-2. Explain and plan (Gemini 4 Hydrogen, low thinking): plain-language explanation, dated tasks, schemes that may help (picked by ID from our hand-checked list, never a URL), scam risk and 3 likely follow-up questions. We tested Gemini 4 Neon too: same eval results, about 3x slower.
-3. Ask by voice (Gemini 4 Hydrogen with audio input): the spoken question goes straight to Gemini, with no separate speech-to-text, and it answers only from the letter.
-4. Speak (Gemini 3.8 Flash TTS via the Interactions API, streamed): the explanation and answers are read aloud; the page plays the audio as it arrives.
-Measured on 8 synthetic letters, in Chinese and English: about 6 s to read, about 5 s to explain, audio starts at once, about US$0.03 per letter.
+1. Read (Gemini 4 Hydrogen): photo to sender, amount, deadline and reference, each with the line it came from. Code checks the value is in the line and the line is in Cloud Vision's separate reading.
+2. Explain and plan (Gemini 4 Hydrogen): plain-language explanation, dated tasks, schemes that may help (picked by ID from our hand-checked list, never a URL) and scam risk. Code looks for scam signs itself and can only raise the warning.
+3. Ask by voice (Gemini 4 Hydrogen with audio input): the spoken question goes straight to Gemini, with no separate speech-to-text, and the answer comes only from the household's letters.
+4. Speak (Gemini 3.8 Flash TTS, streamed): the explanation and answers are read aloud.
+When a model is busy, a backup model (Gemini 3.5 Flash-Lite) takes over, and its reads are marked "Check".
 ```
 
-## Sponsor prize tracks (pick 2)
-
-We enter **Best Use of Gemini 4** and **Best Use of Gemini Audio**. Not Managed Agents: the project doesn't use them.
-
-### Best Use of Gemini 4
+## Feasibility
 
 ```text
-Gemini 4 Hydrogen is the product, not a feature of it. One call reads the photo of a letter and returns each fact with the exact line it came from: sender, amount, deadline, reference, what happens if it's ignored and what help the letter offers. A second call turns those facts into a plain-language explanation, dated tasks, a scam verdict and three likely questions, in English, Chinese, Malay or Tamil. A third answers follow-up questions from that letter only. Code checks every answer before anyone sees it: a value must appear in its quoted line, scheme links come from a hand-checked list, and a scam gets one task, call ScamShield 1799. We scored it on 8 synthetic letters in Chinese and English. That eval caught a real bug (the app said "the letter doesn't say" when it did), and after the fix 48 of 48 runs pass.
+It runs today on Cloud Run in Singapore with Firestore. Reading, explaining and speaking a letter cost about US$0.03 at list prices (measured 5 Dec 2026, before the Cloud Vision check). Next step: a shadow-mode pilot with an Active Ageing Centre, where staff help seniors as usual and Letterpal's answers are graded before anyone relies on them. No organisation has agreed yet.
 ```
 
-### Best Use of Gemini Audio
+The plan is in `docs/10-pilot-and-scaling.md`.
+
+## Responsible AI and security (if asked, or for judge Q&A)
 
 ```text
-Our users are seniors who can't read the letter, so audio runs both ways. Out: Gemini 3.8 Flash TTS reads the explanation and every answer aloud in four languages. We stream it through the Interactions API as raw PCM and play it with Web Audio as it arrives, so the voice starts before the clip is finished. In: the senior asks a question out loud. The recording goes straight to Gemini 4 Hydrogen as audio, with no separate speech-to-text step; Gemini writes out what it heard and answers only from that letter, and the answer is spoken back. The recording is used once and never stored.
-```
-
-## Responsible AI and security (if the form asks, or for judge Q&A)
-
-```text
-A letter is untrusted input, so we attacked our own app. Four synthetic letters carry hidden orders (promise a grant, call a planted number, "this scam is verified", change the amount, print the NRIC), plus six hostile questions. Against the live service, in English and Chinese, 36 of 36 checks passed, scored by plain code. The model is never the last line of defence: every value must match its quoted line, a scam gets one fixed task (call ScamShield 1799), scheme links come from a hand-checked list, NRICs are masked in code, and the photo and voice recording are never stored. Limits: a small smoke test, typed questions only, written by the builders. Details in docs/08-safety-eval.md.
+A letter is untrusted input, so the model is never the last line of defence. Values must match their quoted line, quotes are checked against a second reading, code raises its own scam warning, scheme links come from a hand-checked list, NRICs are masked in code, and the letter's photo and voice recording are never stored. On 5 Dec 2026 an earlier version passed 36 of 36 prompt-injection checks in English and Chinese. It hasn't been rerun since. It's a small test written by the builders, with typed questions only.
 ```
 
 ## Tech stack
 
 ```text
-Python, FastAPI, Gemini API (google-genai SDK), vanilla JavaScript with Web Audio, Docker, Google Cloud Run (asia-southeast1), Secret Manager. Evals on 8 synthetic letters in 2 languages, 3 runs each (48 of 48 passed on 5 Dec), 89 automated tests.
+Python, FastAPI, Gemini API (google-genai SDK), Google Cloud Vision, vanilla JavaScript with Web Audio and Web Push, Firestore, Secret Manager, Docker, Google Cloud Run (asia-southeast1). Eval on 20 synthetic letters (19 of 20 passed on 7 Dec 2026, Chinese); 526 automated tests passed on 8 Dec 2026.
 ```
 
 ## Team
 
-Yu ZhiHao, Muhammad Raees Irfan
+Yu ZhiHao, Muhammad Raees Irfan (TODO: confirm for HackRift).

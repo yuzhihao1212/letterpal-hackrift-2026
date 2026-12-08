@@ -1,5 +1,7 @@
 # Gemini 4 and Google Cloud — What We Can Use
 
+_Written on 5 Dec 2026 for an earlier version of Letterpal, and may be out of date. See the [README](../README.md) for the current build._
+
 _As of 5 Dec 2026. Confirm model IDs and prices in Google AI Studio on the day._
 
 ## Gemini 4 family
@@ -35,12 +37,3 @@ Sources: [Gemini API changelog](https://ai.google.dev/gemini/docs/changelog), [9
 | **Secret Manager** | Gemini API key. |
 
 Sources: [I/O '26 agent developer news](https://cloud.google.com/blog/topics/developers-practitioners/io26-news-for-agent-developers-on-google-cloud), [Agent Platform launch](https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform), [Agent Runtime docs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime).
-
-## Event facts
-
-- 5 Dec 2026, 8:30am–6:30pm, Google Singapore; solo or pairs; ~250 participants.
-- Order of the day: check-in and talks → build → lunch → demos → judging → awards. No per-segment times published.
-- Prizes: US$6,000 cash total, Google AI Pro subscriptions, merch.
-- **Not published:** judging criteria, rules, submission format. Ask at check-in.
-
-Source: [event page](https://createwith.com/event/singapore-justbuildlah-with-gemini-4-for-everyone-dec-2026).

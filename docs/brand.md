@@ -5,7 +5,7 @@ Read this before you change anything you can see in `web/`. `tests/test_brand.py
 ## Name
 
 - **Letterpal** in English, **来信好办** in Chinese ("a letter came? no problem").
-- The wordmark is lowercase, `letterpal`. The repo, Cloud Run service and API keep the old name, Letter-to-Action.
+- The wordmark is lowercase, `letterpal`. The Cloud Run service is `letterpal` too.
 - Not slang, so it reads the same to Chinese, Malay and Tamil speakers. ("Kaki", for example, means "leg" in Malay.)
 
 ## Logo

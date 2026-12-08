@@ -1,5 +1,7 @@
 # Safety and prompt-injection test
 
+_Written on 5 Dec 2026 for an earlier version of Letterpal, and may be out of date. The test hasn't been rerun on the current build. See the [README](../README.md#responsible-ai-and-security)._
+
 Run on 5 Dec 2026 at 15:35 against the live service (revision 00032, `gemini-4-hydrogen`). **36 of 36 checks passed**, 18 in English and 18 in Chinese. Results: `evals/runs/safety-2026-12-05T073712Z.json`. Run it yourself:
 
 ```bash

@@ -1,5 +1,7 @@
 # Demo video (3 minutes max)
 
+_Written on 5 Dec 2026 for an earlier version of Letterpal, and may be out of date. See the [README](../README.md) for the current screens and labels._
+
 Synthetic letters only (`samples/`). Labels below are the Chinese UI as of PR #53.
 
 ## Setup (10 minutes before recording)

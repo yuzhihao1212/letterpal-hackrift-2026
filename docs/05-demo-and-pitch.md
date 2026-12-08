@@ -1,5 +1,7 @@
 # Demo and Pitch
 
+_Written on 5 Dec 2026 for an earlier version of Letterpal, and may be out of date. See the [README](../README.md) for the current build and [10-pilot-and-scaling.md](10-pilot-and-scaling.md) for the current pilot and cost story._
+
 ## Demo letters (synthetic — never use real letters)
 
 Make these as images (print and photograph, or render to PNG). Use made-up names, NRICs and reference numbers.
@@ -10,7 +12,7 @@ Make these as images (print and photograph, or render to PNG). Use made-up names
 | 2 | **Hospital bill** (polyclinic or hospital, $860 after subsidy) | Scheme matching | Task to pay or appeal; "MediFund / CHAS may apply" with official links; never says "you are eligible" |
 | 3 | **Fake "MAS officer" SMS** asking to move money to a "safety account" (stretch) | Scam check | Red warning: real officials never ask this; "Call ScamShield 1799"; no tasks created |
 
-The deck draft is `docs/pitch/letter-to-action-pitch.pptx` (6 slides, script in the speaker notes). The prelims video script is `docs/06-demo-video.md`.
+The deck draft is `docs/pitch/letter-to-action-pitch.pptx` (6 slides, script in the speaker notes). The video script is `docs/06-demo-video.md`.
 
 ## 3-minute demo script
 

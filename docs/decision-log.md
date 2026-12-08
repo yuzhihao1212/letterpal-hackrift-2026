@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-08 · The docs describe the HackRift build
+- **From → to:** the README, submission text, docs index, setup guide and brand note described the 5 Dec build (old video, old setup steps, old repo links, "Scan another", 9 samples, "no reminders sent") → they describe the current app. The submission text is a HackRift draft with its open points marked TODO. Mentions of the earlier event are gone from the docs, and the 5 Dec files (00, 02–06, 08) each say they may be out of date.
+- **Why:** the rubric review (chat, 8 Dec) found that the old text would confuse judges. Yu asked for the update, and said the earlier event's notes can go since the organisers don't require linking it (chat, 8 Dec).
+- **Problem it solves:** a judge following the README would have met setup steps and buttons that no longer exist, and a video and repo that aren't this build.
+- **Why this way:** the 5 Dec files stay as records with one note each, not rewritten. The old eval timings and 53/54 score left the README (measured on the earlier setup) for the 7 Dec 20-letter pass. SETUP.md now clones this repo, though it's still private, rather than keeping links to the old one.
+- **Trade-offs:** the README no longer quotes read and answer times. No demo video until one is recorded. SETUP.md's clone links need access until the repo is public. No change to the app.
+- **Risks to watch:** the numbers will date: the 7 Dec eval predates the code scam signs; update it after the next live run. `docs/04-architecture.md` still lacks Cloud Vision, the code scam signs, spend caps, the backup model and the phone-voice backup. `docs/01-market-analysis.md` and `app/main.py` still use the old code name.
+- **Verified:** labels and flow read in `web/app.js` (not clicked through in a browser); models, routes, caps and checks read in `app/`; the live `/health` read on 8 Dec (Firestore, Vision, both models); the 19/20 score read from the run file; full suite 526 passed, 34 skipped; relative links resolve. Not checked: the run steps in SETUP.md, the diagram's rendering on GitHub.
+- **Status:** built, not committed.
+
 ## 2026-12-08 · Market analysis names LetterKey and drops claims we can't make
 - **From → to:** `docs/01-market-analysis.md` said no letter app was built for Singapore and claimed "built for Singapore" with dialects, plus form filling → it lists LetterKey (Build for Good 2025: 150 seniors, 300+ documents), HelpMeRead, ReadLiao and ScamShield, and the claims are now: tasks shared with the family helper, facts checked against an independent OCR read, scam signs checked in code, nothing to install or keep. A "not ours to claim" line names being first, dialects and form filling.
 - **Why:** Yu said "Yes, update it" (chat, 8 Dec) after the pilot research found LetterKey and flagged the old "uniquely claim" list.
