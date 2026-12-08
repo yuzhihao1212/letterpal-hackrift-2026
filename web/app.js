@@ -355,6 +355,8 @@ const T = {
     errorGeneric: "Something went wrong. Try again.",
     tooManyToday: "Letterpal has done a lot today. Try again tomorrow, or ask a family member.",
     languageLabel: "Language",
+    voiceGuide: "Voice guide",
+    voiceGuideSub: "Says the welcome out loud by itself. Listen always plays.",
   },
   zh: {
     addToCalendar: "加到日历",
@@ -648,6 +650,8 @@ const T = {
     errorGeneric: "出错了，请再试一次。",
     tooManyToday: "Letterpal 今天已经处理了很多，请明天再试，或者请家人帮忙。",
     languageLabel: "语言",
+    voiceGuide: "语音引导",
+    voiceGuideSub: "自动说出欢迎语。按“听语音”时总会播放。",
   },
   ms: {
     addToCalendar: "Tambah ke kalendar",
@@ -941,6 +945,8 @@ const T = {
     errorGeneric: "Maaf, ada masalah. Sila cuba sekali lagi.",
     tooManyToday: "Letterpal sudah banyak bekerja hari ini. Cuba lagi esok, atau minta bantuan ahli keluarga.",
     languageLabel: "Bahasa",
+    voiceGuide: "Panduan suara",
+    voiceGuideSub: "Sebut ucapan selamat datang dengan sendiri. Dengar sentiasa berfungsi.",
   },
   ta: {
     addToCalendar: "நாட்காட்டியில் சேர்க்கவும்",
@@ -1234,6 +1240,8 @@ const T = {
     errorGeneric: "ஏதோ தவறு நடந்துவிட்டது. மீண்டும் முயற்சிக்கவும்.",
     tooManyToday: "Letterpal இன்று நிறைய வேலை செய்துவிட்டது. நாளை மீண்டும் முயலவும், அல்லது குடும்பத்தினரின் உதவியைக் கேளுங்கள்.",
     languageLabel: "மொழி",
+    voiceGuide: "குரல் வழிகாட்டி",
+    voiceGuideSub: "வரவேற்பைத் தானாகச் சொல்லும். கேளுங்கள் எப்போதும் இயங்கும்.",
   },
 };
 
@@ -3625,6 +3633,19 @@ function sizeStepper(save) {
 function pref(key) {
   try { return sessionStorage.getItem(key) ?? localStorage.getItem(key); } catch { return null; }
 }
+// Voice guide: whether Letterpal speaks by itself (the welcome after the language step). On unless
+// she turns it off on the language step or in Settings. What she presses (Listen, a language's
+// speaker) always plays. Kept like the text size: for this tab until setup knows the phone is hers.
+function voiceOn() {
+  return pref("lp_voice") !== "off";
+}
+function setVoice(on) {
+  try {
+    const store = ownDevice() ? localStorage : sessionStorage;
+    (ownDevice() ? sessionStorage : localStorage).removeItem("lp_voice");
+    if (on) store.removeItem("lp_voice"); else store.setItem("lp_voice", "off");
+  } catch {}
+}
 function termsAccepted() {
   try { return JSON.parse(pref("lp_terms") || "null")?.v === TERMS_VERSION; } catch { return false; }
 }
@@ -3644,7 +3665,7 @@ function applyTextSize() {
 function setDevice(own) {
   try {
     const [from, to] = own ? [sessionStorage, localStorage] : [localStorage, sessionStorage];
-    for (const k of ["lp_terms", "lp_text"]) {
+    for (const k of ["lp_terms", "lp_text", "lp_voice"]) {
       const v = from.getItem(k);
       if (v != null) to.setItem(k, v);
       from.removeItem(k);
@@ -4064,6 +4085,7 @@ function setupShow(step, parts, title) {
 // reader picked, then the terms. Back to the welcome is marked { setup: 0 } in history, so it
 // shows the welcome; a fresh visit to "/" picks up where this tab left off (appEntry).
 const LANG_PICKED_KEY = "lp_lang_picked";
+let welcomeNext = false; // a language was just picked: step 1 opens with the welcome
 function langPicked() {
   try { return sessionStorage.getItem(LANG_PICKED_KEY) === "1"; } catch { return false; }
 }
@@ -4100,6 +4122,7 @@ function setupView(step) {
         localStorage.setItem("lang", code);
         sessionStorage.setItem(LANG_PICKED_KEY, "1");
       } catch {}
+      welcomeNext = true;
       go(1);
     };
     const voice = new Audio();
@@ -4164,10 +4187,29 @@ function setupView(step) {
         el("h1", { class: "sr-only" }, t("qLanguage")),
         mascot("point", "setup-mascot"),
         rows,
+        voiceSwitch(),
         // Family joining someone's letters: they type the senior's code instead of setting up.
         el("a", { class: "btn ghost join-entry", ...linkTo("/join") }, icon("users"), el("span", {}, t("joinWithCode")))));
     setupShow(0, [top, scroll], null);
     return;
+  }
+
+  // Below the languages, before anything can speak by itself: the voice guide, on or off.
+  // In the phone's own language, since none is picked yet; the speaker and the knob say the rest.
+  function voiceSwitch() {
+    const knob = el("span", { class: "switch" + (voiceOn() ? " is-on" : ""), "aria-hidden": "true" });
+    const ico = el("span", { class: "setup-voice-icon" }, icon(voiceOn() ? "volume" : "volumeX"));
+    const b = el("button", {
+      type: "button", class: "btn setup-voice", role: "switch", "aria-checked": String(voiceOn()),
+      onclick: () => {
+        const on = !voiceOn();
+        setVoice(on);
+        b.setAttribute("aria-checked", String(on));
+        knob.classList.toggle("is-on", on);
+        ico.replaceChildren(icon(on ? "volume" : "volumeX"));
+      },
+    }, ico, el("span", { class: "setup-voice-label" }, t("voiceGuide")), knob);
+    return b;
   }
 
   const back = el("button", {
@@ -4191,7 +4233,21 @@ function setupView(step) {
   if (step === 1) {
     const pal = el("div", { class: "mascot setup-mascot seal-pal" });
     pal.innerHTML = SEAL_PAL;
-    const hero = el("div", { class: "idle-hero setup-hero" }, pal, el("h1", {}, t("startTitle")));
+    // Just after the language pick: "Welcome" in her language pops in big while Pal hops, and her
+    // language's recorded welcome plays if the voice guide is on (the tap that picked the language
+    // lets it start). Then the word settles above the title and the title rises in. Agree works
+    // throughout. Coming back from step 2 shows the page as it was.
+    const welcome = welcomeNext;
+    welcomeNext = false;
+    const greet = welcome ? el("p", { class: "setup-greet", lang }, GREETINGS[lang] || GREETINGS.en) : null;
+    const hero = el("div", { class: "idle-hero setup-hero" + (welcome && !motionReduced() ? " is-welcome" : "") },
+      pal, greet, el("h1", {}, t("startTitle")));
+    let hello = null;
+    if (welcome && voiceOn()) {
+      hello = new Audio(`/setup/lang-${lang}.mp3`);
+      hello.play().catch(() => {});
+      activeCleanup = () => hello.pause();
+    }
     const scroll = el("div", { class: "app-scroll is-fit" }, hero);
     // Agreeing saves at once, then Pal is sealed into a letter for 1.9 s before the text size step,
     // so the tap visibly lands. The button and the terms line fade away first, so the letter is
@@ -4204,6 +4260,7 @@ function setupView(step) {
       onclick: () => {
         if (sealing) return;
         sealing = true;
+        if (hello) hello.pause();
         try { sessionStorage.setItem("lp_terms", JSON.stringify({ v: TERMS_VERSION, at: new Date().toISOString() })); } catch {}
         const reduced = motionReduced();
         agree.setAttribute("aria-busy", "true");
@@ -5163,11 +5220,50 @@ async function seniorView(hid, myToken) {
   const barSlot = el("div", { class: "player-bar hidden", role: "group", "aria-label": t("playback") });
   let barOwner = null, barTimer = null;
   function hidePlayerBar(h = barOwner) {
+    hideSubtitles(h);
     if (h !== barOwner) return;
     if (barTimer) { clearInterval(barTimer); barTimer = null; }
     barOwner = null;
     barSlot.classList.add("hidden");
     barSlot.replaceChildren();
+  }
+
+  // Subtitles while the letter is read aloud: the line being said, big, and the next one faint,
+  // just above the player, so she can read along wherever she has scrolled. Lines and timing
+  // come from Player.cues / Player.cueAt (player.js). Hidden from screen readers, which would
+  // read the lines over the voice; the explanation itself is on the page.
+  const subSlot = el("div", { class: "player-subs hidden", "aria-hidden": "true" });
+  let subOwner = null, subTimer = null;
+  function hideSubtitles(h = subOwner) {
+    if (h !== subOwner) return;
+    if (subTimer) { clearInterval(subTimer); subTimer = null; }
+    subOwner = null;
+    subSlot.classList.add("hidden");
+    subSlot.replaceChildren();
+  }
+  function showSubtitles(h, text, lng) {
+    hideSubtitles();
+    const lines = Player.cues(text);
+    if (!lines.length) return;
+    subOwner = h;
+    const weights = lines.map(Player.cueWeight);
+    const now = el("p", { class: "sub-now", lang: lng });
+    const next = el("p", { class: "sub-next", lang: lng });
+    subSlot.replaceChildren(now, next);
+    subSlot.classList.remove("hidden");
+    let shown = -1;
+    const paint = () => {
+      const i = Player.cueAt(h, lines, lng, weights);
+      if (i === shown) return;
+      shown = i;
+      now.textContent = lines[i];
+      next.textContent = lines[i + 1] || "";
+      now.classList.remove("is-new");
+      void now.offsetWidth;
+      now.classList.add("is-new");
+    };
+    paint();
+    subTimer = setInterval(paint, 120);
   }
   function showPlayerBar(h) {
     hidePlayerBar();
@@ -5205,7 +5301,7 @@ async function seniorView(hid, myToken) {
   }
   const tabSlot = el("div");
   const topTabSlot = el("div", { class: "top-tab-slot" });
-  const bottomChrome = el("div", { class: "app-chrome-bottom" }, barSlot, dockSlot, tabSlot);
+  const bottomChrome = el("div", { class: "app-chrome-bottom" }, subSlot, barSlot, dockSlot, tabSlot);
   app.replaceChildren(topChrome, scroll, bottomChrome);
 
 
@@ -5964,11 +6060,11 @@ async function seniorView(hid, myToken) {
     if (scam) {
       dockSlot.replaceChildren(
         el("a", { class: "btn danger dock-main", href: "tel:1799" }, icon("phone"), el("span", {}, t("callScamShield"))),
-        speakButton(`/api/letters/${encodeURIComponent(lid)}/speech`, "btn dock-side", { prefetch: true, compact: true, bar: true, text: p.plan.explanation }),
+        speakButton(`/api/letters/${encodeURIComponent(lid)}/speech`, "btn dock-side", { prefetch: true, compact: true, bar: true, text: p.plan.explanation, textLang: p.plan.language }),
       );
     } else {
       dockSlot.replaceChildren(...[
-        speakButton(`/api/letters/${encodeURIComponent(lid)}/speech`, "btn primary dock-main", { prefetch: true, bar: true, text: p.plan.explanation }),
+        speakButton(`/api/letters/${encodeURIComponent(lid)}/speech`, "btn primary dock-main", { prefetch: true, bar: true, text: p.plan.explanation, textLang: p.plan.language }),
         sendButton(),
       ].filter(Boolean));
     }
@@ -5984,7 +6080,7 @@ async function seniorView(hid, myToken) {
   // Listen / answer audio. Streams first (sound in a few seconds), falls back to the
   // whole-file route (which itself falls back to the demo cache), then to the phone's own voice
   // reading `text`, if the phone has one for her language. Tap again to pause.
-  function speakButton(path, cls, { autoplay = false, prefetch = false, compact = false, bar = false, errorNote = null, text = "" } = {}) {
+  function speakButton(path, cls, { autoplay = false, prefetch = false, compact = false, bar = false, errorNote = null, text = "", textLang = null } = {}) {
     let f = prefetch ? Player.feed(path + "/stream") : null;
     let playing = null, loading = false;
     const label = el("span", {}, t("listen"));
@@ -6014,7 +6110,7 @@ async function seniorView(hid, myToken) {
     };
 
     const hooks = {
-      onBegin: (h) => { playing = h; if (bar) showPlayerBar(h); },
+      onBegin: (h) => { playing = h; if (bar) { showPlayerBar(h); showSubtitles(h, text, textLang || scriptLang(text)); } },
       onStart: () => show("playing"),
       onEnd: () => { if (bar) hidePlayerBar(playing); playing = null; show("idle"); },
     };
@@ -6036,8 +6132,9 @@ async function seniorView(hid, myToken) {
           } catch (e2) {
             if (!text || myToken !== viewToken) throw e2;
             if (Player.current && Player.current !== playing) return;
-            // No progress bar: the phone's voice can't report where it has got to.
-            await Player.speakText(text, scriptLang(text), { ...hooks, onBegin: (h) => { playing = h; } });
+            // No progress bar: the phone's voice can't report where it has got to. Subtitles
+            // still show: it says one line at a time, so the line on screen is exact.
+            await Player.speakText(text, scriptLang(text), { ...hooks, onBegin: (h) => { playing = h; if (bar) showSubtitles(h, text, scriptLang(text)); } });
           }
         }
       } catch (e) {
@@ -7496,6 +7593,7 @@ async function settingsView(hid, myToken) {
       "smartphone", t("thisPhone"), t(ownDevice() ? "phoneMine" : "phoneShared"));
 
     const reminders = remindersRow();
+    const voice = voiceRow();
 
     const terms = row({ ...linkTo("/terms") }, "doc", t("termsTitle"), null);
     const privacy = row({ ...linkTo("/privacy") }, "lock", t("privacyTitle"), null);
@@ -7506,10 +7604,29 @@ async function settingsView(hid, myToken) {
         el("h2", { class: "settings-group-label" }, t("navFamily")),
         el("div", { class: "group-box settings-group" }, people, share, join),
         el("h2", { class: "settings-group-label" }, t("onThisPhone")),
-        el("div", { class: "group-box settings-group" }, device, reminders, language, textSize, terms, privacy),
+        el("div", { class: "group-box settings-group" }, device, reminders, voice, language, textSize, terms, privacy),
       ),
     );
     tabs();
+  }
+
+  // The voice guide (see voiceOn): the knob moves at once, the row is redrawn once it has landed.
+  function voiceRow() {
+    const on = voiceOn();
+    const knob = el("span", { class: "switch" + (on ? " is-on" : ""), "aria-hidden": "true" });
+    const r = row({
+      role: "switch", "aria-checked": String(on), "data-key": "voice",
+      onclick: async () => {
+        setVoice(!on);
+        r.setAttribute("aria-checked", String(!on));
+        knob.classList.toggle("is-on", !on);
+        await new Promise((ok) => setTimeout(ok, motionReduced() ? 0 : 260));
+        render();
+        app.querySelector('[data-key="voice"]')?.focus();
+      },
+    }, on ? "volume" : "volumeX", t("voiceGuide"), t("voiceGuideSub"), knob);
+    r.classList.add("has-switch");
+    return r;
   }
 
   // One switch: on asks the phone (the same steps as the Family card, test notification included),

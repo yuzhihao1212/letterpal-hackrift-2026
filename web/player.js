@@ -7,6 +7,9 @@
 const Player = (() => {
   const BATCH_SECONDS = 0.25; // gather this much before scheduling, to avoid tiny gaps
   const LEAD_SECONDS = 0.08; // schedule slightly ahead of "now"
+  const QUIET_WINDOW = 0.02; // seconds per loudness reading when looking for pauses
+  const QUIET_LEVEL = 0.0092; // RMS under this is a pause (300 of 32768 in 16-bit audio)
+  const QUIET_MIN = 0.28; // shorter quiet is a breath inside a sentence, not a pause between lines
   let ctx = null;
   let current = null;
 
@@ -76,6 +79,28 @@ const Player = (() => {
     const done = new Promise((r) => (resolve = r));
 
     const lengthOf = () => pieces.reduce((sum, p) => sum + p.samples.length / p.rate, 0);
+
+    // The pauses in the audio received so far: the middle of each stretch of 0.28 s or more
+    // under a low level, in audio seconds. Subtitles move to the next line at one of these.
+    // Scanned once per piece, as pieces arrive.
+    const quiet = [];
+    let qPiece = 0, qTime = 0, qRun = 0;
+    function quietSpots() {
+      while (qPiece < pieces.length) {
+        const p = pieces[qPiece++];
+        const win = Math.max(1, Math.round(p.rate * QUIET_WINDOW));
+        for (let i = 0; i < p.samples.length; i += win) {
+          const end = Math.min(p.samples.length, i + win);
+          let sum = 0;
+          for (let j = i; j < end; j++) sum += p.samples[j] * p.samples[j];
+          const dt = (end - i) / p.rate;
+          if (Math.sqrt(sum / (end - i)) < QUIET_LEVEL) qRun += dt;
+          else { if (qRun >= QUIET_MIN) quiet.push(qTime - qRun / 2); qRun = 0; }
+          qTime += dt;
+        }
+      }
+      return quiet;
+    }
     const begun = () => { if (!started) { started = true; onStart(); } };
 
     function release() {
@@ -213,6 +238,7 @@ const Player = (() => {
         return Math.max(pos0, Math.min(queued, pos0 + (c.currentTime - t0) * rate));
       },
       get length() { return lengthOf(); },
+      quietSpots,
       get complete() { return finished; },
       get paused() { return paused; },
       get started() { return started; },
@@ -354,8 +380,8 @@ const Player = (() => {
     if (!voice) throw new Error("no phone voice for " + lang);
     stopCurrent();
     synth.cancel();
-    const parts = String(text).split(/(?<=[.!?。！？])\s*/).map((s) => s.trim()).filter(Boolean);
-    let started = false, stopped = false, paused = false, resolve, reject;
+    const parts = cues(text);
+    let started = false, stopped = false, paused = false, part = 0, resolve, reject;
     const done = new Promise((res, rej) => { resolve = res; reject = rej; });
     const end = (complete) => {
       if (stopped) return;
@@ -372,18 +398,19 @@ const Player = (() => {
       resume() { paused = false; synth.resume(); },
       get position() { return 0; },
       get length() { return 0; },
+      get part() { return part; }, // the line being said: exact, since each line is its own utterance
       get complete() { return true; },
       get paused() { return paused; },
       get started() { return started; },
       get stopped() { return stopped; },
       done,
     };
-    parts.forEach((part, i) => {
-      const u = new SpeechSynthesisUtterance(part);
+    parts.forEach((line, i) => {
+      const u = new SpeechSynthesisUtterance(line);
       u.voice = voice;
       u.lang = voice.lang;
       u.rate = rate;
-      if (i === 0) u.onstart = () => { started = true; onStart(); };
+      u.onstart = () => { part = i; if (i === 0) { started = true; onStart(); } };
       if (i === parts.length - 1) u.onend = () => end(true);
       u.onerror = (e) => {
         if (stopped || e.error === "interrupted" || e.error === "canceled") return;
@@ -397,13 +424,92 @@ const Player = (() => {
     return done;
   }
 
+  // ---- Subtitles: the lines of the text, and which one the voice is on ----
+  // Lines are sentences; a long one is cut after its commas, then (no commas left) between words
+  // into even pieces, so a line fits about two rows on a 375 px phone at the normal size.
+  // A full stop splits only before a space, so "$1,240.50" and "S$860.00" stay whole; 。！？
+  // split anywhere. Same rules for English, Malay, Tamil (Latin punctuation) and Chinese; only
+  // the length differs, since a Chinese character or a Tamil letter is wider than a Latin one.
+  const CJK = /[㐀-鿿]/;
+  const TAMIL = /[஀-௿]/;
+  const lineMax = (s) => (CJK.test(s) ? 26 : TAMIL.test(s) ? 34 : 70);
+  function byWords(s, max) {
+    const n = Math.ceil(s.length / max), target = s.length / n;
+    const out = [];
+    let cur = "";
+    for (const w of s.split(/\s+/)) {
+      if (cur && (cur.length + 1 + w.length > max || cur.length >= target)) { out.push(cur); cur = w; }
+      else cur = cur ? cur + " " + w : w;
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+  function cues(text) {
+    const out = [];
+    for (const s of String(text || "").split(/(?<=[。！？])|(?<=[.!?])\s+(?=\S)/).map((x) => x.trim()).filter(Boolean)) {
+      const wide = CJK.test(s);
+      const max = lineMax(s);
+      if (s.length <= max) { out.push(s); continue; }
+      const parts = [];
+      let line = "";
+      for (const bit of s.split(wide ? /(?<=[，；])/ : /(?<=[,;])\s+/).filter(Boolean)) {
+        if (line && line.length + bit.length > max) { parts.push(line); line = ""; }
+        line = line ? line + (wide ? "" : " ") + bit : bit;
+      }
+      if (line) parts.push(line);
+      for (const p of parts) out.push(...(!wide && p.length > max ? byWords(p, max) : [p]));
+    }
+    // A scrap of a few letters would flash by; it joins the line after it.
+    for (let i = out.length - 2; i >= 0; i--) {
+      if (!CJK.test(out[i]) && out[i].length < 8) out.splice(i, 2, out[i] + " " + out[i + 1]);
+    }
+    return out;
+  }
+
+  // Gemini's voice says when nothing is spoken, not when each word is, so a line's share of the
+  // recording is guessed from its length: a Chinese character takes 1.8 Latin letters' time, a
+  // digit 4 (numbers are read out in words), and each line adds 6 for the pause after it.
+  // Fitted to the saved English and Chinese recordings, where 34 line changes landed a median
+  // 0.4 s from the voice's real pause (mean 0.7 s, worst 7 s, where a pause wasn't heard).
+  // Each change then moves to the real pause nearest the guess, if one is within 1.5 s.
+  // Until the whole recording has arrived its length is guessed too, from these speaking rates
+  // (weight per second; en and zh measured, ms and ta assumed until recordings exist).
+  const SPEAK_RATE = { en: 14.5, zh: 10, ms: 14, ta: 12 };
+  const SNAP_SECONDS = 1.5;
+  function cueWeight(line) {
+    let w = 6;
+    for (const ch of line) w += /\d/.test(ch) ? 4 : CJK.test(ch) ? 1.8 : /\s/.test(ch) ? 0 : 1;
+    return w;
+  }
+  function cueAt(h, lines, lang, weights = lines.map(cueWeight)) {
+    if (!h || lines.length < 2) return 0;
+    if (typeof h.part === "number") return Math.min(h.part, lines.length - 1);
+    const total = weights.reduce((a, b) => a + b, 0);
+    const length = h.complete && h.length > 0 ? h.length : Math.max(h.length, total / (SPEAK_RATE[String(lang || "").slice(0, 2).toLowerCase()] || 13));
+    const quiet = h.quietSpots ? h.quietSpots() : [];
+    const pos = h.position;
+    let acc = 0, prev = 0;
+    for (let i = 0; i < lines.length - 1; i++) {
+      acc += weights[i];
+      let edge = (acc / total) * length;
+      let best = null;
+      for (const q of quiet) {
+        if (q > prev && Math.abs(q - edge) <= SNAP_SECONDS && (best === null || Math.abs(q - edge) < Math.abs(best - edge))) best = q;
+      }
+      if (best !== null) edge = best;
+      if (pos < edge) return i;
+      prev = edge;
+    }
+    return lines.length - 1;
+  }
+
   // The app sets the link's key here; audio requests need it like any letter request.
   let headers = {};
 
   return {
     get headers() { return headers; },
     set headers(h) { headers = h || {}; },
-    unlock, feed, follow, playBlob, stopCurrent, speakText, primeSpeech,
+    unlock, feed, follow, playBlob, stopCurrent, speakText, primeSpeech, cues, cueWeight, cueAt,
     get current() { return current; },
     get rate() { return rate; },
     set rate(r) { rate = r; if (current) current.retime(); },
