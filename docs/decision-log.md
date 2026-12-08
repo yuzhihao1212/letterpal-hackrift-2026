@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-08 · The senior's name has a Save button and shows when it's locked in
+- **From → to:** the name field in "Who can see the letters" saved silently on leaving it, and a failed save was ignored → a "Save name" button appears while typing, then a green row shows the name with a tick and "Change". Return and leaving the field still save. A failed save says so and keeps the typed name.
+- **Why:** Yu: entering a name with no lock-in button gives no feedback (chat with screenshot, 8 Dec). Picked option A from a mockup.
+- **Problem it solves:** a senior couldn't tell whether the name was kept, and if it wasn't, nothing said so.
+- **Why this way:** option B (saves itself, shows a small tick) lost: easy to miss, and the keyboard stays up while they wonder.
+- **Trade-offs:** one more tap and a second state to maintain; the join code sits a button lower while typing. Three new strings in four languages, the Chinese, Malay and Tamil written by Claude.
+- **Risks to watch:** have a reader check the new Chinese, Malay and Tamil wording. Check on a real phone that the on-screen keyboard doesn't cover the button.
+- **Verified:** in a fake-mode browser: button, Return, leaving the field, offline error and retry, reopening, code loading while typing, Tamil at 200% text. In the iPhone simulator: type, tap Save, Change (its on-screen keyboard didn't show). Full suite 538 passed, 34 skipped. No live calls.
+- **Status:** built, not committed.
+
 ## 2026-12-08 · Submission rules confirmed: Devpost, 11:00 am 10 Dec, PDF deck, 3-minute video
 - **From → to:** `docs/07-submission.md` guessed the deadline, form fields and whether the repo must be public → it carries the organisers' Devpost checklist: closes 11:00 am SGT Thu 10 Dec; team name, title, tagline, description, deck as PDF, video of 3 minutes at most, GitHub link, live link; teams of 3–5, each joined with their SIT email. `docs/build-plan.md` takes the same deadline and the 3-minute cap (it said 3–5).
 - **Why:** organiser announcement Yu shared in chat on 8 Dec.

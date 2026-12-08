@@ -5752,6 +5752,26 @@ details.is-gliding { overflow: hidden; }
 /* The senior's name, asked when they add someone. */
 .senior-name { margin-bottom: var(--sp-4); }
 .senior-name .form-label { display: block; margin-bottom: var(--sp-1); }
+.senior-name .btn.primary { margin-top: var(--sp-2); }
+.senior-name .btn[hidden] { display: none; }
+/* Saved: the name locked in, with a tick. Wraps rather than cuts at large text. */
+.senior-name-saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3);
+  border-radius: var(--r-control);
+  background: var(--ok-bg);
+}
+.senior-name-saved .icon { width: 24px; height: 24px; flex: none; color: var(--ok); }
+.senior-name-value {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
 
 /* After sending: who can see the letter now. */
 .sent-ok {

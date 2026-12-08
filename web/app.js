@@ -139,6 +139,9 @@ const T = {
     usesYourLink: "Uses your link",
     you: "You",
     seniorNameLabel: "Your name, so they know it's you",
+    saveName: "Save name",
+    changeName: "Change",
+    nameSaved: "Name saved",
     lettersOf: (n) => `${n}'s letters`,
     yourLetters: "Your letters",
     familyLetters: "Family letters",
@@ -437,6 +440,9 @@ const T = {
     usesYourLink: "用的是你的链接",
     you: "你",
     seniorNameLabel: "你的称呼，让家人知道是你",
+    saveName: "保存称呼",
+    changeName: "修改",
+    nameSaved: "已保存",
     lettersOf: (n) => `${n}的信`,
     yourLetters: "你的信",
     familyLetters: "家人的信",
@@ -735,6 +741,9 @@ const T = {
     usesYourLink: "Guna pautan anda sendiri",
     you: "Anda",
     seniorNameLabel: "Nama anda, supaya mereka tahu ini anda",
+    saveName: "Simpan nama",
+    changeName: "Tukar",
+    nameSaved: "Nama disimpan",
     lettersOf: (n) => `Surat ${n}`,
     yourLetters: "Surat anda",
     familyLetters: "Surat keluarga",
@@ -1033,6 +1042,9 @@ const T = {
     usesYourLink: "உங்கள் இணைப்பையே பயன்படுத்துகிறார்",
     you: "நீங்கள்",
     seniorNameLabel: "உங்கள் பெயர், இது நீங்கள் என்று அவர்களுக்குத் தெரிய",
+    saveName: "பெயரைச் சேமி",
+    changeName: "மாற்று",
+    nameSaved: "பெயர் சேமிக்கப்பட்டது",
     lettersOf: (n) => `${n} அவர்களின் கடிதங்கள்`,
     yourLetters: "உங்கள் கடிதங்கள்",
     familyLetters: "குடும்பக் கடிதங்கள்",
@@ -5026,21 +5038,72 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
   }
 
   // What the family calls the senior, asked here because this is when it matters: helpers then
-  // see "Ah Ma's letters". Built once, so redrawing the code keeps what's being typed.
+  // see "Ah Ma's letters". "Save name" (or Return, or leaving the field) locks it in, so the
+  // senior sees it took. Built once, so redrawing the code keeps what's being typed.
   const nameField = owner ? (() => {
-    const input = el("input", { class: "field-input", id: "senior-name", value: household.senior_name || "", maxlength: "40", autocomplete: "off" });
-    input.addEventListener("change", async () => {
+    const box = el("div", { class: "senior-name" });
+    const saved = () => household.senior_name || "";
+    let editing = !saved();
+    let saving = false;
+    const input = el("input", { class: "field-input", id: "senior-name", maxlength: "40", autocomplete: "off", enterkeyhint: "done", "aria-describedby": "senior-name-err" });
+    const err = el("p", { class: "error", id: "senior-name-err", role: "alert" });
+    const saveBtn = el("button", { type: "submit", class: "btn primary" }, t("saveName"));
+    const showSave = () => { saveBtn.hidden = !input.value.trim() && !saved(); };
+    input.addEventListener("input", () => { err.textContent = ""; showSave(); });
+    const form = el("form", { novalidate: true, onsubmit: (e) => { e.preventDefault(); save(true); } },
+      el("label", { class: "form-label", for: "senior-name" }, t("seniorNameLabel")), input, err, saveBtn);
+    // Not on the way to the Save button, only when focus leaves the field and button for good.
+    form.addEventListener("focusout", (e) => { if (editing && !form.contains(e.relatedTarget)) save(false); });
+
+    // byHand: the button or Return, so focus follows to "Change". Leaving the field must not
+    // pull focus back.
+    async function save(byHand) {
+      if (saving) return;
       const v = input.value.trim();
-      if (v === (household.senior_name || "")) return;
+      if (v === saved()) { if (v) lock(byHand); return; }
+      saving = true;
+      err.textContent = "";
+      saveBtn.setAttribute("aria-busy", "true");
       try {
         const out = await api(`/api/households/${encodeURIComponent(hid)}`, {
           method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ senior_name: v }),
         });
         household.senior_name = out.senior_name;
         changed();
-      } catch {}
-    });
-    return el("div", { class: "senior-name" }, el("label", { class: "form-label", for: "senior-name" }, t("seniorNameLabel")), input);
+        showSave();
+        // Typing again since (or back in the field): leave it open.
+        if (saved() && input.value.trim() === v && (byHand || document.activeElement !== input)) {
+          lock(byHand);
+          announce(t("nameSaved"));
+        }
+      } catch (e) {
+        err.textContent = e.status ? e.message : t("errorGeneric"); // no status: the phone is offline
+      } finally {
+        saving = false;
+        saveBtn.removeAttribute("aria-busy");
+      }
+    }
+    function lock(focusChange) {
+      editing = false;
+      const change = el("button", { type: "button", class: "btn compact", "aria-describedby": "senior-name-value", onclick: edit }, t("changeName"));
+      box.replaceChildren(
+        el("p", { class: "form-label" }, t("seniorNameLabel")),
+        el("div", { class: "senior-name-saved" }, icon("checkCircle"),
+          el("span", { class: "senior-name-value", id: "senior-name-value" }, saved()), change),
+      );
+      if (focusChange) change.focus();
+    }
+    function open() {
+      editing = true;
+      input.value = saved();
+      err.textContent = "";
+      showSave();
+      box.replaceChildren(form);
+    }
+    function edit() { open(); input.focus(); }
+
+    if (editing) open(); else lock(false);
+    return box;
   })() : null;
 
   // A fresh code (the one before stops working). Shown for 10 minutes by this phone's clock;
@@ -5058,7 +5121,8 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
     }
     if (!backdrop.isConnected || mode !== "code") return;
     renderAdd();
-    sheet.querySelector("#join-panel-q")?.focus();
+    // Not out of the name field: someone typing there while the code loads carries on.
+    if (!nameField.contains(document.activeElement)) sheet.querySelector("#join-panel-q")?.focus();
   }
 
   function renderCode() {
@@ -5081,11 +5145,19 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
       middle = [el("p", { class: "join-code", "aria-label": joinCode.code.split("").join(" ") }, joinCode.code),
         el("p", { class: "join-code-note" }, t("joinCodeFor"))];
     }
-    addSlot.replaceChildren(nameField, el("section", { class: "join-panel", "aria-labelledby": "join-panel-q" },
+    const panel = el("section", { class: "join-panel", "aria-labelledby": "join-panel-q" },
       el("p", { class: "join-panel-q", id: "join-panel-q", tabindex: "-1" }, t("joinShowTitle")),
       ...middle,
       el("p", { class: "join-where" }, `${location.host}/join`),
-    ), toLink);
+    );
+    // The name field stays where it is: taking it out and putting it back would drop the keyboard
+    // and save a half-typed name.
+    if (addSlot.firstChild === nameField) {
+      while (nameField.nextSibling) nameField.nextSibling.remove();
+      addSlot.append(panel, toLink);
+    } else {
+      addSlot.replaceChildren(nameField, panel, toLink);
+    }
   }
 
   // People who typed the code and wait for a yes. Shown above the list; checked every few
