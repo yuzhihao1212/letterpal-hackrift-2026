@@ -2,6 +2,14 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Slide 2 is about missed help, not lost savings
+- **From → to:** "One Letter Can Cost a Senior Money, Help or Savings", with a scam SMS and a $242.9M scam-loss tile → "One Letter Can Hide Help a Senior Could Get". The drawn HDB letter now also shows its own help line, outlined in green: contact your HDB Branch about a repayment arrangement. A green card, "Help she may not know to ask for", lists what the app suggests for this letter: a repayment plan from HDB, and ComCare from MSF as "may help". The scam tile becomes "CDC Vouchers (one SMS link) claimed, 2021–2025: 97.7%" with a green doughnut, beside "4 in 5" for ComCare, which needs an application.
+- **Why:** Yu wanted the problem slide to say seniors may miss a scheme that could help them financially because they don't understand the letter or know they're eligible; Yu picked option 1 of two mock-ups (chat, 9 Dec).
+- **Why this way:** option 2 showed 4,078 households served against an estimated 18,000 going without (FY2020). It's a second figure from the same SMU study, so the CDC contrast adds more. The scam story stays on slide 7.
+- **Trade-offs:** the slide no longer mentions scams, so the problem reads as missed help only. The SMU study (ages 50–70) names stigma, not confusion, as the main reason people don't apply, so the tiles stay factual and the speaker notes call "private help may lower that barrier" a hypothesis. The help line on the slide is a shortened quote of the sample letter.
+- **Verified:** 97.7% across seven CDC tranches, 2021–2025, against MCCY (4 Mar 2026; a Haiku agent read the page). 4 in 5 (4.5 times as many non-users as users), ComCare Long Term Assistance, ages 50–70 and stigma, read by me on SMU's page (23 Feb 2026). The help line and suggested schemes are taken from `samples/cache`. Slide viewed in the PDF; `validate.py` passes.
+- **Status:** built, not committed.
+
 ## 2026-12-09 · Slide 2 shows each figure as its own chart
 - **From → to:** a persona paragraph beside three identical big-number tiles → the persona as a headline over a drawn HDB letter (the amount on the highlighter) and a red scam SMS with Pal. The three figures now have their own visuals: 87,000 as nine houses (one per 10,000, the last cut to 70%), 4 in 5 as four crossed-out people and one ticked, and $242.9M with a native PowerPoint doughnut for the 34% of victims aged 65+.
 - **Why:** Yu wanted slide 2 more visual, "using different type of dashboard presentations", and picked option A from a mock-up (chat, 9 Dec).
@@ -9,7 +17,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** option B added a CDC-vouchers vs ComCare bar (97.7% vs about 1 in 5) and a scam-case trend (3,363, +123.6%). It made a sharper argument but meant two more figures to check against their sources the night before the deadline.
 - **Trade-offs:** same figures and sources, so nothing new to verify; more shapes on the slide to keep aligned. The house row rounds 87,000 to 8.7 icons, which the key explains.
 - **Verified:** slide viewed in the PDF; `validate.py` passes.
-- **Status:** built, not committed.
+- **Status:** committed `b3f1534`; its scam tile and SMS replaced by the next entry.
 
 ## 2026-12-09 · The cover pairs the family drawing with the phones, both in English
 - **From → to:** a dark cover with two 3D phones (hers in Chinese) and three named chips → a paper cover. The tagline sits on the left with a new one-line subtitle, "Every letter explained. Every to-do shared.", and the landing page's drawing of Mdm Tan and Priya sits under it. Both 3D phones are on the right and both are in English (hers at the largest text size). The URL and credit sit under the phones. The chips are gone.

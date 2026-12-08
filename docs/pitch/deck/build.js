@@ -102,6 +102,7 @@ async function main() {
   };
   const pal = await svgPng("pal.svg", 900);
   const stop = await svgPng("mascot-stop.svg", 700);
+  const point = await svgPng("mascot-point.svg", 700);
   const markBuf = fs.readFileSync(path.join(BRAND, "icon-512.png"));
   const mark = "image/png;base64," + markBuf.toString("base64");
   const qr = "image/png;base64," + (await QRCode.toBuffer(LIVE, { margin: 1, width: 600,
@@ -209,37 +210,44 @@ async function main() {
   pres.addSection({ title: "Problem" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Problem" });
-    s.addText("One Letter Can Cost a Senior Money, Help or Savings", { placeholder: "title" });
-    // Left: Mdm Tan and the two messages that arrive in one week.
+    s.addText("One Letter Can Hide Help a Senior Could Get", { placeholder: "title" });
+    // Left: Mdm Tan, her HDB letter, and the help it mentions in small print.
     s.addText("Mdm Tan, 78, lives alone.", { x: M, y: 1.5, w: 4.2, h: 0.45, fontSize: 20, bold: true, color: C.text1,
       margin: 0, isTextBox: true, objectName: "Persona" });
     s.addText("Priya, her daughter-in-law, works full time.", { x: M, y: 1.95, w: 4.2, h: 0.35, fontSize: 13,
       color: C.text2, margin: 0, isTextBox: true, objectName: "Persona helper" });
-    // The HDB letter, drawn: sender, grey text lines, and the one line that matters on the highlighter.
-    const lx = M, ly = 2.5, lw = 4.1, lh = 2.3;
+    // The HDB letter, drawn: sender, grey text lines, the amount on the highlighter, and the help line
+    // (quoted from the sample letter) outlined in green.
+    const lx = M, ly = 2.5, lw = 4.1, lh = 2.45;
     card(s, lx, ly, lw, lh, { name: "HDB letter" });
     s.addText("Housing & Development Board", { x: lx + 0.25, y: ly + 0.2, w: lw - 0.5, h: 0.3, fontSize: 12, bold: true,
       color: C.text1, margin: 0, isTextBox: true, objectName: "Letter sender" });
     const bar = (y, w) => s.addShape(pres.shapes.RECTANGLE, { x: lx + 0.25, y, w, h: 0.07, fill: { color: "D9D6CC" },
       line: { color: "D9D6CC", width: 0 }, objectName: id("Letter line") });
-    bar(ly + 0.65, 3.3); bar(ly + 0.82, 2.6); bar(ly + 0.99, 3.0);
-    s.addShape(pres.shapes.RECTANGLE, { x: lx + 0.2, y: ly + 1.17, w: 3.15, h: 0.4, fill: { color: C.accent1 },
+    bar(ly + 0.6, 3.3); bar(ly + 0.77, 2.6);
+    s.addShape(pres.shapes.RECTANGLE, { x: lx + 0.2, y: ly + 0.93, w: 3.15, h: 0.4, fill: { color: C.accent1 },
       line: { color: C.accent1, width: 0 }, objectName: "Letter highlight" });
-    s.addText("Pay $1,240.50 by 19 Dec 2026", { x: lx + 0.27, y: ly + 1.17, w: 3.1, h: 0.4, fontSize: 14, bold: true,
+    s.addText("Pay $1,240.50 by 19 Dec 2026", { x: lx + 0.27, y: ly + 0.93, w: 3.1, h: 0.4, fontSize: 14, bold: true,
       color: C.text1, valign: "middle", margin: 0, isTextBox: true, objectName: "Letter amount" });
-    bar(ly + 1.72, 3.1);
-    s.addText("In formal English. She reads Chinese.", { x: lx + 0.25, y: ly + lh - 0.42, w: lw - 0.5, h: 0.3,
+    bar(ly + 1.47, 3.0);
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: lx + 0.18, y: ly + 1.62, w: lw - 0.36, h: 0.48, rectRadius: 0.06,
+      fill: { color: C.background1 }, line: { color: C.accent3, width: 1.5, dashType: "dash" }, objectName: "Help line outline" });
+    s.addText("If you are facing financial difficulties, contact your HDB Branch about a repayment arrangement.",
+      { x: lx + 0.27, y: ly + 1.62, w: lw - 0.54, h: 0.48, fontSize: 10, color: C.text2, valign: "middle", margin: 0,
+        isTextBox: true, objectName: "Letter help line" });
+    s.addText("In formal English. She reads Chinese.", { x: lx + 0.25, y: ly + lh - 0.3, w: lw - 0.5, h: 0.25,
       fontSize: 11, italic: true, color: C.text2, margin: 0, isTextBox: true, objectName: "Letter note" });
-    // The same week, a scam SMS, in the danger colours.
-    const my = 5.05, mh = 1.15;
-    card(s, lx, my, lw, mh, { name: "Scam SMS", fill: DANGER_BG, line: DANGER, edge: DANGER });
+    // What the app suggests for this letter (samples/cache): HDB's own offer, and ComCare as "may help".
+    const my = 5.15, mh = 1.05, OK_BG = "E8F3EC", OK_TEXT = "0F4F33";
+    card(s, lx, my, lw, mh, { name: "Help she may miss", fill: OK_BG, line: C.accent3, edge: C.accent3 });
     s.addText([
-      { text: 'SMS from "MAS"', options: { bold: true, fontSize: 11, breakLine: true } },
-      { text: "Move your savings to a safe account now.", options: { fontSize: 14 } },
-    ], { x: lx + 0.25, y: my + 0.15, w: lw - 1.35, h: mh - 0.3, color: DANGER_TEXT, valign: "middle", margin: 0,
-      paraSpaceAfter: 2, isTextBox: true, objectName: "Scam SMS text" });
-    s.addImage({ data: stop.data, x: lx + lw - 1.0, y: my + (mh - 0.85 * stop.ratio) / 2, w: 0.85,
-      h: 0.85 * stop.ratio, objectName: "Pal with a scam SMS" });
+      { text: "Help she may not know to ask for", options: { bold: true, fontSize: 11, breakLine: true } },
+      { text: "A repayment plan from HDB", options: { fontSize: 13, breakLine: true } },
+      { text: "ComCare from MSF may help", options: { fontSize: 13 } },
+    ], { x: lx + 0.25, y: my + 0.1, w: lw - 1.3, h: mh - 0.2, color: OK_TEXT, valign: "middle", margin: 0,
+      paraSpaceAfter: 1, isTextBox: true, objectName: "Help she may miss text" });
+    s.addImage({ data: point.data, x: lx + lw - 0.95, y: my + (mh - 0.8 * point.ratio) / 2, w: 0.8,
+      h: 0.8 * point.ratio, objectName: "Pal pointing at the help" });
 
     // Right: three figures, each with its own kind of chart.
     const x0 = M + 4.45, rw = W - M - x0, gap = 0.25, half = (rw - gap) / 2;
@@ -254,29 +262,25 @@ async function main() {
       objectName: "House, 70%" });
     s.addText("1 house = 10,000 seniors", { x: hx, y: hy + hs + 0.12, w: 4.3, h: 0.3, fontSize: 11, color: C.text2,
       margin: 0, isTextBox: true, objectName: "House key" });
-    // 4 in 5 as five people: four who don't apply, one who does.
+    // Aid that needs an application, beside aid that needs one SMS link.
     const ty = 3.5, th = 2.65;
-    stat(s, x0, ty, half, th, "Eligible for ComCare aid but don't apply", "4 in 5", null, { vy: 0.85 });
+    stat(s, x0, ty, half, th, "Eligible for ComCare (needs an application) but don't apply", "4 in 5", null, { vy: 0.85 });
     const missOut = await icon("LuUserX", DANGER), applied = await icon("LuUserCheck", INK);
     for (let i = 0; i < 5; i++) s.addImage({ data: i < 4 ? missOut : applied, x: x0 + 0.25 + i * 0.62, y: ty + 1.85,
       w: 0.5, h: 0.5, objectName: id(i < 4 ? "Person who doesn't apply" : "Person who applies") });
-    // $242.9M with a native doughnut: the share of victims aged 65+.
     const dx = x0 + half + gap;
-    stat(s, dx, ty, half, th, "Lost to government-impersonation scams, 2025", "$242.9M", null,
-      { vy: 0.85, color: C.accent2 });
-    s.addChart(pres.charts.DOUGHNUT, [{ name: "Victims", labels: ["65+", "Under 65"], values: [34, 66] }], {
-      x: dx + 0.15, y: ty + 1.6, w: 0.95, h: 0.95, holeSize: 58, chartColors: [DANGER, "E4E1D8"], showLegend: false,
+    stat(s, dx, ty, half, th, "CDC Vouchers (one SMS link) claimed, 2021–2025", "97.7%", null,
+      { vy: 0.85, color: C.accent3 });
+    s.addChart(pres.charts.DOUGHNUT, [{ name: "Claimed", labels: ["Claimed", "Not claimed"], values: [97.7, 2.3] }], {
+      x: dx + 0.15, y: ty + 1.6, w: 0.95, h: 0.95, holeSize: 58, chartColors: [OK, "E4E1D8"], showLegend: false,
       showValue: false, showPercent: false, showLabel: false, showTitle: false, dataBorder: { pt: 0, color: "FFFFFF" },
-      objectName: "Victims 65+ doughnut", altText: "34% of victims were 65 or older" });
-    s.addText([
-      { text: "34%", options: { bold: true, fontSize: 18, color: C.text1, breakLine: true } },
-      { text: "of victims were 65+", options: { fontSize: 12, color: C.text2 } },
-    ], { x: dx + 1.2, y: ty + 1.7, w: half - 1.4, h: 0.75, valign: "middle", margin: 0, isTextBox: true,
-      objectName: "Victims 65+ label" });
-    s.addText("Sources: MOH (Oct 2025, 2024 figure); SMU study of Singaporeans aged 50–70 (Feb 2026), which names stigma as the main reason; Singapore Police Force, Annual Scam and Cybercrime Brief 2025.",
+      objectName: "CDC Vouchers claimed doughnut", altText: "97.7% of CDC Vouchers claimed" });
+    s.addText("Average of seven tranches", { x: dx + 1.2, y: ty + 1.7, w: half - 1.4, h: 0.75, fontSize: 12,
+      color: C.text2, valign: "middle", margin: 0, isTextBox: true, objectName: "CDC Vouchers note" });
+    s.addText("Sources: MOH (Oct 2025, 2024 figure); SMU study of Singaporeans and PRs aged 50–70 (Feb 2026), ComCare Long Term Assistance, which names stigma as the main reason; MCCY (Mar 2026). The help line is from Letterpal's sample HDB letter.",
       { x: M, y: 6.42, w: W - 2 * M, h: 0.45, fontSize: 10, color: C.text2, margin: 0, valign: "top", isTextBox: true,
         objectName: "Sources" });
-    s.addNotes("87,000 seniors live alone, with no one to read their mail. Four in five people who qualify for ComCare long-term aid don't take it up; the SMU study points to stigma, and paperwork makes it harder. Government-impersonation scams took $242.9 million in 2025, and a third of those victims were 65 or older. One letter can mean a missed bill, missed help, or lost savings.");
+    s.addNotes("87,000 seniors live alone, with no one at home to read their mail. Mdm Tan's HDB letter asks for $1,240.50, but the same letter, in small print, says she can ask HDB for a repayment arrangement if money is tight. In formal English, she'll likely miss that. Help that needs an application often goes unclaimed: an SMU study found four in five people aged 50 to 70 who qualify for ComCare long-term aid don't apply, while 97.7% of CDC Vouchers, which take one SMS link, get claimed. The study points to stigma as the main reason; help that arrives privately, inside her own letter, may lower that barrier. That's our hypothesis, not a finding.");
   }
 
   // ---- 3. Solution ---------------------------------------------------------------------------
