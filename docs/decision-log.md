@@ -2,6 +2,15 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-08 · The title slide shows two phones in 3D
+- **From → to:** headline, subtitle and QR beside one flat phone (the English HDB result) → the same headline and QR beside Mdm Tan's phone (Chinese, largest text) in front of Wei Ming's, rendered in 3D, with three stamped chips: "Wei Ming is on it", "Wei Ming reminded you" and a red "Scam? Call 1799". Subtitle now "She snaps a letter and hears it in her language. Her family sees what's due, and who's on it."
+- **Why:** Yu wanted a designed opener that gets judges excited, picked option B from a mockup ("Build B", chat, 8 Dec), then asked for the phones to look 3D and more premium.
+- **Problem it solves:** the old opener showed a single screen and said nothing about family, the part that sets Letterpal apart; flat ink bezels also disappeared on the dark background.
+- **Why this way:** option A (letter turns into a to-do) left family out; C (light paper poster) was calmer but repeated slide 3. pptxgenjs can't do 3D rotation and LibreOffice wouldn't export it reliably, so `docs/pitch/deck/hero_phones.py` renders the phones with CSS perspective in Chrome (body thickness, metal rim, buttons, status bar, camera island) to a transparent PNG. Depth comes from the edges, no blur, per brand rule 8. The chips stay native shapes so they can be edited.
+- **Trade-offs:** the phones are one picture, so changing a screen means re-running `pitch_screens.py`, then `hero_phones.py`, then the deck build. The 9:41 status bar is decoration, not a real capture. The first chip sits over the "Demo" badge on her screen.
+- **Verified:** rendered in fake mode (no live calls); title page viewed in the PDF at 110 dpi, chips clear the headline and the date line; `validate.py` passes.
+- **Status:** built, not committed.
+
 ## 2026-12-08 · The ask-all voice button is dark; its questions are flat chips
 - **From → to:** "Ask about all the letters" and its three questions shared a white fill, ink outline and ink edge → a tall dark button with a centred mic, and light chips with no edge, as on a letter's page. A card above (keep your link, add someone, reminders) turns its dark button white while the ask area shows.
 - **Why:** Yu: the voice button blends in with the questions (chat with screenshot, 8 Dec). Picked option A from a mockup.

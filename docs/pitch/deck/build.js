@@ -111,12 +111,15 @@ async function main() {
   const id = (s) => `${s}-${++n}`;
 
   // Phone: ink bezel, screenshot inset.
-  function phone(slide, img, x, y, h) {
+  // `rot` tilts the phone (degrees); `edge` outlines the bezel so it shows on the dark slides.
+  function phone(slide, img, x, y, h, opts = {}) {
     const w = h / img.ratio;
     const pad = 0.07;
-    slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x - pad, y: y - pad, w: w + 2 * pad, h: h + 2 * pad,
-      rectRadius: 0.22, fill: { color: C.text1 }, line: { color: C.text1, width: 0 }, objectName: id("Phone bezel") });
-    slide.addImage({ data: img.data, x, y, w, h, objectName: id("Phone screen"), altText: "App screen" });
+    const rotate = opts.rot || 0;
+    slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x - pad, y: y - pad, w: w + 2 * pad, h: h + 2 * pad, rotate,
+      rectRadius: 0.22, fill: { color: C.text1 }, line: { color: opts.edge || C.text1, width: opts.edge ? 2 : 0 },
+      objectName: id("Phone bezel") });
+    slide.addImage({ data: img.data, x, y, w, h, rotate, objectName: id("Phone screen"), altText: "App screen" });
     return w + 2 * pad;
   }
 
@@ -163,19 +166,21 @@ async function main() {
     s.addImage({ data: mark, x: M, y: 0.6, w: 0.62, h: 0.62, objectName: "Letterpal mark" });
     s.addText("letterpal", { x: M + 0.8, y: 0.6, w: 3, h: 0.62, fontSize: 26, bold: true, color: C.background1,
       valign: "middle", margin: 0, isTextBox: true, objectName: "Wordmark" });
-    s.addText("A Letter Becomes a", { x: M, y: 2.0, w: 7.4, h: 0.9, fontSize: 48, bold: true,
+    // Hero: the headline left; her phone and Wei Ming's on the right, with stamped chips for what
+    // passes between them.
+    s.addText("A Letter Becomes a", { x: M, y: 1.75, w: 6.4, h: 0.85, fontSize: 44, bold: true,
       color: C.background1, margin: 0, isTextBox: true, objectName: "Title line 1" });
     // The highlighter on the one word that matters.
-    s.addShape(pres.shapes.RECTANGLE, { x: M - 0.05, y: 2.98, w: 2.3, h: 0.86, fill: { color: C.accent1 },
+    s.addShape(pres.shapes.RECTANGLE, { x: M - 0.05, y: 2.68, w: 2.12, h: 0.8, fill: { color: C.accent1 },
       line: { color: C.accent1, width: 0 }, objectName: "Highlighter" });
-    s.addText("To-Do,", { x: M + 0.05, y: 2.96, w: 2.2, h: 0.9, fontSize: 48, bold: true, color: C.text1,
+    s.addText("To-Do,", { x: M + 0.05, y: 2.65, w: 2.0, h: 0.85, fontSize: 44, bold: true, color: C.text1,
       margin: 0, isTextBox: true, objectName: "Title highlight" });
-    s.addText("Not a Worry.", { x: M + 2.44, y: 2.96, w: 5.2, h: 0.9, fontSize: 48, bold: true,
+    s.addText("Not a Worry.", { x: M + 2.25, y: 2.65, w: 4.3, h: 0.85, fontSize: 44, bold: true,
       color: C.background1, margin: 0, isTextBox: true, objectName: "Title line 2" });
-    s.addText("She photographs a letter, bill or SMS and hears it in her language. The family member who helps sees what's due, and who's on it.",
-      { x: M, y: 4.15, w: 6.9, h: 0.8, fontSize: 18, color: "D9D7CF", margin: 0, isTextBox: true,
+    s.addText("She snaps a letter and hears it in her language. Her family sees what's due, and who's on it.",
+      { x: M, y: 3.8, w: 5.6, h: 0.85, fontSize: 18, color: "D9D7CF", margin: 0, isTextBox: true,
         objectName: "Subtitle" });
-    s.addText("来信好办", { x: M, y: 5.0, w: 3, h: 0.45, fontSize: 18, color: "D9D7CF", fontFace: ZH_FONT, margin: 0, isTextBox: true,
+    s.addText("来信好办", { x: M, y: 4.8, w: 3, h: 0.45, fontSize: 18, color: "D9D7CF", fontFace: ZH_FONT, margin: 0, isTextBox: true,
       objectName: "Chinese name" });
     // QR to the live app
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M, y: 5.65, w: 1.25, h: 1.25, rectRadius: 0.1,
@@ -185,8 +190,29 @@ async function main() {
       { text: "Try it on your phone", options: { bold: true, fontSize: 14, color: C.background1, breakLine: true } },
       { text: "letterpal-n64wsjkiaa-as.a.run.app", options: { fontSize: 12, color: "D9D7CF", breakLine: true } },
       { text: "Yu ZhiHao · solo entry · HackRift 2026", options: { fontSize: 12, color: "D9D7CF" } },
-    ], { x: M + 1.45, y: 5.7, w: 4.8, h: 1.15, valign: "middle", margin: 0, isTextBox: true, objectName: "Try it" });
-    phone(s, S.hdb, 8.55, 0.75, 6.0);
+    ], { x: M + 1.45, y: 5.7, w: 4.6, h: 1.15, valign: "middle", margin: 0, isTextBox: true, objectName: "Try it" });
+
+    // Her phone (Chinese, largest text) in front of Wei Ming's, in 3D: rendered by hero_phones.py.
+    const heroH = 6.75, heroW = heroH * (2200 / 2160);
+    s.addImage({ path: path.join(SCREENS, "hero-phones.png"), x: W - heroW - 0.05, y: 0.4, w: heroW, h: heroH,
+      objectName: "Two phones in 3D", altText: "Mdm Tan's phone showing the HDB letter in Chinese, and Wei Ming's phone showing the same task" });
+
+    // Stamped chips: an icon and a few words, with a hard offset in yellow (red for the scam).
+    async function chip(x, y, text, ic, opts = {}) {
+      const w = 0.78 + text.length * 0.118, h = 0.56;
+      const fill = opts.fill || C.background1, ink = opts.ink || INK, edge = opts.edge || C.accent1;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.07, y: y + 0.07, w, h, rectRadius: 0.28,
+        fill: { color: edge }, line: { color: edge, width: 0 }, objectName: id("Chip edge") });
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.28, fill: { color: fill },
+        line: { color: opts.line || C.text1, width: 1.5 }, objectName: id("Chip") });
+      s.addImage({ data: await icon(ic, ink), x: x + 0.2, y: y + 0.14, w: 0.28, h: 0.28, objectName: id("Chip icon") });
+      s.addText(text, { x: x + 0.56, y, w: w - 0.66, h, fontSize: 15, bold: true, color: opts.color || C.text1,
+        valign: "middle", margin: 0, isTextBox: true, objectName: id("Chip text") });
+    }
+    await chip(6.85, 2.74, "Wei Ming is on it", "LuHand");
+    await chip(9.85, 5.95, "Wei Ming reminded you", "LuBellRing");
+    await chip(6.75, 6.5, "Scam? Call 1799", "LuShieldAlert",
+      { fill: DANGER_BG, ink: DANGER_TEXT, color: DANGER_TEXT, line: DANGER, edge: DANGER });
     s.addNotes("Mdm Tan is 78 and lives alone. A formal English letter from HDB arrived today; she reads Chinese, and her son works full time. Letterpal turns that letter into plain words, out loud, and puts the to-do on her son's phone too, so the two of them handle it together. The QR code opens the live app.");
   }
 
