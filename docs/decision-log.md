@@ -20,7 +20,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** four animations to maintain instead of one. Listening looks close to the ordinary flipping loader. The steps move on a timer, not on word from the model, so a motion shows the likely stage.
 - **Risks to watch:** the ring's small drops are faint at checklist size; if a reader can't see them, enlarge them.
 - **Verified:** full suite 538 passed, 34 skipped. Fake-mode browser: each step picks its motion and a sample read went from reading to checking. Safari on the iPhone simulator drew all four. Not checked: a real phone, reduced motion, the mic during a real recording, the guide's picture. No live calls.
-- **Status:** built, not committed.
+- **Status:** committed `1dc0ff9`. Deployed 8 Dec as Cloud Run revision `letterpal-00022-dtw` (image `1dc0ff9`).
 
 ## 2026-12-08 · AI waits get blooming drops; the walking Pal goes
 - **From → to:** the reading screen showed a walking Pal; "Explaining", the question steps, the mic and the guide's picture had their own marks → all show three ink drops blooming out of one and turning, on a yellow tile. Finishes the entry below.
@@ -30,7 +30,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** the walking Pal, a bit of character on the longest wait, is gone. At small sizes the bloom looks like one dot for part of each loop. The blur filter should cost more battery (not measured).
 - **Risks to watch:** jank on older Android phones; if seen, replace the blur with a moving shape.
 - **Verified:** full suite 538 passed, 34 skipped. Fake-mode browser and Safari on the iPhone simulator showed it. Not checked: a real phone, reduced motion, the mic during a real recording, the guide's picture. No live calls.
-- **Status:** committed `e759992`.
+- **Status:** committed `e759992`. Deployed 8 Dec as Cloud Run revision `letterpal-00022-dtw` (image `1dc0ff9`).
 
 ## 2026-12-08 · One flipping-drops loader for ordinary waits; thinking gets its own
 - **From → to:** busy buttons only dimmed, the join code showed "····" and the compact Listen button a ring spinner → three gooey drops that flip over each other, ink on a yellow tile (yellow drops on dark and red buttons).
@@ -40,7 +40,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** yellow now has a use beyond "look here" (noted in `brand.md`). The blur filter redraws each frame, so it should cost more battery than a ring (not measured). Two loading looks exist until thinking is built.
 - **Risks to watch:** jank on older Android phones; if seen, replace the blur with a moving shape.
 - **Verified:** join code and four button styles in a fake-mode browser; drops, merge and animation in Safari on the iPhone simulator. Not checked: a real phone, reduced motion, the Listen and Home sample buttons while busy. No live calls.
-- **Status:** committed `e759992`.
+- **Status:** committed `e759992`. Deployed 8 Dec as Cloud Run revision `letterpal-00022-dtw` (image `1dc0ff9`).
 
 ## 2026-12-08 · The senior's name has a Save button and shows when it's locked in
 - **From → to:** the name field in "Who can see the letters" saved silently on leaving it, and a failed save was ignored → a "Save name" button appears while typing, then a green row shows the name with a tick and "Change". Return and leaving the field still save. A failed save says so and keeps the typed name.
@@ -50,7 +50,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** one more tap and a second state to maintain; the join code sits a button lower while typing. Three new strings in four languages, the Chinese, Malay and Tamil written by Claude.
 - **Risks to watch:** have a reader check the new Chinese, Malay and Tamil wording. Check on a real phone that the on-screen keyboard doesn't cover the button.
 - **Verified:** in a fake-mode browser: button, Return, leaving the field, offline error and retry, reopening, code loading while typing, Tamil at 200% text. In the iPhone simulator: type, tap Save, Change (its on-screen keyboard didn't show). Full suite 538 passed, 34 skipped. No live calls.
-- **Status:** committed `60f5b80`.
+- **Status:** committed `60f5b80`. Deployed 8 Dec as Cloud Run revision `letterpal-00022-dtw` (image `1dc0ff9`).
 
 ## 2026-12-08 · Submission rules confirmed: Devpost, 11:00 am 10 Dec, PDF deck, 3-minute video
 - **From → to:** `docs/07-submission.md` guessed the deadline, form fields and whether the repo must be public → it carries the organisers' Devpost checklist: closes 11:00 am SGT Thu 10 Dec; team name, title, tagline, description, deck as PDF, video of 3 minutes at most, GitHub link, live link; teams of 3–5, each joined with their SIT email. `docs/build-plan.md` takes the same deadline and the 3-minute cap (it said 3–5).
