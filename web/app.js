@@ -22,6 +22,8 @@ const ICONS = {
   checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
   link: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  key: '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+  shareIos: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>',
   smartphone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
   phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
   mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
@@ -162,6 +164,17 @@ const T = {
     photoPromptTitle: "Add your photo",
     photoPromptBody: "So they know it's you.",
     photoFailed: "Couldn't use that photo. Try another.",
+    keepTitle: "Keep your letters",
+    keepBody: "Your link is the only way back to them. Save it somewhere safe.",
+    keepSend: "Send my link to myself",
+    keepInstall: "Add to home screen",
+    installTitle: "Add Letterpal to your home screen",
+    installIos1: "Tap the Share button",
+    installIos2: "Choose Add to Home Screen",
+    installIos3: "Tap Add",
+    installOther1: "Open your browser's menu",
+    installOther2: "Choose Install app or Add to Home screen",
+    installDone: "Done",
     yourPhoto: "Your photo",
     seePhoto: "See your photo",
     close: "Close",
@@ -395,6 +408,17 @@ const T = {
     photoPromptTitle: "添加您的照片",
     photoPromptBody: "这样他们一眼就认出是您。",
     photoFailed: "这张照片用不了，请换一张。",
+    keepTitle: "保存好您的信",
+    keepBody: "您的链接是打开这些信的唯一方式。请把它保存在安全的地方。",
+    keepSend: "把链接发给自己",
+    keepInstall: "添加到主屏幕",
+    installTitle: "把 Letterpal 添加到主屏幕",
+    installIos1: "轻点分享按钮",
+    installIos2: "选择“添加到主屏幕”",
+    installIos3: "轻点“添加”",
+    installOther1: "打开浏览器的菜单",
+    installOther2: "选择“安装应用”或“添加到主屏幕”",
+    installDone: "完成",
     yourPhoto: "你的照片",
     seePhoto: "查看你的照片",
     close: "关闭",
@@ -628,6 +652,17 @@ const T = {
     photoPromptTitle: "Tambah foto kamu",
     photoPromptBody: "Supaya mereka tahu ini kamu.",
     photoFailed: "Foto itu tidak boleh digunakan. Cuba yang lain.",
+    keepTitle: "Simpan surat kamu",
+    keepBody: "Pautan kamu satu-satunya cara untuk membukanya semula. Simpan di tempat yang selamat.",
+    keepSend: "Hantar pautan kepada diri sendiri",
+    keepInstall: "Tambah ke skrin utama",
+    installTitle: "Tambah Letterpal ke skrin utama",
+    installIos1: "Ketik butang Kongsi",
+    installIos2: "Pilih Tambah ke Skrin Utama",
+    installIos3: "Ketik Tambah",
+    installOther1: "Buka menu pelayar",
+    installOther2: "Pilih Pasang aplikasi atau Tambah ke skrin utama",
+    installDone: "Selesai",
     yourPhoto: "Gambar anda",
     seePhoto: "Lihat gambar anda",
     close: "Tutup",
@@ -861,6 +896,17 @@ const T = {
     photoPromptTitle: "உங்கள் புகைப்படத்தைச் சேருங்கள்",
     photoPromptBody: "அது நீங்கள்தான் என்று அவர்களுக்குத் தெரியும்.",
     photoFailed: "அந்தப் புகைப்படத்தைப் பயன்படுத்த முடியவில்லை. வேறொன்றை முயலுங்கள்.",
+    keepTitle: "உங்கள் கடிதங்களைப் பாதுகாத்திடுங்கள்",
+    keepBody: "இவற்றை மீண்டும் திறக்க உங்கள் இணைப்பு மட்டுமே வழி. அதைப் பாதுகாப்பான இடத்தில் சேமியுங்கள்.",
+    keepSend: "என் இணைப்பை எனக்கே அனுப்பு",
+    keepInstall: "முகப்புத் திரையில் சேர்",
+    installTitle: "Letterpal ஐ முகப்புத் திரையில் சேருங்கள்",
+    installIos1: "பகிர் பொத்தானைத் தட்டுங்கள்",
+    installIos2: "முகப்புத் திரையில் சேர் என்பதைத் தேர்ந்தெடுங்கள்",
+    installIos3: "சேர் என்பதைத் தட்டுங்கள்",
+    installOther1: "உலாவியின் மெனுவைத் திறங்கள்",
+    installOther2: "செயலியை நிறுவு அல்லது முகப்புத் திரையில் சேர் என்பதைத் தேர்ந்தெடுங்கள்",
+    installDone: "முடிந்தது",
     yourPhoto: "உங்கள் புகைப்படம்",
     seePhoto: "உங்கள் புகைப்படத்தைப் பார்க்கவும்",
     close: "மூடு",
@@ -1178,6 +1224,11 @@ const t = (key, ...args) => {
 // iPhone and iPad Safari answer every upload button with one system menu (Photo Library,
 // Take Photo, Choose File), so Photos and Files there would open the same thing. iPadOS
 // reports itself as a Mac; a touch screen tells it apart.
+// Android Chrome offers its own Install box; keep it for the "Add to home screen" button.
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; });
+const isInstalled = () => (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+
 function isIOS() {
   const ua = navigator.userAgent;
   return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -5511,6 +5562,44 @@ async function seniorView(hid, myToken) {
 }
 
 // ---------- family ----------
+// "Keep your letters": asked once per household, after its first letter. On a shared phone the
+// answer lives only in this tab, so the household's ID isn't left behind on the device.
+const keptKey = (hid) => `lp_kept_${hid}`;
+function keptLink(hid) {
+  try { return !!(sessionStorage.getItem(keptKey(hid)) || localStorage.getItem(keptKey(hid))); } catch { return false; }
+}
+function markKept(hid) {
+  try { (ownDevice() ? localStorage : sessionStorage).setItem(keptKey(hid), "1"); } catch {}
+}
+
+// The taps for adding a web page to the home screen, where the browser can't do it for us:
+// Safari's Share menu on an iPhone or iPad, the browser's menu elsewhere.
+function installSheet(onDone) {
+  const before = document.activeElement;
+  const steps = isIOS()
+    ? [[t("installIos1"), icon("shareIos", "install-share")], [t("installIos2")], [t("installIos3")]]
+    : [[t("installOther1")], [t("installOther2")]];
+  const doneBtn = el("button", { type: "button", class: "btn primary", onclick: () => close(true) }, t("installDone"));
+  const sheet = el("section", { class: "helper-sheet install-sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "install-q" },
+    el("h2", { id: "install-q" }, t("installTitle")),
+    el("ol", { class: "install-steps" }, ...steps.map((parts) => el("li", {}, el("span", {}, ...parts)))),
+    doneBtn);
+  const backdrop = el("div", { class: "helper-backdrop", onclick: (e) => { if (e.target === backdrop) close(false); } }, sheet);
+  const onKey = (e) => { if (e.key === "Escape") close(false); };
+  function close(done) {
+    document.removeEventListener("keydown", onKey);
+    backdrop.inert = true;
+    app.inert = false;
+    playClose(backdrop, () => backdrop.remove());
+    if (before && before.isConnected && before.focus) before.focus();
+    if (done && onDone) onDone();
+  }
+  document.addEventListener("keydown", onKey);
+  document.body.append(backdrop);
+  app.inert = true;
+  doneBtn.focus();
+}
+
 async function familyView(hid, myToken) {
   runCleanup();
   lang = localStorage.getItem("familyLang") || storedLang();
@@ -5602,6 +5691,40 @@ async function familyView(hid, myToken) {
           }, el("span", { class: "family-avatar", "aria-hidden": "true" }, icon("plus")), el("span", { class: "family-face-name", "aria-hidden": "true" }, t("addShort")))) : null,
         )]
       : []));
+  }
+
+  function renderKeepCard() {
+    const done = () => { markKept(hid); renderContent(); app.querySelector('[data-key="filter:todo"]')?.focus(); };
+    inviteSlot.replaceChildren(el("section", { class: "group-box group-pad helper-invite keep-card" },
+      el("div", { class: "keep-head" },
+        el("span", { class: "helper-invite-icon", "aria-hidden": "true" }, icon("key")),
+        el("button", { type: "button", class: "photo-prompt-close", "aria-label": t("close"), onclick: done }, icon("x")),
+      ),
+      el("h2", {}, t("keepTitle")),
+      el("p", {}, t("keepBody")),
+      el("button", {
+        type: "button", class: "btn primary", "data-key": "keep-send",
+        onclick: async () => {
+          try {
+            const how = await shareLink(`${location.origin}/?h=${encodeURIComponent(hid)}`);
+            if (how === "copied") announce(t("copied"));
+            done();
+          } catch {} // closed the share menu: the card stays
+        },
+      }, icon("send"), el("span", {}, t("keepSend"))),
+      isInstalled() ? null : el("button", {
+        type: "button", class: "btn", "data-key": "keep-install",
+        onclick: async () => {
+          if (!installPrompt) { installSheet(done); return; }
+          const ask = installPrompt;
+          installPrompt = null; // Chrome's box opens once per prompt
+          try {
+            await ask.prompt();
+            if ((await ask.userChoice).outcome === "accepted") done();
+          } catch {}
+        },
+      }, icon("smartphone"), el("span", {}, t("keepInstall"))),
+    ));
   }
 
   let photoPromptErr = "";
@@ -6008,6 +6131,8 @@ async function familyView(hid, myToken) {
 
     // A helper without a photo is asked once for one (they have their own face on their phone).
     // The senior with nobody named yet (they started without one) is asked to add someone.
+    // The senior, once there's a letter worth losing, is asked once to keep their link; the ask
+    // to add someone waits until that's answered.
     if (!isOwner(household)) renderPhotoPrompt();
     else inviteSlot.replaceChildren(familyNames(household).length ? "" : el("section", { class: "group-box group-pad helper-invite" },
       el("span", { class: "helper-invite-icon", "aria-hidden": "true" }, icon("users")),
@@ -6355,6 +6480,7 @@ function route() {
   const p = new URLSearchParams(location.search);
   const hid = p.get("h");
   accessKey = hid || "";
+  if (hid) adoptStartSettings(p);
   Player.headers = keyHeaders();
   document.title = DEFAULT_TITLE;
   if (hid && p.get("v") === "settings") {
@@ -6379,6 +6505,30 @@ function route() {
     lang = storedLang();
     appEntry(p);
   }
+  pointManifest(hid);
+}
+
+// The home-screen icon must open these letters: an iPhone home-screen app has its own storage,
+// apart from Safari's, so the manifest's start address carries the key, the language and the
+// text size (served by /manifest.webmanifest in app/main.py).
+function pointManifest(hid) {
+  const link = document.querySelector('link[rel="manifest"]');
+  if (!link) return;
+  link.href = hid ? `/manifest.webmanifest?${new URLSearchParams({ h: hid, l: lang, t: pref("lp_text") || "1" })}` : "/manifest.webmanifest";
+}
+
+// Opened from that icon for the first time: nothing is stored yet, so take the language and
+// text size from the address. Never overrides what this browser already has.
+function adoptStartSettings(p) {
+  try {
+    const l = p.get("l");
+    const size = p.get("t");
+    if (l && T[l] && !localStorage.getItem("lang")) localStorage.setItem("lang", l);
+    if (size && TEXT_SIZES.some(([v]) => v === size) && pref("lp_text") == null) {
+      localStorage.setItem("lp_text", size);
+      applyTextSize();
+    }
+  } catch {}
 }
 
 // "/" with no household: the start page and setup the first time, then straight to the reader's

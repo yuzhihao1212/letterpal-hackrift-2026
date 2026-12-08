@@ -2,6 +2,7 @@
 
 import asyncio
 import base64
+import json
 import logging
 import os
 import re
@@ -14,6 +15,7 @@ from typing import Callable
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal, NamedTuple
+from urllib.parse import urlencode
 
 import anyio
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, Response, UploadFile
@@ -895,6 +897,24 @@ def get_sample(sample_id: str) -> FileResponse:
 @app.get("/privacy", include_in_schema=False)
 def app_page() -> FileResponse:
     return FileResponse(WEB_DIR / "index.html", media_type="text/html")
+
+
+# The home-screen icon must open the person's own letters: an iPhone home-screen app keeps its
+# own storage, apart from Safari's, so it can't find them by itself. On a household page the app
+# points its manifest here with the key (and the language and text size, which that storage
+# also lacks), and the icon starts at that address. Anything that isn't a key, a language or a
+# text size is left out, so the answer only ever holds what the address already held.
+_TEXT_SIZES = {"1", "1.3", "1.6", "2"}
+
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def manifest(h: str = "", l: str = "", t: str = "") -> Response:
+    data = json.loads((WEB_DIR / "manifest.webmanifest").read_text(encoding="utf-8"))
+    if _KEY.match(h):
+        query = {"h": h, **({"l": l} if l in LANGUAGES else {}), **({"t": t} if t in _TEXT_SIZES else {})}
+        data["start_url"] = "/?" + urlencode(query)
+    return Response(json.dumps(data, ensure_ascii=False), media_type="application/manifest+json",
+                    headers={"Cache-Control": "no-store"})
 
 
 # Mounted last so API routes take priority over static files.
