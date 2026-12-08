@@ -598,35 +598,80 @@ async function main() {
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Features" });
     s.addText("Built for Older Eyes, Ears and Hands", { placeholder: "title" });
-    const ph = 4.75, py = 1.55;
-    const pw1 = phone(s, S.hdb, M + 0.07, py, ph);
-    const x2 = M + pw1 + 0.45;
-    const pw2 = phone(s, S.zhLarge, x2, py, ph);
-    [[M, pw1, "English, normal text"], [x2 - 0.07, pw2, "中文, largest text"]].forEach(([x, w, label]) => {
-      s.addText(label, { x, y: py + ph + 0.18, w, h: 0.32, align: "center", fontSize: 13, bold: true, color: C.text1,
-        fontFace: label.startsWith("中") ? ZH_FONT : undefined, margin: 0, isTextBox: true, objectName: id("Phone label") });
-    });
-    // Two columns of three: what a senior notices, each backed by the app as built.
-    const gx = x2 + pw2 + 0.5, gw = W - M - gx, cw = (gw - 0.3) / 2, rh = 1.42;
-    const items = [
-      ["LuALargeSmall", "Text up to double size", "Four sizes, picked at setup. The explanation starts at 22 px."],
-      ["LuVolume2", "Hear it, ask it", "Every explanation and answer plays aloud. Questions can be spoken."],
-      ["LuLanguages", "Her language", "English, Chinese, Malay or Tamil, with a spoken guide through setup."],
-      ["LuKeyRound", "No sign-up", "No account or password to remember. Her letters sit behind a private link."],
-      ["LuContrast", "Clear to see and tap", "Text meets AAA contrast. Buttons at least 44 px on the screens measured."],
-      ["LuHand", "One clear next step", "A scam gets one big button: call 1799. Questions are buttons to tap."],
+    // The title as the layout: one column each, with one real piece of the app in it.
+    const crop = async (file, [x0, y0, x1, y1]) => ({
+      data: "image/png;base64," + (await sharp(path.join(SCREENS, file))
+        .extract({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 }).png().toBuffer()).toString("base64"),
+      aspect: (x1 - x0) / (y1 - y0) });
+    const zhAnswer = await crop("zh-hdb-largest.png", [50, 680, 730, 1056]); // 支付 $1,240.50, the date, at double size
+    const zhListen = await crop("zh-hdb-largest.png", [26, 1382, 472, 1500]); // 听语音
+    const call = await crop("en-scam.png", [28, 1392, 625, 1515]); // Call ScamShield 1799
+    const gap = 0.35, cw = (W - 2 * M - 2 * gap) / 3, top = 1.55, ch = 4.2;
+    const cols = [
+      ["LuEye", "Eyes", "Text up to double size, here in Chinese. AAA contrast.", C.accent1],
+      ["LuEar", "Ears", "Every answer plays aloud. She can ask out loud.", C.background1],
+      ["LuHand", "Hands", "Big buttons. One clear next step.", C.background1],
     ];
-    for (let i = 0; i < items.length; i++) {
-      const [ic, head, body] = items[i];
-      await row(s, gx + (i % 2) * (cw + 0.3), 1.6 + Math.floor(i / 2) * rh, cw, ic, head, body,
-        { h: rh - 0.1, circle: i === 0 ? C.accent1 : undefined });
+    for (let i = 0; i < 3; i++) {
+      const [ic, head, body, circle] = cols[i];
+      const x = M + i * (cw + gap), mid = x + cw / 2;
+      card(s, x, top, cw, ch, { name: `${head} card` });
+      const d = 0.72;
+      s.addShape(pres.shapes.OVAL, { x: mid - d / 2, y: top + 0.25, w: d, h: d, fill: { color: circle },
+        line: { color: C.text1, width: 1.5 }, objectName: `${head} icon circle` });
+      s.addImage({ data: await icon(ic, INK), x: mid - 0.2, y: top + 0.25 + d / 2 - 0.2, w: 0.4, h: 0.4, objectName: `${head} icon` });
+      s.addText(head, { x, y: top + 1.05, w: cw, h: 0.5, fontSize: 24, bold: true, color: C.text1, align: "center",
+        margin: 0, isTextBox: true, objectName: `${head} heading` });
+      s.addText(body, { x: x + 0.3, y: top + ch - 0.85, w: cw - 0.6, h: 0.7, fontSize: 15, color: C.text2, align: "center",
+        valign: "top", margin: 0, isTextBox: true, objectName: `${head} line` });
     }
-    s.addText([
-      { text: "Designed against WCAG 2.2, aiming for AAA on contrast and button size, and Nielsen's 10 usability heuristics. ", options: {} },
-      { text: "Not yet tested with seniors or a screen reader.", options: { bold: true } },
-    ], { x: gx, y: 5.95, w: gw, h: 0.55, fontSize: 12, color: C.text2, margin: 0, valign: "top", isTextBox: true,
-      objectName: "Standards note" });
-    s.addNotes("Our users are 70 and 80, often with weaker eyesight, reading another language better than formal English, and wary of apps. So text goes up to double size; here's the same HDB letter in Chinese at the largest size. Everything can be heard, and questions can be spoken, so reading is never the only way in. Four languages, no account or password, high contrast and big buttons, and a scam gets one big button: call 1799. We designed against WCAG 2.2 and Nielsen's heuristics; we haven't yet tested with seniors or a screen reader, and that's the first thing the pilot does.");
+    const vy = top + 1.7, vh = 1.3; // the picture band in each card
+    // Eyes: her answer at the largest size.
+    {
+      const h = vh, w = h * zhAnswer.aspect, x = M + (cw - w) / 2;
+      s.addImage({ data: zhAnswer.data, x, y: vy, w, h, objectName: "Largest text in Chinese",
+        altText: "支付 $1,240.50, 2026年12月19日前, at the largest text size" });
+    }
+    // Ears: the Listen button, and a spoken question.
+    {
+      const x0 = M + cw + gap, w = 2.3, h = w / zhListen.aspect, x = x0 + (cw - w) / 2;
+      s.addImage({ data: zhListen.data, x, y: vy + 0.1, w, h, objectName: "Listen button", altText: "听语音 (Listen) button" });
+      const qw = 2.75, qx = x0 + (cw - qw) / 2, qy = vy + 0.1 + h + 0.25;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: qx, y: qy, w: qw, h: 0.5, rectRadius: 0.25, fill: { color: C.background1 },
+        line: { color: C.text1, width: 1.5 }, objectName: "Spoken question chip" });
+      s.addImage({ data: await icon("LuMic", INK), x: qx + 0.18, y: qy + 0.11, w: 0.28, h: 0.28, objectName: "Mic icon" });
+      s.addText("\"Can I pay in parts?\"", { x: qx + 0.52, y: qy, w: qw - 0.62, h: 0.5, fontSize: 14, bold: true, color: C.text1,
+        valign: "middle", margin: 0, isTextBox: true, objectName: "Spoken question" });
+    }
+    // Hands: the one big button, with its height marked.
+    {
+      const x0 = M + 2 * (cw + gap), w = 2.6, h = w / call.aspect, x = x0 + (cw - w) / 2 - 0.4, y = vy + (vh - h) / 2;
+      s.addImage({ data: call.data, x, y, w, h, objectName: "Call 1799 button", altText: "Call ScamShield 1799 button" });
+      const mx = x + w + 0.18;
+      s.addShape(pres.shapes.LINE, { x: mx, y, w: 0, h: h - 0.05, line: { color: C.text1, width: 1.5,
+        beginArrowType: "triangle", endArrowType: "triangle" }, objectName: "Button height mark" });
+      s.addText("44 px+", { x: mx + 0.08, y: y + h / 2 - 0.18, w: 0.8, h: 0.36, fontSize: 12, bold: true, color: C.text1,
+        valign: "middle", margin: 0, isTextBox: true, objectName: "Button height label" });
+    }
+    // Language and sign-up as chips, then the honest limit.
+    const cy = 6.05, chh = 0.45;
+    const langs = [["English", null], [" · ", null], ["中文", ZH_FONT], [" · ", null], ["Melayu", null], [" · ", null], ["தமிழ்", TA_FONT]];
+    const chips = [
+      { w: 3.3, runs: langs.map(([t, f]) => ({ text: t, options: f ? { fontFace: f } : {} })), name: "Languages" },
+      { w: 2.9, runs: [{ text: "No account, no password" }], name: "No sign-up" },
+    ];
+    let cx = M;
+    chips.forEach(({ w, runs, name }) => {
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: cx, y: cy, w, h: chh, rectRadius: 0.08, fill: { color: C.background1 },
+        line: { color: C.text1, width: 1.25 }, objectName: `${name} chip` });
+      s.addText(runs, { x: cx, y: cy, w, h: chh, fontSize: 14, bold: true, color: C.text1, align: "center", valign: "middle",
+        margin: 0, isTextBox: true, objectName: `${name} text` });
+      cx += w + 0.2;
+    });
+    s.addText("Not yet tested with seniors or a screen reader.", { x: cx + 0.1, y: cy, w: W - M - cx - 0.1,
+      h: chh, fontSize: 13, bold: true, color: DANGER_TEXT, align: "right", valign: "middle", margin: 0, isTextBox: true,
+      objectName: "Limit" });
+    s.addNotes("Our users are 70 and 80, often with weaker eyesight, reading another language better than formal English, and wary of apps. Eyes: text goes up to double size; here's the HDB answer in Chinese at the largest size, with AAA contrast. Ears: every explanation plays aloud, and she can ask out loud, like \"Can I pay in parts?\". Hands: buttons are at least 44 pixels, and a scam gets one big button, call 1799. It works in English, Chinese, Malay and Tamil, with no account or password. We designed against WCAG 2.2 and Nielsen's heuristics; we haven't yet tested with seniors or a screen reader, and that's the first thing the pilot does.");
   }
 
   // ---- 9. Architecture ----------------------------------------------------------------------

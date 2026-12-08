@@ -2,6 +2,15 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Slide 8 is three columns: eyes, ears, hands
+- **From → to:** two full phones (English normal, Chinese largest) beside six equal icon rows and a standards note → three cards named after the title. Eyes: her HDB answer cropped at double size in Chinese, "AAA contrast". Ears: the 听语音 (Listen) button and a "Can I pay in parts?" mic chip. Hands: the Call ScamShield 1799 button with its height marked "44 px+". Below: a languages chip (English · 中文 · Melayu · தமிழ்), "No account, no password", and "Not yet tested with seniors or a screen reader" in red.
+- **Why:** Yu asked for the same creative effort on slide 8 and picked option 1 of three mock-ups (chat, 9 Dec).
+- **Problem it solves:** six rows of equal weight competed, and the title's eyes, ears and hands never showed as structure.
+- **Why this way:** "the letter vs Letterpal" covered only eyes and language; "one card, four sizes" covered only eyes.
+- **Trade-offs:** the full phones go, so less of the app shows; the spoken question is a drawn chip, not a captured screen. WCAG 2.2 and Nielsen move to the speaker notes.
+- **Verified:** four text sizes up to 2× (`web/app.js:3654`), 44 px minimum buttons (`web/styles.css`), AAA contrast tested and target size measured on the main screens (`docs/09-accessibility.md`); the 1799 button crop is 61 CSS px tall. Slide viewed in the PDF; `validate.py` passes. Fake-mode screens only.
+- **Status:** built, not committed.
+
 ## 2026-12-09 · Slide 7 marks the real scam SMS in red pen
 - **From → to:** the scam screen on a phone beside two text cards ("The model reads it", "Code checks it too") with eval figures → the sample scam SMS (`samples/letter-3-mas-scam-sms.png`) with three tricks ringed in red pen and a note for each (the "MAS Safety Account", the look-alike `mas-gov-sg.example` link, and, in grey as a weaker sign, the mobile number), an arrow to her phone's real warning and "Call ScamShield 1799" button, and one row of chips: model and code each check it, code can raise the alarm but never lower it, 12 of 12 scam runs caught.
 - **Why:** Yu asked for the same creative effort on slide 7 and picked option 1 of three mock-ups (chat, 9 Dec).
@@ -9,7 +18,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** the funnel of tricks lost the real message and risked showing a trick code doesn't check ("don't tell your family"); "two guards" was the old slide in a new skin.
 - **Trade-offs:** the rings are placed from pixel boxes measured on the sample image, so a new sample would need them re-measured. The model-alone vs code-alone split (12 of 12, 11 of 12) moves to the speaker notes.
 - **Verified:** each ringed sign is one `app/scam_signals.py` checks (look-alike link and safety account are strong signs; a mobile number from an "agency" is weak, hence grey). Slide viewed in the PDF; `validate.py` passes. Fake-mode screen only.
-- **Status:** built, not committed.
+- **Status:** committed `77c5ecc`.
 
 ## 2026-12-09 · Slide 6 draws the line from her answer to the letter
 - **From → to:** a full phone screenshot, the marked letter photo and three icon rows of text (Gemini quotes it, Vision reads it again, anything else says Check) → her real "What to do" card (cropped from the fake-mode screen) beside the letter's photo, with the amount and date underlined in yellow and a dotted line from each to the line it came from. Under them, one row reads like a sum: Gemini quotes the line + Vision finds it on the photo = Shown, otherwise Check.
@@ -18,7 +27,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** "two readers must agree" lost the letter, so the title became abstract; "what if the AI misreads" was the strongest argument but a staged example, never captured live.
 - **Trade-offs:** the whole phone becomes a cropped card, so less of the app shows. The dotted lines are placed from measured screen pixels; a new capture of `en-hdb.png` would need them re-measured.
 - **Verified:** the sum matches `check_quotes` and `check_against_ocr` in `app/checks.py` and the "Check" label (`web/app.js:274`). Slide viewed in the PDF; `validate.py` passes. Fake-mode screens only.
-- **Status:** built, not committed.
+- **Status:** committed `77c5ecc`.
 
 ## 2026-12-09 · Slide 5 shows how far each tool takes her
 - **From → to:** "Reading the Letter Is Only Half the Job", a six-row Yes/No table (translate apps, LetterKey, Letterpal) with a yellow footer card → "Others Help Her Understand. Letterpal Gets It Done.": three stops on a line (Read it, Understand it, Get it done) and one bar per tool running to the last stop it reaches. Under Letterpal's extra stretch, three icons say what "done" holds: dated steps, her circle, ticked. LetterKey's partner quote is one line at the foot.
