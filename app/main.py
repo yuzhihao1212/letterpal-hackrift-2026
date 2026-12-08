@@ -32,7 +32,7 @@ from app.checks import is_share_task
 from app.config import Settings, get_settings
 from app.gemini import LLM, STREAM_RATE, LLMError, make_client, make_tts_client, pcm_to_wav, wav_to_pcm
 from app.gemini import busy as gemini_busy
-from app import household as ask_all_letters, scam_signals
+from app import household as ask_all_letters, scam_signals, translate
 from app.pipeline import LANGUAGES, apply_ocr, ask_letter, plan_letter, read_letter, with_code_signals
 from app.store import MEMBER_PREFIX, Store, make_store, utcnow
 
@@ -422,6 +422,8 @@ _caps = {
     "read": {"household": TryLimit(30, DAY), "caller": TryLimit(100, DAY), "all": TryLimit(500, DAY)},
     "ask": {"household": TryLimit(60, DAY), "caller": TryLimit(200, DAY), "all": TryLimit(1000, DAY)},
     "speech": {"household": TryLimit(80, DAY), "caller": TryLimit(250, DAY), "all": TryLimit(1200, DAY)},
+    # One per letter per language at most (the copy is saved), so these are generous.
+    "translate": {"household": TryLimit(60, DAY), "caller": TryLimit(200, DAY), "all": TryLimit(1000, DAY)},
 }
 
 
@@ -722,6 +724,62 @@ async def _make_plan(lid: str, store: Store, s: Settings) -> dict:
     if tasks is None:  # cancelled while it was being explained: don't bring it back
         raise HTTPException(404, "Letter not found.")
     return {**result, "tasks": tasks}
+
+
+class TranslateBody(BaseModel):
+    language: str
+
+
+# One translation per letter and language at a time: two phones opening the card together
+# make one call, and the second gets the saved copy.
+_translate_locks: "weakref.WeakValueDictionary[str, asyncio.Lock]" = weakref.WeakValueDictionary()
+
+
+@app.post("/api/letters/{lid}/translate")
+async def translate_letter(lid: str, body: TranslateBody, request: Request, access: Access = Depends(key_access),
+                           store: Store = Depends(get_store), s: Settings = Depends(get_settings)) -> dict:
+    """The letter's steps in this phone's language, keyed by task id (app/translate.py).
+    Saved on the letter after a live call; a demo letter's come from its recorded plans."""
+    letter = _own(store.get_letter(lid), access, "Letter")
+    target = body.language
+    if target not in LANGUAGES:
+        raise HTTPException(422, f"Language must be one of {', '.join(LANGUAGES)}.")
+    if not letter.get("plan"):
+        raise HTTPException(409, "This letter isn't explained yet.")
+    source = letter.get("language", "en")
+    key = f"{lid}:{target}"
+    lock = _translate_locks.get(key)
+    if lock is None:
+        lock = _translate_locks[key] = asyncio.Lock()
+    async with lock:
+        letter = _letter(lid, store)
+        tasks = sorted((t for t in store.list_tasks(letter["household_id"]) if t["letter_id"] == lid),
+                       key=lambda t: t.get("order", 99))
+        done = {"language": target, "from": source}
+        if target == source:
+            return {**done, "titles": {t["id"]: t["title"] for t in tasks}, "cached": True}
+        saved = (letter.get("translations") or {}).get(target) or {}
+        if tasks and all(t["id"] in saved for t in tasks):
+            return {**done, "titles": {t["id"]: saved[t["id"]] for t in tasks}, "cached": True}
+        titles = [t["title"] for t in tasks]
+        demo = await run_in_threadpool(demo_cache.load_key, letter.get("image_key", ""))
+        out = translate.from_demo(demo, source, target, titles)
+        if out is None and s.fake_gemini:
+            out = translate.fake(titles, target)
+        if out is not None:
+            return {**done, "titles": {t["id"]: o for t, o in zip(tasks, out)}, "cached": True}
+        spend("translate", letter["household_id"], request, s)
+        try:
+            out = await _gemini_step(s, False, translate.translate_steps, get_llm(), s, titles, source, target)
+        except (LLMError, HTTPException) as e:
+            log.warning("translate failed: %s", e)
+            raise HTTPException(503, "Couldn't translate the steps right now.")
+        titled = {t["id"]: o for t, o in zip(tasks, out)}
+        try:
+            store.update_letter(lid, translations={**(letter.get("translations") or {}), target: titled})
+        except KeyError:  # removed while it was being translated: keep nothing
+            raise HTTPException(404, "Letter not found.")
+        return {**done, "titles": titled, "cached": False}
 
 
 @app.post("/api/letters/{lid}/speech")

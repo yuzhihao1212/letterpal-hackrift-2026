@@ -149,6 +149,9 @@ const T = {
     joinAnother: "Join another family",
     removeFromPhone: (n) => `Remove ${n} from this phone`,
     ifNeeded: "If needed",
+    translatedFrom: (x) => `Translated from ${x}`,
+    showOriginal: "Show original",
+    showIn: (x) => `Show in ${x}`,
     tickedAt: (name, when) => `${name} · ${when}`,
     todayAt: (time) => `today ${time}`,
     canSeeNow: (n) => `${n} can now see this letter`,
@@ -450,6 +453,9 @@ const T = {
     joinAnother: "加入另一个家庭",
     removeFromPhone: (n) => `从这部手机移除${n}`,
     ifNeeded: "如有需要",
+    translatedFrom: (x) => `译自${x}`,
+    showOriginal: "显示原文",
+    showIn: (x) => `显示${x}`,
     tickedAt: (name, when) => `${name} · ${when}`,
     todayAt: (time) => `今天 ${time}`,
     canSeeNow: (n) => `${n} 现在可以看到这封信`,
@@ -751,6 +757,9 @@ const T = {
     joinAnother: "Sertai keluarga lain",
     removeFromPhone: (n) => `Buang ${n} dari telefon ini`,
     ifNeeded: "Jika perlu",
+    translatedFrom: (x) => `Diterjemahkan daripada ${x}`,
+    showOriginal: "Tunjuk asal",
+    showIn: (x) => `Tunjuk dalam ${x}`,
     tickedAt: (name, when) => `${name} · ${when}`,
     todayAt: (time) => `hari ini ${time}`,
     canSeeNow: (n) => `${n} kini boleh lihat surat ini`,
@@ -1052,6 +1061,9 @@ const T = {
     joinAnother: "வேறொரு குடும்பத்தில் சேர்",
     removeFromPhone: (n) => `${n} இந்த ஃபோனிலிருந்து நீக்கு`,
     ifNeeded: "தேவைப்பட்டால்",
+    translatedFrom: (x) => `${x}-இலிருந்து மொழிபெயர்க்கப்பட்டது`,
+    showOriginal: "மூலத்தைக் காட்டு",
+    showIn: (x) => `${x}-இல் காட்டு`,
     tickedAt: (name, when) => `${name} · ${when}`,
     todayAt: (time) => `இன்று ${time}`,
     canSeeNow: (n) => `${n} இப்போது இந்தக் கடிதத்தைப் பார்க்கலாம்`,
@@ -7064,7 +7076,8 @@ async function familyView(hid, myToken) {
 
   function taskRow(task, cardDue, isScam, letter) {
     const done = task.status === "done";
-    const title = shortTitle(task.title);
+    const shown = stepText(task, letter);
+    const title = shortTitle(shown.text);
     const isOpen = openTask === task.id;
     const actionsId = `task-actions-${task.id}`;
     const tick = async () => {
@@ -7090,7 +7103,7 @@ async function familyView(hid, myToken) {
       onclick: () => { openTask = isOpen ? null : task.id; renderContent(); },
     },
       el("span", { class: "task-body" },
-        el("span", { class: "task-title", id: `task-title-${task.id}` }, title),
+        el("span", { class: "task-title", id: `task-title-${task.id}`, lang: shown.lang }, title),
         task.due_date && task.due_date !== cardDue
           ? el("span", { class: "task-meta" }, dueLabel(task.due_date, done))
           : null,
@@ -7190,6 +7203,46 @@ async function familyView(hid, myToken) {
 
   // One card per letter: what it is, when it's due, and its own tick boxes. Everything quoted
   // from the letter (amount, dates, reference, explanation, schemes) folds into "Details".
+  // A letter's steps are written once, in the language it was scanned in. On a phone showing
+  // another language the card asks once for them in this one (POST .../translate) and shows
+  // those, with a line saying so and a way back to her own words. Her words show until the
+  // copy arrives, and stay if it can't be had.
+  const stepCopies = new Map(); // `${lid}:${lang}` -> "wait" | "none" | { titles }
+  const showOriginal = new Set();
+  function stepCopy(l) {
+    if (!(l.plan && l.plan.plan) || !l.language || l.language === lang) return null;
+    const key = `${l.id}:${lang}`;
+    if (!stepCopies.has(key)) {
+      stepCopies.set(key, "wait");
+      api(`/api/letters/${encodeURIComponent(l.id)}/translate`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language: lang }),
+      }).then((r) => {
+        stepCopies.set(key, { titles: r.titles || {} });
+        if (myToken === viewToken) renderContent();
+      }).catch(() => stepCopies.set(key, "none"));
+    }
+    const got = stepCopies.get(key);
+    return typeof got === "object" ? got : null;
+  }
+  function stepText(task, l) {
+    const copy = stepCopy(l);
+    const text = copy && !showOriginal.has(l.id) && copy.titles[task.id];
+    return text ? { text, lang } : { text: task.title, lang: l.language };
+  }
+  function translatedLine(l) {
+    if (!stepCopy(l)) return null;
+    const original = showOriginal.has(l.id);
+    return el("div", { class: "letter-pad letter-translated" },
+      icon("globe"),
+      el("p", {},
+        original ? LANG_FULL[l.language] : t("translatedFrom", LANG_FULL[l.language]),
+        el("span", { "aria-hidden": "true" }, " · "),
+        el("button", {
+          type: "button", class: "letter-translated-btn", "data-key": `original:${l.id}`,
+          onclick: () => { if (original) showOriginal.delete(l.id); else showOriginal.add(l.id); renderContent(); },
+        }, original ? t("showIn", LANG_FULL[lang]) : t("showOriginal"))));
+  }
+
   function letterCard(l) {
     const r = l.read || {};
     const x = r.extraction || {};
@@ -7284,9 +7337,10 @@ async function familyView(hid, myToken) {
       maybe.length
         ? el("div", { class: "letter-pad letter-maybe" },
             el("div", { class: "letter-maybe-label" }, t("ifNeeded")),
-            maybe.map((tk) => el("p", { class: "letter-maybe-text" }, shortTitle(tk.title))),
+            maybe.map((tk) => { const shown = stepText(tk, l); return el("p", { class: "letter-maybe-text", lang: shown.lang }, shortTitle(shown.text)); }),
           )
         : null,
+      tasks.length || maybe.length ? translatedLine(l) : null,
       askedCallout ? el("div", { class: "letter-pad" }, askedCallout) : null,
       p ? null : el("div", { class: "letter-pad" }, status(t("explaining"))),
       details,

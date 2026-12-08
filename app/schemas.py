@@ -162,3 +162,9 @@ class HouseholdAnswer(BaseModel):
     letters: list[LetterCite] = Field(
         default_factory=list, description="The letters the answer is about, most important first, at most 3.",
     )
+
+
+class TranslatedSteps(BaseModel):
+    """A letter's steps in another family member's language (the Family card)."""
+
+    steps: list[str] = Field(description="The same steps in the target language: one for each step given, in the same order.")
