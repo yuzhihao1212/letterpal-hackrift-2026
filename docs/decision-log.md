@@ -10,6 +10,24 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** the questions look less like buttons; the card above loses emphasis while two or more letters wait. A family's join request keeps its dark "Allow".
 - **Risks to watch:** if readers stop tapping the questions, give them an edge back.
 - **Verified:** fake-mode browser at phone size: dark button 68 px, card button white, back to dark on the Done tab, recording red, busy mark. Full suite 538 passed, 34 skipped. Not checked: iPhone Safari, a real phone, other languages. No live calls.
+- **Status:** committed `6eef50e`. Built as Cloud Run revision `letterpal-00023-xxq`, not serving yet: traffic is still pinned to `letterpal-00021-vd5` from a roll back at 22:39.
+
+## 2026-12-08 · An architecture diagram opens the deck's Technology section
+- **From → to:** Technology started with the four Gemini steps → a new slide 8 first: both phones, one FastAPI server on Cloud Run (model steps, code checks, masking, caps), Gemini API, Cloud Vision, Firestore and Web Push, with "never stored: photo and voice". 13 slides.
+- **Why:** Yu asked for an architecture diagram for the technical part (chat, 8 Dec).
+- **Problem it solves:** the deck named the models but never showed how the parts connect, or where the checks sit.
+- **Why this way:** drawn with native PowerPoint shapes, not an image, so it stays sharp and editable. It shows Cloud Run in Singapore but doesn't place Gemini or Vision there, because they aren't pinned (`docs/04-architecture.md`).
+- **Trade-offs:** one more slide; it overlaps slide 9 (the four steps), so a short live pitch can skip 9.
+- **Verified:** every box checked against `docs/04-architecture.md` (models, Secret Manager, 90-day TTL, masking, caps, push carrying nothing from the letter); PDF page viewed; `validate.py` passes.
+- **Status:** built, not committed.
+
+## 2026-12-08 · The deck leads with the family helper
+- **From → to:** family was one caption on the "Snap, hear, hand over" slide and one row on the comparison slide → the title, persona and slide 3 name the son, Wei Ming; a new slide 4 shows his phone and Mdm Tan's side by side (join with a code she allows, "I'll do it", Remind, ticks with who and when, calendar); the comparison slide is now a table (translate or scan apps, LetterKey, Letterpal) led by the family rows. 11 → 12 slides.
+- **Why:** Yu: the family network is what sets Letterpal apart from a normal document scanning app (chat, 8 Dec).
+- **Problem it solves:** the deck sold reading, checking and scams, which LetterKey and translate apps partly cover, and gave the part nobody else does one line.
+- **Why this way:** the scam and fact-check slides stay, because they carry the Technical score and the eval numbers. The family slide uses real fake-mode screens (added to `scripts/pitch_screens.py`) rather than a drawing. The table says "Not published" for LetterKey where we couldn't check, and names Dutiful (US), which also files letters per family member.
+- **Trade-offs:** one more slide to present; the family flow isn't in the AI eval (it's code, covered by the unit tests), so the deck shows it working but quotes no numbers for it.
+- **Verified:** every claim on slide 4 checked against `web/app.js` and `app/main.py` (join code + Allow, claim, remind with push only if reminders are on, who ticked it, `.ics` with an alert the day before); screens captured in fake mode, no live calls; all 12 PDF pages viewed; `validate.py` passes.
 - **Status:** built, not committed.
 
 ## 2026-12-08 · HackRift pitch deck: an 11-slide .pptx, exported to PDF
@@ -20,7 +38,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** adds Node build deps in `docs/pitch/deck` (node_modules ignored). The PDF is LibreOffice's rendering, so line breaks may differ slightly from PowerPoint's. No animations (a PDF can't show them). The "Demo" badge shows in the screenshots because they use the saved sample results; no live calls were made for them.
 - **Risks to watch:** the deck's numbers must move with the README if an eval is rerun; the cost figures (about US$80 AI per 1,000 seniors a month, under US$20 hosting) are expected, not measured.
 - **Verified:** every PDF page viewed; `validate.py` passes; the eval figures recomputed from the 8 Dec run files; the SMU (4 in 5, ages 50–70) and SPF ($242.9M, 34% of government-impersonation victims 65+) figures read from their source pages. The pitch itself has not been rehearsed or timed.
-- **Status:** built, not committed. Yu to review before upload.
+- **Status:** committed `f07f8df`. Grew to 12 slides (entry above). Yu to review before upload.
 
 ## 2026-12-08 · No agent for HackRift: the question step stays one checked call
 - **From → to:** considered a bounded agent for the question step (read-only tools: check a number or link, find a quoted line, count days, look up a checked scheme, list what's due; at most 3 calls, about 8 s, behind a setting) → not built. Reading, explaining and answering stay fixed steps checked by code.
@@ -40,7 +58,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** four animations to maintain instead of one. Listening looks close to the ordinary flipping loader. The steps move on a timer, not on word from the model, so a motion shows the likely stage.
 - **Risks to watch:** the ring's small drops are faint at checklist size; if a reader can't see them, enlarge them.
 - **Verified:** full suite 538 passed, 34 skipped. Fake-mode browser: each step picks its motion and a sample read went from reading to checking. Safari on the iPhone simulator drew all four. Not checked: a real phone, reduced motion, the mic during a real recording, the guide's picture. No live calls.
-- **Status:** committed `1dc0ff9`. Deployed 8 Dec as Cloud Run revision `letterpal-00022-dtw` (image `1dc0ff9`).
+- **Status:** committed `1dc0ff9`. Deployed 8 Dec as `letterpal-00022-dtw`. Rolled back to `letterpal-00021-vd5` at 22:39.
 
 ## 2026-12-08 · AI waits get blooming drops; the walking Pal goes
 - **From → to:** the reading screen showed a walking Pal; "Explaining", the question steps, the mic and the guide's picture had their own marks → all show three ink drops blooming out of one and turning, on a yellow tile. Finishes the entry below.
@@ -50,7 +68,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** the walking Pal, a bit of character on the longest wait, is gone. At small sizes the bloom looks like one dot for part of each loop. The blur filter should cost more battery (not measured).
 - **Risks to watch:** jank on older Android phones; if seen, replace the blur with a moving shape.
 - **Verified:** full suite 538 passed, 34 skipped. Fake-mode browser and Safari on the iPhone simulator showed it. Not checked: a real phone, reduced motion, the mic during a real recording, the guide's picture. No live calls.
-- **Status:** committed `e759992`. Deployed 8 Dec as Cloud Run revision `letterpal-00022-dtw` (image `1dc0ff9`).
+- **Status:** committed `e759992`. Deployed 8 Dec as `letterpal-00022-dtw`. Rolled back to `letterpal-00021-vd5` at 22:39.
 
 ## 2026-12-08 · One flipping-drops loader for ordinary waits; thinking gets its own
 - **From → to:** busy buttons only dimmed, the join code showed "····" and the compact Listen button a ring spinner → three gooey drops that flip over each other, ink on a yellow tile (yellow drops on dark and red buttons).
@@ -60,7 +78,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** yellow now has a use beyond "look here" (noted in `brand.md`). The blur filter redraws each frame, so it should cost more battery than a ring (not measured). Two loading looks exist until thinking is built.
 - **Risks to watch:** jank on older Android phones; if seen, replace the blur with a moving shape.
 - **Verified:** join code and four button styles in a fake-mode browser; drops, merge and animation in Safari on the iPhone simulator. Not checked: a real phone, reduced motion, the Listen and Home sample buttons while busy. No live calls.
-- **Status:** committed `e759992`. Deployed 8 Dec as Cloud Run revision `letterpal-00022-dtw` (image `1dc0ff9`).
+- **Status:** committed `e759992`. Deployed 8 Dec as `letterpal-00022-dtw`. Rolled back to `letterpal-00021-vd5` at 22:39.
 
 ## 2026-12-08 · The senior's name has a Save button and shows when it's locked in
 - **From → to:** the name field in "Who can see the letters" saved silently on leaving it, and a failed save was ignored → a "Save name" button appears while typing, then a green row shows the name with a tick and "Change". Return and leaving the field still save. A failed save says so and keeps the typed name.
@@ -70,7 +88,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** one more tap and a second state to maintain; the join code sits a button lower while typing. Three new strings in four languages, the Chinese, Malay and Tamil written by Claude.
 - **Risks to watch:** have a reader check the new Chinese, Malay and Tamil wording. Check on a real phone that the on-screen keyboard doesn't cover the button.
 - **Verified:** in a fake-mode browser: button, Return, leaving the field, offline error and retry, reopening, code loading while typing, Tamil at 200% text. In the iPhone simulator: type, tap Save, Change (its on-screen keyboard didn't show). Full suite 538 passed, 34 skipped. No live calls.
-- **Status:** committed `60f5b80`. Deployed 8 Dec as Cloud Run revision `letterpal-00022-dtw` (image `1dc0ff9`).
+- **Status:** committed `60f5b80`. Deployed 8 Dec as `letterpal-00022-dtw`. Rolled back to `letterpal-00021-vd5` at 22:39.
 
 ## 2026-12-08 · Submission rules confirmed: Devpost, 11:00 am 10 Dec, PDF deck, 3-minute video
 - **From → to:** `docs/07-submission.md` guessed the deadline, form fields and whether the repo must be public → it carries the organisers' Devpost checklist: closes 11:00 am SGT Thu 10 Dec; team name, title, tagline, description, deck as PDF, video of 3 minutes at most, GitHub link, live link; teams of 3–5, each joined with their SIT email. `docs/build-plan.md` takes the same deadline and the 3-minute cap (it said 3–5).

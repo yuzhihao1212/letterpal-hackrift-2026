@@ -92,7 +92,9 @@ async function main() {
     home: await screen("en-home.png"),
     hdb: await screen("en-hdb.png"),
     scam: await screen("en-scam.png"),
-    family: await screen("en-family.png"),
+    helper: await screen("en-helper.png"),
+    helperHdb: await screen("en-helper-hdb.png"),
+    reminded: await screen("en-senior-reminded.png"),
     zh: await screen("zh-hdb.png"),
     // The lines the amount and deadline came from, marked in yellow (no NRIC in the crop).
     letter: await screen("en-on-letter.png", { left: 40, top: 596, width: 700, height: 300 }),
@@ -169,7 +171,7 @@ async function main() {
       margin: 0, isTextBox: true, objectName: "Title highlight" });
     s.addText("not a worry.", { x: M + 2.12, y: 2.96, w: 5.2, h: 0.9, fontSize: 48, bold: true,
       color: C.background1, margin: 0, isTextBox: true, objectName: "Title line 2" });
-    s.addText("Photograph a letter, bill or SMS. Hear it in plain words, in your language. Hand the tasks to family.",
+    s.addText("She photographs a letter, bill or SMS and hears it in her language. The family member who helps sees what's due, and who's on it.",
       { x: M, y: 4.15, w: 6.9, h: 0.8, fontSize: 18, color: "D9D7CF", margin: 0, isTextBox: true,
         objectName: "Subtitle" });
     s.addText("来信好办", { x: M, y: 5.0, w: 3, h: 0.45, fontSize: 18, color: "D9D7CF", fontFace: ZH_FONT, margin: 0, isTextBox: true,
@@ -184,7 +186,7 @@ async function main() {
       { text: "Yu ZhiHao · solo entry · HackRift 2026", options: { fontSize: 12, color: "D9D7CF" } },
     ], { x: M + 1.45, y: 5.7, w: 4.8, h: 1.15, valign: "middle", margin: 0, isTextBox: true, objectName: "Try it" });
     phone(s, S.hdb, 8.55, 0.75, 6.0);
-    s.addNotes("Mdm Tan is 78 and lives alone. A formal English letter from HDB arrived today; she reads Chinese, and her son works full time. Letterpal turns that letter into plain words, out loud, and a to-do the family can see. The QR code opens the live app.");
+    s.addNotes("Mdm Tan is 78 and lives alone. A formal English letter from HDB arrived today; she reads Chinese, and her son works full time. Letterpal turns that letter into plain words, out loud, and puts the to-do on her son's phone too, so the two of them handle it together. The QR code opens the live app.");
   }
 
   // ---- 2. Problem ----------------------------------------------------------------------------
@@ -197,7 +199,7 @@ async function main() {
       margin: 0, isTextBox: true, objectName: "Persona label" });
     s.addText([
       { text: "Mdm Tan, 78, lives alone.", options: { bold: true, fontSize: 20, color: C.text1, breakLine: true } },
-      { text: "An English letter from HDB says she owes $1,240.50 by 19 Dec. She reads Chinese. Her son works full time.",
+      { text: "An English letter from HDB says she owes $1,240.50 by 19 Dec. She reads Chinese. Her son Wei Ming works full time and lives across town.",
         options: { fontSize: 16, color: C.text1, breakLine: true } },
       { text: " ", options: { fontSize: 8, breakLine: true } },
       { text: "The same week, an SMS \"from MAS\" tells her to move her savings to a safe account.",
@@ -222,12 +224,12 @@ async function main() {
   pres.addSection({ title: "Solution" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
-    s.addText("Snap it, hear it, hand it over", { placeholder: "title" });
+    s.addText("Snap it, hear it, share it with family", { placeholder: "title" });
     const h = 4.25, y = 1.5;
     const items = [
       [S.home, "1  Snap", "A letter, bill or SMS. The photo is never saved."],
       [S.hdb, "2  Hear and ask", "What to do and by when, read aloud. Ask by voice."],
-      [S.family, "3  Hand over", "Tasks go to the family's list, with reminders."],
+      [S.helper, "3  Family sees it", "On Wei Ming's phone: what to do first, scam on top."],
     ];
     const pw = h / S.home.ratio + 0.14;
     const gap = (W - 2 * M - 3 * pw) / 2;
@@ -240,10 +242,31 @@ async function main() {
       ], { x: x - 0.3, y: y + h + 0.22, w: pw + 0.46, h: 0.95, align: "center", valign: "top", margin: 0,
         isTextBox: true, objectName: id("Step caption") });
     });
-    s.addNotes("Three steps. Snap: the camera, or a photo or file. Hear: the first card says what to do, how much and by when, and Listen reads it out. She can ask a question out loud. Hand over: every payment or call becomes a dated task on the family's list, with the scam first.");
+    s.addNotes("Three steps. Snap: the camera, or a photo or file. Hear: the first card says what to do, how much and by when, and Listen reads it out. She can ask a question out loud. Share: every payment or call becomes a dated task, and it shows up on her son's phone as \"Mdm Tan's letters\", with the scam first. That third step is what a scanning or translate app doesn't do.");
   }
 
-  // ---- 4. Shows its source -------------------------------------------------------------------
+  // ---- 4. Family -----------------------------------------------------------------------------
+  {
+    const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
+    s.addText("Two phones, one list: the family sees who's on each step", { placeholder: "title" });
+    const ph = 4.75, py = 1.55;
+    const pw1 = phone(s, S.helperHdb, M + 0.07, py, ph);
+    const x2 = M + pw1 + 0.45;
+    const pw2 = phone(s, S.reminded, x2, py, ph);
+    [[M, pw1, "Wei Ming's phone"], [x2 - 0.07, pw2, "Mdm Tan's phone"]].forEach(([x, w, label]) => {
+      s.addText(label, { x, y: py + ph + 0.18, w, h: 0.32, align: "center", fontSize: 13, bold: true, color: C.text1,
+        margin: 0, isTextBox: true, objectName: id("Phone label") });
+    });
+    const rx = x2 + pw2 + 0.55, rw = W - M - rx;
+    await row(s, rx, 1.6, rw, "LuKeyRound", "Join with a 4-digit code", "She taps Allow. Family, a friend or a social worker.", { h: 0.9 });
+    await row(s, rx, 2.55, rw, "LuHand", "\"I'll do it\"", "Each step shows who has taken it on.", { h: 0.9, circle: C.accent1 });
+    await row(s, rx, 3.5, rw, "LuBellRing", "Remind", "Shows on her step, and on her phone if she turned reminders on.", { h: 0.9 });
+    await row(s, rx, 4.45, rw, "LuCircleCheck", "Ticked, with who and when", "Nobody wonders whether the bill was paid.", { h: 0.9 });
+    await row(s, rx, 5.4, rw, "LuCalendarPlus", "Add to calendar", "An alert the day before it's due.", { h: 0.9 });
+    s.addNotes("This is what a scanning app doesn't do. Her son joins with a four-digit code, and only after she taps Allow. He sees the same steps on his own phone. He taps I'll do it on the HDB payment, so she can see he's on it, and Remind puts a note on her step and, if she turned reminders on, a notification on her phone. When someone ticks a step, everyone sees who did it and when. It works the same for a friend or a social worker at an Active Ageing Centre.");
+  }
+
+  // ---- 5. Shows its source -------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
     s.addText("Every amount and date points back to its line", { placeholder: "title" });
@@ -260,7 +283,7 @@ async function main() {
     s.addNotes("What if the AI is wrong? Every amount and date sits next to the line it came from. Gemini quotes the line; Google Cloud Vision reads the photo a second time, and code checks the quote is really there. Anything it can't trace is marked Check, in yellow, so a person looks at it.");
   }
 
-  // ---- 5. Scams ------------------------------------------------------------------------------
+  // ---- 6. Scams ------------------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
     s.addText("A scam gets one instruction: call ScamShield 1799", { placeholder: "title" });
@@ -301,7 +324,7 @@ async function main() {
     s.addNotes("Scams are where a wrong answer costs most. The model judges the message, and code checks it separately: look-alike links, requests to move money to a safe account, OTP requests. Code can only raise the warning, never lower it. A scam gets no payment task, just one instruction: call ScamShield on 1799.");
   }
 
-  // ---- 6. Languages --------------------------------------------------------------------------
+  // ---- 7. Languages --------------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
     s.addText("In her language, out loud", { placeholder: "title" });
@@ -322,8 +345,79 @@ async function main() {
     s.addNotes("The same HDB letter in English and Chinese. Letterpal explains it in English, Chinese, Malay or Tamil, reads it aloud and takes questions by voice, with text up to twice the size. Our evaluations cover English and Chinese; Malay and Tamil are built but not yet evaluated.");
   }
 
-  // ---- 7. How the AI works -------------------------------------------------------------------
+  // ---- 8. Architecture ----------------------------------------------------------------------
   pres.addSection({ title: "Technology" });
+  {
+    const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Technology" });
+    s.addText("One server checks every answer before a phone sees it", { placeholder: "title" });
+    // A box: icon, bold name, one line. Drawn natively so it can be edited in PowerPoint.
+    async function node(x, y, w, h, ic, head, body, opts = {}) {
+      card(s, x, y, w, h, { name: id(head), fill: opts.fill, stamp: opts.stamp });
+      s.addShape(pres.shapes.OVAL, { x: x + 0.18, y: y + 0.18, w: 0.46, h: 0.46, fill: { color: opts.circle || C.background2 },
+        line: { color: C.text1, width: 1 }, objectName: id("Node icon circle") });
+      s.addImage({ data: await icon(ic, INK), x: x + 0.29, y: y + 0.29, w: 0.24, h: 0.24, objectName: id("Node icon") });
+      s.addText([
+        { text: head, options: { bold: true, fontSize: 14, color: C.text1, breakLine: true } },
+        { text: body, options: { fontSize: 11.5, color: C.text2 } },
+      ], { x: x + 0.78, y: y + 0.14, w: w - 0.92, h: h - 0.24, valign: "top", margin: 0, paraSpaceAfter: 2,
+        isTextBox: true, objectName: id("Node text") });
+    }
+    // Straight arrow; `both` puts a head at each end. Vertical when w is 0.
+    // A one-way arrow points to the right or down unless `back` flips it.
+    function arrow(x, y, w, h, both = true, back = false) {
+      s.addShape(pres.shapes.LINE, { x, y, w, h, flipH: back && w > 0, flipV: back && h > 0,
+        line: { color: C.text1, width: 1.75, endArrowType: "triangle", beginArrowType: both ? "triangle" : undefined },
+        objectName: id("Arrow") });
+    }
+
+    // Left: the two phones and the push service that reaches her.
+    const lx = M, lw = 2.8;
+    await node(lx, 1.6, lw, 1.05, "LuSmartphone", "Wei Ming's phone", "His own link. Ticks, I'll do it, Remind.");
+    await node(lx, 2.95, lw, 1.05, "LuSmartphone", "Mdm Tan's phone", "Sends a photo or a spoken question.", { circle: C.accent1 });
+    await node(lx, 4.75, lw, 1.05, "LuBellRing", "Web Push", "Reminder on her lock screen, nothing from the letter.");
+    arrow(lx + lw / 2, 4.08, 0, 0.6, false, true); // push -> her phone
+
+    // Middle: the server.
+    const cx = 4.05, cw = 5.15, cy = 1.5, ch = 4.4;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: cx, y: cy, w: cw, h: ch, rectRadius: 0.16, fill: { color: C.background1 },
+      line: { color: C.text1, width: 1.5, dashType: "dash" }, objectName: "Server boundary" });
+    s.addImage({ data: await icon("LuServer", INK), x: cx + 0.22, y: cy + 0.2, w: 0.3, h: 0.3, objectName: "Server icon" });
+    s.addText([
+      { text: "Cloud Run, Singapore", options: { bold: true, fontSize: 15, color: C.text1 } },
+      { text: "   FastAPI, one container", options: { fontSize: 12, color: C.text2 } },
+    ], { x: cx + 0.62, y: cy + 0.17, w: cw - 0.8, h: 0.36, valign: "middle", margin: 0, isTextBox: true, objectName: "Server name" });
+    const ix = cx + 0.25, iw = cw - 0.5;
+    await node(ix, cy + 0.7, iw, 0.85, "LuSparkles", "Model steps", "Read, then explain and plan, ask, speak. Fixed order: the model never picks the next step.", { stamp: false });
+    await node(ix, cy + 1.75, iw, 1.2, "LuShieldCheck", "Code checks",
+      "Each value is in its quoted line, and Vision finds that line. Scam signs in code. Schemes from a checked list. No \"you are eligible\".",
+      { fill: C.accent1, circle: C.background1, stamp: false });
+    await node(ix, cy + 3.15, iw / 2 - 0.08, 1.0, "LuEyeOff", "Masked", "NRIC and account numbers.", { stamp: false });
+    await node(ix + iw / 2 + 0.08, cy + 3.15, iw / 2 - 0.08, 1.0, "LuLock", "Capped", "Daily limits on use.", { stamp: false });
+
+    // Right: Google services.
+    const rx = 9.8, rw = W - M - rx;
+    await node(rx, 1.5, rw, 1.45, "LuSparkles", "Gemini API", "4 Hydrogen reads, plans, answers. 3.8 Flash TTS speaks. 3.5 Flash-Lite as backup.", { circle: C.accent1 });
+    await node(rx, 3.15, rw, 1.0, "LuScanText", "Cloud Vision", "A second reading of the same photo.");
+    await node(rx, 4.35, rw, 1.55, "LuDatabase", "Firestore", "One document per household, masked. Deleted 90 days after the last change.");
+
+    // Arrows: phones <-> server, server <-> services, server -> push.
+    arrow(lx + lw + 0.1, 2.12, cx - lx - lw - 0.2, 0);
+    arrow(lx + lw + 0.1, 3.47, cx - lx - lw - 0.2, 0);
+    arrow(lx + lw + 0.1, 5.27, cx - lx - lw - 0.2, 0, false, true); // server -> push
+    arrow(cx + cw + 0.1, 2.22, rx - cx - cw - 0.2, 0);
+    arrow(cx + cw + 0.1, 3.65, rx - cx - cw - 0.2, 0);
+    arrow(cx + cw + 0.1, 5.12, rx - cx - cw - 0.2, 0);
+
+    // Bottom strip: what's never kept.
+    s.addText([
+      { text: "Never stored: ", options: { bold: true } },
+      { text: "the letter's photo and the voice recording. Read in memory, then dropped. Keys live in Secret Manager." },
+    ], { x: M, y: 6.15, w: W - 2 * M, h: 0.45, fontSize: 13, color: C.text1, margin: 0, valign: "middle",
+      isTextBox: true, objectName: "Never stored" });
+    s.addNotes("Here's how it fits together. Both phones open the same web app, nothing to install. Every request goes to one FastAPI server on Cloud Run in Singapore. The server calls Gemini to read, plan, answer and speak, and Cloud Vision for a second reading of the photo, then code checks every answer before it goes back to a phone. Households live in Firestore, masked, and are deleted 90 days after the last change. When Wei Ming taps Remind, Web Push puts a reminder on Mdm Tan's lock screen, with nothing from the letter on it. The photo and the voice recording are never stored.");
+  }
+
+  // ---- 9. How the AI works -------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Technology" });
     s.addText("Four Gemini steps, each checked by code", { placeholder: "title" });
@@ -364,7 +458,7 @@ async function main() {
     s.addNotes("Every step that needs judgment is Gemini, and code checks it before anyone sees it. We deliberately didn't build an agent: a letter is untrusted input, so fixed steps with checks are safer and testable. Runs on Cloud Run in Singapore with Firestore; photos are read in memory and never stored, and NRICs are masked.");
   }
 
-  // ---- 8. Evidence ---------------------------------------------------------------------------
+  // ---- 10. Evidence ---------------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Technology" });
     s.addText("Tested on the live app on 8 Dec", { placeholder: "title" });
@@ -393,34 +487,40 @@ async function main() {
     s.addNotes("We tested the live app. 120 of 120 evaluation results passed, across 20 synthetic letters, three runs each, in English and Chinese. All 12 scam runs were flagged and no genuine letter was called a scam. 36 of 36 prompt-injection checks passed. No wrong fact was ever shown without a Check mark. And we're upfront about the limits: synthetic letters, two languages, and the model alone passes the clean ones too.");
   }
 
-  // ---- 9. What's different -------------------------------------------------------------------
+  // ---- 11. What's different -------------------------------------------------------------------
   pres.addSection({ title: "Market" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Market" });
     s.addText("Reading the letter is only half the job", { placeholder: "title" });
-    const lw = 4.6;
-    card(s, M, 1.65, lw, 4.6, { name: "Before card", stamp: false });
-    s.addText("Already piloted", { x: M + 0.3, y: 1.9, w: lw - 0.6, h: 0.4, fontSize: 14, bold: true, color: C.text2,
-      margin: 0, isTextBox: true, objectName: "Before label" });
-    s.addText([
-      { text: "LetterKey (GovTech Build for Good 2025) reads a letter aloud and summarises it, at a kiosk or on WhatsApp.",
-        options: { breakLine: true } },
-      { text: "150 users and 300+ documents at a community centre and an Active Ageing Centre.", options: { breakLine: true } },
-      { text: "Its AAC partner named the follow-up actions as the slowest part.", options: { bold: true } },
-    ], { x: M + 0.3, y: 2.4, w: lw - 0.6, h: 3.6, fontSize: 15, color: C.text1, margin: 0, paraSpaceAfter: 12,
-      valign: "top", isTextBox: true, objectName: "Before body" });
-    s.addImage({ data: await icon("LuArrowRight", INK), x: M + lw + 0.22, y: 3.75, w: 0.4, h: 0.4, objectName: "Arrow" });
-    const x = M + lw + 0.85, w = W - M - x;
-    s.addText("Letterpal takes the next step", { x, y: 1.7, w, h: 0.45, fontSize: 18, bold: true, color: C.text1,
-      margin: 0, isTextBox: true, objectName: "After head" });
-    await row(s, x, 2.35, w, "LuUsers", "From understanding to done", "Each letter becomes dated tasks shared with the family member who helps.", { h: 0.95 });
-    await row(s, x, 3.35, w, "LuScanText", "Every fact checked", "A second, independent reading of the photo backs each amount and date.", { h: 0.95 });
-    await row(s, x, 4.35, w, "LuShieldAlert", "Scam signs checked in code", "Not only by the model; a scam gets one instruction.", { h: 0.95 });
-    await row(s, x, 5.35, w, "LuSmartphone", "Nothing to install, nothing kept", "Opens in the phone's browser. No account; photos never saved.", { h: 0.95 });
-    s.addNotes("Reading letters for seniors has been piloted in Singapore: LetterKey, from GovTech's Build for Good 2025, reached 150 seniors. Its Active Ageing Centre partner said the slowest part is what comes after understanding. That's where Letterpal goes: tasks shared with the family, every fact checked against a second reading, scam signs in code, and nothing to install.");
+    // Native table: what each kind of tool does. Letterpal's column is highlighted.
+    const head = (t, fill) => ({ text: t, options: { bold: true, fontSize: 14, color: C.text1, fill: { color: fill },
+      valign: "middle", align: "center" } });
+    const yes = (t = "Yes") => ({ text: t, options: { bold: true, color: OK, align: "center" } });
+    const no = (t = "No") => ({ text: t, options: { color: C.text2, align: "center" } });
+    const ours = (t = "Yes") => ({ text: t, options: { bold: true, color: C.text1, align: "center", fill: { color: HL_SOFT } } });
+    const label = (t, bold) => ({ text: t, options: { bold: !!bold, color: C.text1 } });
+    const rows = [
+      [head("", PAPER), head("Translate or scan apps", PAPER), head("LetterKey", PAPER), head("Letterpal", HL)],
+      [label("Explains the letter aloud, in her language"), no("Translates the text"), yes("Yes, 6 languages"), ours("Yes, 4 languages")],
+      [label("Turns it into dated steps"), no(), no(), ours()],
+      [label("Family in another home sees the steps", true), no(), no(), ours()],
+      [label("Shows who's on each step; sends reminders", true), no(), no(), ours()],
+      [label("Checks each fact against the letter"), no(), no("Not published"), ours()],
+      [label("Scam signs checked in code, then 1799"), no(), no("Not published"), ours()],
+    ];
+    s.addTable(rows, { x: M, y: 1.6, w: W - 2 * M, colW: [4.9, 2.45, 2.45, W - 2 * M - 9.8], rowH: 0.56,
+      fontSize: 14, fontFace: "Arial", valign: "middle", margin: [0, 0.15, 0, 0.15],
+      border: { type: "solid", pt: 1, color: "C9C6BB" }, fill: { color: WHITE }, objectName: "Comparison table" });
+    card(s, M, 5.75, W - 2 * M, 0.72, { name: "Gap card", fill: C.accent1 });
+    s.addText("LetterKey's Active Ageing Centre partner named the follow-up actions as the slowest part of helping with letters. That's the part Letterpal shares with family.",
+      { x: M + 0.25, y: 5.75, w: W - 2 * M - 0.5, h: 0.72, fontSize: 14, bold: true, color: C.text1, valign: "middle",
+        margin: 0, isTextBox: true, objectName: "Gap line" });
+    s.addText("LetterKey: build.gov.sg Build for Good 2025 page, read 8 Dec 2026. Dutiful (US, iOS) also files letters per family member, with no Singapore agencies or schemes.",
+      { x: M, y: 6.6, w: W - 2 * M, h: 0.3, fontSize: 10, color: C.text2, margin: 0, isTextBox: true, objectName: "Sources" });
+    s.addNotes("Reading letters for seniors isn't new. Translate apps turn the text into another language, and LetterKey, from GovTech's Build for Good 2025, reads a letter aloud in six languages and dialects; it reached 150 users. But its Active Ageing Centre partner said the slowest part is what comes after understanding. That's the gap: Letterpal turns the letter into dated steps, puts them on the phone of whoever helps, shows who's on each one and lets them remind her. It also checks every fact against the letter and checks scam signs in code.");
   }
 
-  // ---- 10. Feasibility -----------------------------------------------------------------------
+  // ---- 12. Feasibility -----------------------------------------------------------------------
   pres.addSection({ title: "Feasibility" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Feasibility" });
@@ -458,7 +558,7 @@ async function main() {
     s.addNotes("It runs today on Cloud Run in Singapore. The next step is a shadow pilot with an Active Ageing Centre: staff help seniors as usual, and Letterpal's answers are graded afterwards before anyone relies on them. It moves on only at 95% agreement and zero harmful errors in the last 50 letters. At 1,000 seniors we expect about US$80 a month in AI costs and under US$20 for hosting. No organisation has agreed yet.");
   }
 
-  // ---- 11. Close -----------------------------------------------------------------------------
+  // ---- 13. Close -----------------------------------------------------------------------------
   pres.addSection({ title: "Close" });
   {
     const s = pres.addSlide({ masterName: "DARK", sectionTitle: "Close" });

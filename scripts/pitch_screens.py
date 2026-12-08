@@ -66,6 +66,65 @@ def shot(page, name: str, full: bool = False) -> None:
     print(path.relative_to(OUT.parent.parent.parent))
 
 
+API = """async ([method, path, body, key]) => {
+    const r = await fetch(path, {method, headers: {'Content-Type': 'application/json', 'X-Letterpal-Key': key},
+                                 body: body ? JSON.stringify(body) : undefined});
+    return r.status === 204 ? null : r.json(); }"""
+
+
+def family(browser, base: str) -> None:
+    """The helper's side: Mdm Tan adds Wei Ming, he opens his own link, takes on the HDB payment
+    and reminds her. Then her Family tab shows who is on it."""
+    ctx = browser.new_context(viewport=PHONE, device_scale_factor=2, reduced_motion="reduce")
+    page = ctx.new_page()
+    home = fresh(page, base, "en")
+    hid = home.split("h=")[1].split("&")[0]
+    open_sample(page, "hdb")
+    page.goto(home)
+    page.wait_for_load_state("networkidle")
+    open_sample(page, "scam")
+    call = lambda method, path, body=None, key=hid: page.evaluate(API, [method, path, body, key])  # noqa: E731
+    call("PATCH", f"/api/households/{hid}", {"senior_name": "Mdm Tan"})
+    code = call("POST", f"/api/households/{hid}/members", {"name": "Wei Ming"})["code"]
+    tasks = call("GET", f"/api/households/{hid}/tasks")["tasks"]
+    pay = next(t for t in tasks if "1240" in str(t).replace(",", "") or "pay" in t.get("title", "").lower())
+    call("PATCH", f"/api/tasks/{pay['id']}", {"claim": True}, code)
+    call("PATCH", f"/api/tasks/{pay['id']}", {"remind": True}, code)
+
+    helper = browser.new_context(viewport=PHONE, device_scale_factor=2, reduced_motion="reduce")
+    hp = helper.new_page()
+    hp.goto(f"{base}/")
+    hp.evaluate("""() => { localStorage.clear(); localStorage.setItem('lang', 'en');
+        localStorage.setItem('lp_welcomed', '1'); localStorage.setItem('lp_device', 'own');
+        localStorage.setItem('lp_text', '1');
+        localStorage.setItem('lp_terms', JSON.stringify({v: TERMS_VERSION, at: 'pitch'})); }""")
+    hp.goto(f"{base}/?h={code}&v=family")
+    hp.wait_for_load_state("networkidle")
+    hp.wait_for_timeout(1200)
+    close = hp.locator(".photo-prompt-close")
+    if close.count():
+        close.first.click()
+        hp.wait_for_timeout(600)
+    shot(hp, "en-helper")
+    open_letter(hp, "Housing & Development Board")
+    shot(hp, "en-helper-hdb")
+    helper.close()
+
+    page.goto(home + "&v=family")
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(1200)
+    open_letter(page, "Housing & Development Board")
+    shot(page, "en-senior-reminded")
+    ctx.close()
+
+
+def open_letter(page, sender: str) -> None:
+    """Open a letter from the Family tab's "What to do first" list and scroll to its steps."""
+    page.get_by_text(sender).first.click()
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(1000)
+
+
 def main() -> None:
     assert get_settings().fake_gemini, "must run in fake mode"
     OUT.mkdir(parents=True, exist_ok=True)
@@ -102,6 +161,7 @@ def main() -> None:
                         page.wait_for_timeout(600)
                     shot(page, "en-family")
                 ctx.close()
+            family(browser, base)
             browser.close()
     finally:
         server.should_exit = True
