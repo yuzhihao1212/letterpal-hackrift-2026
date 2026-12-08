@@ -126,6 +126,14 @@ def family(browser, base: str) -> None:
     page.wait_for_timeout(1200)
     open_letter(page, "Housing & Development Board")
     shot(page, "en-senior-reminded")
+
+    # Priya pays and ticks the step; on Mdm Tan's phone the step shows who ticked it and when.
+    call("PATCH", f"/api/tasks/{pay['id']}", {"status": "done"}, code)
+    page.goto(home + "&v=family")
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(1000)
+    open_letter(page, "Housing & Development Board")
+    shot(page, "en-senior-done")
     ctx.close()
 
 

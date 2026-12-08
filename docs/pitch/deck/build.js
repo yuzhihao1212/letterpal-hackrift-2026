@@ -345,28 +345,73 @@ async function main() {
     const p3w = phone(s, S.helperHdb, p3x, py, ph);
     await chip(p3x + p3w - 1.15, 3.5, "Priya is on it", "LuHand");
     await caption(p3x + p3w / 2 - 0.07, 3, "Priya takes it on", "Same steps, on her own phone.");
-    s.addNotes("Three steps. Snap: Mdm Tan photographs the HDB letter, or picks a photo, a file or an SMS; the photo is never saved. Hear: the answer comes back in Chinese, what to do, how much and by when, and Listen reads it out. She can ask out loud, like \"Can I pay in parts?\", and it answers only from her letter. Share: the same task appears on Priya's phone, and Priya taps I'll do it so Mdm Tan sees she's on it. That third step is what a scanning or translate app doesn't do.");
+    s.addNotes("Three steps. Snap: Mdm Tan photographs the HDB letter, or picks a photo, a file or an SMS; the photo is never saved. Hear: the answer comes back in Chinese, what to do, how much and by when, and Listen reads it out. She can ask out loud, like \"Can I pay in parts?\", and it answers only from her letter. Share: her Trusted Circle sees it, so the same task appears on Priya's phone, and Priya taps I'll do it so Mdm Tan sees she's on it. That third step is what a scanning or translate app doesn't do.");
   }
 
   // ---- 4. Family -----------------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
-    s.addText("Two Phones, One List: Who's on Each Step", { placeholder: "title" });
-    const ph = 4.75, py = 1.55;
-    const pw1 = phone(s, S.helperHdb, M + 0.07, py, ph);
-    const x2 = M + pw1 + 0.45;
-    const pw2 = phone(s, S.reminded, x2, py, ph);
-    [[M, pw1, "Priya's phone"], [x2 - 0.07, pw2, "Mdm Tan's phone"]].forEach(([x, w, label]) => {
-      s.addText(label, { x, y: py + ph + 0.18, w, h: 0.32, align: "center", fontSize: 13, bold: true, color: C.text1,
-        margin: 0, isTextBox: true, objectName: id("Phone label") });
-    });
-    const rx = x2 + pw2 + 0.55, rw = W - M - rx;
-    await row(s, rx, 1.6, rw, "LuKeyRound", "Join with a 4-digit code", "She taps Allow. Family, a friend or a social worker.", { h: 0.9 });
-    await row(s, rx, 2.55, rw, "LuHand", "\"I'll do it\"", "Each step shows who has taken it on.", { h: 0.9, circle: C.accent1 });
-    await row(s, rx, 3.5, rw, "LuBellRing", "Remind", "Shows on her step, and on her phone if she turned reminders on.", { h: 0.9 });
-    await row(s, rx, 4.45, rw, "LuCircleCheck", "Ticked, with who and when", "Nobody wonders whether the bill was paid.", { h: 0.9 });
-    await row(s, rx, 5.4, rw, "LuCalendarPlus", "Add to calendar", "An alert the day before it's due.", { h: 0.9 });
-    s.addNotes("This is what a scanning app doesn't do. Priya joins with a four-digit code, and only after Mdm Tan taps Allow. Priya sees the same steps on her own phone. She taps I'll do it on the HDB payment, so Mdm Tan can see she's on it, and Remind puts a note on her step and, if she turned reminders on, a notification on her phone. When someone ticks a step, everyone sees who did it and when. It works the same for a friend or a social worker at an Active Ageing Centre.");
+    s.addText("Her Trusted Circle, from Letter to Paid", { placeholder: "title" });
+    // One HDB bill along a timeline. Each step carries a real piece of the app, cut from the
+    // fake-mode screens (scripts/pitch_screens.py).
+    // All pieces at one scale (265 px per inch), so the app's text is the same size in each.
+    const cut = async (file, [x0, y0, x1, y1], blank) => {
+      let img = sharp(path.join(SCREENS, file)).extract({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 });
+      if (blank) {
+        const [bx, by, bw, bh] = blank;
+        img = sharp(await img.png().toBuffer()).composite([{ input: Buffer.from(
+          `<svg width="${x1 - x0}" height="${y1 - y0}"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#fff"/></svg>`) }]);
+      }
+      const buf = await img.png().toBuffer();
+      return { data: "image/png;base64," + buf.toString("base64"), w: (x1 - x0) / 265, h: (y1 - y0) / 265 };
+    };
+    const steps = [
+      ["LuMail", "The letter arrives", "Mdm Tan snaps it. Her circle sees it too.",
+        [await cut("en-senior-reminded.png", [64, 630, 626, 715])]],
+      ["LuKeyRound", "She lets Priya in", "Priya enters a 4-digit code. Mdm Tan taps Allow.",
+        [await cut("en-helper.png", [40, 300, 340, 455])]],
+      ["LuHand", "\"I'll do it\"", "Priya takes the payment. Her name shows on it.",
+        [await cut("en-senior-reminded.png", [140, 918, 380, 975])]],
+      ["LuBellRing", "A gentle reminder", "On the step. On her lock screen, if she allows.",
+        [await cut("en-senior-reminded.png", [140, 968, 458, 1040], [55, 36, 80, 36])]],
+      ["LuCircleCheck", "Paid, and ticked", "Everyone sees who ticked it, and when. Before 19 Dec.",
+        [await cut("en-senior-done.png", [55, 885, 605, 945]), await cut("en-senior-done.png", [160, 995, 490, 1050])]],
+    ];
+    const cw = 2.3, cg = (W - 2 * M - 5 * cw) / 4, ly = 1.95, d = 0.62;
+    s.addShape(pres.shapes.LINE, { x: M + cw / 2, y: ly, w: 4 * (cw + cg), h: 0, line: { color: C.text1, width: 2.5 },
+      objectName: "Timeline" });
+    for (const [i, [ic, head, body, crops]] of steps.entries()) {
+      const cx = M + i * (cw + cg), mid = cx + cw / 2;
+      const fill = i === 2 ? C.accent1 : i === 4 ? C.accent3 : C.background1;
+      s.addShape(pres.shapes.OVAL, { x: mid - d / 2, y: ly - d / 2, w: d, h: d, fill: { color: fill },
+        line: { color: i === 4 ? C.accent3 : C.text1, width: 1.5 }, objectName: id("Step node") });
+      s.addImage({ data: await icon(ic, i === 4 ? WHITE : INK), x: mid - 0.17, y: ly - 0.17, w: 0.34, h: 0.34,
+        objectName: id("Step icon") });
+      s.addText([
+        { text: head, options: { bold: true, fontSize: 15, color: C.text1, breakLine: true } },
+        { text: body, options: { fontSize: 12, color: C.text2 } },
+      ], { x: cx, y: ly + 0.45, w: cw, h: 1.05, align: "center", valign: "top", margin: 0, isTextBox: true,
+        objectName: id("Step text") });
+      // The real UI piece, centred on a white stamp card; all cards the same height.
+      const top = 3.75, ch = 1.25;
+      card(s, cx, top, cw, ch, { name: "App piece" });
+      const total = crops.reduce((t, c) => t + c.h, 0) + 0.06 * (crops.length - 1);
+      let yy = top + (ch - total) / 2;
+      crops.forEach((c) => {
+        s.addImage({ data: c.data, x: cx + (cw - c.w) / 2, y: yy, w: c.w, h: c.h, objectName: id("App piece image") });
+        yy += c.h + 0.06;
+      });
+    }
+    // What the Trusted Circle is, in one band.
+    const by = 5.5, bh = 0.95;
+    card(s, M, by, W - 2 * M, bh, { name: "Trusted Circle", stamp: false, fill: C.accent5 });
+    s.addImage({ data: await icon("LuUsers", INK), x: M + 0.3, y: by + 0.27, w: 0.42, h: 0.42, objectName: "Circle icon" });
+    s.addText([
+      { text: "Trusted Circle: ", options: { bold: true } },
+      { text: "the people she lets in. Family, a friend or an Active Ageing Centre social worker. She can remove anyone, and their link stops working at once." },
+    ], { x: M + 0.95, y: by, w: W - 2 * M - 1.2, h: bh, fontSize: 14, color: C.text1, valign: "middle", margin: 0,
+      isTextBox: true, objectName: "Trusted Circle text" });
+    s.addNotes("This is what a scanning app doesn't do: it brings in her Trusted Circle. The letter arrives and Mdm Tan snaps it. Priya joins with a four-digit code, but only after Mdm Tan taps Allow. Priya taps I'll do it on the HDB payment, so Mdm Tan sees she's on it. Remind puts a note on her step and, if she turned reminders on, a notification on her phone. When Priya pays and ticks it, everyone sees who did it and when, well before the 19 December deadline. The circle can be family, a friend, or a social worker at an Active Ageing Centre, and Mdm Tan can remove anyone at any time.");
   }
 
   // ---- 5. What's different -------------------------------------------------------------------

@@ -2,6 +2,24 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Slide 4 is a Trusted Circle timeline, letter to paid
+- **From → to:** slide 4's family section → "Her Trusted Circle, from Letter to Paid": five steps on one line (the letter arrives, she lets Priya in, "I'll do it", a gentle reminder, paid and ticked), each with a real crop of the app at one shared scale on a stamp card, and a yellow band defining the Trusted Circle (family, a friend or an Active Ageing Centre social worker; she can remove anyone and their link stops at once). `scripts/pitch_screens.py` now also captures `en-senior-done` (Priya ticks the payment; Mdm Tan's phone shows who and when).
+- **Why:** Yu asked how to improve slide 4 and picked the timeline (chat, 9 Dec).
+- **Problem it solves:** the old slide didn't show the loop closing. Judges saw who helps, but not the letter becoming paid.
+- **Why this way:** full phone screens were too small to read five across; one zoomed crop per step keeps the real UI and stays legible.
+- **Trade-offs:** the crops are small (about 10 pt app text on the slide). The step 4 crop blanks the wrapped "pm" of the reminder time. The slide says "on her lock screen, if she allows", since push needs her to turn reminders on.
+- **Verified:** slide viewed in the PDF; `validate.py` passes. Screens are fake-mode captures, no live calls. The 12:37 am timestamp is the capture time.
+- **Status:** built, not committed.
+
+## 2026-12-09 · The family network is called the Trusted Circle
+- **From → to:** "family" or "family helper" in the pitch → "Trusted Circle": the people the senior lets in. Used on slide 4, slide 3's notes and the Devpost tagline and description. The app's own tab stays "Family" until after the deadline.
+- **Why:** Yu wanted a name that's easy to remember, warm, about trust, and doesn't repeat "Letterpal"; Yu chose it (chat, 9 Dec).
+- **Why this way:** rejected FamNet (sounds technical), Kampung (not everyone's word), Letterpals and Family Node (repeat the product or sound like hardware), Mail Mates, Heartline and Safe Hands (cute but vague about who's in it). "Trusted Circle" also covers a friend or a social worker, not only family.
+- **Trade-offs:** the deck says Trusted Circle while the app says Family, so the demo video shows a different word. Renaming the tab would touch four languages and tests the day before the deadline.
+- **Risks to watch:** a judge asking "where's the Trusted Circle in the app?". Revisit the tab name after HackRift.
+- **Verified:** wording checked on slide 4 in the PDF and in `docs/07-submission.md` (tagline still under 200 characters).
+- **Status:** built, not committed.
+
 ## 2026-12-09 · Slide 3 is one flow from paper to Priya
 - **From → to:** three equal phones (home screen with the camera, the English HDB result, Priya's Family tab with the scam on top) spaced apart with captions → one left-to-right flow: the real sample HDB letter on paper (tilted, the amount line on the highlighter, the synthetic NRIC whited out), an arrow to her phone in Chinese with "Reads it aloud" and "Can I pay in parts?" chips, then the cover drawing's dotted yellow line to Priya's phone on the HDB task with a "Priya is on it" chip. Captions carry yellow step numbers: "Snap the letter", "She hears it in Chinese", "Priya takes it on".
 - **Why:** Yu asked how to improve slide 3 and picked option A from a mock-up (chat, 9 Dec).
