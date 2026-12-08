@@ -292,6 +292,12 @@ class NewHousehold(BaseModel):
     caregiver_name: str = Field("", max_length=40)
 
 
+class HouseholdNames(BaseModel):
+    """Either name, or both. A field left out is left as it is."""
+    caregiver_name: str | None = Field(None, max_length=40)
+    senior_name: str | None = Field(None, max_length=40)
+
+
 @app.post("/api/households", status_code=201)
 def create_household(body: NewHousehold | None = None, store: Store = Depends(get_store)) -> dict:
     return {"id": store.create_household((body.caregiver_name if body else "").strip())}
@@ -309,6 +315,7 @@ def _household_view(access: Access, store: Store) -> dict:
 
     out = {"role": access.role, "me": access.member["id"] if access.member else None,
            "caregiver_name": h.get("caregiver_name", ""), "created_at": h.get("created_at"),
+           "senior_name": h.get("senior_name") or "",  # what the family calls the senior, for helpers' screens
            "members": [member_view(m) for m in store.list_members(access.hid)]}
     if access.role == "owner":
         out["id"] = access.hid
@@ -317,9 +324,13 @@ def _household_view(access: Access, store: Store) -> dict:
 
 
 @app.patch("/api/households/{hid}")
-def name_helper(body: NewHousehold, access: Access = Depends(owner_access), store: Store = Depends(get_store)) -> dict:
-    """The one helper name from before members (shown, never a key). Kept for older households."""
-    store.set_caregiver_name(access.hid, body.caregiver_name.strip())
+def name_helper(body: HouseholdNames, access: Access = Depends(owner_access), store: Store = Depends(get_store)) -> dict:
+    """The senior's own name (what the family calls them, asked when they add someone), and the
+    one helper name from before members (shown, never a key), kept for older households."""
+    if body.caregiver_name is not None:
+        store.set_caregiver_name(access.hid, body.caregiver_name.strip())
+    if body.senior_name is not None:
+        store.set_senior_name(access.hid, body.senior_name.strip())
     return _household_view(access, store)
 
 
@@ -855,7 +866,8 @@ def update_task(tid: str, body: TaskUpdate, access: Access = Depends(key_access)
                 store: Store = Depends(get_store)) -> dict:
     if not any(t["id"] == tid for t in store.list_tasks(access.hid)):
         raise HTTPException(404, "Task not found.")
-    task = store.set_task_status(tid, body.status)
+    # Who ticked it, so the others see "Priya · 3:20 pm" and nobody wonders whether it was paid.
+    task = store.set_task_status(tid, body.status, access.member["id"] if access.member else "owner")
     if not task:
         raise HTTPException(404, "Task not found.")
     return task

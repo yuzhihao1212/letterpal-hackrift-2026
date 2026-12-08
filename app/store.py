@@ -237,6 +237,10 @@ class MemoryStore:
         with self._lock:
             self.households[hid]["caregiver_name"] = caregiver_name
 
+    def set_senior_name(self, hid: str, name: str) -> None:
+        with self._lock:
+            self.households[hid]["senior_name"] = name
+
     def list_letters(self, hid: str) -> list[dict]:
         with self._lock:  # the Family refresh runs on another thread than the writers
             items = [l for l in self.letters.values() if l["household_id"] == hid]
@@ -266,9 +270,9 @@ class MemoryStore:
     def add_tasks(self, hid: str, lid: str, tasks: list[dict]) -> list[dict]:
         out = []
         with self._lock:
-            for t in tasks:
+            for i, t in enumerate(tasks):
                 tid = _id()
-                rec = mask_data({**t, "id": tid, "household_id": hid, "letter_id": lid, "status": "todo"})
+                rec = mask_data({**t, "id": tid, "household_id": hid, "letter_id": lid, "status": "todo", "order": i})
                 self.tasks[tid] = rec
                 out.append(rec)
         return out
@@ -281,9 +285,9 @@ class MemoryStore:
             hid = letter["household_id"]
             letter.update(mask_data({"plan": plan}))
             out = []
-            for t in tasks:
+            for i, t in enumerate(tasks):
                 tid = _id()
-                self.tasks[tid] = mask_data({**t, "id": tid, "household_id": hid, "letter_id": lid, "status": "todo"})
+                self.tasks[tid] = mask_data({**t, "id": tid, "household_id": hid, "letter_id": lid, "status": "todo", "order": i})
                 out.append(self.tasks[tid])
         return out
 
@@ -292,12 +296,19 @@ class MemoryStore:
             items = [t for t in self.tasks.values() if t["household_id"] == hid]
         return sorted(items, key=lambda t: (t["status"] == "done", t.get("due_date") or "9999"))
 
-    def set_task_status(self, tid: str, status: str) -> dict | None:
+    def set_task_status(self, tid: str, status: str, by: str | None = None) -> dict | None:
+        """`by` is who ticked it ("owner" or a member ID), kept with the time while it's done."""
         with self._lock:
             if tid not in self.tasks:
                 return None
-            self.tasks[tid]["status"] = status
-            return self.tasks[tid]
+            t = self.tasks[tid]
+            t["status"] = status
+            if status == "done" and by:
+                t.update(done_by=by, done_at=utcnow().isoformat())
+            else:
+                t.pop("done_by", None)
+                t.pop("done_at", None)
+            return t
 
     def add_answer(self, hid: str, lid: str, data: dict) -> dict:
         aid = _id()
@@ -349,7 +360,8 @@ class Store(Protocol):
     def add_tasks(self, hid: str, lid: str, tasks: list[dict]) -> list[dict]: ...
     def save_plan(self, lid: str, plan: dict, tasks: list[dict]) -> list[dict] | None: ...
     def list_tasks(self, hid: str) -> list[dict]: ...
-    def set_task_status(self, tid: str, status: str) -> dict | None: ...
+    def set_task_status(self, tid: str, status: str, by: str | None = None) -> dict | None: ...
+    def set_senior_name(self, hid: str, name: str) -> None: ...
     def add_answer(self, hid: str, lid: str, data: dict) -> dict: ...
     def get_answer(self, aid: str) -> dict | None: ...
     def list_answers(self, lid: str) -> list[dict]: ...
@@ -688,9 +700,12 @@ class FirestoreStore:
     def set_caregiver_name(self, hid: str, caregiver_name: str) -> None:
         self._write(hid, {"caregiver_name": caregiver_name}, {})
 
+    def set_senior_name(self, hid: str, name: str) -> None:
+        self._write(hid, {"senior_name": name}, {})
+
     def get_household(self, hid: str) -> dict | None:
         doc = self._doc(hid)
-        return {k: doc.get(k) for k in ("id", "caregiver_name", "created_at", "deleted_until")} if doc else None
+        return {k: doc.get(k) for k in ("id", "caregiver_name", "senior_name", "created_at", "deleted_until")} if doc else None
 
     def has_household(self, hid: str) -> bool:
         return self._doc(hid) is not None
@@ -722,7 +737,8 @@ class FirestoreStore:
         self._write(found[0], {field_path("letters", lid, k): v for k, v in mask_data(fields).items()}, {})
 
     def add_tasks(self, hid: str, lid: str, tasks: list[dict]) -> list[dict]:
-        out = [mask_data({**t, "id": _id(), "household_id": hid, "letter_id": lid, "status": "todo"}) for t in tasks]
+        out = [mask_data({**t, "id": _id(), "household_id": hid, "letter_id": lid, "status": "todo", "order": i})
+               for i, t in enumerate(tasks)]
         if out:
             self._write(hid, {field_path("tasks", t["id"]): t for t in out}, {t["id"]: "task" for t in out})
         return out
@@ -745,7 +761,8 @@ class FirestoreStore:
             if not doc or lid not in doc.get("letters", {}) or doc.get("deleted_until"):
                 self._forget(hid)
                 return None
-            out = [mask_data({**t, "id": _id(), "household_id": hid, "letter_id": lid, "status": "todo"}) for t in tasks]
+            out = [mask_data({**t, "id": _id(), "household_id": hid, "letter_id": lid, "status": "todo", "order": i})
+                   for i, t in enumerate(tasks)]
             fields = {field_path("letters", lid, "plan"): mask_data(plan), "expire_at": self._expiry(),
                       **{field_path("tasks", t["id"]): t for t in out}}
             batch = self.db.batch()
@@ -767,12 +784,17 @@ class FirestoreStore:
         doc = self._doc(hid) or {}
         return sorted(_whole(doc.get("tasks", {})), key=lambda t: (t["status"] == "done", t.get("due_date") or "9999"))
 
-    def set_task_status(self, tid: str, status: str) -> dict | None:
+    def set_task_status(self, tid: str, status: str, by: str | None = None) -> dict | None:
+        from google.cloud.firestore import DELETE_FIELD
+
         found = self._item("tasks", tid)
         if not found:
             return None
-        self._write(found[0], {field_path("tasks", tid, "status"): status}, {})
-        return {**found[1], "status": status}
+        mark = {"done_by": by, "done_at": self._now().isoformat()} if status == "done" and by else {}
+        self._write(found[0], {field_path("tasks", tid, "status"): status,
+                               **{field_path("tasks", tid, k): mark.get(k, DELETE_FIELD) for k in ("done_by", "done_at")}}, {})
+        out = {k: v for k, v in found[1].items() if k not in ("done_by", "done_at")}
+        return {**out, "status": status, **mark}
 
     def add_answer(self, hid: str, lid: str, data: dict) -> dict:
         aid = _id()

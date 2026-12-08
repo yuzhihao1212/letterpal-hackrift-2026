@@ -375,3 +375,15 @@ def test_delete_household_removes_the_household_document_last():
     db.batch = real_batch
     s.delete_household(hid)
     assert not s.has_household(hid) and db.data["ids"] == {}
+
+
+def test_tasks_keep_the_letters_order_and_the_optional_mark(store):
+    hid = store.create_household()
+    lid = store.add_letter(hid, {"read": READ})
+    saved = store.save_plan(lid, {"plan": {}}, [{"title": "Pay"}, {"title": "If paying is hard, call", "optional": True}])
+    assert [t["order"] for t in saved] == [0, 1]
+    by_order = sorted(store.list_tasks(hid), key=lambda t: t["order"])
+    assert [(t["title"], t.get("optional", False)) for t in by_order] == [("Pay", False), ("If paying is hard, call", True)]
+    tid = by_order[0]["id"]
+    assert store.set_task_status(tid, "done", "owner")["done_by"] == "owner"
+    assert "done_by" not in store.set_task_status(tid, "todo", "owner")

@@ -85,6 +85,9 @@ class Task(BaseModel):
     title: str = Field(description="Short action, e.g. 'Pay HDB arrears $1,240.50'.")
     due_date: str | None = Field(None, description="YYYY-MM-DD, or null if there is no deadline.")
     assignee: Literal["senior", "caregiver"]
+    optional: bool = Field(
+        False, description="True for a step only needed in some cases (e.g. 'if paying is hard, call to ask for a plan'). Ticking the other steps finishes the letter.",
+    )
 
     @field_validator("due_date")
     @classmethod

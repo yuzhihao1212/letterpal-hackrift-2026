@@ -200,3 +200,28 @@ def test_firestore_races_with_a_deleted_family_are_not_errors():
     assert not FirestoreStore(db).has_household(hid)
     a._doc = lambda _hid: stale  # remove_member read the family just before it was deleted
     assert a.remove_member(hid, m["id"]) is False
+
+
+def test_a_tick_records_who_and_when_and_an_untick_clears_it(client):
+    hid, lid, tid, _, priya = setup_family(client)
+    as_key(client, priya["code"])
+    done = client.patch(f"/api/tasks/{tid}", json={"status": "done"}).json()
+    assert done["done_by"] == priya["id"] and done["done_at"]
+    as_key(client, hid)
+    seen = next(t for t in client.get(f"/api/households/{hid}/tasks").json()["tasks"] if t["id"] == tid)
+    assert seen["done_by"] == priya["id"]
+    assert client.patch(f"/api/tasks/{tid}", json={"status": "done"}).json()["done_by"] == "owner"
+    back = client.patch(f"/api/tasks/{tid}", json={"status": "todo"}).json()
+    assert "done_by" not in back and "done_at" not in back
+    seen = next(t for t in client.get(f"/api/households/{hid}/tasks").json()["tasks"] if t["id"] == tid)
+    assert "done_by" not in seen and "done_at" not in seen
+
+
+def test_the_seniors_name_reaches_helpers_and_keeps_the_old_helper_name(client):
+    hid, _, _, _, priya = setup_family(client)
+    client.patch(f"/api/households/{hid}", json={"caregiver_name": "Wei Ming"})
+    assert client.patch(f"/api/households/{hid}", json={"senior_name": "  Ah Ma "}).json()["senior_name"] == "Ah Ma"
+    view = client.get(f"/api/households/{priya['code']}").json()
+    assert view["senior_name"] == "Ah Ma" and view["caregiver_name"] == "Wei Ming"
+    assert client.patch(f"/api/households/{priya['code']}", json={"senior_name": "x"}).status_code == 403
+    assert client.patch(f"/api/households/{hid}", json={"senior_name": "x" * 41}).status_code == 422

@@ -5540,3 +5540,41 @@ details.is-gliding { overflow: hidden; }
 .ask-box .chip:focus-visible { outline: 3px solid var(--hl); box-shadow: 0 0 0 6px var(--text); }
 .ask-box .chip:hover { background: var(--card); border-color: var(--line); }
 .ask-box .chip:active { transform: none; background: var(--line); }
+
+/* Who ticked a step, and when ("Priya · today 3:20 pm"). */
+.task-ticked {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.family-avatar.is-mini { width: 20px; height: 20px; font-size: 0.6875rem; border: none; }
+
+/* "If needed" steps: said, but nothing to tick, and they don't keep the letter open. */
+.letter-maybe { border-top: 1px solid var(--line); padding-top: var(--sp-3); }
+.letter-maybe-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.letter-maybe-text { margin: 4px 0 0; font-size: 0.9375rem; color: var(--text); }
+
+/* The senior's name, asked when they add someone. */
+.senior-name { margin-bottom: var(--sp-4); }
+.senior-name .form-label { display: block; margin-bottom: var(--sp-1); }
+
+/* After sending: who can see the letter now. */
+.sent-ok {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-4);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.sent-ok .icon { width: 24px; height: 24px; color: var(--ok); flex: none; }

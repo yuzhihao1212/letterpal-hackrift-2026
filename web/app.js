@@ -108,14 +108,14 @@ const T = {
     setupBack: "Back",
     qOwnPhone: "Is this your own phone?",
     ownPhoneYes: "Yes, it's mine",
-    ownPhoneYesLine: "Your letters stay on this phone for next time.",
+    ownPhoneYesLine: "Letterpal opens your letters next time.",
     ownPhoneNo: "No, others use it",
-    ownPhoneNoLine: "Letterpal forgets your letters when you close it.",
+    ownPhoneNoLine: "Letterpal won't remember you here. Keep your link to come back.",
     readyTitle: "Getting Letterpal ready",
     readyDone: "Letterpal is ready",
     readyFail: "Couldn't get ready",
-    readyKept: "Kept on this phone",
-    readyForget: "Forgotten when you close it",
+    readyKept: "Opens your letters next time",
+    readyForget: "Not remembered on this phone",
     thisPhone: "This phone",
     phoneMine: "Mine",
     phoneShared: "Shared",
@@ -134,6 +134,13 @@ const T = {
     notOpened: "Hasn't opened the link yet",
     usesYourLink: "Uses your link",
     you: "You",
+    seniorNameLabel: "Your name, so they know it's you",
+    lettersOf: (n) => `${n}'s letters`,
+    ifNeeded: "If needed",
+    tickedAt: (name, when) => `${name} · ${when}`,
+    todayAt: (time) => `today ${time}`,
+    canSeeNow: (n) => `${n} can now see this letter`,
+    finish: "Done",
     sendLinkTo: (n) => `Send ${n} their link`,
     joinWithCode: "Join with a code",
     joinTitle: "Join a family",
@@ -352,14 +359,14 @@ const T = {
     setupBack: "返回",
     qOwnPhone: "这是你自己的手机吗？",
     ownPhoneYes: "是，这是我的",
-    ownPhoneYesLine: "您的信会留在这部手机上，下次还能看。",
+    ownPhoneYesLine: "下次打开，直接看到您的信。",
     ownPhoneNo: "不是，别人也用",
-    ownPhoneNoLine: "关闭后，Letterpal 会忘掉您的信。",
+    ownPhoneNoLine: "Letterpal 不会在这部手机上记住您。请保存您的链接，以便回来查看。",
     readyTitle: "正在为您准备 Letterpal",
     readyDone: "Letterpal 准备好了",
     readyFail: "没能准备好",
-    readyKept: "信留在这部手机上",
-    readyForget: "关闭后就忘掉",
+    readyKept: "下次直接打开",
+    readyForget: "不会记住这部手机",
     thisPhone: "这部手机",
     phoneMine: "我的",
     phoneShared: "共用",
@@ -378,6 +385,13 @@ const T = {
     notOpened: "还没打开链接",
     usesYourLink: "用的是你的链接",
     you: "你",
+    seniorNameLabel: "你的称呼，让家人知道是你",
+    lettersOf: (n) => `${n}的信`,
+    ifNeeded: "如有需要",
+    tickedAt: (name, when) => `${name} · ${when}`,
+    todayAt: (time) => `今天 ${time}`,
+    canSeeNow: (n) => `${n} 现在可以看到这封信`,
+    finish: "完成",
     sendLinkTo: (n) => `把链接发给 ${n}`,
     joinWithCode: "用代码加入",
     joinTitle: "加入家人",
@@ -596,14 +610,14 @@ const T = {
     setupBack: "Kembali",
     qOwnPhone: "Adakah ini telefon anda sendiri?",
     ownPhoneYes: "Ya, ini milik saya",
-    ownPhoneYesLine: "Surat anda kekal dalam telefon ini untuk lain kali.",
+    ownPhoneYesLine: "Letterpal buka surat anda terus lain kali.",
     ownPhoneNo: "Tidak, orang lain juga guna",
-    ownPhoneNoLine: "Letterpal melupakan surat anda apabila anda menutupnya.",
+    ownPhoneNoLine: "Letterpal tidak akan ingat anda di sini. Simpan pautan anda untuk kembali.",
     readyTitle: "Menyediakan Letterpal",
     readyDone: "Letterpal sudah sedia",
     readyFail: "Tidak dapat bersedia",
-    readyKept: "Disimpan dalam telefon ini",
-    readyForget: "Dilupakan apabila ditutup",
+    readyKept: "Dibuka terus lain kali",
+    readyForget: "Tidak diingati di telefon ini",
     thisPhone: "Telefon ini",
     phoneMine: "Milik saya",
     phoneShared: "Dikongsi",
@@ -622,6 +636,13 @@ const T = {
     notOpened: "Belum buka pautan",
     usesYourLink: "Guna pautan anda sendiri",
     you: "Anda",
+    seniorNameLabel: "Nama anda, supaya mereka tahu ini anda",
+    lettersOf: (n) => `Surat ${n}`,
+    ifNeeded: "Jika perlu",
+    tickedAt: (name, when) => `${name} · ${when}`,
+    todayAt: (time) => `hari ini ${time}`,
+    canSeeNow: (n) => `${n} kini boleh lihat surat ini`,
+    finish: "Selesai",
     sendLinkTo: (n) => `Hantar pautan kepada ${n}`,
     joinWithCode: "Sertai dengan kod",
     joinTitle: "Sertai keluarga",
@@ -840,14 +861,14 @@ const T = {
     setupBack: "பின்செல்",
     qOwnPhone: "இது உங்கள் சொந்த ஃபோனா?",
     ownPhoneYes: "ஆம், இது என்னுடையது",
-    ownPhoneYesLine: "உங்கள் கடிதங்கள் அடுத்த முறைக்காக இந்த ஃபோனில் இருக்கும்.",
+    ownPhoneYesLine: "அடுத்த முறை Letterpal உங்கள் கடிதங்களை நேரடியாகத் திறக்கும்.",
     ownPhoneNo: "இல்லை, மற்றவர்களும் பயன்படுத்துகிறார்கள்",
-    ownPhoneNoLine: "மூடியதும் Letterpal உங்கள் கடிதங்களை மறந்துவிடும்.",
+    ownPhoneNoLine: "Letterpal இங்கே உங்களை நினைவில் வைக்காது. திரும்ப வர உங்கள் இணைப்பை வைத்துக்கொள்ளுங்கள்.",
     readyTitle: "Letterpal-ஐத் தயார் செய்கிறோம்",
     readyDone: "Letterpal தயார்",
     readyFail: "தயார் செய்ய முடியவில்லை",
-    readyKept: "இந்த ஃபோனில் வைக்கப்படும்",
-    readyForget: "மூடியதும் மறக்கப்படும்",
+    readyKept: "அடுத்த முறை நேரடியாகத் திறக்கும்",
+    readyForget: "இந்த ஃபோனில் நினைவில் இருக்காது",
     thisPhone: "இந்த ஃபோன்",
     phoneMine: "என்னுடையது",
     phoneShared: "பகிர்ந்தது",
@@ -866,6 +887,13 @@ const T = {
     notOpened: "இன்னும் இணைப்பைத் திறக்கவில்லை",
     usesYourLink: "உங்கள் இணைப்பையே பயன்படுத்துகிறார்",
     you: "நீங்கள்",
+    seniorNameLabel: "உங்கள் பெயர், இது நீங்கள் என்று அவர்களுக்குத் தெரிய",
+    lettersOf: (n) => `${n} அவர்களின் கடிதங்கள்`,
+    ifNeeded: "தேவைப்பட்டால்",
+    tickedAt: (name, when) => `${name} · ${when}`,
+    todayAt: (time) => `இன்று ${time}`,
+    canSeeNow: (n) => `${n} இப்போது இந்தக் கடிதத்தைப் பார்க்கலாம்`,
+    finish: "முடிந்தது",
     sendLinkTo: (n) => `${n} க்கு இணைப்பை அனுப்பு`,
     joinWithCode: "குறியீட்டுடன் சேர்",
     joinTitle: "குடும்பத்தில் சேர்",
@@ -1814,8 +1842,10 @@ function headerRow(left, tabs, ...tools) {
 // page's own name is in the tab bar, its hidden heading and the browser tab title.
 function tabHeader(topTabSlot, onLang, addCleanup, household) {
   const names = household ? familyNames(household) : [];
+  // On a helper's phone, whose letters these are ("Ah Ma's letters"), once the senior has said.
+  const whose = household && !isOwner(household) && household.senior_name ? t("lettersOf", household.senior_name) : null;
   return el("div", { class: "app-header" },
-    el("div", { class: "header-left" }, brand(false, names.length ? t("connectedWith", names.join(", ")) : null, true)),
+    el("div", { class: "header-left" }, brand(false, whose || (names.length ? t("connectedWith", names.join(", ")) : null), true)),
     topTabSlot,
     el("div", { class: "header-tools" }, guideButton(), langMenuButton(lang, onLang, addCleanup)),
   );
@@ -1843,7 +1873,8 @@ function schemesList(schemes, standalone = false) {
 
 // The Family badge counts letters that still need something, like the Family page's "To do" tab,
 // so the two numbers always agree.
-const lettersToDo = (tasks) => new Set(tasks.filter((tk) => tk.status !== "done").map((tk) => tk.letter_id)).size;
+// "If needed" steps don't keep a letter waiting: only the steps the letter requires count.
+const lettersToDo = (tasks) => new Set(tasks.filter((tk) => tk.status !== "done" && !tk.optional).map((tk) => tk.letter_id)).size;
 
 // People waiting for the senior's yes (someone used a join code), for the person badge on the
 // Family tab. Kept across pages, so the badge doesn't blink off while the next page loads. Each
@@ -4187,21 +4218,25 @@ function joinRequestCard(hid, household, req, done) {
 
 // Send: to the one helper, their own link. With nobody yet, the family sheet opens on a code to
 // add someone; with several, it opens so the senior picks who. Returns "shared", "copied" or null.
-async function shareFamily(hid, household, onNamed) {
+// `send: false` when it's opened to add someone, not to send a letter (the Family page's invite).
+async function shareFamily(hid, household, onNamed, { send = true } = {}) {
   const members = household.members || [];
   // Several people (an old shared link counts as one): the list, to pick who gets it.
-  if (members.length > 1 || (members.length && household.caregiver_name)) { familySheet(hid, household, onNamed); return null; }
+  if (members.length > 1 || (members.length && household.caregiver_name)) { familySheet(hid, household, onNamed, { send }); return null; }
   if (members.length === 1) return shareLink(memberLink(members[0]));
-  familySheet(hid, household, onNamed, { add: true });
+  familySheet(hid, household, onNamed, { add: true, send });
   return null;
 }
 
 // "Who can see the letters": everyone with a link, when it was opened, and for the owner the
 // ways to add someone, send someone their link again, or remove them.
 // `add` opens it showing a code to add someone (the + on the Family page's faces).
-function familySheet(hid, household, onChange, { add = false } = {}) {
+function familySheet(hid, household, onChange, { add = false, send = false } = {}) {
   const before = document.activeElement;
   const owner = isOwner(household);
+  // Opened from Send to family: titled for that, and once someone is in, it says so.
+  const membersAtOpen = (household.members || []).length;
+  let sentTo = null;
   let confirming = null;
   let photoMenu = null; // the person whose photo is showing New photo / Remove photo
   // Adding someone: null, "code" (a code they type on their phone) or "link" (the name form,
@@ -4216,7 +4251,7 @@ function familySheet(hid, household, onChange, { add = false } = {}) {
   const addSlot = el("div", { class: "family-add" });
   const closeBtn = el("button", { type: "button", class: "family-sheet-close", "aria-label": t("close"), onclick: () => close() }, icon("x"));
   const sheet = el("section", { class: "helper-sheet family-sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "family-q" },
-    el("div", { class: "family-sheet-head" }, el("h2", { id: "family-q" }, t("familyWho")), closeBtn),
+    el("div", { class: "family-sheet-head" }, el("h2", { id: "family-q" }, send ? t("sendTo", null) : t("familyWho")), closeBtn),
     photoErr,
     owner ? requestsSlot : null,
     list,
@@ -4295,6 +4330,24 @@ function familySheet(hid, household, onChange, { add = false } = {}) {
     );
   }
 
+  // What the family calls the senior, asked here because this is when it matters: helpers then
+  // see "Ah Ma's letters". Built once, so redrawing the code keeps what's being typed.
+  const nameField = owner ? (() => {
+    const input = el("input", { class: "field-input", id: "senior-name", value: household.senior_name || "", maxlength: "40", autocomplete: "off" });
+    input.addEventListener("change", async () => {
+      const v = input.value.trim();
+      if (v === (household.senior_name || "")) return;
+      try {
+        const out = await api(`/api/households/${encodeURIComponent(hid)}`, {
+          method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ senior_name: v }),
+        });
+        household.senior_name = out.senior_name;
+        changed();
+      } catch {}
+    });
+    return el("div", { class: "senior-name" }, el("label", { class: "form-label", for: "senior-name" }, t("seniorNameLabel")), input);
+  })() : null;
+
   // A fresh code (the one before stops working). Shown for 10 minutes by this phone's clock;
   // the server keeps its own time, so a code shown a little long is simply refused there.
   async function fetchCode() {
@@ -4333,7 +4386,7 @@ function familySheet(hid, household, onChange, { add = false } = {}) {
       middle = [el("p", { class: "join-code", "aria-label": joinCode.code.split("").join(" ") }, joinCode.code),
         el("p", { class: "join-code-note" }, t("joinCodeFor"))];
     }
-    addSlot.replaceChildren(el("section", { class: "join-panel", "aria-labelledby": "join-panel-q" },
+    addSlot.replaceChildren(nameField, el("section", { class: "join-panel", "aria-labelledby": "join-panel-q" },
       el("p", { class: "join-panel-q", id: "join-panel-q", tabindex: "-1" }, t("joinShowTitle")),
       ...middle,
       el("p", { class: "join-where" }, `${location.host}/join`),
@@ -4345,6 +4398,8 @@ function familySheet(hid, household, onChange, { add = false } = {}) {
   function renderRequests() {
     const reqs = owner ? household.join_requests || [] : [];
     requestsSlot.replaceChildren(...reqs.map((r) => joinRequestCard(hid, household, r, () => {
+      const members = household.members || [];
+      if (send && members.length > membersAtOpen) sentTo = members[members.length - 1].name;
       render();
       changed();
       (requestsSlot.querySelector(".join-request-text") || sheet.querySelector("[data-add]") || closeBtn).focus();
@@ -4369,6 +4424,13 @@ function familySheet(hid, household, onChange, { add = false } = {}) {
   }
 
   function renderAdd() {
+    if (sentTo) {
+      addSlot.replaceChildren(
+        el("p", { class: "sent-ok", role: "status" }, icon("checkCircle"), el("span", {}, t("canSeeNow", sentTo))),
+        el("button", { type: "button", class: "btn primary", "data-add": "", onclick: () => close() }, t("finish")),
+      );
+      return;
+    }
     if (mode === "code") return renderCode();
     if (!mode) {
       addSlot.replaceChildren(el("button", {
@@ -4389,6 +4451,7 @@ function familySheet(hid, household, onChange, { add = false } = {}) {
         try {
           const m = await addMember(hid, household, name);
           mode = null;
+          if (send) sentTo = m.name;
           render();
           changed();
           sheet.querySelector(`[data-remove="${CSS.escape(m.id)}"]`)?.closest(".family-row")?.querySelector(".family-send")?.focus();
@@ -5836,8 +5899,9 @@ async function familyView(hid, myToken) {
   function dueLabel(date, done) {
     if (!date) return null;
     const d = daysUntil(date);
-    const label = niceDate(date, lang) +
-      (d < 0 ? ` · ${t("overdue")}` : d === 0 ? ` · ${t("today")}` : d <= 3 ? ` · ${t("inDays", d)}` : "");
+    // A done step keeps its date but never says "overdue": it was dealt with.
+    const label = niceDate(date, lang) + (done ? "" :
+      d < 0 ? ` · ${t("overdue")}` : d === 0 ? ` · ${t("today")}` : d <= 3 ? ` · ${t("inDays", d)}` : "");
     return el("span", { class: "due-pill" + (!done && d != null && d <= 3 ? " due-soon" : "") }, label);
   }
 
@@ -5848,6 +5912,25 @@ async function familyView(hid, myToken) {
   // buttons (Mark done, Add to calendar), so a stray tap on the words never ticks anything.
   // The open row is kept by id, so a redraw (the 5 s refresh) doesn't close it.
   let openTask = null;
+  // Who ticked a step and when ("Priya · today 3:20 pm"), so nobody wonders whether it was paid.
+  function tickedLine(task) {
+    if (!task.done_by || !task.done_at) return null;
+    const member = (household.members || []).find((m) => m.id === task.done_by);
+    const mine = task.done_by === (isOwner(household) ? "owner" : household.me);
+    const name = mine ? t("you") : task.done_by === "owner" ? household.senior_name : member && member.name;
+    if (!name) return null;
+    const at = new Date(task.done_at);
+    const loc = LOCALES[lang] || "en-SG";
+    const time = at.toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit" });
+    const when = at.toDateString() === new Date().toDateString()
+      ? t("todayAt", time)
+      : `${at.toLocaleDateString(loc, { day: "numeric", month: "short" })} ${time}`;
+    return el("span", { class: "task-ticked" },
+      faceAvatar(member || { name: household.senior_name || name }, "is-mini"),
+      el("span", {}, t("tickedAt", name, when)),
+    );
+  }
+
   function taskRow(task, cardDue) {
     const done = task.status === "done";
     const title = shortTitle(task.title);
@@ -5880,6 +5963,7 @@ async function familyView(hid, myToken) {
         task.due_date && task.due_date !== cardDue
           ? el("span", { class: "task-meta" }, dueLabel(task.due_date, done))
           : null,
+        done ? tickedLine(task) : null,
       ),
       icon("chevronDown", "task-chev"),
     );
@@ -5937,7 +6021,7 @@ async function familyView(hid, myToken) {
   }
 
   const isScamLetter = (l) => !!(l.plan && l.plan.plan && l.plan.plan.scam_risk && l.plan.plan.scam_risk.level === "high");
-  const openTasksOf = (l) => latestTasks.filter((tk) => tk.letter_id === l.id && tk.status !== "done");
+  const openTasksOf = (l) => latestTasks.filter((tk) => tk.letter_id === l.id && tk.status !== "done" && !tk.optional);
   const nextDueOf = (l) => openTasksOf(l).map((tk) => tk.due_date).filter(Boolean).sort()[0] || null;
   // A letter is finished once it has been explained and nothing on it is left to do.
   const isFinished = (l) => !!(l.plan && l.plan.plan) && openTasksOf(l).length === 0;
@@ -5951,9 +6035,13 @@ async function familyView(hid, myToken) {
     const p = l.plan && l.plan.plan;
     const isScam = isScamLetter(l);
     const received = new Date(l.created_at).toLocaleString(LOCALES[lang] || "en-SG", { day: "numeric", month: "short" });
-    const tasks = latestTasks
+    // The letter's own order, never re-sorted by ticking: a row never moves under a finger.
+    // (Tasks saved before `order` existed fall back to their due date.)
+    const ofLetter = latestTasks
       .filter((tk) => tk.letter_id === l.id)
-      .sort((a, b) => (a.status === "done") - (b.status === "done") || (a.due_date || "9999").localeCompare(b.due_date || "9999"));
+      .sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || (a.due_date || "9999").localeCompare(b.due_date || "9999"));
+    const tasks = ofLetter.filter((tk) => !tk.optional);
+    const maybe = ofLetter.filter((tk) => tk.optional); // "If needed": said, but nothing to tick
     const cardDue = nextDueOf(l);
     // For a scam, the amount, deadline and action are the scammer's demands, so they're left out.
     const amount = !isScam && x.amount && x.amount.value != null ? money(x.amount.value) : null;
@@ -6031,6 +6119,12 @@ async function familyView(hid, myToken) {
           )
         : null,
       tasks.length ? el("div", { class: "letter-tasks" }, tasks.map((tk) => taskRow(tk, cardDue))) : null,
+      maybe.length
+        ? el("div", { class: "letter-pad letter-maybe" },
+            el("div", { class: "letter-maybe-label" }, t("ifNeeded")),
+            maybe.map((tk) => el("p", { class: "letter-maybe-text" }, shortTitle(tk.title))),
+          )
+        : null,
       askedCallout ? el("div", { class: "letter-pad" }, askedCallout) : null,
       p ? null : el("div", { class: "letter-pad" }, status(t("explaining"))),
       details,
@@ -6134,6 +6228,7 @@ async function familyView(hid, myToken) {
     // The senior, once there's a letter worth losing, is asked once to keep their link; the ask
     // to add someone waits until that's answered.
     if (!isOwner(household)) renderPhotoPrompt();
+    else if (latestLetters.length && !keptLink(hid)) renderKeepCard();
     else inviteSlot.replaceChildren(familyNames(household).length ? "" : el("section", { class: "group-box group-pad helper-invite" },
       el("span", { class: "helper-invite-icon", "aria-hidden": "true" }, icon("users")),
       el("h2", {}, t("helperInviteTitle")),
@@ -6143,7 +6238,7 @@ async function familyView(hid, myToken) {
         class: "btn primary",
         onclick: async () => {
           try {
-            await shareFamily(hid, household, familyChanged);
+            await shareFamily(hid, household, familyChanged, { send: false });
           } catch {}
         },
       }, icon("plus"), el("span", {}, t("addSomeone"))),

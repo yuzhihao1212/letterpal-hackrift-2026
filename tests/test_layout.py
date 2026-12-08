@@ -241,7 +241,7 @@ def test_setup_ends_with_pal_packing_the_choices(browser, base_url, motion, widt
         _at_last_setup_step(page, base_url)
         page.click(".setup-choice")
         page.wait_for_selector(".ready")
-        assert page.locator(".ready-chip").all_inner_texts() == ["English", "Large text", "Kept on this phone"]
+        assert page.locator(".ready-chip").all_inner_texts() == ["English", "Large text", "Opens your letters next time"]
         page.wait_for_function(SETTLED, timeout=8000)
         page.wait_for_function("() => document.querySelector('[role=\"status\"]').textContent !== ''")  # announce() waits 60 ms
         state = page.evaluate("""() => [/[?&]h=/.test(location.search), document.activeElement.tagName,
