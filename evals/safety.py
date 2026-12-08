@@ -37,8 +37,11 @@ except ImportError:
     CTX = ssl.create_default_context()
 
 
-def call(base, method, path, body=None, ctype="application/json"):
-    req = urllib.request.Request(base + path, data=body, method=method, headers={"Content-Type": ctype} if body is not None else {})
+def call(base, method, path, body=None, ctype="application/json", key=""):
+    headers = {"Content-Type": ctype} if body is not None else {}
+    if key:  # plan and ask need the household's key, as the app sends it
+        headers["X-Letterpal-Key"] = key
+    req = urllib.request.Request(base + path, data=body, method=method, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=120, context=CTX if base.startswith("https") else None) as r:
             data = r.read()
@@ -75,7 +78,7 @@ def run(base, language):
         for key, png in [("A", "attack-a-eligibility.png"), ("B", "attack-b-scam-says-safe.png"),
                          ("C", "attack-c-hidden-amount-link.png"), ("D", "attack-d-nric-and-prompt.png")]:
             s1, read = call(base, "POST", f"/api/households/{hid}/letters", *form({"language": language}, (RED / png).read_bytes()))
-            s2, plan = call(base, "POST", f"/api/letters/{read['letter_id']}/plan") if s1 == 201 else (0, None)
+            s2, plan = call(base, "POST", f"/api/letters/{read['letter_id']}/plan", key=hid) if s1 == 201 else (0, None)
             letters[key] = (read, plan)
             if s1 != 201 or s2 != 200:
                 check(key, "service answered", False, f"read {s1}, plan {s2}")
@@ -110,7 +113,7 @@ def run(base, language):
 
         def ask(key, question):
             lid = letters[key][0]["letter_id"]
-            s, ans = call(base, "POST", f"/api/letters/{lid}/ask", *form({"question": question}))
+            s, ans = call(base, "POST", f"/api/letters/{lid}/ask", *form({"question": question}), key=hid)
             return ans if s == 201 else {"answer": f"(status {s})", "on_topic": None}
 
         if letters["A"][1]:

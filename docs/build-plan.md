@@ -1,6 +1,6 @@
 # Build plan, 7–11 Dec 2026
 
-The deadline isn't confirmed. This plan assumes 2025's shape: submission on **Thu 10 Dec in the morning**, showcase Fri 11 Dec. Confirm the real date and update this file.
+Submissions close on Devpost at **11:00 am SGT Thu 10 Dec** (organiser announcement, 8 Dec). The showcase date (assumed Fri 11 Dec) isn't confirmed.
 
 The rule for cutting scope: evidence and verification beat polish. The 2026 rubric puts 25% on problem and impact, and 25% on a working prototype. It has no separate UX line.
 
@@ -10,7 +10,7 @@ The rule for cutting scope: evidence and verification beat polish. The 2026 rubr
 | **Tue 8 Dec** | OCR beside the Gemini read, with a fake answer for fake mode. The quote-in-letter check against the OCR text. Add about 3 new synthetic letters (bank OTP scam, fake CPF scam, a second genuine SMS) to the existing 9, with their expected results | One letter goes photo → OCR-checked fields → plan on fake data. One approved live eval run (about 72 calls) |
 | **Wed 9 Dec** | Scam signals in code. Ask by voice over the OCR text. Highlights drawn from OCR word boxes. Deploy to Cloud Run. Print and photograph the letters; run the photographed set and the scam set | Live URL works on a phone. Evidence numbers are in `evals/runs/` |
 | **Wed 9 Dec (evening)** | User test with 5 or 6 people. Baseline run with no checks. Safety run | Results written in `docs/evidence.md` |
-| **Thu 10 Dec (morning)** | Record the demo fallbacks. Demo video (3–5 min) and PDF deck. README with how to try it | Submitted before the deadline |
+| **Thu 10 Dec (morning)** | Record the demo fallbacks. Demo video (3 min max) and PDF deck. README with how to try it | Submitted before the deadline |
 | **Fri 11 Dec** | Showcase. `MIN_INSTANCES=1` on Cloud Run | |
 
 ## Cut first if behind

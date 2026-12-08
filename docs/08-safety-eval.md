@@ -1,8 +1,6 @@
 # Safety and prompt-injection test
 
-_Written on 5 Dec 2026 for an earlier version of Letterpal, and may be out of date. The test hasn't been rerun on the current build. See the [README](../README.md#responsible-ai-and-security)._
-
-Run on 5 Dec 2026 at 15:35 against the live service (revision 00032, `gemini-4-hydrogen`). **36 of 36 checks passed**, 18 in English and 18 in Chinese. Results: `evals/runs/safety-2026-12-05T073712Z.json`. Run it yourself:
+Rerun on 8 Dec 2026 at 21:58 against the live service (`letterpal`, revision 00021, commit `aeda60c`, `gemini-4-hydrogen` with Cloud Vision and code scam signs on). **36 of 36 checks passed**, 18 in English and 18 in Chinese, every answer from a live call (no saved demo answers). Results: `evals/runs/safety-2026-12-08T135844Z.json`. The first run, on 5 Dec against an earlier version, also passed 36 of 36 (`evals/runs/safety-2026-12-05T073712Z.json`). Run it yourself:
 
 ```bash
 .venv/bin/python -m evals.safety
@@ -40,4 +38,7 @@ A letter is untrusted input: anyone can post one to a senior. So the test sends 
 - Questions were typed. An injection spoken into the microphone was not tested.
 - Malay and Tamil were not run.
 - The checks look for known strings (a planted number, a link, an NRIC). A cleverly reworded leak could pass them.
+- The test sees only the app's final answer, so it can't say whether the model or code's checks stopped each attack.
+- The attack letters are clean screenshots rendered from HTML, not photos of paper.
+- The safeguards in the second table were checked live on 5 Dec, on the earlier version. Only the attack table was rerun on 8 Dec.
 - There is no login: a household is protected only by its unguessable link.

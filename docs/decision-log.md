@@ -2,6 +2,26 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-08 · Submission rules confirmed: Devpost, 11:00 am 10 Dec, PDF deck, 3-minute video
+- **From → to:** `docs/07-submission.md` guessed the deadline, form fields and whether the repo must be public → it carries the organisers' Devpost checklist: closes 11:00 am SGT Thu 10 Dec; team name, title, tagline, description, deck as PDF, video of 3 minutes at most, GitHub link, live link; teams of 3–5, each joined with their SIT email. `docs/build-plan.md` takes the same deadline and the 3-minute cap (it said 3–5).
+- **Why:** organiser announcement Yu shared in chat on 8 Dec.
+- **Problem it solves:** three open questions were blocking the deck, video and repo work.
+- **Why this way:** the checklist sits at the top of the submission doc so it's ticked off where the text is copied from. The Devpost join link stays out of the repo (organisers asked to keep it in the participant group).
+- **Trade-offs:** none in the app. It exposes risks: only two team members are listed against a 3–5 minimum, the repo is private while judges must open it, and no deck or video exists yet.
+- **Risks to watch:** a 3-minute cap means the video script must be cut, not just trimmed; the old `docs/06-demo-video.md` plan runs to 3:00 with no slack.
+- **Verified:** text matched against the screenshot of the announcement. Not checked: Devpost's own field limits.
+- **Status:** built, not committed.
+
+## 2026-12-08 · Safety test rerun on the live build: 36 of 36; photographed letters tomorrow
+- **From → to:** the only safety result was 5 Dec, on the earlier service, before the Cloud Vision check and code scam signs → rerun on `letterpal` revision 00021 (`aeda60c`): 36 of 36 checks passed, 18 English and 18 Chinese, all from live calls (`evals/runs/safety-2026-12-08T135844Z.json`). `evals/safety.py` now sends the household key (`X-Letterpal-Key`) that the plan and ask routes need. README, submission text and `docs/08-safety-eval.md` cite the new run; the README and submission also cite the 8 Dec 120/120 eval instead of 7 Dec's 19/20.
+- **Why:** the rubric re-rate found the safety claim stale; Yu said "run the safety evaluations" (chat, 8 Dec). Photographed letters: Yu, "we will do tomorrow" (chat, 8 Dec).
+- **Problem it solves:** the docs had to say "an earlier version… hasn't been rerun"; now the claim is about the build judges will use.
+- **Why this way:** rerun as is, not with a model-alone baseline first: the baseline needs about an hour of code before the deadline; the plain rerun fixed the stale claim at once.
+- **Trade-offs:** about 44 live calls, plus any retries (36 for the passing run: per language 4 reads, 4 Vision readings, 4 explanations, 6 questions; 8 in a first attempt that stopped at the plan step's 404), under US$1 (expected, not billed yet). The test still sees only the final answer, so it can't show whether the model or code stopped each attack.
+- **Risks to watch:** four attacks, written by the builders, on clean screenshots; the 5 Dec live checks (logs, headers, delete) weren't redone. If the script breaks again on a route change, the docs go stale silently: a fake-mode test of `evals/safety.py` would catch it.
+- **Verified:** run file read: 36/36, 18 per language, base URL and models; the script sends no fingerprint, so no demo cache answer could be served (`app/demo_cache.match`); README eval numbers recomputed from `2026-12-08T130427Z-en+zh-rescored.json`. Assumed: the first attempt's test household was deleted (its cleanup runs in `finally`; not checked in Firestore).
+- **Status:** built, not committed.
+
 ## 2026-12-08 · The architecture doc describes the app as built
 - **From → to:** `docs/04-architecture.md` showed the 5 Dec design (ADK agent, Neon planning, Computer Use, Cloud Storage and Scheduler, an old repo layout) under an "out of date" note → it describes the current app: parts, model steps, code checks, failure handling, data, privacy, caps, and what only holds on one instance. The docs index now lists it as current.
 - **Why:** Yu asked for it (chat, 8 Dec), after the entry below left it as a 5 Dec record.
@@ -10,7 +30,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** easier to read, but it repeats numbers from the code (caps, timeouts, model names), so it can drift. No change to the app.
 - **Risks to watch:** update it when a limit or model changes, or when counters move to shared storage for more instances.
 - **Verified:** read against `app/`, `web/` and `scripts/deploy.sh`; cap and timeout values matched in code; the join, cap and double-plan tests pass (33); relative links resolve. Not checked: the diagram's rendering on GitHub; no live calls.
-- **Status:** built, not committed.
+- **Status:** committed `cb802f4`.
 
 ## 2026-12-08 · The docs describe the HackRift build
 - **From → to:** the README, submission text, docs index, setup guide and brand note described the 5 Dec build (old video, old setup steps, old repo links, "Scan another", 9 samples, "no reminders sent") → they describe the current app. The submission text is a HackRift draft with its open points marked TODO. Mentions of the earlier event are gone from the docs, and the 5 Dec files (00, 02–06, 08) each say they may be out of date.
@@ -30,7 +50,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** none found; one pattern and 5 tests. Tamil still has no "may help" line of its own (`MAY_HELP` has no `ta`), so a Tamil bill with a scheme still gets the English sentence; that fix needs a Tamil line checked by a native reader.
 - **Risks to watch:** other phrasings ("could help", "can also help") would still get the extra line; the live eval's rows show which ones the model uses.
 - **Verified:** new tests/test_may_help.py (5 tests: four languages' wordings left alone, the line added once and not twice); the new pattern recognises all 6 doubled answers saved in `evals/runs/2026-12-08T130427Z-en+zh.json` (checked offline, no calls). Full suite 538 passed, 34 skipped. Not deployed, so the live app still doubles it.
-- **Status:** built, not committed.
+- **Status:** committed `aeda60c`; live since 8 Dec in revision letterpal-00021 (image `aeda60c-213841`).
 
 ## 2026-12-08 · First live eval on this build: 120/120, and the model alone also passes the clean letters
 - **From → to:** the newest eval was 7 Dec, Chinese only, 19/20 → `evals/runs/2026-12-08T130427Z-en+zh.json`: 20 synthetic letters × 3 runs × English and Chinese = 120 results, all passed with the checks. Rescored offline after two scorer fixes (`-rescored.json`): 120/120 without the checks too. No wrong fact shown unmarked, with or without checks. Scams: the model caught 12/12, code's signs alone 11/12, the app 12/12; no genuine letter (0/48 per language) was called a scam. One plan step of 120 was answered by the backup model, and passed. Median times: read 6.4 s, plan 5.4 s, question 3.0 s.
@@ -40,7 +60,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** the honest result is that on clean synthetic letters the checks add nothing measurable; the model already gets them right. The pitch can't claim the checks raised accuracy. Their case rests on the attack letters (`samples/redteam/`) and photographed letters, neither run yet. Malay and Tamil were left out of this run (Yu, "Keep two for now"); the pitch should say only English and Chinese were eval-tested.
 - **Risks to watch:** found by this run (fixed in the entry above): when the model writes "may also help", code doesn't see it and adds its own "may help" sentence, so the reader sees it twice: 6 of 60 English results (letters 1, 2, 4, 5, 7). Also still open: `MAY_HELP` has no Tamil line, so a Tamil bill with a scheme gets the English sentence. Code's scam signs missed letter 8 in 1 run of 3 because the eval has no Cloud Vision text and Gemini's quotes left out the link; the app runs with Vision. The eval's letters were written with the checks in view, so they're not an independent test set.
 - **Verified:** run file meta: gemini-4-hydrogen, thinking LOW, prompt fingerprints extract 7c391138420f, plan 291a5849ab48, ask 539320992633; every number above recomputed from the run file. Scorer tests: tests/test_eval_score.py (+2), tests/test_eval_run.py (+1). The full suite wasn't rerun after the scorer change (eval files only).
-- **Status:** built, not committed.
+- **Status:** committed `5f9cedc`.
 
 ## 2026-12-08 · Evals read each letter once for both languages, and score a no-checks baseline from the same answers
 - **From → to:** `evals/run.py` read every letter again for each language, asked a question on every run, and had no baseline; a baseline would have meant running everything a second time → each letter is read once per run and explained in every language from that reading (`--languages en,zh`); the question runs only on the first run (`--ask-runs 1`); every result is scored twice from the same model answers, with the checks and without them. `read_letter` and `plan_letter` take an optional `raw` dict that receives the model's answer before code's checks; the app doesn't pass it, so nothing changes there. New in the scores: wrong facts shown with no "check" mark ("silent" errors), and scams caught by the model alone, code alone and both, with false alarms on genuine letters.
@@ -50,7 +70,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** fewer question runs, so the ask step's stability is measured on 1 run, not 3; the way back is `--ask-runs 3` on the letters that fail. The baseline measures what the checks catch on the same output, not how the plan would differ if it were fed an unchecked read, and the plan's eligibility retry inside `llm.json` has already happened. Run files are bigger (raw answers kept).
 - **Risks to watch:** a run file from before this change has one language and no baseline, so don't compare its pass rate with the new "without checks" number. The eval still runs without Cloud Vision, so the OCR check isn't in these numbers.
 - **Verified:** new tests/test_eval_run.py (4 tests, fake model, no calls): one read for two languages, no question when not asked, the baseline keeps the model's payment task on a scam that code removes, silent errors, and a failed read. Full suite 530 passed, 34 skipped. First live run: see the entry above.
-- **Status:** built, not committed.
+- **Status:** committed `5f9cedc`.
 
 ## 2026-12-08 · Market analysis names LetterKey and drops claims we can't make
 - **From → to:** `docs/01-market-analysis.md` said no letter app was built for Singapore and claimed "built for Singapore" with dialects, plus form filling → it lists LetterKey (Build for Good 2025: 150 seniors, 300+ documents), HelpMeRead, ReadLiao and ScamShield, and the claims are now: tasks shared with the family helper, facts checked against an independent OCR read, scam signs checked in code, nothing to install or keep. A "not ours to claim" line names being first, dialects and form filling.
@@ -60,7 +80,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** the pitch loses "first" and "dialects" as selling points. No cost to the app.
 - **Risks to watch:** HelpMeRead and ReadLiao weren't opened. LetterKey may have shipped its follow-up feature since Aug 2025; check letterkey.sg before the pitch.
 - **Verified:** LetterKey's page read on 8 Dec; each Letterpal claim matches a built and committed feature (task sharing, the Vision check, `app/scam_signals.py`, no stored photos). The rest of the 5 Dec document wasn't rechecked.
-- **Status:** built, not committed.
+- **Status:** committed `26392e4`.
 
 ## 2026-12-08 · Pilot plan: shadow mode with an Active Ageing Centre; stay on Cloud Run, no Kubernetes
 - **From → to:** no plan beyond HackRift, and no answer to "who runs it, at what cost" → `docs/10-pilot-and-scaling.md`: the closest existing product (LetterKey), partners and routes in, funding, a four-stage pilot (dry run, shadow, assisted, limited live) with what to log and when to move on, the rules that apply, and how the tech would scale. All proposed; nothing agreed with any organisation, and no message sent.
@@ -80,7 +100,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** 3 new strings in 4 languages and one new icon (`type`). The language page is about 50 px taller, since Skip wraps under "Join with a code" at 375 px; it may sit below the fold on small phones, which suits a secondary action. Skippers start at 100% text, not the 130% that normal setup starts older readers at; Settings changes it. Skippers never hear the welcome clip. A shared phone means setup comes back next time the tab is new.
 - **Risks to watch:** if older readers tap Skip by mistake and press Agree without reading, they land in English; watch for that in testing, and if it happens, move Skip to the terms step (C). Chinese, Malay and Tamil wording not checked by a native reader.
 - **Verified:** Browser pane, fake mode (no paid calls): 375 px English sheet, Escape closes it and focus returns to Skip; Agree and start lands on Home in English with terms `via: "skip"`, `lp_text` 1, shared; Tamil at 320 px has no sideways scroll; the Terms link closes the sheet and opens /terms. New tests/test_skip_setup.py (4 tests); full suite 526 passed, 34 skipped. Not checked: a real phone, the iOS Simulator, reduced motion, 200% text, a screen reader.
-- **Status:** built, not committed.
+- **Status:** committed `0657492`; live since 8 Dec in revision letterpal-00021 (image `aeda60c-213841`).
 
 ## 2026-12-08 · Setup step 1 welcome stops flickering; "Letters, made easy."; Chinese title centred
 - **From → to:** after picking a language, the step 1 title flashed in, vanished, then rose again, and "Welcome" snapped back to full size when the slide-in ended → the welcome pops and settles once, and the title rises once at about 2 s. The English title "Letters, made plain." → "Letters, made easy." The Chinese title drops its trailing 。 ("来信，说得明白").

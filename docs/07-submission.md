@@ -1,27 +1,30 @@
 # Submission text (HackRift 2026, draft)
 
-Copy what the form asks for. Check every link opens in a private window first.
+Submitted on Devpost. Opens 12:00 am SGT Wed 9 Dec 2026; **closes 11:00 am SGT Thu 10 Dec 2026** (organiser announcement, 8 Dec). Check every link opens in a private window first: the judges must be able to open all of them.
 
-## Still to confirm
+## Devpost checklist
 
-- **TODO (Yu): deadline.** Not confirmed. `docs/build-plan.md` assumes Thu 10 Dec in the morning.
-- **TODO (Yu): form fields and word limits.** Not confirmed. The sections below are a guess at what a form asks.
-- **TODO (Yu): does the repo have to be public?** Not confirmed. It's private today.
-- **TODO (Yu): demo video and deck.** Neither exists for this build yet.
-- **TODO (Yu): team members** as registered for HackRift.
+- [ ] Every teammate has clicked **Join hackathon** with the same SIT email they registered with.
+- [ ] The team lead has made **one project** under My projects, and every teammate has accepted and shows on it. Teams are **3–5 people**.
+- [ ] **TODO (Yu):** exact registered HackRift team name.
+- [ ] Project title, tagline and description (below).
+- [ ] **TODO:** pitch deck **as a PDF**. None exists for this build yet.
+- [ ] **TODO:** demo video link, playable, **3 minutes max**. The organisers want: who it helps, why the problem matters, why it's worth using, the working prototype, what the AI does, the impact we expect.
+- [ ] **TODO (Yu):** GitHub repo link, opened by judges. The repo is private today.
+- [ ] Working link to the deployed app. Set min instances to 1 before judging so the first open isn't slow.
 
 ## Links
 
 - Live app (Cloud Run, asia-southeast1): https://letterpal-n64wsjkiaa-as.a.run.app
 - Repo: https://github.com/yuzhihao1212/letterpal-hackrift-2026 (private for now; Apache-2.0)
 - Video: TODO
-- Deck: TODO
+- Deck (PDF): TODO
 
-## Project name
+## Project title
 
 Letterpal · 来信好办
 
-## One line
+## Tagline
 
 A senior photographs a letter, bill or SMS; Letterpal explains it out loud in their language, checks the facts against the letter and turns it into dated tasks for their family.
 
@@ -67,15 +70,15 @@ The plan is in `docs/10-pilot-and-scaling.md`.
 ## Responsible AI and security (if asked, or for judge Q&A)
 
 ```text
-A letter is untrusted input, so the model is never the last line of defence. Values must match their quoted line, quotes are checked against a second reading, code raises its own scam warning, scheme links come from a hand-checked list, NRICs are masked in code, and the letter's photo and voice recording are never stored. On 5 Dec 2026 an earlier version passed 36 of 36 prompt-injection checks in English and Chinese. It hasn't been rerun since. It's a small test written by the builders, with typed questions only.
+A letter is untrusted input, so the model is never the last line of defence. Values must match their quoted line, quotes are checked against a second reading, code raises its own scam warning, scheme links come from a hand-checked list, NRICs are masked in code, and the letter's photo and voice recording are never stored. On 8 Dec 2026 the live app passed 36 of 36 prompt-injection checks in English and Chinese. It's a small test written by the builders, with typed questions only.
 ```
 
 ## Tech stack
 
 ```text
-Python, FastAPI, Gemini API (google-genai SDK), Google Cloud Vision, vanilla JavaScript with Web Audio and Web Push, Firestore, Secret Manager, Docker, Google Cloud Run (asia-southeast1). Eval on 20 synthetic letters (19 of 20 passed on 7 Dec 2026, Chinese); 526 automated tests passed on 8 Dec 2026.
+Python, FastAPI, Gemini API (google-genai SDK), Google Cloud Vision, vanilla JavaScript with Web Audio and Web Push, Firestore, Secret Manager, Docker, Google Cloud Run (asia-southeast1). Eval on 20 synthetic letters, three runs each in English and Chinese (120 of 120 passed on 8 Dec 2026); prompt-injection test 36 of 36 on 8 Dec 2026; 538 automated tests passed on 8 Dec 2026.
 ```
 
 ## Team
 
-Yu ZhiHao, Muhammad Raees Irfan (TODO: confirm for HackRift).
+Yu ZhiHao, Muhammad Raees Irfan (TODO: confirm for HackRift). Devpost needs 3–5 people on the project, so two names isn't enough: list everyone registered.
