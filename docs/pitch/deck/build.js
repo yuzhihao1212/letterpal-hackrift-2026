@@ -468,58 +468,130 @@ async function main() {
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Features" });
     s.addText("Every Amount and Date Points Back to Its Line", { placeholder: "title" });
-    phone(s, S.hdb, M + 0.07, 1.55, 4.9);
-    const lx = 3.45, lw = 5.4, lh = lw * S.letter.ratio, ly = 2.45;
-    card(s, lx, ly - 0.15, lw + 0.3, lh + 0.3, { name: "Letter card" });
-    s.addImage({ data: S.letter.data, x: lx + 0.15, y: ly, w: lw, h: lh, objectName: "Letter lines marked" });
-    s.addText("Tap \"On the letter\": the photo opens with the source lines marked.", { x: lx, y: ly + lh + 0.35,
-      w: lw + 0.3, h: 0.5, fontSize: 13, color: C.text2, margin: 0, isTextBox: true, objectName: "Letter caption" });
-    const rx = 9.4, rw = W - M - rx;
-    await row(s, rx, 1.7, rw, "LuQuote", "Gemini quotes it", "Each amount, date and reference comes with its line.", { h: 1.4 });
-    await row(s, rx, 3.25, rw, "LuScanText", "Vision reads it again", "Code checks the value is in that line, and the line is on the photo.", { h: 1.4 });
-    await row(s, rx, 4.8, rw, "LuCircleAlert", "Anything else says Check", "If a fact can't be traced, a person is asked to check it.", { circle: C.accent1, h: 1.4 });
-    s.addNotes("What if the AI is wrong? Every amount and date sits next to the line it came from. Gemini quotes the line; Google Cloud Vision reads the photo a second time, and code checks the quote is really there. Anything it can't trace is marked Check, in yellow, so a person looks at it.");
+    // Her answer (a crop of the real screen) on the left, the letter's photo with its marked lines on the
+    // right, and a dotted line from each value to the line it came from.
+    const A = [50, 380, 720, 832]; // en-hdb.png: "What to do", the amount, the date, Remind me, On the letter
+    const abuf = await sharp(path.join(SCREENS, "en-hdb.png"))
+      .extract({ left: A[0], top: A[1], width: A[2] - A[0], height: A[3] - A[1] }).png().toBuffer();
+    const aw = 4.2, as = aw / (A[2] - A[0]), ah = (A[3] - A[1]) * as;
+    const ax = M + 0.3, ay = 2.35;
+    const lx = 6.95, lw = W - M - 0.15 - lx, ls = lw / 700, lh = 300 * ls, ly = 2.25;
+    s.addText("Her phone", { x: ax - 0.25, y: ly - 0.72, w: 3, h: 0.35, fontSize: 14, bold: true, color: C.text2,
+      margin: 0, isTextBox: true, objectName: "Phone label" });
+    s.addText("The letter's photo", { x: lx - 0.15, y: ly - 0.72, w: 4, h: 0.35, fontSize: 14, bold: true, color: C.text2,
+      margin: 0, isTextBox: true, objectName: "Letter label" });
+    card(s, ax - 0.25, ay - 0.25, aw + 0.5, ah + 0.4, { name: "Answer card" });
+    s.addImage({ data: "image/png;base64," + abuf.toString("base64"), x: ax, y: ay, w: aw, h: ah,
+      objectName: "Her answer", altText: "What to do: Pay $1,240.50 by 19 Dec 2026, 11 days left" });
+    card(s, lx - 0.15, ly - 0.15, lw + 0.3, lh + 0.3, { name: "Letter card" });
+    s.addImage({ data: S.letter.data, x: lx, y: ly, w: lw, h: lh, objectName: "Letter lines marked",
+      altText: "The HDB letter's photo with the amount line and the deadline line marked in yellow" });
+    // Yellow under each value, then a dotted line from the end of its row to its line on the letter
+    // (screen pixels measured on en-hdb.png; letter crop rows 98 and 132 of 300).
+    const under = (x0, x1, y, name) => s.addShape(pres.shapes.RECTANGLE, { x: ax + (x0 - A[0]) * as, y: ay + (y - A[1]) * as,
+      w: (x1 - x0) * as, h: 0.06, fill: { color: C.accent1 }, line: { color: C.accent1, width: 0 }, objectName: name });
+    under(187, 437, 512, "Amount underline");
+    under(171, 383, 572, "Date underline");
+    const link = (x1, y1, x2, y2, name) => s.addShape(pres.shapes.LINE, { x: x1, y: Math.min(y1, y2), w: x2 - x1,
+      h: Math.abs(y2 - y1), flipV: y2 < y1, line: { color: C.text1, width: 2.5, dashType: "sysDot",
+        beginArrowType: "oval", endArrowType: "triangle" }, objectName: name });
+    link(ax + (450 - A[0]) * as, ay + (476 - A[1]) * as, lx - 0.2, ly + 98 * ls, "Amount link");
+    link(ax + (624 - A[0]) * as, ay + (547 - A[1]) * as, lx - 0.2, ly + 132 * ls, "Date link");
+
+    // The check, as a sum: quote + second reading = shown; otherwise Check.
+    const parts = [
+      ["chip", "LuQuote", "Gemini quotes the line", C.background1, INK, C.text1],
+      ["op", "+"],
+      ["chip", "LuScanText", "Vision finds it on the photo", C.background1, INK, C.text1],
+      ["op", "="],
+      ["chip", "LuCheck", "Shown", C.accent3, WHITE, C.background1],
+      ["op", "otherwise"],
+      ["chip", "LuCircleAlert", "Check", C.accent1, INK, C.text1],
+    ];
+    const widthOf = (p) => (p[0] === "op" ? (p[1].length > 1 ? 1.05 : 0.35) : 0.9 + p[2].length * 0.1);
+    const total = parts.reduce((t, p) => t + widthOf(p), 0) + 0.1 * (parts.length - 1);
+    let x = (W - total) / 2;
+    const cy = 5.95, ch = 0.6;
+    for (const p of parts) {
+      const w = widthOf(p);
+      if (p[0] === "op") {
+        s.addText(p[1], { x, y: cy, w, h: ch, fontSize: p[1].length > 1 ? 15 : 24, bold: p[1].length === 1,
+          color: C.text2, align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: id("Sum sign") });
+      } else {
+        const [, ic, t, fill, icol, tcol] = p;
+        s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: cy, w, h: ch, rectRadius: 0.1, fill: { color: fill },
+          line: { color: fill === C.accent3 ? C.accent3 : C.text1, width: 1.5 }, objectName: id("Sum chip") });
+        s.addImage({ data: await icon(ic, icol), x: x + 0.18, y: cy + 0.16, w: 0.28, h: 0.28, objectName: id("Sum icon") });
+        s.addText(t, { x: x + 0.55, y: cy, w: w - 0.6, h: ch, fontSize: 15, bold: true, color: tcol, valign: "middle",
+          margin: 0, isTextBox: true, objectName: id("Sum text") });
+      }
+      x += w + 0.1;
+    }
+    s.addNotes("What if the AI is wrong? Every amount and date on her phone points back to the line it came from on the letter, and she can tap On the letter to see it marked. Gemini quotes the line; Google Cloud Vision reads the photo a second time on its own, and code checks the value is in the quote and the quote is on the photo. Only then is it shown. Anything it can't trace is marked Check, in yellow, so a person looks at it.");
   }
 
   // ---- 7. Scams ------------------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Features" });
     s.addText("A Scam Gets One Instruction: Call ScamShield 1799", { placeholder: "title" });
-    phone(s, S.scam, M + 0.07, 1.55, 4.9);
-    const x = 3.6, w = 4.45;
-    card(s, x, 1.7, w, 4.55, { name: "Model card" });
-    s.addText("The model reads it", { x: x + 0.3, y: 1.95, w: w - 0.6, h: 0.45, fontSize: 18, bold: true, color: C.text1,
-      margin: 0, isTextBox: true, objectName: "Model head" });
-    s.addText([
-      { text: "Who it claims to be, what it asks for, how urgent it sounds.", options: { breakLine: true } },
-      { text: "Sets a scam risk for the letter.", options: {} },
-    ], { x: x + 0.3, y: 2.5, w: w - 0.6, h: 1.6, fontSize: 14, color: C.text1, margin: 0, paraSpaceAfter: 8,
-      valign: "top", isTextBox: true, objectName: "Model body" });
-    const x2 = x + w + 0.35;
-    card(s, x2, 1.7, W - M - x2, 4.55, { name: "Code card", fill: C.accent6, line: C.accent2 });
-    s.addText("Code checks it too", { x: x2 + 0.3, y: 1.95, w: 4, h: 0.45, fontSize: 18, bold: true, color: DANGER_TEXT,
-      margin: 0, isTextBox: true, objectName: "Code head" });
-    s.addText([
-      { text: "Look-alike links (mas-gov-sg.example)", options: { bullet: true, breakLine: true } },
-      { text: "Requests to move money to a \"safe\" account", options: { bullet: true, breakLine: true } },
-      { text: "Asking for an OTP or password", options: { bullet: true, breakLine: true } },
-      { text: "Code can raise the warning, never lower it", options: { bullet: true, bold: true } },
-    ], { x: x2 + 0.3, y: 2.5, w: W - M - x2 - 0.6, h: 1.9, fontSize: 14, color: DANGER_TEXT, margin: 0,
-      paraSpaceAfter: 8, valign: "top", isTextBox: true, objectName: "Code body" });
-    s.addText("Then: no payment task, and every answer about it ends with 1799.", { x: x2 + 0.3, y: 4.5,
-      w: W - M - x2 - 0.6, h: 0.7, fontSize: 14, bold: true, color: C.text1, margin: 0, valign: "top", isTextBox: true,
-      objectName: "Scam rule" });
-    s.addText([
-      { text: "In the eval, on its own", options: { fontSize: 12, color: DANGER_TEXT, breakLine: true } },
-      { text: "11 of 12; together 12 of 12", options: { fontSize: 18, bold: true, color: DANGER_TEXT } },
-    ], { x: x2 + 0.3, y: 5.25, w: W - M - x2 - 0.6, h: 0.8, margin: 0, valign: "bottom", isTextBox: true,
-      objectName: "Code eval" });
-    s.addImage({ data: stop.data, x: x + w - 1.75, y: 3.6, w: 1.45, h: 1.45 * stop.ratio, objectName: "Pal stops a scam" });
-    s.addText([
-      { text: "In the eval, on its own", options: { fontSize: 12, color: C.text2, breakLine: true } },
-      { text: "12 of 12 scam runs", options: { fontSize: 18, bold: true, color: C.text1 } },
-    ], { x: x + 0.3, y: 5.25, w: w - 0.6, h: 0.8, margin: 0, valign: "bottom", isTextBox: true, objectName: "Model eval" });
-    s.addNotes("Scams are where a wrong answer costs most. The model judges the message, and code checks it separately: look-alike links, requests to move money to a safe account, OTP requests. Code can only raise the warning, never lower it. A scam gets no payment task, just one instruction: call ScamShield on 1799.");
+    // The real sample scam SMS, its tricks circled in red pen, then the one thing her phone shows.
+    const crop = async (file, [x0, y0, x1, y1]) => "image/png;base64," + (await sharp(file)
+      .extract({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 }).png().toBuffer()).toString("base64");
+    const SMS = [20, 370, 690, 1120]; // samples/letter-3-mas-scam-sms.png: the three bubbles
+    const sx = M + 0.12, sy = 1.6, ss = 4.0 / (SMS[3] - SMS[1]), sw = (SMS[2] - SMS[0]) * ss;
+    card(s, sx - 0.12, sy - 0.12, sw + 0.24, 4.24, { name: "SMS card" });
+    s.addImage({ data: await crop(path.join(ROOT, "samples", "letter-3-mas-scam-sms.png"), SMS), x: sx, y: sy, w: sw, h: 4.0,
+      objectName: "Scam SMS", altText: "Sample scam SMS claiming to be MAS, asking her to move all her funds to a Safety Account within 24 hours" });
+    const X = (px) => sx + (px - SMS[0]) * ss, Y = (py) => sy + (py - SMS[1]) * ss;
+    const ring = (x0, y0, x1, y1, color, name) => s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: X(x0), y: Y(y0),
+      w: (x1 - x0) * ss, h: (y1 - y0) * ss, rectRadius: 0.06, fill: { color: WHITE, transparency: 100 },
+      line: { color, width: 2.25 }, objectName: name });
+    // Pixel boxes measured on the sample (text rows and word gaps).
+    ring(343, 578, 524, 623, DANGER, "Ring safety account 1"); ring(48, 624, 181, 668, DANGER, "Ring safety account 2");
+    ring(314, 768, 541, 809, MUTED, "Ring mobile number");
+    ring(212, 815, 451, 857, DANGER, "Ring fake link 1"); ring(48, 860, 314, 902, DANGER, "Ring fake link 2");
+    const nx = 4.85, nw = 2.75;
+    const note = (fromX, fromY, y, text, color, name) => {
+      s.addShape(pres.shapes.LINE, { x: fromX, y: Math.min(fromY, y), w: nx - 0.1 - fromX, h: Math.abs(y - fromY),
+        flipV: y < fromY, line: { color, width: 1.5 }, objectName: name + " line" });
+      s.addText(text, { x: nx, y: y - 0.3, w: nw, h: 0.6, fontSize: 15, bold: true, italic: true, color, valign: "middle",
+        margin: 0, isTextBox: true, objectName: name });
+    };
+    note(X(524) + 0.02, Y(600), 2.7, "Real agencies never move your money.", DANGER_TEXT, "Note safety account");
+    note(X(541) + 0.02, Y(788), 3.65, "A mobile number, not MAS.", MUTED, "Note mobile number");
+    note(X(451) + 0.02, Y(836), 4.6, "Looks like gov.sg. It isn't.", DANGER_TEXT, "Note fake link");
+
+    s.addImage({ data: await icon("LuArrowRight", INK), x: 7.72, y: 3.32, w: 0.6, h: 0.6, objectName: "Arrow" });
+
+    // Her phone: the real warning and the one button, from the fake-mode scam screen.
+    const px = 8.55, pw = W - M - px, ps = (pw - 0.5) / 700;
+    s.addText("Her phone shows", { x: px, y: 1.85, w: pw, h: 0.35, fontSize: 14, bold: true, color: C.text2, margin: 0,
+      isTextBox: true, objectName: "Phone label" });
+    card(s, px, 2.3, pw, 2.75, { name: "Phone card" });
+    const SC = path.join(SCREENS, "en-scam.png");
+    s.addImage({ data: await crop(SC, [40, 186, 740, 385]), x: px + 0.25, y: 2.5, w: 700 * ps, h: 199 * ps,
+      objectName: "Scam warning", altText: "Beware of scam. This may be a scam. Do not pay, click links, or reply." });
+    s.addImage({ data: await crop(SC, [28, 1392, 625, 1515]), x: px + 0.25, y: 2.5 + 199 * ps + 0.2, w: 597 * ps, h: 123 * ps,
+      objectName: "Call 1799 button", altText: "Call ScamShield 1799 button" });
+    s.addText("No payment task. Nothing else to do.", { x: px + 0.25, y: 4.45, w: pw - 0.5, h: 0.4, fontSize: 14,
+      color: C.text2, margin: 0, valign: "middle", isTextBox: true, objectName: "No payment" });
+
+    // The safeguards, as one row of chips.
+    const chips = [
+      ["Model and code each check it", C.background1, C.text1, C.text1],
+      ["Code can raise the alarm, never lower it", C.accent6, DANGER_TEXT, C.accent2],
+      ["12 of 12 scam runs caught", C.background1, C.text1, C.text1],
+    ];
+    const cw = chips.map(([t]) => 0.5 + t.length * 0.1), gap = 0.2;
+    let cx = (W - cw.reduce((a, b) => a + b, 0) - gap * (chips.length - 1)) / 2;
+    chips.forEach(([t, fill, color, line], i) => {
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: cx, y: 6.05, w: cw[i], h: 0.5, rectRadius: 0.08, fill: { color: fill },
+        line: { color: line, width: 1.25 }, objectName: id("Safeguard chip") });
+      s.addText(t, { x: cx, y: 6.05, w: cw[i], h: 0.5, fontSize: 14, bold: true, color, align: "center", valign: "middle",
+        margin: 0, isTextBox: true, objectName: id("Safeguard text") });
+      cx += cw[i] + gap;
+    });
+    s.addNotes("Scams are where a wrong answer costs most. Here's a real-looking one: it claims to be MAS, wants all her money moved to a Safety Account within 24 hours, and links to mas-gov-sg.example. The model judges the message, and code checks it separately for the tricks no real agency uses: look-alike links, a safe account, a request for an OTP. Code can only raise the alarm, never lower it. On its own the model caught 12 of 12 scam runs in the eval, and code alone caught 11 of 12. A scam gets no payment task, just one instruction: call ScamShield on 1799.");
   }
 
   // ---- 8. Accessibility ---------------------------------------------------------------------

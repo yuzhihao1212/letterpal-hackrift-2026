@@ -2,6 +2,24 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Slide 7 marks the real scam SMS in red pen
+- **From → to:** the scam screen on a phone beside two text cards ("The model reads it", "Code checks it too") with eval figures → the sample scam SMS (`samples/letter-3-mas-scam-sms.png`) with three tricks ringed in red pen and a note for each (the "MAS Safety Account", the look-alike `mas-gov-sg.example` link, and, in grey as a weaker sign, the mobile number), an arrow to her phone's real warning and "Call ScamShield 1799" button, and one row of chips: model and code each check it, code can raise the alarm but never lower it, 12 of 12 scam runs caught.
+- **Why:** Yu asked for the same creative effort on slide 7 and picked option 1 of three mock-ups (chat, 9 Dec).
+- **Problem it solves:** the old slide explained the checks but never showed the scam they catch.
+- **Why this way:** the funnel of tricks lost the real message and risked showing a trick code doesn't check ("don't tell your family"); "two guards" was the old slide in a new skin.
+- **Trade-offs:** the rings are placed from pixel boxes measured on the sample image, so a new sample would need them re-measured. The model-alone vs code-alone split (12 of 12, 11 of 12) moves to the speaker notes.
+- **Verified:** each ringed sign is one `app/scam_signals.py` checks (look-alike link and safety account are strong signs; a mobile number from an "agency" is weak, hence grey). Slide viewed in the PDF; `validate.py` passes. Fake-mode screen only.
+- **Status:** built, not committed.
+
+## 2026-12-09 · Slide 6 draws the line from her answer to the letter
+- **From → to:** a full phone screenshot, the marked letter photo and three icon rows of text (Gemini quotes it, Vision reads it again, anything else says Check) → her real "What to do" card (cropped from the fake-mode screen) beside the letter's photo, with the amount and date underlined in yellow and a dotted line from each to the line it came from. Under them, one row reads like a sum: Gemini quotes the line + Vision finds it on the photo = Shown, otherwise Check.
+- **Why:** Yu asked for the same creative effort on slide 6 and picked option 1 of three mock-ups (chat, 9 Dec).
+- **Problem it solves:** the phone, letter and explanation sat apart, so the link between them was left to the speaker.
+- **Why this way:** "two readers must agree" lost the letter, so the title became abstract; "what if the AI misreads" was the strongest argument but a staged example, never captured live.
+- **Trade-offs:** the whole phone becomes a cropped card, so less of the app shows. The dotted lines are placed from measured screen pixels; a new capture of `en-hdb.png` would need them re-measured.
+- **Verified:** the sum matches `check_quotes` and `check_against_ocr` in `app/checks.py` and the "Check" label (`web/app.js:274`). Slide viewed in the PDF; `validate.py` passes. Fake-mode screens only.
+- **Status:** built, not committed.
+
 ## 2026-12-09 · Slide 5 shows how far each tool takes her
 - **From → to:** "Reading the Letter Is Only Half the Job", a six-row Yes/No table (translate apps, LetterKey, Letterpal) with a yellow footer card → "Others Help Her Understand. Letterpal Gets It Done.": three stops on a line (Read it, Understand it, Get it done) and one bar per tool running to the last stop it reaches. Under Letterpal's extra stretch, three icons say what "done" holds: dated steps, her circle, ticked. LetterKey's partner quote is one line at the foot.
 - **Why:** Yu asked for the same creative effort as the Responsible AI slide, liked the "how far does each tool take her" idea, asked for it simpler and less crowded, and picked 1B (chat, 9 Dec).
@@ -9,7 +27,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** the torn-letter idea needed custom shapes and still read as two lists; the iceberg compared the tools less precisely. 1A had no hint of what "done" means.
 - **Trade-offs:** the slide drops the "Not published" cells and the fact-check and scam rows (slides 6 and 7 cover them), and LetterKey's six languages with dialects move to the speaker notes, as does Dutiful. Bar lengths are a judgement of where each tool stops, not a measurement.
 - **Verified:** claims match `docs/01-market-analysis.md` (LetterKey page read 8 Dec: stops at understanding, partner quote, 6 languages). Slide viewed in the PDF; `validate.py` passes.
-- **Status:** built, not committed.
+- **Status:** committed `edb7bf6`.
 
 ## 2026-12-09 · Slide 12: Responsible AI as a promise letter to Mdm Tan
 - **From → to:** no ethics slide → a new slide 12, "Responsible AI, Written as a Promise to Mdm Tan". It shows a letter ("Dear Mdm Tan," … "Yours, Letterpal") with five highlighted promises, each tagged in the margin with a Singapore principle: Explainable, Fair, Human-centric (twice) and Privacy (PDPA). Three tilted postage stamps hold the proof (120/120 evals, 36/36 prompt-injection checks, 1799 for every scam) under a "Tested live 8 Dec 2026" postmark, with a "Not yet" line beneath. The deck is now 14 slides.
