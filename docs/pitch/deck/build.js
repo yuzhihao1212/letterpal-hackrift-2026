@@ -772,42 +772,103 @@ async function main() {
   // ---- 10. How the AI works -------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Technology" });
-    s.addText("Four Gemini Steps, Each Checked by Code", { placeholder: "title" });
-    const steps = [
-      ["LuScanText", "Read", "Gemini 4 Hydrogen + Cloud Vision", "Value must be in its quoted line, and the line on the photo"],
-      ["LuListChecks", "Explain and plan", "Gemini 4 Hydrogen", "Schemes from a hand-checked list; \"you are eligible\" refused"],
-      ["LuMic", "Ask by voice", "Gemini 4 Hydrogen, audio in", "Answers only from her letters; scams always get 1799"],
-      ["LuVolume2", "Speak", "Gemini 3.8 Flash TTS, streamed", "Falls back to the whole file, then a phone voice"],
-    ];
-    const bw = 2.75, gap = (W - 2 * M - 4 * bw) / 3, y = 1.75, bh = 3.15;
-    for (let i = 0; i < steps.length; i++) {
-      const [ic, head, model, check] = steps[i];
-      const x = M + i * (bw + gap);
-      card(s, x, y, bw, bh, { name: "Step card" });
-      s.addShape(pres.shapes.OVAL, { x: x + 0.25, y: y + 0.25, w: 0.56, h: 0.56, fill: { color: C.accent1 },
+    s.addText("Gemini 4 Hydrogen Thinks. Code Checks Every Answer.", { placeholder: "title" });
+    const ART = path.join(ROOT, "docs", "pitch", "art");
+    const png = async (file, opts) => {
+      const buf = await sharp(path.join(ART, file), opts).png().toBuffer();
+      const m = await sharp(buf).metadata();
+      return { data: "image/png;base64," + buf.toString("base64"), ratio: m.height / m.width };
+    };
+    const crystal = await png("gemini-4-hydrogen.svg", { density: 600 });
+    const sparkle = await png("gemini-sparkle.png");
+    const studio = await png("google-ai-studio.png");
+    const vision = await png("cloud-vision.svg", { density: 300 });
+
+    // Left: the model, drawn as our own crystal (not Google's artwork).
+    const tx = M, tw = 3.3, ty = 1.55, th = 2.7;
+    card(s, tx, ty, tw, th, { name: "Hydrogen tile" });
+    const gh = 1.6, gw = gh / crystal.ratio;
+    s.addImage({ data: crystal.data, x: tx + (tw - gw) / 2, y: ty + 0.18, w: gw, h: gh, objectName: "Hydrogen crystal",
+      altText: "A pale blue crystal standing for Gemini 4 Hydrogen" });
+    s.addText([
+      { text: "Gemini 4 Hydrogen", options: { bold: true, fontSize: 19, color: C.text1, breakLine: true } },
+      { text: "Low thinking", options: { fontSize: 13, color: C.text2 } },
+    ], { x: tx + 0.15, y: ty + 1.8, w: tw - 0.3, h: 0.75, align: "center", valign: "middle", margin: 0,
+      isTextBox: true, objectName: "Hydrogen name" });
+
+    // Right: the three jobs it does, each with the code check on its answer.
+    const rx = 4.7, rw = W - M - rx, rh = 0.8;
+    async function row(y, ic, name, check, opts = {}) {
+      card(s, rx, y, rw, rh, { name: id(name + " row") });
+      s.addShape(pres.shapes.OVAL, { x: rx + 0.2, y: y + 0.15, w: 0.5, h: 0.5, fill: { color: opts.plain ? C.background2 : C.accent1 },
         line: { color: C.text1, width: 1.25 }, objectName: id("Step icon circle") });
-      s.addImage({ data: await icon(ic, INK), x: x + 0.38, y: y + 0.38, w: 0.3, h: 0.3, objectName: id("Step icon") });
-      s.addText(head, { x: x + 0.25, y: y + 0.95, w: bw - 0.5, h: 0.45, fontSize: 18, bold: true, color: C.text1,
+      s.addImage({ data: await icon(ic, INK), x: rx + 0.32, y: y + 0.27, w: 0.26, h: 0.26, objectName: id("Step icon") });
+      s.addText(name, { x: rx + 0.85, y, w: 2.2, h: rh, fontSize: 17, bold: true, color: C.text1, valign: "middle",
         margin: 0, isTextBox: true, objectName: id("Step name") });
-      s.addText(model, { x: x + 0.25, y: y + 1.4, w: bw - 0.5, h: 0.55, fontSize: 12, color: C.text2, margin: 0,
-        valign: "top", isTextBox: true, objectName: id("Step model") });
-      s.addText([
-        { text: "Code checks", options: { bold: true, breakLine: true } },
-        { text: check, options: {} },
-      ], { x: x + 0.25, y: y + 1.95, w: bw - 0.5, h: 1.1, fontSize: 13, color: C.text1, margin: 0, valign: "top",
-        isTextBox: true, objectName: id("Step check") });
-      if (i < steps.length - 1) {
-        s.addImage({ data: await icon("LuArrowRight", INK), x: x + bw + gap / 2 - 0.16, y: y + bh / 2 - 0.16,
-          w: 0.32, h: 0.32, objectName: id("Arrow") });
+      const cx = rx + 2.95, cw = rw - 3.15;
+      if (opts.plain) {
+        s.addText(check, { x: cx, y, w: cw, h: rh, fontSize: 13.5, color: C.text2, valign: "middle", margin: 0,
+          isTextBox: true, objectName: id("Step note") });
+        return;
       }
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: cx, y: y + 0.14, w: cw, h: rh - 0.28, rectRadius: 0.08,
+        fill: { color: C.accent1 }, line: { color: C.text1, width: 1 }, objectName: id("Check chip") });
+      s.addImage({ data: await icon("LuShieldCheck", INK), x: cx + 0.14, y: y + 0.27, w: 0.26, h: 0.26, objectName: id("Check icon") });
+      s.addText(check, { x: cx + 0.5, y: y + 0.14, w: cw - 0.6, h: rh - 0.28, fontSize: 13, color: C.text1, valign: "middle",
+        margin: 0, isTextBox: true, objectName: id("Check text") });
     }
-    card(s, M, 5.25, W - 2 * M, 1.0, { name: "Design note", stamp: false });
+    const rows = [
+      ["LuScanText", "Read", "Value in its quoted line; Vision finds the line"],
+      ["LuListChecks", "Explain and plan", "Schemes from a checked list; no \"you are eligible\""],
+      ["LuMic", "Ask by voice", "Only from her letters; scams always get 1799"],
+    ];
+    for (let i = 0; i < rows.length; i++) await row(ty + i * 0.95, ...rows[i]);
+    // Read has a second reader: Cloud Vision, with its own mark.
+    const vw = 0.42, vh = vw * vision.ratio;
+    s.addImage({ data: vision.data, x: rx + 1.55, y: ty + (rh - vh) / 2, w: vw, h: vh, objectName: "Cloud Vision logo",
+      altText: "Google Cloud Vision" });
+    s.addText([
+      { text: "+ Cloud", options: { breakLine: true } },
+      { text: "Vision" },
+    ], { x: rx + 2.03, y: ty, w: 0.85, h: rh, fontSize: 11.5, bold: true, color: C.text1, valign: "middle", margin: 0,
+      isTextBox: true, objectName: "Cloud Vision name" });
+
+    // Fan: one model, three jobs.
+    const fx = tx + tw + 0.1, fy = ty + th / 2, fw = rx - fx - 0.1;
+    for (let i = 0; i < 3; i++) {
+      const y = ty + i * 0.95 + rh / 2, up = y < fy;
+      s.addShape(pres.shapes.LINE, { x: fx, y: Math.min(y, fy), w: fw, h: Math.abs(y - fy), flipV: up,
+        line: { color: C.text1, width: 2, endArrowType: "triangle" }, objectName: id("Fan arrow") });
+    }
+
+    // Speak: its own model, so its own badge, on white with black text.
+    const sy = 4.55;
+    card(s, tx, sy, tw, rh, { name: "Speech model tile" });
+    s.addImage({ data: sparkle.data, x: tx + 0.2, y: sy + 0.14, w: 0.52, h: 0.52 * sparkle.ratio, objectName: "Gemini sparkle",
+      altText: "Gemini sparkle" });
+    s.addText("Gemini 3.8 Flash TTS", { x: tx + 0.85, y: sy, w: tw - 0.95, h: rh, fontSize: 16, bold: true, color: C.text1,
+      valign: "middle", margin: 0, isTextBox: true, objectName: "Speech model name" });
+    s.addShape(pres.shapes.LINE, { x: fx, y: sy + rh / 2, w: fw, h: 0,
+      line: { color: C.text1, width: 2, endArrowType: "triangle" }, objectName: "Speak arrow" });
+    await row(sy, "LuVolume2", "Speak", "Reads every answer aloud, streamed. Falls back to a phone voice.", { plain: true });
+
+    // Why Hydrogen, and what happens when it's busy.
+    s.addText("Picked over Gemini 4 Neon: same checks passed, plan in 4–6 s instead of 13–19 s (3 test letters, 5 Dec). When a model is busy, Gemini 3.5 Flash-Lite steps in and its reads are marked Check.",
+      { x: M, y: 5.55, w: W - 2 * M, h: 0.45, fontSize: 12, color: C.text2, valign: "middle", margin: 0,
+        isTextBox: true, objectName: "Model note" });
+
+    // Bottom: the design rule, and what it runs on.
     s.addText([
       { text: "Not an agent, on purpose. ", options: { bold: true } },
-      { text: "A letter is untrusted input: anyone can post one to a senior. So the model never picks the next step, and every answer passes code checks first. When a model is busy, Gemini 3.5 Flash-Lite takes over and its reads are marked Check." },
-    ], { x: M + 0.3, y: 5.3, w: W - 2 * M - 0.6, h: 0.9, fontSize: 14, color: C.text1, margin: 0, valign: "middle",
-      isTextBox: true, objectName: "Design note text" });
-    s.addNotes("Every step that needs judgment is Gemini, and code checks it before anyone sees it. We deliberately didn't build an agent: a letter is untrusted input, so fixed steps with checks are safer and testable. Runs on Cloud Run in Singapore with Firestore; photos are read in memory and never stored, and NRICs are masked.");
+      { text: "A letter is untrusted input, so the model never picks the next step." },
+    ], { x: M, y: 6.1, w: 8.2, h: 0.45, fontSize: 14, color: C.text1, valign: "middle", margin: 0,
+      isTextBox: true, objectName: "Design note" });
+    const lw = 2.1, lh = lw * studio.ratio, lx = W - M - lw;
+    s.addImage({ data: studio.data, x: lx, y: 6.325 - lh / 2, w: lw, h: lh, objectName: "Google AI Studio logo",
+      altText: "Google AI Studio" });
+    s.addText("Powered by", { x: lx - 1.25, y: 6.1, w: 1.1, h: 0.45, fontSize: 12, color: C.text2, align: "right",
+      valign: "middle", margin: 0, isTextBox: true, objectName: "Powered by" });
+    s.addNotes("Every step that needs judgment runs on one model, Gemini 4 Hydrogen, on low thinking, through a Google AI Studio key. It reads the letter, explains it and plans the steps, and answers her spoken questions. Each answer passes a code check before anyone sees it: values must sit in the line Gemini quoted, and Cloud Vision must find that line on the photo; schemes come only from a hand-checked list, and \"you are eligible\" is refused; questions are answered only from her own letters, and a scam always gets ScamShield 1799. Speech is a separate model, Gemini 3.8 Flash TTS, streamed, with the phone's own voice as a fallback. We tried Gemini 4 Neon for planning: on the same three letters both passed the checks, and Hydrogen planned in 4 to 6 seconds against Neon's 13 to 19, so we kept Hydrogen. If a model is busy, Gemini 3.5 Flash-Lite takes over and its reads are marked Check. We deliberately didn't build an agent: a letter is untrusted input, so fixed steps with checks are safer and testable. The crystal is our own drawing, not Google's artwork.");
   }
 
   // ---- 11. Evidence ---------------------------------------------------------------------------
