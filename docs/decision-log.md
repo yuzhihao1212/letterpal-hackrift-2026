@@ -2,13 +2,39 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · The cover pairs the family drawing with the phones, both in English
+- **From → to:** a dark cover with two 3D phones (hers in Chinese) and three named chips → a paper cover. The tagline sits on the left with a new one-line subtitle, "Every letter explained. Every to-do shared.", and the landing page's drawing of Mdm Tan and Priya sits under it. Both 3D phones are on the right and both are in English (hers at the largest text size). The URL and credit sit under the phones. The chips are gone.
+- **Why:** Yu asked to use the family drawing on the cover, then to keep the phones too, picked layout E from three renders, and asked for English phones and a new subtitle (chat, 8–9 Dec).
+- **Problem it solves:** the cover showed the product but not the people; judges met the family only on slide 2.
+- **Why this way:** C (the drawing on top, phones in front) told one story but shrank the phones to about 4.4 in; Yu picked E. Paper rather than dark because the drawing's transparent background needs a light page. The drawing is the original 1254 px PNG (`docs/pitch/art/family-link.png`), not the landing page's 640 px webp, which looked soft at cover size.
+- **Trade-offs:** the cover no longer matches the dark closing slide. English phones read faster for judges but drop the visible "her own language" proof on the cover; slide 8 still shows the large Chinese screen. The repo gains a 1.8 MB image.
+- **Verified:** cover and slides 3, 4 and 9 viewed in the PDF; `validate.py` passes; fonts match the last export. All screens captured in fake mode, with no live calls.
+- **Status:** built, not committed.
+
+## 2026-12-09 · The family helper is Priya, Mdm Tan's daughter-in-law
+- **From → to:** the deck's helper was her son, Wei Ming → her daughter-in-law, Priya, in the cover alt text, slides 2–4 and 9, all speaker notes, the captured family screens and the demo-video script.
+- **Why:** Yu asked for a woman's name to match the drawing (chat, 9 Dec). Priya is the name the landing-page image brief already uses for the woman on the bus.
+- **Why this way:** a daughter-in-law keeps "Love, the Family" true; the landing brief's "family friend" would not. Tests and the app's placeholder ("e.g. Wei Ming, Aisha") keep the old name, since they aren't the pitch story. Older log entries keep Wei Ming as written.
+- **Risks to watch:** the demo video must use "Priya" as the helper's name, or it won't match the deck.
+- **Verified:** no "Wei Ming" left in `docs/pitch`, `scripts/pitch_screens.py` or `docs/06-demo-video.md`; re-captured screens show "Priya is on it" and "Priya reminded you".
+- **Status:** built, not committed.
+
+## 2026-12-08 · The cover's tagline is a note from the family
+- **From → to:** "A Letter Becomes a To-Do, Not a Worry." → "Dear Ma, / Don't Worry. / Love, the Family." with "Don't Worry." large on the yellow highlighter, the greeting and sign-off in italics, and the subtitle "She reads her letters in her own language. Her family sees what's due, and who's on it." The closing slide keeps the old line.
+- **Why:** Yu asked for a tagline with more warmth that shows independent living and the family link, then for more creative ones built on the letter, family and "not a worry"; Yu picked this one ("build option 1 on the cover", chat, 8 Dec).
+- **Problem it solves:** the old line never mentioned family, the part that sets Letterpal apart.
+- **Why this way:** the line is itself a letter, so it carries all three ideas without explaining them. Rejected along the way: "A Letter Becomes the Family's To-Do, Not Her Worry." (family takes over), "Living Alone, Never on Her Own." and "The Letter Is Hers. The Worry Is Shared." (not creative enough for Yu), "Signed, Sealed, Shared. Never a Worry." (runner-up, catchier on stage), "Dear Ah Ma, We've Got This." (more local).
+- **Trade-offs:** the headline doesn't say what the app does; the subtitle and the phones carry that. "Ma" assumes a mother; "Dear Pa" works the same if asked. The deck now opens on feeling and closes on the product line.
+- **Verified:** cover viewed in the PDF; `validate.py` passes; speaker notes open with the line.
+- **Status:** built, not committed.
+
 ## 2026-12-08 · A quieter cover: no QR code or Chinese line
 - **From → to:** the cover had the QR code with "Try it on your phone", the URL and credit beside it, and 来信好办 under the subtitle → headline and subtitle with more space between them, and the URL and credit as two small grey lines at the foot. The closing slide keeps its QR code.
 - **Why:** Yu wanted the cover simple, with room to breathe (chat, 8 Dec).
 - **Problem it solves:** the left half had five things competing with the headline.
 - **Trade-offs:** a judge holding the PDF can't scan their way to the app from the cover; the URL is still there, and the last slide has the QR. The Chinese name no longer appears anywhere in the deck.
 - **Verified:** cover viewed in the PDF; `validate.py` passes.
-- **Status:** built, not committed.
+- **Status:** committed `222a035`.
 
 ## 2026-12-08 · Smaller chips on the title slide
 - **From → to:** the three chips were 0.56 in tall with 15 pt text → 0.42 in with 11.5 pt text, a smaller icon and offset, and nudged so each still overlaps a phone's edge.

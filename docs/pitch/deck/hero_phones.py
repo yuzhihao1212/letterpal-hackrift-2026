@@ -2,7 +2,7 @@
 
     .venv/bin/python docs/pitch/deck/hero_phones.py     # writes docs/pitch/screens/hero-phones.png
 
-Mdm Tan's phone (Chinese, largest text) in front and Wei Ming's behind, both from the fake-mode
+Mdm Tan's phone (English, largest text) in front and Priya's behind, both from the fake-mode
 screens that scripts/pitch_screens.py captures. Each phone is a stack of layers for its thickness,
 a metal rim, side buttons and a camera island. Depth comes from the edges, not a blur (brand rule 8).
 The background is transparent, so the slide's own colour shows through.
@@ -62,7 +62,7 @@ HTML = f"""<!doctype html><html><head><style>
   .hers {{ left: 150px; top: 120px; transform: rotateY(-18deg) rotateX(5deg) rotateZ(-3deg); }}
 </style></head><body><div class="stage">
   {phone("en-helper-hdb.png", "his")}
-  {phone("zh-hdb-largest.png", "hers")}
+  {phone("en-hdb-largest.png", "hers")}
 </div></body></html>"""
 
 

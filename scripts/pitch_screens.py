@@ -73,17 +73,18 @@ API = """async ([method, path, body, key]) => {
 
 
 def large(browser, base: str) -> None:
-    """The Chinese HDB result at the largest text size (double)."""
-    ctx = browser.new_context(viewport=PHONE, device_scale_factor=2, reduced_motion="reduce")
-    page = ctx.new_page()
-    fresh(page, base, "zh", "2")
-    open_sample(page, "hdb")
-    shot(page, "zh-hdb-largest")
-    ctx.close()
+    """The HDB result at the largest text size (double), in Chinese and in English."""
+    for lang in ("zh", "en"):
+        ctx = browser.new_context(viewport=PHONE, device_scale_factor=2, reduced_motion="reduce")
+        page = ctx.new_page()
+        fresh(page, base, lang, "2")
+        open_sample(page, "hdb")
+        shot(page, f"{lang}-hdb-largest")
+        ctx.close()
 
 
 def family(browser, base: str) -> None:
-    """The helper's side: Mdm Tan adds Wei Ming, he opens his own link, takes on the HDB payment
+    """The helper's side: Mdm Tan adds Priya, who opens her own link, takes on the HDB payment
     and reminds her. Then her Family tab shows who is on it."""
     ctx = browser.new_context(viewport=PHONE, device_scale_factor=2, reduced_motion="reduce")
     page = ctx.new_page()
@@ -95,7 +96,7 @@ def family(browser, base: str) -> None:
     open_sample(page, "scam")
     call = lambda method, path, body=None, key=hid: page.evaluate(API, [method, path, body, key])  # noqa: E731
     call("PATCH", f"/api/households/{hid}", {"senior_name": "Mdm Tan"})
-    code = call("POST", f"/api/households/{hid}/members", {"name": "Wei Ming"})["code"]
+    code = call("POST", f"/api/households/{hid}/members", {"name": "Priya"})["code"]
     tasks = call("GET", f"/api/households/{hid}/tasks")["tasks"]
     pay = next(t for t in tasks if "1240" in str(t).replace(",", "") or "pay" in t.get("title", "").lower())
     call("PATCH", f"/api/tasks/{pay['id']}", {"claim": True}, code)

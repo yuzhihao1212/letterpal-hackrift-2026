@@ -162,53 +162,46 @@ async function main() {
   // ---- 1. Title ------------------------------------------------------------------------------
   pres.addSection({ title: "Opening" });
   {
+    // Paper, not the dark layout: the drawing has a transparent background and sits straight on the page.
     const s = pres.addSlide({ masterName: "DARK", sectionTitle: "Opening" });
+    s.background = { color: PAPER };
     s.addImage({ data: mark, x: M, y: 0.6, w: 0.62, h: 0.62, objectName: "Letterpal mark" });
-    s.addText("letterpal", { x: M + 0.8, y: 0.6, w: 3, h: 0.62, fontSize: 26, bold: true, color: C.background1,
+    s.addText("letterpal", { x: M + 0.8, y: 0.6, w: 3, h: 0.62, fontSize: 26, bold: true, color: C.text1,
       valign: "middle", margin: 0, isTextBox: true, objectName: "Wordmark" });
-    // Hero: the headline left; her phone and Wei Ming's on the right, with stamped chips for what
-    // passes between them.
-    s.addText("A Letter Becomes a", { x: M, y: 2.0, w: 6.4, h: 0.85, fontSize: 44, bold: true,
-      color: C.background1, margin: 0, isTextBox: true, objectName: "Title line 1" });
-    // The highlighter on the one word that matters.
-    s.addShape(pres.shapes.RECTANGLE, { x: M - 0.05, y: 2.93, w: 2.12, h: 0.8, fill: { color: C.accent1 },
+    // The tagline is a note from the family to her: greeting, the message on the highlighter, sign-off.
+    s.addText("Dear Ma,", { x: M, y: 1.5, w: 6.0, h: 0.6, fontSize: 30, italic: true, color: MUTED,
+      margin: 0, isTextBox: true, objectName: "Tagline greeting" });
+    s.addShape(pres.shapes.RECTANGLE, { x: M - 0.08, y: 2.2, w: 5.55, h: 1.08, fill: { color: C.accent1 },
       line: { color: C.accent1, width: 0 }, objectName: "Highlighter" });
-    s.addText("To-Do,", { x: M + 0.05, y: 2.9, w: 2.0, h: 0.85, fontSize: 44, bold: true, color: C.text1,
-      margin: 0, isTextBox: true, objectName: "Title highlight" });
-    s.addText("Not a Worry.", { x: M + 2.25, y: 2.9, w: 4.3, h: 0.85, fontSize: 44, bold: true,
-      color: C.background1, margin: 0, isTextBox: true, objectName: "Title line 2" });
-    s.addText("She snaps a letter and hears it in her language. Her family sees what's due, and who's on it.",
-      { x: M, y: 4.2, w: 5.6, h: 0.85, fontSize: 18, color: "D9D7CF", margin: 0, isTextBox: true,
-        objectName: "Subtitle" });
-    // Credit and the live link, quiet at the foot; the closing slide carries the QR.
+    s.addText("Don't Worry.", { x: M + 0.05, y: 2.18, w: 5.4, h: 1.1, fontSize: 64, bold: true, color: C.text1,
+      valign: "middle", margin: 0, isTextBox: true, objectName: "Tagline message" });
+    s.addText("Love, the Family.", { x: M, y: 3.43, w: 6.0, h: 0.6, fontSize: 30, italic: true, color: MUTED,
+      margin: 0, isTextBox: true, objectName: "Tagline sign-off" });
+    s.addText("Every letter explained. Every to-do shared.", { x: M, y: 4.15, w: 6.0, h: 0.4, fontSize: 18,
+      color: C.text1, margin: 0, isTextBox: true, objectName: "Subtitle" });
+
+    // Both images are trimmed to what's drawn, so placement doesn't depend on their transparent margins.
+    const trimmed = async (file) => {
+      const { data, info } = await sharp(file).trim().png().toBuffer({ resolveWithObject: true });
+      return { data: "image/png;base64," + data.toString("base64"), aspect: info.width / info.height };
+    };
+    // Mdm Tan at home and Priya on the bus, joined by a dotted line: the landing page's family picture.
+    const scene = await trimmed(path.join(ROOT, "docs", "pitch", "art", "family-link.png"));
+    const sw = 4.3, sh = sw / scene.aspect;
+    s.addImage({ data: scene.data, x: M - 0.1, y: H - sh - 0.05, w: sw, h: sh, objectName: "Mdm Tan and Priya",
+      altText: "Drawing: Mdm Tan reads a letter on her phone at home while Priya, on a bus, gets it on hers" });
+    // Her phone (English, largest text) in front of Priya's, in 3D: rendered by hero_phones.py.
+    const phones = await trimmed(path.join(SCREENS, "hero-phones.png"));
+    const ph = 6.3, pw = ph * phones.aspect;
+    s.addImage({ data: phones.data, x: W - pw - 0.45, y: 0.3, w: pw, h: ph, objectName: "Two phones in 3D",
+      altText: "Mdm Tan's phone showing the HDB letter in large English text, and Priya's phone showing the same task" });
+    // Credit and the live link, quiet at the foot under the phones; the closing slide carries the QR.
     s.addText([
       { text: "letterpal-n64wsjkiaa-as.a.run.app", options: { breakLine: true } },
       { text: "Yu ZhiHao · solo entry · HackRift 2026" },
-    ], { x: M, y: 6.2, w: 5.6, h: 0.7, fontSize: 12, color: "A9A79E", valign: "bottom", margin: 0, isTextBox: true,
-      objectName: "Credit" });
-
-    // Her phone (Chinese, largest text) in front of Wei Ming's, in 3D: rendered by hero_phones.py.
-    const heroH = 6.75, heroW = heroH * (2200 / 2160);
-    s.addImage({ path: path.join(SCREENS, "hero-phones.png"), x: W - heroW - 0.05, y: 0.4, w: heroW, h: heroH,
-      objectName: "Two phones in 3D", altText: "Mdm Tan's phone showing the HDB letter in Chinese, and Wei Ming's phone showing the same task" });
-
-    // Stamped chips: an icon and a few words, with a hard offset in yellow (red for the scam).
-    async function chip(x, y, text, ic, opts = {}) {
-      const w = 0.6 + text.length * 0.088, h = 0.42;
-      const fill = opts.fill || C.background1, ink = opts.ink || INK, edge = opts.edge || C.accent1;
-      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.05, y: y + 0.05, w, h, rectRadius: 0.21,
-        fill: { color: edge }, line: { color: edge, width: 0 }, objectName: id("Chip edge") });
-      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.21, fill: { color: fill },
-        line: { color: opts.line || C.text1, width: 1.5 }, objectName: id("Chip") });
-      s.addImage({ data: await icon(ic, ink), x: x + 0.15, y: y + 0.105, w: 0.21, h: 0.21, objectName: id("Chip icon") });
-      s.addText(text, { x: x + 0.43, y, w: w - 0.5, h, fontSize: 11.5, bold: true, color: opts.color || C.text1,
-        valign: "middle", margin: 0, isTextBox: true, objectName: id("Chip text") });
-    }
-    await chip(7.0, 2.8, "Wei Ming is on it", "LuHand");
-    await chip(10.55, 6.0, "Wei Ming reminded you", "LuBellRing");
-    await chip(7.0, 6.55, "Scam? Call 1799", "LuShieldAlert",
-      { fill: DANGER_BG, ink: DANGER_TEXT, color: DANGER_TEXT, line: DANGER, edge: DANGER });
-    s.addNotes("Mdm Tan is 78 and lives alone. A formal English letter from HDB arrived today; she reads Chinese, and her son works full time. Letterpal turns that letter into plain words, out loud, and puts the to-do on her son's phone too, so the two of them handle it together. The QR code opens the live app.");
+    ], { x: W - 5.6 - 0.45, y: 6.7, w: 5.6, h: 0.7, fontSize: 12, color: MUTED, align: "right", valign: "bottom",
+      margin: 0, isTextBox: true, objectName: "Credit" });
+    s.addNotes("Dear Ma, don't worry. Love, the family. That's the note Letterpal lets a family send. Mdm Tan is 78 and lives alone. A formal English letter from HDB arrived today; she reads Chinese, and her daughter-in-law Priya works full time. Letterpal turns that letter into plain words, out loud, and puts the to-do on Priya's phone too, so the two of them handle it together. Every letter explained, every to-do shared.");
   }
 
   // ---- 2. Problem ----------------------------------------------------------------------------
@@ -221,7 +214,7 @@ async function main() {
       margin: 0, isTextBox: true, objectName: "Persona label" });
     s.addText([
       { text: "Mdm Tan, 78, lives alone.", options: { bold: true, fontSize: 20, color: C.text1, breakLine: true } },
-      { text: "An English letter from HDB says she owes $1,240.50 by 19 Dec. She reads Chinese. Her son Wei Ming works full time and lives across town.",
+      { text: "An English letter from HDB says she owes $1,240.50 by 19 Dec. She reads Chinese. Her daughter-in-law Priya works full time and lives across town.",
         options: { fontSize: 16, color: C.text1, breakLine: true } },
       { text: " ", options: { fontSize: 8, breakLine: true } },
       { text: "The same week, an SMS \"from MAS\" tells her to move her savings to a safe account.",
@@ -251,7 +244,7 @@ async function main() {
     const items = [
       [S.home, "1  Snap", "A letter, bill or SMS. The photo is never saved."],
       [S.hdb, "2  Hear and ask", "What to do and by when, read aloud. Ask by voice."],
-      [S.helper, "3  Family sees it", "On Wei Ming's phone: what to do first, scam on top."],
+      [S.helper, "3  Family sees it", "On Priya's phone: what to do first, scam on top."],
     ];
     const pw = h / S.home.ratio + 0.14;
     const gap = (W - 2 * M - 3 * pw) / 2;
@@ -264,7 +257,7 @@ async function main() {
       ], { x: x - 0.3, y: y + h + 0.22, w: pw + 0.46, h: 0.95, align: "center", valign: "top", margin: 0,
         isTextBox: true, objectName: id("Step caption") });
     });
-    s.addNotes("Three steps. Snap: the camera, or a photo or file. Hear: the first card says what to do, how much and by when, and Listen reads it out. She can ask a question out loud. Share: every payment or call becomes a dated task, and it shows up on her son's phone as \"Mdm Tan's letters\", with the scam first. That third step is what a scanning or translate app doesn't do.");
+    s.addNotes("Three steps. Snap: the camera, or a photo or file. Hear: the first card says what to do, how much and by when, and Listen reads it out. She can ask a question out loud. Share: every payment or call becomes a dated task, and it shows up on Priya's phone as \"Mdm Tan's letters\", with the scam first. That third step is what a scanning or translate app doesn't do.");
   }
 
   // ---- 4. Family -----------------------------------------------------------------------------
@@ -275,7 +268,7 @@ async function main() {
     const pw1 = phone(s, S.helperHdb, M + 0.07, py, ph);
     const x2 = M + pw1 + 0.45;
     const pw2 = phone(s, S.reminded, x2, py, ph);
-    [[M, pw1, "Wei Ming's phone"], [x2 - 0.07, pw2, "Mdm Tan's phone"]].forEach(([x, w, label]) => {
+    [[M, pw1, "Priya's phone"], [x2 - 0.07, pw2, "Mdm Tan's phone"]].forEach(([x, w, label]) => {
       s.addText(label, { x, y: py + ph + 0.18, w, h: 0.32, align: "center", fontSize: 13, bold: true, color: C.text1,
         margin: 0, isTextBox: true, objectName: id("Phone label") });
     });
@@ -285,7 +278,7 @@ async function main() {
     await row(s, rx, 3.5, rw, "LuBellRing", "Remind", "Shows on her step, and on her phone if she turned reminders on.", { h: 0.9 });
     await row(s, rx, 4.45, rw, "LuCircleCheck", "Ticked, with who and when", "Nobody wonders whether the bill was paid.", { h: 0.9 });
     await row(s, rx, 5.4, rw, "LuCalendarPlus", "Add to calendar", "An alert the day before it's due.", { h: 0.9 });
-    s.addNotes("This is what a scanning app doesn't do. Her son joins with a four-digit code, and only after she taps Allow. He sees the same steps on his own phone. He taps I'll do it on the HDB payment, so she can see he's on it, and Remind puts a note on her step and, if she turned reminders on, a notification on her phone. When someone ticks a step, everyone sees who did it and when. It works the same for a friend or a social worker at an Active Ageing Centre.");
+    s.addNotes("This is what a scanning app doesn't do. Priya joins with a four-digit code, and only after Mdm Tan taps Allow. Priya sees the same steps on her own phone. She taps I'll do it on the HDB payment, so Mdm Tan can see she's on it, and Remind puts a note on her step and, if she turned reminders on, a notification on her phone. When someone ticks a step, everyone sees who did it and when. It works the same for a friend or a social worker at an Active Ageing Centre.");
   }
 
   // ---- 5. What's different -------------------------------------------------------------------
@@ -442,7 +435,7 @@ async function main() {
 
     // Left: the two phones and the push service that reaches her.
     const lx = M, lw = 2.8;
-    await node(lx, 1.6, lw, 1.05, "LuSmartphone", "Wei Ming's phone", "His own link. Ticks, I'll do it, Remind.");
+    await node(lx, 1.6, lw, 1.05, "LuSmartphone", "Priya's phone", "Her own link. Ticks, I'll do it, Remind.");
     await node(lx, 2.95, lw, 1.05, "LuSmartphone", "Mdm Tan's phone", "Sends a photo or a spoken question.", { circle: C.accent1 });
     await node(lx, 4.75, lw, 1.05, "LuBellRing", "Web Push", "Reminder on her lock screen, nothing from the letter.");
     arrow(lx + lw / 2, 4.08, 0, 0.6, false, true); // push -> her phone
@@ -484,7 +477,7 @@ async function main() {
       { text: "the letter's photo and the voice recording. Read in memory, then dropped. Keys live in Secret Manager." },
     ], { x: M, y: 6.15, w: W - 2 * M, h: 0.45, fontSize: 13, color: C.text1, margin: 0, valign: "middle",
       isTextBox: true, objectName: "Never stored" });
-    s.addNotes("Here's how it fits together. Both phones open the same web app, nothing to install. Every request goes to one FastAPI server on Cloud Run in Singapore. The server calls Gemini to read, plan, answer and speak, and Cloud Vision for a second reading of the photo, then code checks every answer before it goes back to a phone. Households live in Firestore, masked, and are deleted 90 days after the last change. When Wei Ming taps Remind, Web Push puts a reminder on Mdm Tan's lock screen, with nothing from the letter on it. The photo and the voice recording are never stored.");
+    s.addNotes("Here's how it fits together. Both phones open the same web app, nothing to install. Every request goes to one FastAPI server on Cloud Run in Singapore. The server calls Gemini to read, plan, answer and speak, and Cloud Vision for a second reading of the photo, then code checks every answer before it goes back to a phone. Households live in Firestore, masked, and are deleted 90 days after the last change. When Priya taps Remind, Web Push puts a reminder on Mdm Tan's lock screen, with nothing from the letter on it. The photo and the voice recording are never stored.");
   }
 
   // ---- 10. How the AI works -------------------------------------------------------------------
