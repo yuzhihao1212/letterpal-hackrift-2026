@@ -39,12 +39,12 @@ def serve() -> tuple[str, uvicorn.Server]:
     return f"http://127.0.0.1:{port}", server
 
 
-def fresh(page, base: str, lang: str) -> str:
+def fresh(page, base: str, lang: str, text: str = "1") -> str:
     page.goto(f"{base}/")
-    page.evaluate("""(lang) => { localStorage.clear(); sessionStorage.clear();
+    page.evaluate("""([lang, text]) => { localStorage.clear(); sessionStorage.clear();
         localStorage.setItem('lang', lang); localStorage.setItem('lp_welcomed', '1');
-        localStorage.setItem('lp_device', 'own'); localStorage.setItem('lp_text', '1');
-        localStorage.setItem('lp_terms', JSON.stringify({v: TERMS_VERSION, at: 'pitch'})); }""", lang)
+        localStorage.setItem('lp_device', 'own'); localStorage.setItem('lp_text', text);
+        localStorage.setItem('lp_terms', JSON.stringify({v: TERMS_VERSION, at: 'pitch'})); }""", [lang, text])
     page.goto(f"{base}/")
     page.wait_for_url("**/?h=*")
     page.wait_for_load_state("networkidle")
@@ -70,6 +70,16 @@ API = """async ([method, path, body, key]) => {
     const r = await fetch(path, {method, headers: {'Content-Type': 'application/json', 'X-Letterpal-Key': key},
                                  body: body ? JSON.stringify(body) : undefined});
     return r.status === 204 ? null : r.json(); }"""
+
+
+def large(browser, base: str) -> None:
+    """The Chinese HDB result at the largest text size (double)."""
+    ctx = browser.new_context(viewport=PHONE, device_scale_factor=2, reduced_motion="reduce")
+    page = ctx.new_page()
+    fresh(page, base, "zh", "2")
+    open_sample(page, "hdb")
+    shot(page, "zh-hdb-largest")
+    ctx.close()
 
 
 def family(browser, base: str) -> None:
@@ -161,6 +171,7 @@ def main() -> None:
                         page.wait_for_timeout(600)
                     shot(page, "en-family")
                 ctx.close()
+            large(browser, base)
             family(browser, base)
             browser.close()
     finally:

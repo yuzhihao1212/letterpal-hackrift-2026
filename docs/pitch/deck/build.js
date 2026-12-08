@@ -96,6 +96,7 @@ async function main() {
     helperHdb: await screen("en-helper-hdb.png"),
     reminded: await screen("en-senior-reminded.png"),
     zh: await screen("zh-hdb.png"),
+    zhLarge: await screen("zh-hdb-largest.png"),
     // The lines the amount and deadline came from, marked in yellow (no NRIC in the crop).
     letter: await screen("en-on-letter.png", { left: 40, top: 596, width: 700, height: 300 }),
   };
@@ -266,9 +267,43 @@ async function main() {
     s.addNotes("This is what a scanning app doesn't do. Her son joins with a four-digit code, and only after she taps Allow. He sees the same steps on his own phone. He taps I'll do it on the HDB payment, so she can see he's on it, and Remind puts a note on her step and, if she turned reminders on, a notification on her phone. When someone ticks a step, everyone sees who did it and when. It works the same for a friend or a social worker at an Active Ageing Centre.");
   }
 
-  // ---- 5. Shows its source -------------------------------------------------------------------
+  // ---- 5. What's different -------------------------------------------------------------------
+  pres.addSection({ title: "Market" });
   {
-    const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
+    const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Market" });
+    s.addText("Reading the letter is only half the job", { placeholder: "title" });
+    // Native table: what each kind of tool does. Letterpal's column is highlighted.
+    const head = (t, fill) => ({ text: t, options: { bold: true, fontSize: 14, color: C.text1, fill: { color: fill },
+      valign: "middle", align: "center" } });
+    const yes = (t = "Yes") => ({ text: t, options: { bold: true, color: OK, align: "center" } });
+    const no = (t = "No") => ({ text: t, options: { color: C.text2, align: "center" } });
+    const ours = (t = "Yes") => ({ text: t, options: { bold: true, color: C.text1, align: "center", fill: { color: HL_SOFT } } });
+    const label = (t, bold) => ({ text: t, options: { bold: !!bold, color: C.text1 } });
+    const rows = [
+      [head("", PAPER), head("Translate or scan apps", PAPER), head("LetterKey", PAPER), head("Letterpal", HL)],
+      [label("Explains the letter aloud, in her language"), no("Translates the text"), yes("Yes, 6 languages"), ours("Yes, 4 languages")],
+      [label("Turns it into dated steps"), no(), no(), ours()],
+      [label("Family in another home sees the steps", true), no(), no(), ours()],
+      [label("Shows who's on each step; sends reminders", true), no(), no(), ours()],
+      [label("Checks each fact against the letter"), no(), no("Not published"), ours()],
+      [label("Scam signs checked in code, then 1799"), no(), no("Not published"), ours()],
+    ];
+    s.addTable(rows, { x: M, y: 1.6, w: W - 2 * M, colW: [4.9, 2.45, 2.45, W - 2 * M - 9.8], rowH: 0.56,
+      fontSize: 14, fontFace: "Arial", valign: "middle", margin: [0, 0.15, 0, 0.15],
+      border: { type: "solid", pt: 1, color: "C9C6BB" }, fill: { color: WHITE }, objectName: "Comparison table" });
+    card(s, M, 5.75, W - 2 * M, 0.72, { name: "Gap card", fill: C.accent1 });
+    s.addText("LetterKey's Active Ageing Centre partner named the follow-up actions as the slowest part of helping with letters. That's the part Letterpal shares with family.",
+      { x: M + 0.25, y: 5.75, w: W - 2 * M - 0.5, h: 0.72, fontSize: 14, bold: true, color: C.text1, valign: "middle",
+        margin: 0, isTextBox: true, objectName: "Gap line" });
+    s.addText("LetterKey: build.gov.sg Build for Good 2025 page, read 8 Dec 2026. Dutiful (US, iOS) also files letters per family member, with no Singapore agencies or schemes.",
+      { x: M, y: 6.6, w: W - 2 * M, h: 0.3, fontSize: 10, color: C.text2, margin: 0, isTextBox: true, objectName: "Sources" });
+    s.addNotes("Reading letters for seniors isn't new. Translate apps turn the text into another language, and LetterKey, from GovTech's Build for Good 2025, reads a letter aloud in six languages and dialects; it reached 150 users. But its Active Ageing Centre partner said the slowest part is what comes after understanding. That's the gap: Letterpal turns the letter into dated steps, puts them on the phone of whoever helps, shows who's on each one and lets them remind her. It also checks every fact against the letter and checks scam signs in code.");
+  }
+
+  // ---- 6. Shows its source -------------------------------------------------------------------
+  pres.addSection({ title: "Features" });
+  {
+    const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Features" });
     s.addText("Every amount and date points back to its line", { placeholder: "title" });
     phone(s, S.hdb, M + 0.07, 1.55, 4.9);
     const lx = 3.45, lw = 5.4, lh = lw * S.letter.ratio, ly = 2.45;
@@ -283,9 +318,9 @@ async function main() {
     s.addNotes("What if the AI is wrong? Every amount and date sits next to the line it came from. Gemini quotes the line; Google Cloud Vision reads the photo a second time, and code checks the quote is really there. Anything it can't trace is marked Check, in yellow, so a person looks at it.");
   }
 
-  // ---- 6. Scams ------------------------------------------------------------------------------
+  // ---- 7. Scams ------------------------------------------------------------------------------
   {
-    const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
+    const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Features" });
     s.addText("A scam gets one instruction: call ScamShield 1799", { placeholder: "title" });
     phone(s, S.scam, M + 0.07, 1.55, 4.9);
     const x = 3.6, w = 4.45;
@@ -324,28 +359,42 @@ async function main() {
     s.addNotes("Scams are where a wrong answer costs most. The model judges the message, and code checks it separately: look-alike links, requests to move money to a safe account, OTP requests. Code can only raise the warning, never lower it. A scam gets no payment task, just one instruction: call ScamShield on 1799.");
   }
 
-  // ---- 7. Languages --------------------------------------------------------------------------
+  // ---- 8. Accessibility ---------------------------------------------------------------------
   {
-    const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
-    s.addText("In her language, out loud", { placeholder: "title" });
-    const pw = phone(s, S.hdb, M + 0.07, 1.55, 4.9);
-    phone(s, S.zh, M + pw + 0.45, 1.55, 4.9);
-    const x = M + 2 * pw + 1.05, w = W - M - x;
-    const langs = [["English", "Arial"], ["中文", ZH_FONT], ["Bahasa Melayu", "Arial"], ["தமிழ்", TA_FONT]];
-    langs.forEach(([name, face], i) => {
-      const cx = x + (i % 2) * (w / 2), cy = 1.7 + Math.floor(i / 2) * 0.85;
-      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: cx, y: cy, w: w / 2 - 0.2, h: 0.62, rectRadius: 0.31,
-        fill: { color: C.background1 }, line: { color: C.text1, width: 1.5 }, objectName: id("Language chip") });
-      s.addText(name, { x: cx, y: cy, w: w / 2 - 0.2, h: 0.62, align: "center", valign: "middle", fontSize: 16,
-        bold: true, color: C.text1, fontFace: face, margin: 0, isTextBox: true, objectName: id("Language name") });
+    const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Features" });
+    s.addText("Built for older eyes, ears and hands", { placeholder: "title" });
+    const ph = 4.75, py = 1.55;
+    const pw1 = phone(s, S.hdb, M + 0.07, py, ph);
+    const x2 = M + pw1 + 0.45;
+    const pw2 = phone(s, S.zhLarge, x2, py, ph);
+    [[M, pw1, "English, normal text"], [x2 - 0.07, pw2, "中文, largest text"]].forEach(([x, w, label]) => {
+      s.addText(label, { x, y: py + ph + 0.18, w, h: 0.32, align: "center", fontSize: 13, bold: true, color: C.text1,
+        fontFace: label.startsWith("中") ? ZH_FONT : undefined, margin: 0, isTextBox: true, objectName: id("Phone label") });
     });
-    await row(s, x, 3.65, w, "LuVolume2", "Listen", "The explanation and answers are read aloud as they stream.", { h: 0.9 });
-    await row(s, x, 4.6, w, "LuMic", "Ask by voice", "No typing. The spoken question goes straight to Gemini.", { h: 0.9 });
-    await row(s, x, 5.55, w, "LuALargeSmall", "Text up to 200%", "Screens tested at the largest size.", { h: 0.9 });
-    s.addNotes("The same HDB letter in English and Chinese. Letterpal explains it in English, Chinese, Malay or Tamil, reads it aloud and takes questions by voice, with text up to twice the size. Our evaluations cover English and Chinese; Malay and Tamil are built but not yet evaluated.");
+    // Two columns of three: what a senior notices, each backed by the app as built.
+    const gx = x2 + pw2 + 0.5, gw = W - M - gx, cw = (gw - 0.3) / 2, rh = 1.42;
+    const items = [
+      ["LuALargeSmall", "Text up to double size", "Four sizes, picked at setup. The explanation starts at 22 px."],
+      ["LuVolume2", "Hear it, ask it", "Every explanation and answer plays aloud. Questions can be spoken."],
+      ["LuLanguages", "Her language", "English, Chinese, Malay or Tamil, with a spoken guide through setup."],
+      ["LuKeyRound", "No sign-up", "No account or password to remember. Her letters sit behind a private link."],
+      ["LuContrast", "Clear to see and tap", "Text meets AAA contrast. Buttons at least 44 px on the screens measured."],
+      ["LuHand", "One clear next step", "A scam gets one big button: call 1799. Questions are buttons to tap."],
+    ];
+    for (let i = 0; i < items.length; i++) {
+      const [ic, head, body] = items[i];
+      await row(s, gx + (i % 2) * (cw + 0.3), 1.6 + Math.floor(i / 2) * rh, cw, ic, head, body,
+        { h: rh - 0.1, circle: i === 0 ? C.accent1 : undefined });
+    }
+    s.addText([
+      { text: "Designed against WCAG 2.2, aiming for AAA on contrast and button size, and Nielsen's 10 usability heuristics. ", options: {} },
+      { text: "Not yet tested with seniors or a screen reader.", options: { bold: true } },
+    ], { x: gx, y: 5.95, w: gw, h: 0.55, fontSize: 12, color: C.text2, margin: 0, valign: "top", isTextBox: true,
+      objectName: "Standards note" });
+    s.addNotes("Our users are 70 and 80, often with weaker eyesight, reading another language better than formal English, and wary of apps. So text goes up to double size; here's the same HDB letter in Chinese at the largest size. Everything can be heard, and questions can be spoken, so reading is never the only way in. Four languages, no account or password, high contrast and big buttons, and a scam gets one big button: call 1799. We designed against WCAG 2.2 and Nielsen's heuristics; we haven't yet tested with seniors or a screen reader, and that's the first thing the pilot does.");
   }
 
-  // ---- 8. Architecture ----------------------------------------------------------------------
+  // ---- 9. Architecture ----------------------------------------------------------------------
   pres.addSection({ title: "Technology" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Technology" });
@@ -417,7 +466,7 @@ async function main() {
     s.addNotes("Here's how it fits together. Both phones open the same web app, nothing to install. Every request goes to one FastAPI server on Cloud Run in Singapore. The server calls Gemini to read, plan, answer and speak, and Cloud Vision for a second reading of the photo, then code checks every answer before it goes back to a phone. Households live in Firestore, masked, and are deleted 90 days after the last change. When Wei Ming taps Remind, Web Push puts a reminder on Mdm Tan's lock screen, with nothing from the letter on it. The photo and the voice recording are never stored.");
   }
 
-  // ---- 9. How the AI works -------------------------------------------------------------------
+  // ---- 10. How the AI works -------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Technology" });
     s.addText("Four Gemini steps, each checked by code", { placeholder: "title" });
@@ -458,7 +507,7 @@ async function main() {
     s.addNotes("Every step that needs judgment is Gemini, and code checks it before anyone sees it. We deliberately didn't build an agent: a letter is untrusted input, so fixed steps with checks are safer and testable. Runs on Cloud Run in Singapore with Firestore; photos are read in memory and never stored, and NRICs are masked.");
   }
 
-  // ---- 10. Evidence ---------------------------------------------------------------------------
+  // ---- 11. Evidence ---------------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Technology" });
     s.addText("Tested on the live app on 8 Dec", { placeholder: "title" });
@@ -485,39 +534,6 @@ async function main() {
     ], { x: M + 6.25, y: 4.4, w: W - 2 * M - 6.25, h: 1.85, margin: 0, valign: "top", paraSpaceAfter: 4,
       isTextBox: true, objectName: "Limits" });
     s.addNotes("We tested the live app. 120 of 120 evaluation results passed, across 20 synthetic letters, three runs each, in English and Chinese. All 12 scam runs were flagged and no genuine letter was called a scam. 36 of 36 prompt-injection checks passed. No wrong fact was ever shown without a Check mark. And we're upfront about the limits: synthetic letters, two languages, and the model alone passes the clean ones too.");
-  }
-
-  // ---- 11. What's different -------------------------------------------------------------------
-  pres.addSection({ title: "Market" });
-  {
-    const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Market" });
-    s.addText("Reading the letter is only half the job", { placeholder: "title" });
-    // Native table: what each kind of tool does. Letterpal's column is highlighted.
-    const head = (t, fill) => ({ text: t, options: { bold: true, fontSize: 14, color: C.text1, fill: { color: fill },
-      valign: "middle", align: "center" } });
-    const yes = (t = "Yes") => ({ text: t, options: { bold: true, color: OK, align: "center" } });
-    const no = (t = "No") => ({ text: t, options: { color: C.text2, align: "center" } });
-    const ours = (t = "Yes") => ({ text: t, options: { bold: true, color: C.text1, align: "center", fill: { color: HL_SOFT } } });
-    const label = (t, bold) => ({ text: t, options: { bold: !!bold, color: C.text1 } });
-    const rows = [
-      [head("", PAPER), head("Translate or scan apps", PAPER), head("LetterKey", PAPER), head("Letterpal", HL)],
-      [label("Explains the letter aloud, in her language"), no("Translates the text"), yes("Yes, 6 languages"), ours("Yes, 4 languages")],
-      [label("Turns it into dated steps"), no(), no(), ours()],
-      [label("Family in another home sees the steps", true), no(), no(), ours()],
-      [label("Shows who's on each step; sends reminders", true), no(), no(), ours()],
-      [label("Checks each fact against the letter"), no(), no("Not published"), ours()],
-      [label("Scam signs checked in code, then 1799"), no(), no("Not published"), ours()],
-    ];
-    s.addTable(rows, { x: M, y: 1.6, w: W - 2 * M, colW: [4.9, 2.45, 2.45, W - 2 * M - 9.8], rowH: 0.56,
-      fontSize: 14, fontFace: "Arial", valign: "middle", margin: [0, 0.15, 0, 0.15],
-      border: { type: "solid", pt: 1, color: "C9C6BB" }, fill: { color: WHITE }, objectName: "Comparison table" });
-    card(s, M, 5.75, W - 2 * M, 0.72, { name: "Gap card", fill: C.accent1 });
-    s.addText("LetterKey's Active Ageing Centre partner named the follow-up actions as the slowest part of helping with letters. That's the part Letterpal shares with family.",
-      { x: M + 0.25, y: 5.75, w: W - 2 * M - 0.5, h: 0.72, fontSize: 14, bold: true, color: C.text1, valign: "middle",
-        margin: 0, isTextBox: true, objectName: "Gap line" });
-    s.addText("LetterKey: build.gov.sg Build for Good 2025 page, read 8 Dec 2026. Dutiful (US, iOS) also files letters per family member, with no Singapore agencies or schemes.",
-      { x: M, y: 6.6, w: W - 2 * M, h: 0.3, fontSize: 10, color: C.text2, margin: 0, isTextBox: true, objectName: "Sources" });
-    s.addNotes("Reading letters for seniors isn't new. Translate apps turn the text into another language, and LetterKey, from GovTech's Build for Good 2025, reads a letter aloud in six languages and dialects; it reached 150 users. But its Active Ageing Centre partner said the slowest part is what comes after understanding. That's the gap: Letterpal turns the letter into dated steps, puts them on the phone of whoever helps, shows who's on each one and lets them remind her. It also checks every fact against the letter and checks scam signs in code.");
   }
 
   // ---- 12. Feasibility -----------------------------------------------------------------------
