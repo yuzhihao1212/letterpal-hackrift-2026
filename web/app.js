@@ -246,7 +246,7 @@ const T = {
     takesLonger: "Long letters can take up to 15 seconds.",
     sendTo: (n) => (n ? `Send to ${n}` : "Send to family"),
     copied: "Link copied",
-    another: "Scan another letter",
+    savedFamily: "Saved to Family",
     back: "Scan",
     changeTitle: (n) => `${n}${n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th"} letter about this`,
     changeSince: (d) => `Same reference number as the letter you scanned on ${d}.`,
@@ -535,7 +535,7 @@ const T = {
     takesLonger: "长的信可能要等 15 秒左右。",
     sendTo: (n) => (n ? `交给 ${n}` : "交给家人"),
     copied: "链接已复制",
-    another: "再拍一封信",
+    savedFamily: "已存到「家人」",
     back: "拍信",
     changeTitle: (n) => `关于这件事的第 ${n} 封信`,
     changeSince: (d) => `和您 ${d} 扫描的信是同一个编号。`,
@@ -824,7 +824,7 @@ const T = {
     takesLonger: "Surat panjang boleh ambil masa sehingga 15 saat.",
     sendTo: (n) => (n ? `Hantar kepada ${n}` : "Hantar kepada keluarga"),
     copied: "Pautan disalin",
-    another: "Imbas surat lain",
+    savedFamily: "Disimpan dalam Keluarga",
     back: "Imbas",
     changeTitle: (n) => `Surat ke-${n} tentang perkara ini`,
     changeSince: (d) => `Nombor rujukan sama dengan surat yang anda imbas pada ${d}.`,
@@ -1113,7 +1113,7 @@ const T = {
     takesLonger: "நீண்ட கடிதங்களுக்கு 15 விநாடிகள் வரை ஆகலாம்.",
     sendTo: (n) => (n ? `${n} க்கு அனுப்பு` : "குடும்பத்திற்கு அனுப்பு"),
     copied: "இணைப்பு நகலெடுக்கப்பட்டது",
-    another: "மற்றொரு கடிதத்தை ஸ்கேன் செய்",
+    savedFamily: "குடும்பம் பகுதியில் சேமிக்கப்பட்டது",
     back: "ஸ்கேன்",
     amount: "தொகை",
     due: "செலுத்த வேண்டிய தேதி",
@@ -5540,6 +5540,25 @@ async function seniorView(hid, myToken) {
   // summary (audit M1: on a phone they used to start 876 px down). Only when the letter has one of
   // them; never on a scam. The amount is "owed or billed" (schemas.py), so it reads "Pay $X". With a
   // date and no amount, the plan's own task for that date says what to do.
+  // The end of a letter: say it's kept (the Family list has it, with its steps), then Done goes
+  // back to Scan. Outlined, not filled: Listen in the dock stays the one main button.
+  function doneCard(scam, stored) {
+    // The date only, no count: the Family badge counts letters, and a count of this letter's steps
+    // would put a second, different "to do" number on screen.
+    const next = scam ? null : (stored || []).filter((k) => k.status !== "done" && k.due_date).map((k) => k.due_date).sort()[0];
+    const detail = next ? t("dueOn", niceDate(next)) : null;
+    return el("section", { class: "group-box group-pad done-card" },
+      el("div", { class: "done-saved" },
+        el("span", { class: "done-check", "aria-hidden": "true" }, icon("check")),
+        el("div", {},
+          el("p", { class: "done-title" }, t("savedFamily")),
+          detail ? el("p", { class: "done-detail" }, detail) : null,
+        ),
+      ),
+      el("button", { type: "button", class: "btn result-done", onclick: () => idle() }, t("finish")),
+    );
+  }
+
   function todoCard(r, tasks, stored = [], photoUrl = null) {
     const x = r.extraction || {};
     const flagged = new Set(r.low_confidence || []);
@@ -5920,7 +5939,7 @@ async function seniorView(hid, myToken) {
         schemesSection,
         askArea(lid, p.plan.suggested_questions || [], letterLang),
         side.children.length ? side : null,
-        el("button", { type: "button", class: "result-another", onclick: () => idle() }, t("another")),
+        doneCard(scam, p.tasks),
       ].filter(Boolean),
     );
 

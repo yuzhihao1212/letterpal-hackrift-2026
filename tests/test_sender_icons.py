@@ -43,7 +43,7 @@ def _open(browser, base_url, monkeypatch, index):  # noqa: F811
     if index is not None:
         page.click(".home-samples-toggle")
         page.locator(".home-sample-btn").nth(index).click()
-        page.wait_for_selector(".result-another", timeout=20000)
+        page.wait_for_selector(".result-done", timeout=20000)
     return context, page
 
 

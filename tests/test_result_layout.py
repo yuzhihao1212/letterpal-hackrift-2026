@@ -66,7 +66,7 @@ def test_result_page_lays_out(browser, base_url, monkeypatch, sample, lang, text
         page.wait_for_load_state("networkidle")
         page.click(".home-samples-toggle")
         page.locator(".home-sample-btn").nth(SAMPLES[sample]).click()
-        page.wait_for_selector(".result-another", timeout=20000)
+        page.wait_for_selector(".result-done", timeout=20000)
         page.wait_for_load_state("networkidle")
         page.wait_for_timeout(300)
         # The laptop's photo is a button the picture fills edge to edge: no words to keep clear.
@@ -138,7 +138,7 @@ def test_section_rows_lay_out(browser, base_url, monkeypatch, cache_with_section
         page.wait_for_load_state("networkidle")
         page.click(".home-samples-toggle")
         page.locator(".home-sample-btn").nth(SAMPLES["hdb"]).click()
-        page.wait_for_selector(".result-another", timeout=20000)
+        page.wait_for_selector(".result-done", timeout=20000)
         page.wait_for_load_state("networkidle")
         page.wait_for_timeout(300)
         about = page.evaluate(ABOUT)

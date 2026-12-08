@@ -3030,26 +3030,47 @@ button.detail-row:not(.is-flag):hover {
   flex-direction: column;
 }
 
-.result-another {
-  display: block;
-  min-height: 44px;
-  margin: 0 auto;
-  padding: var(--sp-2) var(--sp-4);
-  border: 0;
-  border-radius: var(--r-sm);
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
+/* The end of a letter: kept in Family, then Done. */
+.done-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
 }
 
-.result-another:focus-visible {
-  outline: 3px solid var(--hl);
-  box-shadow: 0 0 0 6px var(--text);
+.done-saved {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.done-check {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.done-check svg {
+  width: 22px;
+  height: 22px;
+}
+
+.done-title {
+  margin: 0;
+  overflow-wrap: anywhere; /* a long Tamil word at 200% text still fits a 320 px phone */
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.done-detail {
+  margin: 2px 0 0;
+  color: var(--muted);
 }
 
 /* A letter about the same matter as one already scanned: what changed. */
