@@ -16,7 +16,8 @@ Synthetic letters only (`samples/`). Labels below are the Chinese UI as of PR #5
 
 | Time | On screen | Say (voiceover or live) |
 | --- | --- | --- |
-| 0:00–0:20 | Title card, then the HDB letter on a table | "Mdm Tan is 78 and lives alone. This letter came today. It's formal English, and she reads Chinese. Her daughter-in-law Priya works full time." |
+| 0:00–0:05 | The intro, `docs/video/letterpal-intro.mp4` (9 Dec): loose lines draw Pal, then the Letterpal name and tagline. Notes in `docs/video/intro/README.md` | No narration: it has its own sound. |
+| 0:05–0:20 | The HDB letter on a table | "Mdm Tan is 78 and lives alone. This letter came today. It's formal English, and she reads Chinese. Her daughter-in-law Priya works full time." |
 | 0:20–0:50 | Phone: tap 相册或文件 and pick the HDB letter. The highlighter runs over the letter while the status line steps through 收到照片, 找寄信人, 找金额和日期; the explanation follows | "She takes a photo. Gemini 4 Hydrogen reads it: who sent it, how much, by when. Every value is checked against the exact line it came from, so a misread number gets flagged, not shown." |
 | 0:50–1:15 | Tap 听语音. It speaks Chinese at once | "Then it explains the letter in plain Chinese, out loud, with Gemini's text-to-speech. The audio streams, so it starts the moment she taps." |
 | 1:15–1:45 | Tap 语音提问 and ask out loud: "如果我付不起，可以分期吗？" Tap 说完了. The answer appears with the line it came from, and plays | "She can just ask. Gemini hears her voice directly, no separate transcription step, and answers only from this letter. It never tells her she's eligible for help. It says what may help, and that the agency decides." |
@@ -31,4 +32,4 @@ Synthetic letters only (`samples/`). Labels below are the Chinese UI as of PR #5
 - If Gemini is slow during recording, the demo cache answers instead and the screen shows "cached". Re-record that part rather than show the badge.
 - The plan step sometimes adds a task like "Show this letter to your family member", which reads oddly on the family view. If it shows up, re-run the letter or cut the shot.
 - The live URL goes away when the event's Google Cloud project is closed, so the closing card shows the GitHub link, not the URL.
-- Figures in the pitch deck (97.7% CDC claim rate, ComCare take-up, 87,000 seniors living alone) still need checking against their sources before they go on a slide; leave them out of the video.
+- Figures: 87,000 seniors living alone (MOH), 4 in 5 not taking up ComCare long-term aid (an SMU working paper on adults aged 50 to 70) and $242.9M lost to official-impersonation scams in 2025 (SPF) were checked against their sources on 9 Dec; see the decision log. The 97.7% CDC claim rate still needs checking. None of them is in this script.
