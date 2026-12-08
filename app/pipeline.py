@@ -40,7 +40,9 @@ MAY_HELP = {
     "zh": "如果付钱有困难，{name} 可能会帮到您，由有关机构决定。",
     "ms": "Jika sukar membayar, {name} mungkin boleh membantu. Agensi yang menentukan.",
 }
-_MAY_HELP_SAID = re.compile(r"(可能|或许|也许).{0,15}帮|\b(may|might) help\b|mungkin boleh membantu", re.IGNORECASE)
+# "may also help" too: in the 8 Dec live eval the model wrote it in 6 of 60 English answers, and
+# code added its own line, so the reader saw it twice.
+_MAY_HELP_SAID = re.compile(r"(可能|或许|也许).{0,15}帮|\b(may|might) (also )?help\b|mungkin (juga )?boleh membantu", re.IGNORECASE)
 MAX_QUESTIONS = 3
 
 
