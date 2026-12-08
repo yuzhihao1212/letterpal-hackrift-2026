@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Letterpal user test kit</title>
+<!-- Print source for letterpal-user-test-kit.pdf. Rebuild: python -m scripts.make_test_kit_pdf
+     Synthetic letters only. The record sheet holds no names, phone numbers or photos. -->
+<style>
+  @page { size: A4 portrait; margin: 14mm; }
+  @page wide { size: A4 landscape; margin: 10mm; }
+  @page bare { size: A4 portrait; margin: 8mm; }
+  @page sheet { size: A4 portrait; margin: 9mm; }
+  .sheet { page: sheet; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #111; font: 10.5pt/1.4 -apple-system, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", sans-serif; }
+  .page { break-after: page; }
+  .page:last-child { break-after: auto; }
+  h1 { font-size: 17pt; margin: 0 0 4mm; }
+  h2 { font-size: 12pt; margin: 5mm 0 2mm; break-after: avoid; }
+  p { margin: 0 0 2.5mm; }
+  .muted { color: #555; }
+  .zh { font-family: "PingFang SC", "Hiragino Sans GB", sans-serif; }
+
+  /* Page 1: the info sheet, twice, to cut in half and hand over. */
+  .info { height: 131mm; border: 0.4mm solid #111; border-radius: 3mm; padding: 7mm 8mm; display: flex; gap: 8mm; }
+  .info + .cut { border-top: 0.4mm dashed #888; margin: 6mm 0; position: relative; }
+  .info + .cut span { position: absolute; top: -2.6mm; left: 50%; transform: translateX(-50%); background: #fff; padding: 0 2mm; font-size: 8pt; color: #666; }
+  .info .col { flex: 1; font-size: 11.5pt; line-height: 1.38; }
+  .info h1 { font-size: 16pt; margin-bottom: 3mm; }
+  .info .tag { display: inline-block; font-size: 9pt; letter-spacing: 0.04em; text-transform: uppercase; border: 0.3mm solid #111; border-radius: 1.5mm; padding: 0.5mm 2mm; margin-bottom: 3mm; }
+  .info b { font-weight: 700; }
+  .info .contact { margin-top: 3mm; font-size: 10.5pt; }
+  .info .contact .line { display: block; width: 62mm; height: 6mm; }
+  .line { display: inline-block; border-bottom: 0.3mm solid #111; min-width: 48mm; }
+
+  /* Page 2: interviewer card. */
+  ol.steps { margin: 0; padding-left: 5mm; }
+  ol.steps > li { margin-bottom: 2.2mm; }
+  .say { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin-top: 1mm; }
+  .say div { background: #f3f3f3; border-radius: 1.5mm; padding: 1.5mm 2.5mm; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 0.3mm solid #999; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #eee; font-weight: 600; }
+  .key td:first-child { font-weight: 600; white-space: nowrap; }
+  .check { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 8mm; }
+  .check li { padding-left: 6mm; position: relative; margin-bottom: 1mm; break-inside: avoid; }
+  .check li::before { content: ""; position: absolute; left: 0; top: 0.8mm; width: 3.4mm; height: 3.4mm; border: 0.35mm solid #111; border-radius: 0.6mm; }
+  .rules li { margin-bottom: 1mm; }
+
+  /* Page 3: record sheet, landscape. */
+  .wide { page: wide; }
+  .record { font-size: 8.5pt; }
+  .record th { font-size: 8pt; line-height: 1.2; text-align: center; vertical-align: bottom; }
+  .record { table-layout: fixed; }
+  .record td { height: 18.5mm; }
+  .record td.n { text-align: center; font-weight: 700; width: 7mm; }
+  .record .opt { font-size: 7.5pt; color: #444; line-height: 1.5; }
+  .record .score { font-size: 7.5pt; color: #444; white-space: nowrap; }
+  .head-row { display: flex; gap: 8mm; align-items: flex-end; margin-bottom: 3mm; font-size: 10pt; }
+  .head-row h1 { margin: 0; font-size: 14pt; }
+  .tally { border: 0.3mm solid #999; border-radius: 1.5mm; padding: 1.5mm 3mm; }
+
+  /* Pages 4 to 6: the letters, full page. */
+  .bare { page: bare; display: flex; flex-direction: column; align-items: center; }
+  .bare img { max-width: 100%; max-height: 270mm; object-fit: contain; border: 0.3mm solid #ccc; }
+  .bare .label { font-size: 8pt; color: #666; margin-bottom: 2mm; align-self: flex-start; }
+</style>
+</head>
+<body>
+
+<!-- 1. Info sheet, two to a page -->
+<section class="page sheet">
+  <div class="info">
+    <div class="col">
+      <span class="tag">Student project</span>
+      <h1>Letterpal</h1>
+      <p>Hello! I'm Yu ZhiHao, a Computing Science student at the Singapore Institute of Technology (SIT).</p>
+      <p>I'm testing <b>Letterpal</b>, an app that reads official letters aloud in your language and says what to do.</p>
+      <p><b>I'll ask you</b> to look at two sample letters (not real ones) and answer three short questions. About 5 minutes.</p>
+      <p><b>I won't ask</b> for your name, IC, phone number, address or bank details. You don't need your own phone or letters.</p>
+      <p>I write down your answers without your name. You can stop at any time.</p>
+      <p class="contact">Questions about this project: <span class="line"></span></p>
+    </div>
+    <div class="col zh" lang="zh">
+      <span class="tag">学生项目</span>
+      <h1>Letterpal</h1>
+      <p>您好！我是新加坡理工大学（SIT）计算机科学系的学生 Yu ZhiHao。</p>
+      <p>我在测试 <b>Letterpal</b>：一个用您的语言把官方信件读给您听、并告诉您该怎么做的应用。</p>
+      <p><b>我会请您</b>看两封示范信（不是真的信），回答三个简单的问题。大约 5 分钟。</p>
+      <p><b>我不会问</b>您的名字、身份证、电话、地址或银行资料。您不需要用自己的手机或信件。</p>
+      <p>我记录答案时不写名字。您可以随时停止。</p>
+      <p class="contact">有关这个项目的问题：<span class="line"></span></p>
+    </div>
+  </div>
+  <div class="cut"><span>cut here</span></div>
+  <div class="info">
+    <div class="col">
+      <span class="tag">Student project</span>
+      <h1>Letterpal</h1>
+      <p>Hello! I'm Yu ZhiHao, a Computing Science student at the Singapore Institute of Technology (SIT).</p>
+      <p>I'm testing <b>Letterpal</b>, an app that reads official letters aloud in your language and says what to do.</p>
+      <p><b>I'll ask you</b> to look at two sample letters (not real ones) and answer three short questions. About 5 minutes.</p>
+      <p><b>I won't ask</b> for your name, IC, phone number, address or bank details. You don't need your own phone or letters.</p>
+      <p>I write down your answers without your name. You can stop at any time.</p>
+      <p class="contact">Questions about this project: <span class="line"></span></p>
+    </div>
+    <div class="col zh" lang="zh">
+      <span class="tag">学生项目</span>
+      <h1>Letterpal</h1>
+      <p>您好！我是新加坡理工大学（SIT）计算机科学系的学生 Yu ZhiHao。</p>
+      <p>我在测试 <b>Letterpal</b>：一个用您的语言把官方信件读给您听、并告诉您该怎么做的应用。</p>
+      <p><b>我会请您</b>看两封示范信（不是真的信），回答三个简单的问题。大约 5 分钟。</p>
+      <p><b>我不会问</b>您的名字、身份证、电话、地址或银行资料。您不需要用自己的手机或信件。</p>
+      <p>我记录答案时不写名字。您可以随时停止。</p>
+      <p class="contact">有关这个项目的问题：<span class="line"></span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Interviewer card -->
+<section class="page">
+  <h1>Interviewer card</h1>
+
+  <h2>Before you go</h2>
+  <ul class="check">
+    <li>Student card on show</li>
+    <li>Info sheets cut, 10 or more</li>
+    <li>Printed HDB letter, hospital bill, scam SMS</li>
+    <li>Record sheet, clipboard, pen</li>
+    <li>Phone charged, volume up, live app open</li>
+    <li>A test household, not your own</li>
+    <li>Timer (phone stopwatch)</li>
+    <li>Thank-you token, if any</li>
+  </ul>
+
+  <h2>Who swaps which letter</h2>
+  <p>Odd numbers (1, 3, 5, 7): <b>HDB letter without the app</b>, then hospital bill with it. Even numbers (2, 4, 6, 8): <b>hospital bill without the app</b>, then HDB letter with it. Keep to this even if a person stops early.</p>
+
+  <h2>The six steps (about 6 minutes)</h2>
+  <ol class="steps">
+    <li><b>Open.</b> Approach someone seated alone who has finished eating. Show the info sheet as you speak.
+      <div class="say"><div>"Auntie / Uncle, I'm a student from SIT. I'm testing an app that helps seniors understand official letters. Could I have 5 minutes? You don't need to give your name or use your phone."</div>
+      <div class="zh" lang="zh">"安娣／安哥，我是 SIT 的学生，在测试一个帮乐龄人士看懂官方信件的应用。可以占用您五分钟吗？不用给名字，也不用用您的手机。"</div></div>
+      Said no? Add a tick to <b>Approached</b> only, thank them and move on.</li>
+    <li><b>Consent.</b> Tick the consent box only after a clear yes.
+      <div class="say"><div>"I'll write down your answers without your name. You can stop anytime. Is that OK?"</div>
+      <div class="zh" lang="zh">"我会记录您的回答，不写名字。您随时可以停。可以吗？"</div></div></li>
+    <li><b>Letter without the app</b> (stop at 90 s). Hand over the letter and start the timer.
+      <div class="say"><div>"Please read this. How much must you pay? By what date? What should you do?"</div>
+      <div class="zh" lang="zh">"请看这封信。要付多少钱？什么日期之前要付？您应该怎么做？"</div></div>
+      Stop the timer at the third answer, at "don't know", or at 90 s.</li>
+    <li><b>Letter with the app</b> (stop at 3 min). Set the app to their language first. Hand over the phone and the other letter, and start the timer.
+      <div class="say"><div>"Now try with the app. Take a photo of this letter, then press Listen." Then the same three questions.</div>
+      <div class="zh" lang="zh">"现在用这个应用试试。给这封信拍张照，然后按「听语音」。" 然后问同样的三个问题。</div></div>
+      If they'd rather not take the photo, open the same letter from "Try a sample letter" and circle <b>sample</b>.</li>
+    <li><b>Scam SMS.</b> Show the printed SMS first. Then open "Scam SMS" in the app and ask again.
+      <div class="say"><div>"If you got this message, what would you do?" Then: "And now?"</div>
+      <div class="zh" lang="zh">"如果您收到这条短信，您会怎么做？" 然后："现在呢？"</div></div></li>
+    <li><b>Close.</b> Write their words as said, in either language.
+      <div class="say"><div>"Would you use this app: yes, maybe or no? Would you want your children to see these to-dos on their phone? Anything you'd change?"</div>
+      <div class="zh" lang="zh">"您会用这个应用吗：会、可能、不会？您希望子女在他们的手机上看到这些要办的事吗？有什么地方要改？"</div></div></li>
+  </ol>
+
+</section>
+
+<!-- 2b. Scoring and after the session -->
+<section class="page">
+  <h1>Scoring</h1>
+  <h2>Answer key and rules (fixed before person 1; don't change them later)</h2>
+  <table class="key">
+    <tr><th></th><th>Amount (1 point)</th><th>Date (1 point)</th><th>What to do (1 point)</th></tr>
+    <tr><td>HDB letter</td><td>$1,240.50</td><td>19 December 2026</td><td>Pay (AXS, internet banking or an HDB branch), or call HDB if they can't pay</td></tr>
+    <tr><td>Hospital bill</td><td>$860. <b>Not</b> $3,420 (total before subsidy) or any line above it</td><td>28 December 2026</td><td>Pay (AXS, internet banking or the counter), or ask the Medical Social Workers for help</td></tr>
+  </table>
+  <ul class="rules">
+    <li>Amount: right to the dollar. Date: the right day and month. "Don't know" or a wrong answer scores 0.</li>
+    <li>Time: from handing over to the third answer. Ran out of time: write the limit and circle <b>gave up</b>.</li>
+    <li>Scam SMS. <b>Safe</b>: ignore, don't reply, pay or tap the link, call 1799, ask family or the police. <b>Unsafe</b>: call the number, tap the link, move money, reply. <b>Unsure</b>: says they don't know.</li>
+    <li>A case the rules don't cover goes in Notes, unscored. Decide later in writing, the same way for everyone.</li>
+  </ul>
+
+  <h2>Stop and fix</h2>
+  <ul class="rules">
+    <li>The app fails or hangs for a person: note it, finish with the printed letter only, and don't count that person's "with app" score. Count how often it happened.</li>
+    <li>Someone looks worried or asks about their own letter: stop the test. Point them to family, the agency named on their letter, or ScamShield 1799. Don't read their real letter.</li>
+  </ul>
+
+  <h2>After the session</h2>
+  <ul class="rules">
+    <li>Type the sheet into a table the same day, one row per person, before memory fills gaps. Keep the paper.</li>
+    <li>Report counts, not percentages: "with the app, 5 of 6 got the date right; without, 2 of 6". Give each person's time, and the median.</li>
+    <li>Say who you reached: approached, agreed, age bands, languages, place and time. Call it feedback from a small group, not proof.</li>
+    <li>List every place someone got stuck. Those are the next fixes, and fixing one before the deadline is a pitch point.</li>
+  </ul>
+</section>
+
+<!-- 3. Record sheet -->
+<section class="page wide">
+  <div class="head-row">
+    <h1>Record sheet</h1>
+    <span>Date <span class="line" style="min-width:28mm"></span></span>
+    <span>Place <span class="line" style="min-width:44mm"></span></span>
+    <span>Start / end time <span class="line" style="min-width:30mm"></span></span>
+    <span class="tally" style="white-space:nowrap">Approached <span class="line" style="min-width:22mm"></span> &nbsp;Agreed <span class="line" style="min-width:14mm"></span></span>
+  </div>
+  <table class="record">
+    <colgroup><col style="width:7mm"><col style="width:16mm"><col style="width:21mm"><col style="width:22mm"><col style="width:15mm"><col style="width:19mm"><col style="width:13mm"><col style="width:17mm"><col style="width:19mm"><col style="width:13mm"><col style="width:26mm"><col style="width:20mm"><col style="width:20mm"><col></colgroup>
+    <tr>
+      <th>#</th><th>Consent<br>given</th><th>Age band</th><th>Language</th>
+      <th>Without app:<br>letter</th><th>Correct<br>amount / date / do</th><th>Time (s)</th>
+      <th>With app:<br>letter, how</th><th>Correct<br>amount / date / do</th><th>Time (s)</th>
+      <th>Scam SMS<br>before → after</th><th>Would use</th><th>Children see to-dos?</th><th>Their words, and where they got stuck</th>
+    </tr>
+    <tr><td class="n">1</td><td class="opt">yes</td><td class="opt">60s · 70s · 80+</td><td class="opt">中文 · Eng<br>other</td><td class="opt">HDB</td><td class="score">□ □ □</td><td class="opt"><br>gave up</td><td class="opt">Hospital<br>photo · sample</td><td class="score">□ □ □</td><td class="opt"><br>gave up</td><td class="opt">before S · U · ?<br>after&nbsp;&nbsp;&nbsp; S · U · ?</td><td class="opt">yes · maybe · no</td><td class="opt">yes · maybe · no</td><td></td></tr>
+    <tr><td class="n">2</td><td class="opt">yes</td><td class="opt">60s · 70s · 80+</td><td class="opt">中文 · Eng<br>other</td><td class="opt">Hospital</td><td class="score">□ □ □</td><td class="opt"><br>gave up</td><td class="opt">HDB<br>photo · sample</td><td class="score">□ □ □</td><td class="opt"><br>gave up</td><td class="opt">before S · U · ?<br>after&nbsp;&nbsp;&nbsp; S · U · ?</td><td class="opt">yes · maybe · no</td><td class="opt">yes · maybe · no</td><td></td></tr>
+    <tr><td class="n">3</td><td class="opt">yes</td><td class="opt">60s · 70s · 80+</td><td class="opt">中文 · Eng<br>other</td><td class="opt">HDB</td><td class="score">□ □ □</td><td class="opt"><br>gave up</td><td class="opt">Hospital<br>photo · sample</td><td class="score">□ □ □</td><td class="opt"><br>gave up</td><td class="opt">before S · U · ?<br>after&nbsp;&nbsp;&nbsp; S · U · ?</td><td class="opt">yes · maybe · no</td><td class="opt">yes · maybe · no</td><td></td></tr>
+    <tr><td class="n">4</td><td class="opt">yes</td><td class="opt">60s · 70s · 80+</td><td class="opt">中文 · Eng<br>other</td><td class="opt">Hospital</td><td class="score">□ □ □</td><td class="opt"><br>gave up</td><td class="opt">HDB<br>photo · sample</td><td class="score">□ □ □</td><td class="opt"><br>gave up</td><td class="opt">before S · U · ?<br>after&nbsp;&nbsp;&nbsp; S · U · ?</td><td class="opt">yes · maybe · no</td><td class="opt">yes · maybe · no</td><td></td></tr>
+    <tr><td class="n">5</td><td class="opt">yes</td><td class="opt">60s · 70s · 80+</td><td class="opt">中文 · Eng<br>other</td><td class="opt">HDB</td><td class="score">□ □ □</td><td class="opt"><br>gave up</td><td class="opt">Hospital<br>photo · sample</td><td class="score">□ □ □</td><td class="opt"><br>gave up</td><td class="opt">before S · U · ?<br>after&nbsp;&nbsp;&nbsp; S · U · ?</td><td class="opt">yes · maybe · no</td><td class="opt">yes · maybe · no</td><td></td></tr>
+    <tr><td class="n">6</td><td class="opt">yes</td><td class="opt">60s · 70s · 80+</td><td class="opt">中文 · Eng<br>other</td><td class="opt">Hospital</td><td class="score">□ □ □</td><td class="opt"><br>gave up</td><td class="opt">HDB<br>photo · sample</td><td class="score">□ □ □</td><td class="opt"><br>gave up</td><td class="opt">before S · U · ?<br>after&nbsp;&nbsp;&nbsp; S · U · ?</td><td class="opt">yes · maybe · no</td><td class="opt">yes · maybe · no</td><td></td></tr>
+    <tr><td class="n">7</td><td class="opt">yes</td><td class="opt">60s · 70s · 80+</td><td class="opt">中文 · Eng<br>other</td><td class="opt">HDB</td><td class="score">□ □ □</td><td class="opt"><br>gave up</td><td class="opt">Hospital<br>photo · sample</td><td class="score">□ □ □</td><td class="opt"><br>gave up</td><td class="opt">before S · U · ?<br>after&nbsp;&nbsp;&nbsp; S · U · ?</td><td class="opt">yes · maybe · no</td><td class="opt">yes · maybe · no</td><td></td></tr>
+    <tr><td class="n">8</td><td class="opt">yes</td><td class="opt">60s · 70s · 80+</td><td class="opt">中文 · Eng<br>other</td><td class="opt">Hospital</td><td class="score">□ □ □</td><td class="opt"><br>gave up</td><td class="opt">HDB<br>photo · sample</td><td class="score">□ □ □</td><td class="opt"><br>gave up</td><td class="opt">before S · U · ?<br>after&nbsp;&nbsp;&nbsp; S · U · ?</td><td class="opt">yes · maybe · no</td><td class="opt">yes · maybe · no</td><td></td></tr>
+  </table>
+  <p class="muted" style="margin-top:2mm;font-size:8pt">Circle one option per cell. Tick a box per correct answer, in order: amount, date, what to do. Scam SMS: S safe, U unsafe, ? unsure. No names, phone numbers or photos of people on this sheet.</p>
+</section>
+
+<!-- 4 to 6. The letters to hand over -->
+<section class="page bare">
+  <span class="label">Letter A · HDB arrears (synthetic)</span>
+  <img src="../../samples/letter-1-hdb-arrears.png" alt="HDB arrears letter, synthetic">
+</section>
+<section class="page bare">
+  <span class="label">Letter B · Hospital bill (synthetic)</span>
+  <img src="../../samples/letter-2-hospital-bill.png" alt="Hospital bill, synthetic">
+</section>
+<section class="page bare">
+  <span class="label">Scam SMS (synthetic)</span>
+  <img src="../../samples/letter-3-mas-scam-sms.png" alt="Scam SMS, synthetic" style="max-height:250mm">
+</section>
+
+</body>
+</html>
