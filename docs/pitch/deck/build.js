@@ -683,7 +683,91 @@ async function main() {
     s.addNotes("We tested the live app. 120 of 120 evaluation results passed, across 20 synthetic letters, three runs each, in English and Chinese. All 12 scam runs were flagged and no genuine letter was called a scam. 36 of 36 prompt-injection checks passed. No wrong fact was ever shown without a Check mark. And we're upfront about the limits: synthetic letters, two languages, and the model alone passes the clean ones too.");
   }
 
-  // ---- 12. Feasibility -----------------------------------------------------------------------
+  // ---- 12. Responsible AI ---------------------------------------------------------------------
+  // The promises as a letter to Mdm Tan, each with its Singapore principle as a margin note; the
+  // test results as stamps. Every promise is enforced in code (README "never the last line of defence").
+  pres.addSection({ title: "Responsible AI" });
+  {
+    const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Responsible AI" });
+    s.addText("Responsible AI, Written as a Promise to Mdm Tan", { placeholder: "title" });
+    const OK_BG = "E8F3EC", OK_TEXT = "0F4F33";
+
+    // The letter: a yellow sheet tilted behind a white one.
+    const lx = M + 0.1, ly = 1.6, lw = 7.75, lh = 4.85;
+    s.addShape(pres.shapes.RECTANGLE, { x: lx, y: ly, w: lw, h: lh, rotate: -2.5, fill: { color: C.accent5 },
+      line: { color: C.text1, width: 1.5 }, objectName: "Letter back sheet" });
+    s.addShape(pres.shapes.RECTANGLE, { x: lx + 0.07, y: ly + 0.07, w: lw, h: lh, fill: { color: C.text1 },
+      line: { color: C.text1, width: 0 }, objectName: "Letter edge" });
+    s.addShape(pres.shapes.RECTANGLE, { x: lx, y: ly, w: lw, h: lh, fill: { color: C.background1 },
+      line: { color: C.text1, width: 1.5 }, objectName: "Letter" });
+    s.addText("Dear Mdm Tan,", { x: lx + 0.5, y: ly + 0.32, w: 4.5, h: 0.5, fontSize: 24, italic: true, color: MUTED,
+      margin: 0, isTextBox: true, objectName: "Letter greeting" });
+    const tx = lx + lw - 2.2, tw = 1.8;
+    s.addText("Singapore principle", { x: tx, y: ly + 0.42, w: tw, h: 0.3, fontSize: 10, italic: true, color: C.text2,
+      align: "center", margin: 0, isTextBox: true, objectName: "Margin heading" });
+    const H_ = (t) => ({ text: t, options: { highlight: HL, bold: true } });
+    const promises = [
+      [["We'll ", H_("show you the line"), " behind every fact."], "Explainable"],
+      [["We'll say ", H_("\"may help\""), ", never \"you're eligible\"."], "Fair"],
+      [["Only ", H_("you or your circle"), " pay or submit anything."], "Human-centric"],
+      [["No one joins your circle until ", H_("you tap Allow"), "."], "Human-centric"],
+      [["We ", H_("never keep"), " your photo or voice."], "Privacy (PDPA)"],
+    ];
+    promises.forEach(([runs, tag], i) => {
+      const y = ly + 0.95 + i * 0.6;
+      s.addText(runs.map((r) => (typeof r === "string" ? { text: r } : r)), { x: lx + 0.5, y, w: tx - lx - 0.7, h: 0.5,
+        fontSize: 16, color: C.text1, valign: "middle", margin: 0, isTextBox: true, objectName: id("Promise") });
+      s.addShape(pres.shapes.LINE, { x: lx + 0.4, y: y + 0.58, w: lw - 0.8, h: 0, line: { color: C.background2, width: 1.25 },
+        objectName: id("Letter rule") });
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: tx, y: y + 0.08, w: tw, h: 0.36, rectRadius: 0.08,
+        fill: { color: OK_BG }, line: { color: OK_BG, width: 0 }, objectName: id("Principle tag") });
+      s.addText(tag, { x: tx, y: y + 0.08, w: tw, h: 0.36, fontSize: 12, bold: true, color: OK_TEXT, align: "center",
+        valign: "middle", margin: 0, isTextBox: true, objectName: id("Principle tag text") });
+    });
+    s.addImage({ data: mark, x: lx + 0.5, y: ly + lh - 0.74, w: 0.45, h: 0.45, objectName: "Letter sign-off mark" });
+    s.addText("Yours, Letterpal", { x: lx + 1.08, y: ly + lh - 0.77, w: 4, h: 0.5, fontSize: 22, italic: true, color: MUTED,
+      margin: 0, isTextBox: true, objectName: "Letter sign-off" });
+
+    // The proof, as stamps. Every part of a stamp shares one centre, so each can rotate on its own.
+    const cx = 10.85, sw = 2.35, sh = 1.42;
+    const stamps = [
+      ["120/120", "evals passed", C.background1, C.text1, 4],
+      ["36/36", "prompt-injection checks", C.accent5, C.text1, -3],
+      ["1799", "every scam's one step", C.accent6, DANGER_TEXT, 2.5],
+    ];
+    stamps.forEach(([value, label, fill, color, rot], i) => {
+      const cy = 2.2 + i * 1.6, x = cx - sw / 2, y = cy - sh / 2;
+      s.addShape(pres.shapes.RECTANGLE, { x: x + 0.06, y: y + 0.06, w: sw, h: sh, rotate: rot, fill: { color: C.text1 },
+        line: { color: C.text1, width: 0 }, objectName: id("Stamp edge") });
+      s.addShape(pres.shapes.RECTANGLE, { x, y, w: sw, h: sh, rotate: rot, fill: { color: C.background1 },
+        line: { color: C.text1, width: 1.5, dashType: "sysDash" }, objectName: id("Stamp") });
+      s.addShape(pres.shapes.RECTANGLE, { x: x + 0.13, y: y + 0.13, w: sw - 0.26, h: sh - 0.26, rotate: rot,
+        fill: { color: fill }, line: { color: C.text1, width: 0.75 }, objectName: id("Stamp face") });
+      s.addText([
+        { text: value, options: { fontSize: 32, bold: true, color, breakLine: true } },
+        { text: label, options: { fontSize: 11, color: C.text2 } },
+      ], { x: x + 0.13, y: y + 0.13, w: sw - 0.26, h: sh - 0.26, rotate: rot, align: "center", valign: "middle",
+        margin: 0, isTextBox: true, objectName: id("Stamp text") });
+    });
+    // Postmark over the first stamp: the day the live app was tested.
+    const pd = 1.0, px = cx + 0.72, py = 1.0;
+    s.addShape(pres.shapes.OVAL, { x: px, y: py, w: pd, h: pd, rotate: -12, fill: { color: C.background2 },
+      line: { color: C.accent4, width: 1.5 }, objectName: "Postmark" });
+    s.addText([
+      { text: "TESTED LIVE", options: { breakLine: true } },
+      { text: "8 DEC 2026", options: { breakLine: true } },
+      { text: "SINGAPORE" },
+    ], { x: px, y: py, w: pd, h: pd, rotate: -12, fontSize: 8, bold: true, color: C.accent4, align: "center",
+      valign: "middle", margin: 0, isTextBox: true, objectName: "Postmark text" });
+    s.addText("Not yet: real photographed letters, Malay and Tamil evals, third-party testing.",
+      { x: cx - 1.7, y: 6.28, w: 3.4, h: 0.4, fontSize: 10, color: DANGER_TEXT, align: "center", margin: 0,
+        isTextBox: true, objectName: "Not yet" });
+    s.addText("Principles: Model AI Governance Framework, 2nd ed. (PDPC, IMDA, 2020). Privacy: Personal Data Protection Act (PDPA).",
+      { x: M, y: 6.68, w: 9.0, h: 0.3, fontSize: 9, color: C.text2, margin: 0, isTextBox: true, objectName: "Sources" });
+    s.addNotes("Responsible AI, written as five promises to Mdm Tan, and each one is enforced in code, not just asked of the model. We show the line behind every amount and date, so she can check it: that's explainable. We say a scheme may help and the agency decides; code blocks \"you are eligible\" in every language: that's fair. Only she or her circle pays or submits anything, and no one joins her circle until she taps Allow: that's human-centric. We never keep her photo or voice, and we mask her NRIC, in the spirit of the PDPA. The rest map to Singapore's Model AI Governance Framework: explainable, transparent and fair, and human-centric. The stamps are the proof from the live test on 8 December: 120 of 120 evals, 36 of 36 prompt-injection checks, and every scam gets one step, call ScamShield 1799. And what's not done yet: real photographed letters, Malay and Tamil evals, and third-party testing.");
+  }
+
+  // ---- 13. Feasibility -----------------------------------------------------------------------
   pres.addSection({ title: "Feasibility" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Feasibility" });
@@ -721,7 +805,7 @@ async function main() {
     s.addNotes("It runs today on Cloud Run in Singapore. The next step is a shadow pilot with an Active Ageing Centre: staff help seniors as usual, and Letterpal's answers are graded afterwards before anyone relies on them. It moves on only at 95% agreement and zero harmful errors in the last 50 letters. At 1,000 seniors we expect about US$80 a month in AI costs and under US$20 for hosting. No organisation has agreed yet.");
   }
 
-  // ---- 13. Close -----------------------------------------------------------------------------
+  // ---- 14. Close -----------------------------------------------------------------------------
   pres.addSection({ title: "Close" });
   {
     const s = pres.addSlide({ masterName: "DARK", sectionTitle: "Close" });

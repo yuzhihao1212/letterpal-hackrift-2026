@@ -9,7 +9,7 @@ Submitted on Devpost. Opens 12:00 am SGT Wed 9 Dec 2026; **closes 11:00 am SGT T
 - [ ] Make the one project under My projects once submissions open (12:00 am 9 Dec).
 - [ ] **TODO (Yu):** exact registered HackRift team name.
 - [ ] Project title, tagline and description (below).
-- [ ] Pitch deck **as a PDF**: draft at `docs/pitch/letterpal-hackrift.pdf` (13 slides, 8 Dec). Yu to review, then upload.
+- [ ] Pitch deck **as a PDF**: draft at `docs/pitch/letterpal-hackrift.pdf` (14 slides, 9 Dec). Yu to review, then upload.
 - [ ] **TODO:** demo video link, playable, **3 minutes max**. The organisers want: who it helps, why the problem matters, why it's worth using, the working prototype, what the AI does, the impact we expect.
 - [ ] **TODO (Yu):** GitHub repo link, opened by judges. The repo is private today.
 - [ ] Working link to the deployed app. Set min instances to 1 before judging so the first open isn't slow.

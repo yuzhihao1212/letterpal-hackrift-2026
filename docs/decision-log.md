@@ -2,6 +2,15 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Slide 12: Responsible AI as a promise letter to Mdm Tan
+- **From → to:** no ethics slide → a new slide 12, "Responsible AI, Written as a Promise to Mdm Tan". It shows a letter ("Dear Mdm Tan," … "Yours, Letterpal") with five highlighted promises, each tagged in the margin with a Singapore principle: Explainable, Fair, Human-centric (twice) and Privacy (PDPA). Three tilted postage stamps hold the proof (120/120 evals, 36/36 prompt-injection checks, 1799 for every scam) under a "Tested live 8 Dec 2026" postmark, with a "Not yet" line beneath. The deck is now 14 slides.
+- **Why:** Yu asked for a Responsible AI and Ethics slide aligned with Singapore's AI principles, then for something far more creative and easier to read, and picked the letter from three mock-ups (chat, 9 Dec). Yu flagged that "Dear Ma," reads oddly from the app, so the letter is addressed to Mdm Tan by name; the cover keeps "Dear Ma" because there it's the family speaking.
+- **Problem it solves:** judges look for responsible AI, and the safeguards were spread over slides 6, 7, 9 and 11 without being tied to Singapore's frameworks.
+- **Why this way:** the AI Facts label (after Twilio's AI Nutrition Facts) scans faster but is less warm; will / will-never is simplest but shows no proof; the earlier two-column draft read like a policy. The letter echoes the cover's note.
+- **Trade-offs:** about 30 s more in the talk. The stamps repeat slide 11's numbers. "Singapore principle" tags say the promises are mapped to the framework, not certified against it. NRIC masking moved to the notes to keep each promise on one line.
+- **Verified:** the framework's two principles (PDPC/IMDA 2nd ed., 2020: agent read p.15, my fetched summary agrees), the nine GenAI dimensions (read on aiverifyfoundation.sg) and the PDPA's name (pdpc.gov.sg) were checked. Each promise was checked in code: photo and voice never stored (`app/main.py:635`, `:795`), eligibility blocked (`app/checks.py:312`), joins need approval (`app/main.py:466`, `:493`), scam rule (`app/household.py:115`). Slide viewed in the PDF; `validate.py` passes.
+- **Status:** built, not committed.
+
 ## 2026-12-09 · Slide 4 is a Trusted Circle timeline, letter to paid
 - **From → to:** slide 4's family section → "Her Trusted Circle, from Letter to Paid": five steps on one line (the letter arrives, she lets Priya in, "I'll do it", a gentle reminder, paid and ticked), each with a real crop of the app at one shared scale on a stamp card, and a yellow band defining the Trusted Circle (family, a friend or an Active Ageing Centre social worker; she can remove anyone and their link stops at once). `scripts/pitch_screens.py` now also captures `en-senior-done` (Priya ticks the payment; Mdm Tan's phone shows who and when).
 - **Why:** Yu asked how to improve slide 4 and picked the timeline (chat, 9 Dec).
@@ -9,7 +18,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** full phone screens were too small to read five across; one zoomed crop per step keeps the real UI and stays legible.
 - **Trade-offs:** the crops are small (about 10 pt app text on the slide). The step 4 crop blanks the wrapped "pm" of the reminder time. The slide says "on her lock screen, if she allows", since push needs her to turn reminders on.
 - **Verified:** slide viewed in the PDF; `validate.py` passes. Screens are fake-mode captures, no live calls. The 12:37 am timestamp is the capture time.
-- **Status:** built, not committed.
+- **Status:** committed `0b38e2f`.
 
 ## 2026-12-09 · The family network is called the Trusted Circle
 - **From → to:** "family" or "family helper" in the pitch → "Trusted Circle": the people the senior lets in. Used on slide 4, slide 3's notes and the Devpost tagline and description. The app's own tab stays "Family" until after the deadline.
@@ -18,7 +27,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** the deck says Trusted Circle while the app says Family, so the demo video shows a different word. Renaming the tab would touch four languages and tests the day before the deadline.
 - **Risks to watch:** a judge asking "where's the Trusted Circle in the app?". Revisit the tab name after HackRift.
 - **Verified:** wording checked on slide 4 in the PDF and in `docs/07-submission.md` (tagline still under 200 characters).
-- **Status:** built, not committed.
+- **Status:** committed `0b38e2f`.
 
 ## 2026-12-09 · Slide 3 is one flow from paper to Priya
 - **From → to:** three equal phones (home screen with the camera, the English HDB result, Priya's Family tab with the scam on top) spaced apart with captions → one left-to-right flow: the real sample HDB letter on paper (tilted, the amount line on the highlighter, the synthetic NRIC whited out), an arrow to her phone in Chinese with "Reads it aloud" and "Can I pay in parts?" chips, then the cover drawing's dotted yellow line to Priya's phone on the HDB task with a "Priya is on it" chip. Captions carry yellow step numbers: "Snap the letter", "She hears it in Chinese", "Priya takes it on".
@@ -27,7 +36,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** option B zoomed into one part of each screen. It's easier to read from far away, but it loses the real-phone feel and still has no flow and no Chinese.
 - **Trade-offs:** the voice question is a drawn chip, not a captured screen. The chips cover a little of each screenshot. The letter's text is small; the highlight carries it.
 - **Verified:** slide viewed in the PDF (highlight and NRIC checked at 300 dpi); `validate.py` passes. Screens are fake-mode captures, with no live calls.
-- **Status:** built, not committed.
+- **Status:** committed `dd4e467`.
 
 ## 2026-12-09 · Slide 2 is about missed help, not lost savings
 - **From → to:** "One Letter Can Cost a Senior Money, Help or Savings", with a scam SMS and a $242.9M scam-loss tile → "One Letter Can Hide Help a Senior Could Get". The drawn HDB letter now also shows its own help line, outlined in green: contact your HDB Branch about a repayment arrangement. A green card, "Help she may not know to ask for", lists what the app suggests for this letter: a repayment plan from HDB, and ComCare from MSF as "may help". The scam tile becomes "CDC Vouchers (one SMS link) claimed, 2021–2025: 97.7%" with a green doughnut, beside "4 in 5" for ComCare, which needs an application.
