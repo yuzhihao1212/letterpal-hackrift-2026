@@ -68,7 +68,7 @@ def test_pointing_to_a_scam_always_says_call_1799_and_quotes_nothing():
     _, ids = h.context(LETTERS, TASKS)
     out = h.checked(answer(letters=[{"letter": "L1", "source_quote": "by 19 December 2026"}]), ids, "zh")
     assert out["letters"] == [{"letter_id": "scam", "source_quote": None, "scam": True}]
-    assert out["answer"].endswith(SCAM_ANSWER["zh"])
+    assert out["answer"] == "Pay HDB first." + SCAM_ANSWER["zh"]  # Chinese: no space between sentences
 
 
 def test_at_most_three_letters():

@@ -113,7 +113,8 @@ def checked(a: HouseholdAnswer, ids: dict[str, dict], language: str) -> dict:
             break
     answer = a.answer.strip()
     if any(c["scam"] for c in cited) and "1799" not in answer:
-        answer = f"{answer} {SCAM_ANSWER.get(language, SCAM_ANSWER['en'])}".strip()
+        sep = "" if language == "zh" else " "  # Chinese sentences join without a space
+        answer = f"{answer}{sep}{SCAM_ANSWER.get(language, SCAM_ANSWER['en'])}".strip()
     return {"on_topic": a.on_topic, "answer": answer, "letters": cited}
 
 
