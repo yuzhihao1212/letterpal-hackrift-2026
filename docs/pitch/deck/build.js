@@ -1106,40 +1106,78 @@ async function main() {
   pres.addSection({ title: "Close" });
   {
     const s = pres.addSlide({ masterName: "DARK", sectionTitle: "Close" });
-    s.addText("Next", { x: M, y: 0.7, w: 6, h: 0.7, fontSize: 32, bold: true, color: C.background1, margin: 0,
-      isTextBox: true, objectName: "Next title" });
-    const next = [
-      ["Shadow pilot", "One Active Ageing Centre, graded before anyone relies on it"],
-      ["Check a number someone gave you", "The first feature the pilot asks for"],
-      ["Malay, Tamil and real photos", "Into the same evaluations as English and Chinese"],
-      ["Data stays in Singapore", "Gemini through Vertex AI in Singapore when a partner needs it"],
+    s.addText("Letterpal's Own To-Do List", { x: M, y: 0.55, w: 8, h: 0.7, fontSize: 34, bold: true, color: C.background1,
+      margin: 0, isTextBox: true, objectName: "Close title" });
+
+    // The roadmap, drawn in the app's own To do / Done style.
+    const lx = M, ly = 1.5, lw = 7.35, lh = 5.35;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: lx, y: ly, w: lw, h: lh, rectRadius: 0.22, fill: { color: C.background2 },
+      line: { color: C.background2, width: 0 }, objectName: "To-do panel" });
+    // Tabs: To do (active, with its count) and Done.
+    const tx = lx + 0.3, ty = ly + 0.25;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: tx, y: ty, w: 1.5, h: 0.48, rectRadius: 0.24, fill: { color: C.background1 },
+      line: { color: C.text1, width: 1.5 }, objectName: "To do tab" });
+    s.addText("To do", { x: tx + 0.2, y: ty, w: 0.8, h: 0.48, fontSize: 15, bold: true, color: C.text1, valign: "middle",
+      margin: 0, isTextBox: true, objectName: "To do label" });
+    s.addShape(pres.shapes.OVAL, { x: tx + 1.07, y: ty + 0.09, w: 0.3, h: 0.3, fill: { color: C.accent1 },
+      line: { color: C.text1, width: 1 }, objectName: "To do count circle" });
+    s.addText("4", { x: tx + 1.07, y: ty + 0.09, w: 0.3, h: 0.3, fontSize: 11, bold: true, color: C.text1, align: "center",
+      valign: "middle", margin: 0, isTextBox: true, objectName: "To do count" });
+    s.addText("Done  3", { x: tx + 1.75, y: ty, w: 1.2, h: 0.48, fontSize: 15, color: C.text2, valign: "middle", margin: 0,
+      isTextBox: true, objectName: "Done tab" });
+
+    const todo = [
+      ["Shadow pilot at one AAC", "Active Ageing Centre, graded before it's relied on", "Pilot"],
+      ["Check a number someone gave you", "Our first planned pilot feature", "Safety"],
+      ["Malay, Tamil and real photos", "Into the same evaluations as English and Chinese", "Reach"],
+      ["Data stays in Singapore", "Gemini through Vertex AI when a partner needs it", "Privacy"],
     ];
-    next.forEach(([head, body], i) => {
-      const y = 1.65 + i * 1.0;
-      s.addShape(pres.shapes.OVAL, { x: M, y: y + 0.05, w: 0.46, h: 0.46, fill: { color: C.accent1 },
-        line: { color: C.accent1, width: 0 }, objectName: id("Next number circle") });
-      s.addText(String(i + 1), { x: M, y: y + 0.05, w: 0.46, h: 0.46, align: "center", valign: "middle", fontSize: 14,
-        bold: true, color: C.text1, margin: 0, isTextBox: true, objectName: id("Next number") });
+    const rx = lx + 0.3, rw = lw - 0.6, rh = 0.82;
+    for (let i = 0; i < todo.length; i++) {
+      const [head, body, tag] = todo[i];
+      const ry = ly + 0.98 + i * (rh + 0.14);
+      card(s, rx, ry, rw, rh, { name: id("To-do row") });
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: rx + 0.25, y: ry + (rh - 0.32) / 2, w: 0.32, h: 0.32, rectRadius: 0.06,
+        fill: { color: C.background1 }, line: { color: C.text1, width: 1.75 }, objectName: id("Checkbox") });
       s.addText([
-        { text: head, options: { bold: true, fontSize: 18, color: C.background1, breakLine: true } },
-        { text: body, options: { fontSize: 14, color: "D9D7CF" } },
-      ], { x: M + 0.7, y, w: 6.2, h: 0.9, valign: "top", margin: 0, isTextBox: true, objectName: id("Next text") });
-    });
-    const px = 7.9, pw = W - M - px;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: px, y: 0.75, w: pw, h: 3.9, rectRadius: 0.2,
-      fill: { color: C.background2 }, line: { color: C.background2, width: 0 }, objectName: "Pal backing" });
-    const palW = 2.9;
-    s.addImage({ data: pal.data, x: px + (pw - palW) / 2, y: 0.75 + (3.9 - palW * pal.ratio) / 2, w: palW,
-      h: palW * pal.ratio, objectName: "Pal waving" });
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: px, y: 5.05, w: 1.5, h: 1.5, rectRadius: 0.1,
-      fill: { color: C.background1 }, line: { color: C.background1, width: 0 }, objectName: "QR backing" });
-    s.addImage({ data: qr, x: px + 0.1, y: 5.15, w: 1.3, h: 1.3, objectName: "QR code to the live app" });
+        { text: head, options: { bold: true, fontSize: 17, color: C.text1, breakLine: true } },
+        { text: body, options: { fontSize: 12.5, color: C.text2 } },
+      ], { x: rx + 0.8, y: ry + 0.06, w: rw - 2.3, h: rh - 0.12, valign: "middle", margin: 0, isTextBox: true,
+        objectName: id("To-do text") });
+      s.addText(tag, { x: rx + rw - 1.3, y: ry + (rh - 0.34) / 2, w: 1.1, h: 0.34, fontSize: 11, bold: true, color: C.text1,
+        align: "center", valign: "middle", fill: { color: C.accent5 }, rectRadius: 0.17, shape: pres.shapes.ROUNDED_RECTANGLE,
+        margin: 0, isTextBox: true, objectName: id("To-do tag") });
+    }
+    // What's already done.
+    const dy = ly + lh - 0.55;
+    s.addImage({ data: await icon("LuCircleCheck", "16704A"), x: rx, y: dy + 0.06, w: 0.3, h: 0.3, objectName: "Done icon" });
     s.addText([
-      { text: "A Letter Becomes a To-Do, Not a Worry.", options: { bold: true, fontSize: 16, color: C.background1, breakLine: true } },
-      { text: "Try it on your phone", options: { fontSize: 12, color: "D9D7CF", breakLine: true } },
-      { text: "letterpal-n64wsjkiaa-as.a.run.app", options: { fontSize: 11, color: "D9D7CF" } },
-    ], { x: px + 1.75, y: 5.05, w: pw - 1.75, h: 1.5, valign: "middle", margin: 0, isTextBox: true, objectName: "Closing line" });
-    s.addNotes("Next: a shadow pilot with one Active Ageing Centre; checking a phone number someone gave you; Malay, Tamil and real photographed letters in the same evaluations; and Vertex AI in Singapore when a partner needs data to stay here. Letterpal: a letter becomes a to-do, not a worry.");
+      { text: "Done: ", options: { bold: true } },
+      { text: "built · 120 of 120 live runs passed · on Cloud Run in Singapore" },
+    ], { x: rx + 0.42, y: dy, w: rw - 0.42, h: 0.42, fontSize: 13, color: "0F4F33", valign: "middle", margin: 0,
+      isTextBox: true, objectName: "Done line" });
+
+    // Right: Pal, then the live app as a ticket.
+    const px = lx + lw + 0.35, pw = W - M - px;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: px, y: ly, w: pw, h: 3.1, rectRadius: 0.22, fill: { color: C.background2 },
+      line: { color: C.background2, width: 0 }, objectName: "Pal backing" });
+    const palW = 2.3;
+    s.addImage({ data: pal.data, x: px + (pw - palW) / 2, y: ly + (3.1 - palW * pal.ratio) / 2, w: palW, h: palW * pal.ratio,
+      objectName: "Pal waving" });
+    const qy = ly + 3.35, qh = lh - 3.35;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: px, y: qy, w: pw, h: qh, rectRadius: 0.16, fill: { color: C.accent1 },
+      line: { color: C.background2, width: 2, dashType: "dash" }, objectName: "Try it ticket" });
+    const qs = qh - 0.4;
+    s.addShape(pres.shapes.RECTANGLE, { x: px + 0.2, y: qy + 0.2, w: qs, h: qs, fill: { color: C.background1 },
+      line: { color: C.text1, width: 1 }, objectName: "QR backing" });
+    s.addImage({ data: qr, x: px + 0.28, y: qy + 0.28, w: qs - 0.16, h: qs - 0.16, objectName: "QR code to the live app" });
+    s.addText([
+      { text: "Try it now", options: { bold: true, fontSize: 20, breakLine: true } },
+      { text: "A Letter Becomes a To-Do, Not a Worry.", options: { bold: true, fontSize: 13, breakLine: true } },
+      { text: "letterpal-n64wsjkiaa-as.a.run.app", options: { fontSize: 9.5 } },
+    ], { x: px + qs + 0.38, y: qy + 0.15, w: pw - qs - 0.5, h: qh - 0.3, color: C.text1, valign: "middle", margin: 0,
+      paraSpaceAfter: 4, isTextBox: true, objectName: "Try it text" });
+    s.addNotes("Here's Letterpal's own to-do list. Done: it's built, tested live with 120 of 120 runs passing, and running on Cloud Run in Singapore. Next: a shadow pilot with one Active Ageing Centre, graded before anyone relies on it; checking a phone number someone gave you, our first planned pilot feature; Malay, Tamil and real photographed letters in the same evaluations; and Gemini through Vertex AI in Singapore when a partner needs data to stay here, once we've checked the models we use are offered there. Scan the code to try it. Letterpal: a letter becomes a to-do, not a worry.");
   }
 
   await pres.writeFile({ fileName: OUT });
