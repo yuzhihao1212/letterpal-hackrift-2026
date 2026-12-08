@@ -2,6 +2,14 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-08 · Smaller chips on the title slide
+- **From → to:** the three chips were 0.56 in tall with 15 pt text → 0.42 in with 11.5 pt text, a smaller icon and offset, and nudged so each still overlaps a phone's edge.
+- **Why:** Yu found the tags too big (chat, 8 Dec).
+- **Problem it solves:** the chips competed with the headline and hid more of the phones.
+- **Trade-offs:** 11.5 pt is harder to read from the back of a room; the chips are a garnish, and the phones and headline carry the message.
+- **Verified:** title page viewed in the PDF; `validate.py` passes.
+- **Status:** built, not committed.
+
 ## 2026-12-08 · The title slide shows two phones in 3D
 - **From → to:** headline, subtitle and QR beside one flat phone (the English HDB result) → the same headline and QR beside Mdm Tan's phone (Chinese, largest text) in front of Wei Ming's, rendered in 3D, with three stamped chips: "Wei Ming is on it", "Wei Ming reminded you" and a red "Scam? Call 1799". Subtitle now "She snaps a letter and hears it in her language. Her family sees what's due, and who's on it."
 - **Why:** Yu wanted a designed opener that gets judges excited, picked option B from a mockup ("Build B", chat, 8 Dec), then asked for the phones to look 3D and more premium.
@@ -9,7 +17,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** option A (letter turns into a to-do) left family out; C (light paper poster) was calmer but repeated slide 3. pptxgenjs can't do 3D rotation and LibreOffice wouldn't export it reliably, so `docs/pitch/deck/hero_phones.py` renders the phones with CSS perspective in Chrome (body thickness, metal rim, buttons, status bar, camera island) to a transparent PNG. Depth comes from the edges, no blur, per brand rule 8. The chips stay native shapes so they can be edited.
 - **Trade-offs:** the phones are one picture, so changing a screen means re-running `pitch_screens.py`, then `hero_phones.py`, then the deck build. The 9:41 status bar is decoration, not a real capture. The first chip sits over the "Demo" badge on her screen.
 - **Verified:** rendered in fake mode (no live calls); title page viewed in the PDF at 110 dpi, chips clear the headline and the date line; `validate.py` passes.
-- **Status:** built, not committed.
+- **Status:** committed `619164c`; chips made smaller (entry above).
 
 ## 2026-12-08 · The ask-all voice button is dark; its questions are flat chips
 - **From → to:** "Ask about all the letters" and its three questions shared a white fill, ink outline and ink edge → a tall dark button with a centred mic, and light chips with no edge, as on a letter's page. A card above (keep your link, add someone, reminders) turns its dark button white while the ask area shows.

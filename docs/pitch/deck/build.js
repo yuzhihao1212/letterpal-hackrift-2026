@@ -199,19 +199,19 @@ async function main() {
 
     // Stamped chips: an icon and a few words, with a hard offset in yellow (red for the scam).
     async function chip(x, y, text, ic, opts = {}) {
-      const w = 0.78 + text.length * 0.118, h = 0.56;
+      const w = 0.6 + text.length * 0.088, h = 0.42;
       const fill = opts.fill || C.background1, ink = opts.ink || INK, edge = opts.edge || C.accent1;
-      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.07, y: y + 0.07, w, h, rectRadius: 0.28,
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.05, y: y + 0.05, w, h, rectRadius: 0.21,
         fill: { color: edge }, line: { color: edge, width: 0 }, objectName: id("Chip edge") });
-      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.28, fill: { color: fill },
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.21, fill: { color: fill },
         line: { color: opts.line || C.text1, width: 1.5 }, objectName: id("Chip") });
-      s.addImage({ data: await icon(ic, ink), x: x + 0.2, y: y + 0.14, w: 0.28, h: 0.28, objectName: id("Chip icon") });
-      s.addText(text, { x: x + 0.56, y, w: w - 0.66, h, fontSize: 15, bold: true, color: opts.color || C.text1,
+      s.addImage({ data: await icon(ic, ink), x: x + 0.15, y: y + 0.105, w: 0.21, h: 0.21, objectName: id("Chip icon") });
+      s.addText(text, { x: x + 0.43, y, w: w - 0.5, h, fontSize: 11.5, bold: true, color: opts.color || C.text1,
         valign: "middle", margin: 0, isTextBox: true, objectName: id("Chip text") });
     }
-    await chip(6.85, 2.74, "Wei Ming is on it", "LuHand");
-    await chip(9.85, 5.95, "Wei Ming reminded you", "LuBellRing");
-    await chip(6.75, 6.5, "Scam? Call 1799", "LuShieldAlert",
+    await chip(7.0, 2.8, "Wei Ming is on it", "LuHand");
+    await chip(10.55, 6.0, "Wei Ming reminded you", "LuBellRing");
+    await chip(7.0, 6.55, "Scam? Call 1799", "LuShieldAlert",
       { fill: DANGER_BG, ink: DANGER_TEXT, color: DANGER_TEXT, line: DANGER, edge: DANGER });
     s.addNotes("Mdm Tan is 78 and lives alone. A formal English letter from HDB arrived today; she reads Chinese, and her son works full time. Letterpal turns that letter into plain words, out loud, and puts the to-do on her son's phone too, so the two of them handle it together. The QR code opens the live app.");
   }
