@@ -681,69 +681,92 @@ async function main() {
     s.addText("One Server Checks Every Answer Before a Phone Sees It", { placeholder: "title" });
     // A box: icon, bold name, one line. Drawn natively so it can be edited in PowerPoint.
     async function node(x, y, w, h, ic, head, body, opts = {}) {
-      card(s, x, y, w, h, { name: id(head), fill: opts.fill, stamp: opts.stamp });
-      s.addShape(pres.shapes.OVAL, { x: x + 0.18, y: y + 0.18, w: 0.46, h: 0.46, fill: { color: opts.circle || C.background2 },
+      card(s, x, y, w, h, { name: id(head) });
+      s.addShape(pres.shapes.OVAL, { x: x + 0.18, y: y + (h - 0.5) / 2, w: 0.5, h: 0.5, fill: { color: opts.circle || C.background2 },
         line: { color: C.text1, width: 1 }, objectName: id("Node icon circle") });
-      s.addImage({ data: await icon(ic, INK), x: x + 0.29, y: y + 0.29, w: 0.24, h: 0.24, objectName: id("Node icon") });
+      s.addImage({ data: await icon(ic, INK), x: x + 0.3, y: y + (h - 0.26) / 2, w: 0.26, h: 0.26, objectName: id("Node icon") });
       s.addText([
-        { text: head, options: { bold: true, fontSize: 14, color: C.text1, breakLine: true } },
-        { text: body, options: { fontSize: 11.5, color: C.text2 } },
-      ], { x: x + 0.78, y: y + 0.14, w: w - 0.92, h: h - 0.24, valign: "top", margin: 0, paraSpaceAfter: 2,
+        { text: head, options: { bold: true, fontSize: 15, color: C.text1, breakLine: true } },
+        { text: body, options: { fontSize: 12, color: C.text2 } },
+      ], { x: x + 0.82, y: y + 0.1, w: w - 0.95, h: h - 0.2, valign: "middle", margin: 0, paraSpaceAfter: 2,
         isTextBox: true, objectName: id("Node text") });
     }
-    // Straight arrow; `both` puts a head at each end. Vertical when w is 0.
-    // A one-way arrow points to the right or down unless `back` flips it.
-    function arrow(x, y, w, h, both = true, back = false) {
-      s.addShape(pres.shapes.LINE, { x, y, w, h, flipH: back && w > 0, flipV: back && h > 0,
-        line: { color: C.text1, width: 1.75, endArrowType: "triangle", beginArrowType: both ? "triangle" : undefined },
+    // Straight arrow; `both` puts a head at each end. A one-way arrow points right unless `back` flips it.
+    function arrow(x, y, w, both = true, back = false) {
+      s.addShape(pres.shapes.LINE, { x, y, w, h: 0, flipH: back,
+        line: { color: C.text1, width: 2, endArrowType: "triangle", beginArrowType: both ? "triangle" : undefined },
         objectName: id("Arrow") });
     }
+    function side(x, w, text) {
+      s.addText(text, { x, y: 1.5, w, h: 0.3, fontSize: 13, bold: true, color: C.text2, margin: 0, isTextBox: true,
+        objectName: id("Side label") });
+    }
 
-    // Left: the two phones and the push service that reaches her.
-    const lx = M, lw = 2.8;
-    await node(lx, 1.6, lw, 1.05, "LuSmartphone", "Priya's phone", "Her own link. Ticks, I'll do it, Remind.");
-    await node(lx, 2.95, lw, 1.05, "LuSmartphone", "Mdm Tan's phone", "Sends a photo or a spoken question.", { circle: C.accent1 });
-    await node(lx, 4.75, lw, 1.05, "LuBellRing", "Web Push", "Reminder on her lock screen, nothing from the letter.");
-    arrow(lx + lw / 2, 4.08, 0, 0.6, false, true); // push -> her phone
+    const top = 1.95, nh = 1.0, step = 1.3;      // three boxes a side
+    const lx = M, sw = 2.85;                       // side width
+    const gx = 4.15, gw = 5.03, gy = 1.55, gh = 4.2; // the gate
+    const rx = W - M - sw;
 
-    // Middle: the server.
-    const cx = 4.05, cw = 5.15, cy = 1.5, ch = 4.4;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: cx, y: cy, w: cw, h: ch, rectRadius: 0.16, fill: { color: C.background1 },
-      line: { color: C.text1, width: 1.5, dashType: "dash" }, objectName: "Server boundary" });
-    s.addImage({ data: await icon("LuServer", INK), x: cx + 0.22, y: cy + 0.2, w: 0.3, h: 0.3, objectName: "Server icon" });
+    // Left: her side.
+    side(lx, sw, "Her side");
+    await node(lx, top, sw, nh, "LuSmartphone", "Mdm Tan's phone", "A photo or a spoken question.", { circle: C.accent1 });
+    await node(lx, top + step, sw, nh, "LuSmartphone", "Priya's phone", "Her own link to the same steps.");
+    await node(lx, top + 2 * step, sw, nh, "LuBellRing", "Lock screen", "A reminder. Nothing from the letter.");
+
+    // Right: Google's side.
+    side(rx, sw, "Google's side");
+    await node(rx, top, sw, nh, "LuSparkles", "Gemini", "Reads, plans, answers, speaks.", { circle: C.accent1 });
+    await node(rx, top + step, sw, nh, "LuScanText", "Cloud Vision", "A second reading of the photo.");
+    await node(rx, top + 2 * step, sw, nh, "LuDatabase", "Firestore", "Masked. Gone 90 days after the last change.");
+
+    // Middle: the gate every answer crosses.
+    card(s, gx, gy, gw, gh, { name: "Code checks gate", fill: C.accent1 });
+    s.addShape(pres.shapes.OVAL, { x: gx + 0.25, y: gy + 0.22, w: 0.62, h: 0.62, fill: { color: C.background1 },
+      line: { color: C.text1, width: 1.25 }, objectName: "Gate icon circle" });
+    s.addImage({ data: await icon("LuShieldCheck", INK), x: gx + 0.39, y: gy + 0.36, w: 0.34, h: 0.34, objectName: "Gate icon" });
     s.addText([
-      { text: "Cloud Run, Singapore", options: { bold: true, fontSize: 15, color: C.text1 } },
-      { text: "   FastAPI, one container", options: { fontSize: 12, color: C.text2 } },
-    ], { x: cx + 0.62, y: cy + 0.17, w: cw - 0.8, h: 0.36, valign: "middle", margin: 0, isTextBox: true, objectName: "Server name" });
-    const ix = cx + 0.25, iw = cw - 0.5;
-    await node(ix, cy + 0.7, iw, 0.85, "LuSparkles", "Model steps", "Read, then explain and plan, ask, speak. Fixed order: the model never picks the next step.", { stamp: false });
-    await node(ix, cy + 1.75, iw, 1.2, "LuShieldCheck", "Code checks",
-      "Each value is in its quoted line, and Vision finds that line. Scam signs in code. Schemes from a checked list. No \"you are eligible\".",
-      { fill: C.accent1, circle: C.background1, stamp: false });
-    await node(ix, cy + 3.15, iw / 2 - 0.08, 1.0, "LuEyeOff", "Masked", "NRIC and account numbers.", { stamp: false });
-    await node(ix + iw / 2 + 0.08, cy + 3.15, iw / 2 - 0.08, 1.0, "LuLock", "Capped", "Daily limits on use.", { stamp: false });
-
-    // Right: Google services.
-    const rx = 9.8, rw = W - M - rx;
-    await node(rx, 1.5, rw, 1.45, "LuSparkles", "Gemini API", "4 Hydrogen reads, plans, answers. 3.8 Flash TTS speaks. 3.5 Flash-Lite as backup.", { circle: C.accent1 });
-    await node(rx, 3.15, rw, 1.0, "LuScanText", "Cloud Vision", "A second reading of the same photo.");
-    await node(rx, 4.35, rw, 1.55, "LuDatabase", "Firestore", "One document per household, masked. Deleted 90 days after the last change.");
-
-    // Arrows: phones <-> server, server <-> services, server -> push.
-    arrow(lx + lw + 0.1, 2.12, cx - lx - lw - 0.2, 0);
-    arrow(lx + lw + 0.1, 3.47, cx - lx - lw - 0.2, 0);
-    arrow(lx + lw + 0.1, 5.27, cx - lx - lw - 0.2, 0, false, true); // server -> push
-    arrow(cx + cw + 0.1, 2.22, rx - cx - cw - 0.2, 0);
-    arrow(cx + cw + 0.1, 3.65, rx - cx - cw - 0.2, 0);
-    arrow(cx + cw + 0.1, 5.12, rx - cx - cw - 0.2, 0);
-
-    // Bottom strip: what's never kept.
+      { text: "Code checks every answer", options: { bold: true, fontSize: 20, color: C.text1, breakLine: true } },
+      { text: "Cloud Run, Singapore. FastAPI.", options: { fontSize: 12, color: C.text1 } },
+    ], { x: gx + 1.02, y: gy + 0.16, w: gw - 1.2, h: 0.74, valign: "middle", margin: 0, isTextBox: true, objectName: "Gate heading" });
+    const checks = [
+      ["LuQuote", "In its quoted line"], ["LuScanText", "Vision finds the line"],
+      ["LuShieldAlert", "Scam signs"], ["LuListChecks", "Checked schemes"],
+      ["LuEyeOff", "NRIC masked"], ["LuGauge", "Daily caps"],
+    ];
+    const pw = (gw - 0.5 - 0.15) / 2, ph = 0.6;
+    for (let i = 0; i < checks.length; i++) {
+      const [ic, label] = checks[i];
+      const px = gx + 0.25 + (i % 2) * (pw + 0.15), py = gy + 1.15 + Math.floor(i / 2) * (ph + 0.14);
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: px, y: py, w: pw, h: ph, rectRadius: 0.1, fill: { color: C.background1 },
+        line: { color: C.text1, width: 1 }, objectName: id("Check chip") });
+      s.addImage({ data: await icon(ic, INK), x: px + 0.15, y: py + (ph - 0.26) / 2, w: 0.26, h: 0.26, objectName: id("Check icon") });
+      s.addText(label, { x: px + 0.5, y: py, w: pw - 0.55, h: ph, fontSize: 13, color: C.text1, valign: "middle", margin: 0,
+        isTextBox: true, objectName: id("Check label") });
+    }
     s.addText([
-      { text: "Never stored: ", options: { bold: true } },
-      { text: "the letter's photo and the voice recording. Read in memory, then dropped. Keys live in Secret Manager." },
-    ], { x: M, y: 6.15, w: W - 2 * M, h: 0.45, fontSize: 13, color: C.text1, margin: 0, valign: "middle",
-      isTextBox: true, objectName: "Never stored" });
-    s.addNotes("Here's how it fits together. Both phones open the same web app, nothing to install. Every request goes to one FastAPI server on Cloud Run in Singapore. The server calls Gemini to read, plan, answer and speak, and Cloud Vision for a second reading of the photo, then code checks every answer before it goes back to a phone. Households live in Firestore, masked, and are deleted 90 days after the last change. When Priya taps Remind, Web Push puts a reminder on Mdm Tan's lock screen, with nothing from the letter on it. The photo and the voice recording are never stored.");
+      { text: "Can't confirm a value? ", options: { bold: true } },
+      { text: "It shows, marked Check." },
+    ], { x: gx + 0.25, y: gy + gh - 0.72, w: gw - 0.5, h: 0.5, fontSize: 13, color: C.text1, valign: "middle", margin: 0,
+      isTextBox: true, objectName: "Gate footer" });
+
+    // Arrows: phones <-> gate, gate -> reminder, gate <-> Google.
+    const ax = lx + sw + 0.12, aw = gx - ax - 0.12, bx = gx + gw + 0.18, bw = rx - bx - 0.12;
+    for (let i = 0; i < 3; i++) {
+      const ay = top + i * step + nh / 2;
+      if (i < 2) arrow(ax, ay, aw); else arrow(ax, ay, aw, false, true);
+      arrow(bx, ay, bw);
+    }
+
+    // Bottom: what's never kept.
+    const keep = [["LuImageOff", "Photo never stored"], ["LuMicOff", "Voice never stored"], ["LuKeyRound", "Keys in Secret Manager"]];
+    let kx = M;
+    for (const [ic, label] of keep) {
+      s.addImage({ data: await icon(ic, INK), x: kx, y: 6.2, w: 0.3, h: 0.3, objectName: id("Never stored icon") });
+      s.addText(label, { x: kx + 0.42, y: 6.15, w: 3.2, h: 0.4, fontSize: 14, color: C.text1, valign: "middle", margin: 0,
+        isTextBox: true, objectName: id("Never stored") });
+      kx += 0.42 + label.length * 0.1 + 0.55;
+    }
+    s.addNotes("Here's how it fits together. Her side is on the left: Mdm Tan's phone sends a photo or a spoken question, and Priya opens her own link to the same steps. Both are the same web app, nothing to install. Google's side is on the right: Gemini 4 Hydrogen reads, plans and answers, Gemini 3.8 Flash TTS speaks, with 3.5 Flash-Lite as backup; Cloud Vision gives a second reading of the photo; Firestore keeps one masked document per household and deletes it 90 days after the last change. In the middle is one FastAPI server on Cloud Run in Singapore, and nothing crosses it unchecked. Each value must sit in the line Gemini quoted, and Vision must find that line on the photo. Scam signs are checked in code. Schemes come only from a hand-checked list. NRIC and account numbers are masked, and daily caps limit what anyone can spend. A value it can't confirm stays on screen, marked Check. When Priya taps Remind, Web Push puts a reminder on Mdm Tan's lock screen with nothing from the letter on it. The photo and the voice recording are read in memory and never stored, and the keys live in Secret Manager.");
   }
 
   // ---- 10. How the AI works -------------------------------------------------------------------

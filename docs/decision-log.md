@@ -2,6 +2,25 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · A 20-second animated intro opens the demo video
+- **From → to:** a title card and a letter on a table under 20 seconds of narration (planned, never recorded) → `docs/video/letterpal-intro.mp4`: five 4-second scenes drawn in code. Rain and an envelope's lines re-form into "A letter came."; formal words lift off the letter under "Can't read it."; one lit window, "Living alone", with the 87,000 figure; a pile of messages with one scam, "Real or fake?"; then the highlighter wipes to Pal and the wordmark. It has its own sound and needs no narration.
+- **Why:** Yu shared a Douyin clip (lines forming characters, type landing on the beat, cut-out layers) and asked for an intro in that style to state the problem (chat, 9 Dec). Yu picked option A (fully animated) over B (his own phone footage with type on top), then asked for English only.
+- **Problem it solves:** the planned opening told the problem in words alone. The organisers ask the video to show who it helps and why the problem matters.
+- **Why this way:** B looks closer to the reference but needs a filming session a day before the deadline and consent from anyone on camera. Stock footage and music were left out so there's nothing to license. Chinese words were dropped so every judge can read it. The scam statistic stays out because only the MOH figure was re-read today.
+- **Trade-offs:** it looks like motion design, not film; it doesn't match the reference's photography. The sound is synthesised and was checked by level and spectrogram only, not by ear. The build needs macOS fonts, Chrome and about two minutes. One more thing to keep in step: scene timings live in `intro.js` and sound cues in `sound.py`. Way back: drop the MP4 and open on the title card.
+- **Risks to watch:** if the sound grates on a phone speaker, lower it or mute it under narration. It uses 20 of the 180 seconds.
+- **Verified:** "around 87,000 residents aged 65 and above were living alone" in 2024 read on the MOH page (9 Dec). Frames from every scene viewed after rendering. No paid API calls; nothing in `web/` or `app/` changed. Not yet watched by Yu, and not heard by anyone.
+- **Status:** built, not committed.
+
+## 2026-12-09 · Slide 9 draws the server as a gate every answer crosses
+- **From → to:** a three-column box diagram with 11 boxes in small text (phones and Web Push; a dashed Cloud Run box holding model steps, code checks, masked and capped; Gemini with model names, Cloud Vision, Firestore) → "Her side" and "Google's side" with three short boxes each, and between them one yellow gate, "Code checks every answer", holding six checks (in its quoted line, Vision finds the line, scam signs, checked schemes, NRIC masked, daily caps) and "Can't confirm a value? It shows, marked Check." Below: photo never stored, voice never stored, keys in Secret Manager.
+- **Why:** Yu asked for the same creative effort on slide 9 and picked option A of three mock-ups (chat, 9 Dec).
+- **Problem it solves:** the old diagram made judges read every box to find the point, and the title's claim was one yellow box among many.
+- **Why this way:** a numbered map (B) kept every detail but looked like the old slide; a data-lifetime view (C) repeated slide 12's privacy promise and shrank the architecture to one line.
+- **Trade-offs:** model names (4 Hydrogen, 3.8 Flash TTS, 3.5 Flash-Lite) leave the slide for the speaker notes; slide 10 still names them. Priya's taps (ticks, I'll do it, Remind) leave too; slide 4 shows them.
+- **Verified:** models (`app/config.py`), masking (`app/masking.py`), 90-day TTL on `expire_at` (`app/store.py:451`), daily caps per household, caller and service (`app/main.py:421`), push body carries only a name (`app/main.py:1064`), a failed value check lowers confidence so the screen shows "Check" (`app/checks.py:16`, `web/app.js` `checkField`), Secret Manager (README deploy section), asia-southeast1 (`docs/07-submission.md`). Slide viewed in the PDF; `validate.py` passes.
+- **Status:** built, not committed.
+
 ## 2026-12-09 · Slide 8 is three columns: eyes, ears, hands
 - **From → to:** two full phones (English normal, Chinese largest) beside six equal icon rows and a standards note → three cards named after the title. Eyes: her HDB answer cropped at double size in Chinese, "AAA contrast". Ears: the 听语音 (Listen) button and a "Can I pay in parts?" mic chip. Hands: the Call ScamShield 1799 button with its height marked "44 px+". Below: a languages chip (English · 中文 · Melayu · தமிழ்), "No account, no password", and "Not yet tested with seniors or a screen reader" in red.
 - **Why:** Yu asked for the same creative effort on slide 8 and picked option 1 of three mock-ups (chat, 9 Dec).
@@ -9,7 +28,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** "the letter vs Letterpal" covered only eyes and language; "one card, four sizes" covered only eyes.
 - **Trade-offs:** the full phones go, so less of the app shows; the spoken question is a drawn chip, not a captured screen. WCAG 2.2 and Nielsen move to the speaker notes.
 - **Verified:** four text sizes up to 2× (`web/app.js:3654`), 44 px minimum buttons (`web/styles.css`), AAA contrast tested and target size measured on the main screens (`docs/09-accessibility.md`); the 1799 button crop is 61 CSS px tall. Slide viewed in the PDF; `validate.py` passes. Fake-mode screens only.
-- **Status:** built, not committed.
+- **Status:** committed `563d6a2`.
 
 ## 2026-12-09 · Slide 7 marks the real scam SMS in red pen
 - **From → to:** the scam screen on a phone beside two text cards ("The model reads it", "Code checks it too") with eval figures → the sample scam SMS (`samples/letter-3-mas-scam-sms.png`) with three tricks ringed in red pen and a note for each (the "MAS Safety Account", the look-alike `mas-gov-sg.example` link, and, in grey as a weaker sign, the mobile number), an arrow to her phone's real warning and "Call ScamShield 1799" button, and one row of chips: model and code each check it, code can raise the alarm but never lower it, 12 of 12 scam runs caught.
