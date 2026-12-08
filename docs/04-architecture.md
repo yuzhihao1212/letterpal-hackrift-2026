@@ -1,93 +1,128 @@
 # Architecture
 
-_Written on 5 Dec 2026 for an earlier version of Letterpal, and may be out of date. The [README](../README.md#what-gemini-does-and-what-code-checks) shows the current checks._
-
-> **Updated 5 Dec 2026 (see `decision-log.md`):** for the hackathon build, Cloud Storage and Cloud Scheduler are dropped (images are never stored; due dates show on the task list), ADK is used only for the Computer Use stretch, and scheme links come from a fixed `app/schemes.json`. The diagram below is the full design.
-
-> **Updated after the architecture review (5 Dec 2026):** model calls go to the Gemini API by default, which is not pinned to Singapore; `USE_VERTEX=true` switches to Vertex AI in a chosen region. Audio is generated on tap and never stored. Tasks live in memory on one Cloud Run instance first; the Firestore model below is used only if on plan at 13:00. See guardrails below and `decision-log.md`.
+How Letterpal works as built on 8 Dec 2026. The 5 Dec design it replaces is in git history, and `decision-log.md` says why things changed.
 
 ## Overview
 
 ```mermaid
 flowchart LR
-    U[Senior or caregiver<br/>phone browser] -->|photo / screenshot| FE[Web app<br/>Cloud Run asia-southeast1]
-    FE --> API[API + ADK agent<br/>Cloud Run]
-    API -->|1. Read| H[Gemini 4 Hydrogen<br/>structured extraction]
-    API -->|2. Plan| N[Gemini 4 Neon<br/>explain + actions + schemes]
-    API -->|3. Speak| T[Gemini 3.8 Flash TTS]
-    API -->|stretch: 4. Pre-fill| CU[Computer Use<br/>sandboxed browser]
-    API --> FS[(Firestore<br/>tasks, masked letters)]
-    API --> GCS[(Cloud Storage<br/>images, short retention)]
-    SCH[Cloud Scheduler] -->|deadline reminders| API
-    CU -.->|person reviews and submits| U
+    U["Senior or helper<br/>phone browser"] <--> API["FastAPI app<br/>Cloud Run, asia-southeast1"]
+    API <--> G["Gemini API<br/>read, plan, ask, speak"]
+    API <--> V["Cloud Vision<br/>second reading of the photo"]
+    API <--> FS[("Firestore<br/>one document per household")]
+    API --> P["Web Push<br/>reminders"]
+    P --> U
 ```
 
-## Steps and models
+| Part | What it does | Where |
+| --- | --- | --- |
+| Web app | Plain JavaScript, no build step. Resizes photos, records questions, plays speech as it streams | `web/` |
+| Server | FastAPI. Runs the model steps, then the code checks, and serves the web app | `app/main.py`, `app/pipeline.py` |
+| Hosting | One container on Cloud Run (`--max-instances 1`, 512 MiB, 120 s timeout). The Gemini and push keys come from Secret Manager | `Dockerfile`, `scripts/deploy.sh` |
+| Storage | Memory by default; Firestore with `STORE=firestore`, which the live service uses | `app/store.py` |
 
-| Step | Model / service | Input | Output |
+Gemini calls go to the Gemini API by default. Neither those nor the Cloud Vision calls are pinned to Singapore. `USE_VERTEX=true` moves the Gemini calls to Vertex AI in a chosen region, but streamed speech isn't set up for Vertex.
+
+## The model steps
+
+| Step | Model on the live service | In | Out |
 | --- | --- | --- | --- |
-| 1. Read | Gemini 4 Hydrogen (low thinking) | Image or PDF | JSON: `sender`, `letter_type`, `amount`, `deadline`, `required_action`, `reference_no`, `urgency`, `source_quotes` (original text per field), `confidence` per field |
-| 2. Explain and plan | Gemini 4 Neon (High thinking) — fall back to Hydrogen if no credits | Step 1 JSON + user language | Plain explanation (target: primary-school reading level), task list with dates, up to 2 schemes that "may apply" with official URLs, scam warning signs |
-| 3. Speak | Gemini 3.8 Flash TTS | Explanation text + language | Audio |
-| 4. Pre-fill (stretch) | Computer Use tool, `enable_prompt_injection_detection: true` | Task + approved fields | Filled form, stopped before submit |
+| Read | `gemini-4-hydrogen`, low thinking | Photo or screenshot | Sender, type, amount, deadline, action, consequence, help offered, warning, reference and urgency, with a quoted line and confidence per fact, and boxes for sender, amount and deadline |
+| Second reading | Cloud Vision `DOCUMENT_TEXT_DETECTION` | The same photo | Words and where they sit |
+| Explain and plan | `gemini-4-hydrogen`, low thinking | The stored, masked read | Explanation, dated tasks, up to 2 scheme IDs, scam risk, suggested questions |
+| Ask | `gemini-4-hydrogen`, low thinking | Typed text or the voice recording | An answer from the letter, or from all the household's letters |
+| Speak | `gemini-3.8-flash-tts` | Explanation or answer | Streamed 24 kHz audio |
 
-## Data model (Firestore)
+Model names and thinking levels are settings in `app/config.py`. `/health` shows what a running server uses.
 
-> **Updated 6 Dec 2026:** built as `FirestoreStore` in `app/store.py`, switched on with `STORE=firestore`. One document per household instead of one per letter and task, so the Family page's 5-second refresh reads one document. The plan below this note was the build-day design.
+## What happens to a letter
+
+1. The phone shrinks the photo to 1600 px on its longest side and uploads it with a language (English, Chinese, Malay or Tamil).
+2. The server checks the type and size (10 MB at most) and the daily cap.
+3. Gemini and Cloud Vision read the photo at the same time. If Vision fails, the read carries on without the cross-check.
+4. Code checks the read (next section), looks for scam signs, masks it and saves it. The photo isn't saved.
+5. The phone shows the facts, then asks for the plan in a second call. If the plan fails, the facts stay on screen.
+6. Code applies its rules to the plan and saves it with its tasks. Speech is made when someone plays it.
+
+A letter with the same reference number as an earlier one is linked to it, so a reminder shows what changed.
+
+## What code checks
+
+| Check | If it fails | Code |
+| --- | --- | --- |
+| An amount or date appears in its quoted line | Confidence 0; a person is asked to check. A line with no number or full date gets 0.5 | `checks.py` |
+| A box has four values on the page and isn't too tall | The box is dropped | `checks.py` |
+| Each quoted line is in Cloud Vision's reading, with the same digits | Confidence 0.5 and no box. A line that's found gets its box from Vision's words | `ocr.py` |
+| The backup model did the reading | Every fact is capped at 0.5 | `pipeline.py` |
+| Scam signs: a look-alike link, a request for an OTP or password, a "safety account" | The warning goes to high. Code only raises it, never lowers it | `scam_signals.py` |
+| The plan says someone is eligible | One retry with the error sent back | `pipeline.py` |
+| The letter is a scam | Its tasks and schemes are replaced by one: call ScamShield on 1799 | `pipeline.py` |
+| Scheme links | The model picks IDs from a hand-checked list; it never writes a URL | `schemes.py` |
+| An answer quotes the letter | A quote that isn't one of the read's quoted lines is dropped | `pipeline.py`, `household.py` |
+
+Weaker signs (an unknown or short link, a mobile number beside an agency's name, "pay within hours") don't raise the warning on their own. They stop the app from saying it found no scam signs.
+
+The read and plan prompts also tell the model that letter text is data, not instructions. That's a prompt rule, so the checks above don't depend on it.
+
+## When something fails
+
+| Failure | What happens |
+| --- | --- |
+| Gemini returns 429 or 5xx | Wait 1.5 s and try the same model once more, then the backup (`gemini-3.5-flash-lite`) once |
+| Gemini takes over 25 s | One try on the backup model |
+| Invalid JSON, or a failed check | One retry with the error sent back |
+| The spending cap is reached | Fails at once |
+| A demo letter and Gemini is slow or down | The recorded answer is shown (after 12 s at most) |
+| No answer at all | "Try again" (HTTP 503) |
+| Speech fails | There's no backup speech model. The browser tries the whole-file route, then the phone's own voice |
+
+## Data model
+
+One Firestore document per household, so the Family page's 5-second refresh reads one document.
 
 ```
-households/{householdId}
-  id, caregiver_name, created_at, expire_at (TTL: deleted after 90 days untouched)
-  letters: {letterId: {language, read{...}, plan{...}, cached, created_at}}   # masked
-  tasks:   {taskId: {letter_id, title, due_date, status: "todo" | "done", ...}}
-  answers: {answerId: {letter_id, question, answer, source_quote, created_at}}
-ids/{letterId | taskId | answerId}
-  household_id, kind     # which household an ID in an API path belongs to
+households/{id}
+  caregiver_name, senior_name, created_at
+  expire_at       TTL: 90 days after the last write
+  letters{}       language, read, plan, history, added_by    (masked)
+  tasks{}         title, due_date, assignee, status, who claimed, reminded and ticked it
+  answers{}       question, answer, source_quote             (typed and spoken)
+  members{}       helper name, link code, optional small face photo
+  join_code, joins{}, push{}, deleted_until
+ids/{letter, task, answer, member code or join token}
+  household_id, kind
 ```
 
-A household document holds about 100 letters before Firestore's 1 MiB document limit.
+A Firestore document stops at 1 MiB. The 6 Dec estimate was about 100 letters per household. Letters now carry more fields and face photos share the space, so expect fewer (not measured).
 
-Build-day design, kept for reference:
+## Access and privacy
 
-```
-households/{householdId}
-  members: [{name, role: "senior" | "caregiver", language}]
-letters/{letterId}
-  householdId, createdAt, sender, type, amount, deadline,
-  summary, fields{...}, sourceQuotes{...}, maskedText, imagePath, expiresAt
-tasks/{taskId}
-  householdId, letterId, title, dueDate, status: "todo" | "done",
-  assignee, schemeLinks[]
-```
+- **No accounts.** The household ID in the senior's link is the key. Each helper gets their own code, which the senior can remove.
+- **Joining.** A 4-digit code lasts 10 minutes and works once. It creates a request that the senior allows or refuses. Tests cover two people using one code at once and two taps on Allow.
+- **Delete all.** Every link stops straight away, with 24 hours to undo. Firestore's TTL removes the data afterwards even if nobody comes back.
+- **Never stored:** the letter's photo and the voice recording.
+- **Masked before saving:** NRIC numbers (`S****567A`) and long account numbers (last 4 kept). Phone numbers stay readable, since people need them.
+- **Browser rules:** scripts load only from the app itself, no referrer is sent, and API answers aren't cached.
+- **Reminders** are sent when a helper taps Remind. The push message carries nothing from the letter. There's no scheduler; each dated task also has a calendar file.
 
-## Guardrails (built in from the start)
+## Limits on use
 
-- **Show the source.** Each extracted field displays the quoted original text; fields with low confidence are highlighted for a person to check.
-- **No eligibility claims.** System prompt forbids "you are eligible"; only "may apply" plus an official `.gov.sg` link.
-- **Mask sensitive data.** Regex plus model check to mask NRIC (e.g. `S1234567A` → `S****567A`) and account numbers before storing.
-- **Ignore instructions inside letters.** Letter content is treated as data. Prompt-injection detection is on for Computer Use.
-- **Human approval.** Computer Use never clicks submit; it hands back to the person.
-- **Data residency and retention.** App and stored data in `asia-southeast1`; images are never stored; delete-all button. Model calls run in Singapore only with `USE_VERTEX=true` and a Singapore location, so don't claim it otherwise.
-- **Check quotes in code.** The number and date in each `source_quote` must match the extracted value; a mismatch drops confidence to 0 so a person checks it.
-- **Failure handling.** Each Gemini call has a timeout and one retry on invalid JSON, then the demo cache. A failed plan step still shows the fields that were read.
-- **Safe rendering and access.** Letter and model text are rendered as plain text. Households are random unguessable IDs; only the server touches Firestore.
-- **Latency.** Photo resized to ~1600 px on the phone; fields shown as soon as the read step returns; plan on Medium thinking; audio on tap; Cloud Run `min-instances 1` on demo day. Each step's time is logged.
-- **Scam check.** Compare phone numbers and links in the letter against known official domains; warn, never block.
+| Per day | One household | One address | Everyone |
+| --- | --- | --- | --- |
+| Letter reads | 30 | 100 | 500 |
+| Questions | 60 | 200 | 1,000 |
+| New recordings | 80 | 250 | 1,200 |
 
-## Repo layout (suggested)
+One address can also create 20 households an hour and try 10 join codes in 10 minutes.
 
-```
-letter-to-action/
-  docs/                 # this folder
-  app/
-    main.py             # FastAPI + ADK agent
-    prompts/
-      extract.md
-      plan.md
-    schemas.py          # Pydantic models for step 1 JSON
-    masking.py
-  web/                  # front end
-  samples/              # synthetic demo letters (never real ones)
-  Dockerfile
-  README.md
-```
+## What holds only on one instance
+
+The daily caps, the join-code limit, the lock that stops a double tap adding tasks twice, and the cached audio all live in the server's memory. `scripts/deploy.sh` sets one instance, so they hold today, and a restart clears them. Running more instances means moving them to shared storage first. See [10-pilot-and-scaling.md](10-pilot-and-scaling.md).
+
+## Working without paid calls
+
+`FAKE_GEMINI=true` answers from recorded results in `samples/cache/` and never calls Gemini or Cloud Vision. It refuses to start on Cloud Run. `DEMO_RECORD=true` records answers for the demo letters.
+
+## Not built
+
+Form filling (Computer Use), accounts, and Chinese dialects.

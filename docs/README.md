@@ -12,7 +12,7 @@ Built for **HackRift 2026**.
 | [01-market-analysis.md](01-market-analysis.md) | Who needs this, evidence of need, competitors, market size, risks (all sourced) |
 | [02-gemini-4-and-gcp-research.md](02-gemini-4-and-gcp-research.md) | Gemini 4 models, prices, APIs, and the Google Cloud services we use |
 | [03-project-plan.md](03-project-plan.md) | Build-day scope, cut list, timeline with go/no-go points, roles, open questions |
-| [04-architecture.md](04-architecture.md) | Components, model per step, data flow, guardrails |
+| [04-architecture.md](04-architecture.md) | Components, model steps, code checks, data, privacy and limits, as built on 8 Dec |
 | [05-demo-and-pitch.md](05-demo-and-pitch.md) | Demo letters, 3-minute script, 6-slide pitch, judge Q&A |
 | [06-demo-video.md](06-demo-video.md) | 3-minute video setup, script and tips (5 Dec version) |
 | [07-submission.md](07-submission.md) | HackRift submission draft: links, text, stack and team, with open TODOs |
@@ -25,4 +25,4 @@ Built for **HackRift 2026**.
 | [decision-log.md](decision-log.md) | Engineering, model and design decisions with timestamps |
 
 
-_Files 00, 02 to 06 and 08 were written on 5 Dec 2026 for an earlier version and may be out of date. Prices and model IDs change; confirm in AI Studio before relying on them._
+_Files 00, 02, 03, 05, 06 and 08 were written on 5 Dec 2026 for an earlier version and may be out of date. Prices and model IDs change; confirm in AI Studio before relying on them._
