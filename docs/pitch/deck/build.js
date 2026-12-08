@@ -288,24 +288,64 @@ async function main() {
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
     s.addText("Snap It, Hear It, Share It with Family", { placeholder: "title" });
-    const h = 4.25, y = 1.5;
-    const items = [
-      [S.home, "1  Snap", "A letter, bill or SMS. The photo is never saved."],
-      [S.hdb, "2  Hear and ask", "What to do and by when, read aloud. Ask by voice."],
-      [S.helper, "3  Family sees it", "On Priya's phone: what to do first, scam on top."],
-    ];
-    const pw = h / S.home.ratio + 0.14;
-    const gap = (W - 2 * M - 3 * pw) / 2;
-    items.forEach(([img, head, body], i) => {
-      const x = M + i * (pw + gap) + 0.07;
-      phone(s, img, x, y, h);
+    // One flow, left to right: the paper letter, her phone in Chinese, Priya's phone.
+    const cy = 6.0;
+    async function caption(cx, n, head, body) {
+      const w = 3.4;
+      s.addShape(pres.shapes.OVAL, { x: cx - w / 2, y: cy + 0.02, w: 0.36, h: 0.36, fill: { color: C.accent1 },
+        line: { color: C.text1, width: 1.25 }, objectName: id("Step number") });
+      s.addText(String(n), { x: cx - w / 2, y: cy + 0.02, w: 0.36, h: 0.36, fontSize: 13, bold: true, color: C.text1,
+        align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: id("Step number text") });
       s.addText([
-        { text: head, options: { bold: true, fontSize: 18, color: C.text1, breakLine: true } },
+        { text: head, options: { bold: true, fontSize: 17, color: C.text1, breakLine: true } },
         { text: body, options: { fontSize: 13, color: C.text2 } },
-      ], { x: x - 0.3, y: y + h + 0.22, w: pw + 0.46, h: 0.95, align: "center", valign: "top", margin: 0,
-        isTextBox: true, objectName: id("Step caption") });
-    });
-    s.addNotes("Three steps. Snap: the camera, or a photo or file. Hear: the first card says what to do, how much and by when, and Listen reads it out. She can ask a question out loud. Share: every payment or call becomes a dated task, and it shows up on Priya's phone as \"Mdm Tan's letters\", with the scam first. That third step is what a scanning or translate app doesn't do.");
+      ], { x: cx - w / 2 + 0.48, y: cy - 0.02, w: w - 0.48, h: 0.8, valign: "top", margin: 0, isTextBox: true,
+        objectName: id("Step caption") });
+    }
+    async function chip(x, y, text, ic, opts = {}) {
+      const w = 0.62 + text.length * 0.095, h = 0.46;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.05, y: y + 0.05, w, h, rectRadius: 0.23,
+        fill: { color: opts.edge || C.accent1 }, line: { color: opts.edge || C.accent1, width: 0 }, objectName: id("Chip edge") });
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.23, fill: { color: opts.fill || C.background1 },
+        line: { color: C.text1, width: 1.5 }, objectName: id("Chip") });
+      s.addImage({ data: await icon(ic, opts.ink || INK), x: x + 0.16, y: y + 0.115, w: 0.23, h: 0.23, objectName: id("Chip icon") });
+      s.addText(text, { x: x + 0.46, y, w: w - 0.52, h, fontSize: 12.5, bold: true, color: opts.color || C.text1,
+        valign: "middle", margin: 0, isTextBox: true, objectName: id("Chip text") });
+    }
+
+    // 1. The sample HDB letter: the synthetic NRIC whited out, the amount line on the highlighter.
+    const letterImg = await sharp(path.join(ROOT, "samples", "letter-1-hdb-arrears.png"))
+      .composite([
+        { input: Buffer.from('<svg width="1700" height="1300"><rect x="120" y="350" width="330" height="55" fill="#fff"/></svg>'), top: 0, left: 0 },
+        { input: Buffer.from('<svg width="1700" height="1300"><rect x="658" y="900" width="430" height="56" fill="#FFD60A"/></svg>'), top: 0, left: 0, blend: "multiply" },
+      ])
+      .extract({ left: 0, top: 0, width: 1700, height: 1300 }).png().toBuffer();
+    const lw = 3.55, lh = lw * 1300 / 1700, lx = M + 0.1, ly = 2.15, rot = -3;
+    s.addShape(pres.shapes.RECTANGLE, { x: lx + 0.07, y: ly + 0.07, w: lw, h: lh, rotate: rot, fill: { color: C.text1 },
+      line: { color: C.text1, width: 0 }, objectName: "Letter edge" });
+    s.addShape(pres.shapes.RECTANGLE, { x: lx, y: ly, w: lw, h: lh, rotate: rot, fill: { color: C.background1 },
+      line: { color: C.text1, width: 1.5 }, objectName: "Letter paper" });
+    s.addImage({ data: "image/png;base64," + letterImg.toString("base64"), x: lx + 0.04, y: ly + 0.04, w: lw - 0.08,
+      h: lh - 0.08, rotate: rot, objectName: "HDB letter",
+      altText: "The sample HDB arrears letter in English, with the amount and due date highlighted" });
+    await caption(lx + lw / 2, 1, "Snap the letter", "A photo, file or SMS. Never saved.");
+    s.addImage({ data: await icon("LuArrowRight", INK), x: lx + lw + 0.3, y: 3.45, w: 0.55, h: 0.55, objectName: "Arrow" });
+
+    // 2. Her phone, in Chinese; chips for listening and asking by voice.
+    const ph = 4.4, py = 1.45, p2x = 5.6;
+    const p2w = phone(s, S.zh, p2x, py, ph);
+    await chip(p2x - 0.75, 4.55, "Reads it aloud", "LuVolume2", { fill: C.text1, ink: WHITE, color: C.background1 });
+    await chip(p2x + p2w - 0.55, 2.05, '"Can I pay in parts?"', "LuMic");
+    await caption(p2x + p2w / 2 - 0.07, 2, "She hears it in Chinese", "Read aloud. She asks by voice.");
+
+    // 3. Priya's phone: the same HDB task. The dotted yellow line is the cover drawing's.
+    const p3x = 9.9;
+    s.addShape(pres.shapes.LINE, { x: p2x + p2w + 0.05, y: 3.75, w: p3x - p2x - p2w - 0.3, h: 0,
+      line: { color: C.accent1, width: 5, dashType: "sysDot" }, objectName: "Dotted line between phones" });
+    const p3w = phone(s, S.helperHdb, p3x, py, ph);
+    await chip(p3x + p3w - 1.15, 3.5, "Priya is on it", "LuHand");
+    await caption(p3x + p3w / 2 - 0.07, 3, "Priya takes it on", "Same steps, on her own phone.");
+    s.addNotes("Three steps. Snap: Mdm Tan photographs the HDB letter, or picks a photo, a file or an SMS; the photo is never saved. Hear: the answer comes back in Chinese, what to do, how much and by when, and Listen reads it out. She can ask out loud, like \"Can I pay in parts?\", and it answers only from her letter. Share: the same task appears on Priya's phone, and Priya taps I'll do it so Mdm Tan sees she's on it. That third step is what a scanning or translate app doesn't do.");
   }
 
   // ---- 4. Family -----------------------------------------------------------------------------

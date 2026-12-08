@@ -2,13 +2,22 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Slide 3 is one flow from paper to Priya
+- **From → to:** three equal phones (home screen with the camera, the English HDB result, Priya's Family tab with the scam on top) spaced apart with captions → one left-to-right flow: the real sample HDB letter on paper (tilted, the amount line on the highlighter, the synthetic NRIC whited out), an arrow to her phone in Chinese with "Reads it aloud" and "Can I pay in parts?" chips, then the cover drawing's dotted yellow line to Priya's phone on the HDB task with a "Priya is on it" chip. Captions carry yellow step numbers: "Snap the letter", "She hears it in Chinese", "Priya takes it on".
+- **Why:** Yu asked how to improve slide 3 and picked option A from a mock-up (chat, 9 Dec).
+- **Problem it solves:** the old slide read as a screenshot gallery. Step 1 showed an empty camera, step 2 showed neither voice nor her language, and step 3 opened on the scam, against slide 2's new missed-help story.
+- **Why this way:** option B zoomed into one part of each screen. It's easier to read from far away, but it loses the real-phone feel and still has no flow and no Chinese.
+- **Trade-offs:** the voice question is a drawn chip, not a captured screen. The chips cover a little of each screenshot. The letter's text is small; the highlight carries it.
+- **Verified:** slide viewed in the PDF (highlight and NRIC checked at 300 dpi); `validate.py` passes. Screens are fake-mode captures, with no live calls.
+- **Status:** built, not committed.
+
 ## 2026-12-09 · Slide 2 is about missed help, not lost savings
 - **From → to:** "One Letter Can Cost a Senior Money, Help or Savings", with a scam SMS and a $242.9M scam-loss tile → "One Letter Can Hide Help a Senior Could Get". The drawn HDB letter now also shows its own help line, outlined in green: contact your HDB Branch about a repayment arrangement. A green card, "Help she may not know to ask for", lists what the app suggests for this letter: a repayment plan from HDB, and ComCare from MSF as "may help". The scam tile becomes "CDC Vouchers (one SMS link) claimed, 2021–2025: 97.7%" with a green doughnut, beside "4 in 5" for ComCare, which needs an application.
 - **Why:** Yu wanted the problem slide to say seniors may miss a scheme that could help them financially because they don't understand the letter or know they're eligible; Yu picked option 1 of two mock-ups (chat, 9 Dec).
 - **Why this way:** option 2 showed 4,078 households served against an estimated 18,000 going without (FY2020). It's a second figure from the same SMU study, so the CDC contrast adds more. The scam story stays on slide 7.
 - **Trade-offs:** the slide no longer mentions scams, so the problem reads as missed help only. The SMU study (ages 50–70) names stigma, not confusion, as the main reason people don't apply, so the tiles stay factual and the speaker notes call "private help may lower that barrier" a hypothesis. The help line on the slide is a shortened quote of the sample letter.
 - **Verified:** 97.7% across seven CDC tranches, 2021–2025, against MCCY (4 Mar 2026; a Haiku agent read the page). 4 in 5 (4.5 times as many non-users as users), ComCare Long Term Assistance, ages 50–70 and stigma, read by me on SMU's page (23 Feb 2026). The help line and suggested schemes are taken from `samples/cache`. Slide viewed in the PDF; `validate.py` passes.
-- **Status:** built, not committed.
+- **Status:** committed `288bbf7`.
 
 ## 2026-12-09 · Slide 2 shows each figure as its own chart
 - **From → to:** a persona paragraph beside three identical big-number tiles → the persona as a headline over a drawn HDB letter (the amount on the highlighter) and a red scam SMS with Pal. The three figures now have their own visuals: 87,000 as nine houses (one per 10,000, the last cut to 70%), 4 in 5 as four crossed-out people and one ticked, and $242.9M with a native PowerPoint doughnut for the 34% of victims aged 65+.
