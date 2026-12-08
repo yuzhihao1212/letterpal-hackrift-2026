@@ -33,7 +33,7 @@ A white envelope with round reading glasses: the pal who reads the letter with y
 | File | Pose | Where |
 |---|---|---|
 | `web/brand/mascot-wave.svg` | Waving hello | The landing's opening line and last step; "No letters yet" in Family and beside Scan |
-| `web/brand/mascot-point.svg` | Pointing at the highlighted line of a letter | Beside the step while a letter is read |
+| `web/brand/mascot-point.svg` | Pointing at the highlighted line of a letter | The first setup step, choosing a language |
 | `web/brand/mascot-stop.svg` | A raised hand, a phone with a red message | The scam alert; the landing's scam step |
 | `web/brand/mascot-done.svg` | Pleased, beside a tick | Family's "All caught up" |
 
@@ -78,7 +78,7 @@ Use these CSS variables, from `:root` in `web/styles.css`. **Never write a colou
 ## Rules
 
 1. **Ink does the work.** Text, icons and the one main button per screen are ink. Every other button is a white card button.
-2. **Yellow has one job: "look here".** It marks the logo, keyboard focus and a field to check, because all three mean the same thing. It's always a fill behind ink, never text, and under 5% of a screen (Korea's KRDS rule), so it keeps its pull. Two deliberate exceptions, both brief brand moments: the first-visit welcome, where Pal and the highlighted name fill the middle of the screen for about 3.5 s (`welcomeOnce` in `web/app.js`), and the yellow band that sweeps across the screen for under a second when you leave the landing page for the app (`wipeTo`). Don't add others without logging why.
+2. **Yellow has one job: "look here".** It marks the logo, keyboard focus and a field to check, because all three mean the same thing. It's always a fill behind ink, never text, and under 5% of a screen (Korea's KRDS rule), so it keeps its pull. Two deliberate exceptions, both brief brand moments: the first-visit welcome, where Pal and the highlighted name fill the middle of the screen for about 3.5 s (`welcomeOnce` in `web/app.js`), and the yellow band that sweeps across the screen for under a second when you leave the landing page for the app (`wipeTo`). A third, small and passing: the loader (`loader()` in `web/app.js`), ink drops on a yellow tile while something loads (plain yellow drops on dark and red buttons), and its sibling `thinker()`, the same tile with blooming drops while the AI works. Don't add others without logging why.
 3. **One colour, one meaning.** Green means done. Red means scam, overdue or recording. Blue means a link. A colour never borrows another's job, and none of them is decoration.
 4. **Never colour alone.** Every status also has an icon and a word ("Check", the alert triangle, a tick), so it reads in greyscale and for colour-blind users.
 5. **7:1 for text.** Our readers are seniors, so all text meets WCAG AAA (7:1). White on the danger and done fills (6.5 and 6.1) is allowed only for bold text of 18.66 px or more, or for icons. Borders and icons that carry meaning meet 3:1.

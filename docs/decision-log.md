@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-08 · AI waits get blooming drops; the walking Pal goes
+- **From → to:** the reading screen showed a walking Pal; "Explaining", the question steps, the mic and the guide's picture had their own marks → all show three ink drops blooming out of one and turning, on a yellow tile. Finishes the entry below.
+- **Why:** Yu asked for a circular, different motion for "thinking" and picked T1: "use T1 for explaining" (chat, 8 Dec). Claude read "explaining" as every AI wait.
+- **Problem it solves:** an AI wait looked like any other wait, or had no common look.
+- **Why this way:** inline SVG with CSS keyframes, like the ordinary loader. The ring runner and orbit options lost in mockups.
+- **Trade-offs:** the walking Pal, a bit of character on the longest wait, is gone. At small sizes the bloom looks like one dot for part of each loop. The blur filter should cost more battery (not measured).
+- **Risks to watch:** jank on older Android phones; if seen, replace the blur with a moving shape.
+- **Verified:** full suite 538 passed, 34 skipped. Fake-mode browser and Safari on the iPhone simulator showed it. Not checked: a real phone, reduced motion, the mic during a real recording, the guide's picture. No live calls.
+- **Status:** built, not committed.
+
 ## 2026-12-08 · One flipping-drops loader for ordinary waits; thinking gets its own
 - **From → to:** busy buttons only dimmed, the join code showed "····" and the compact Listen button a ring spinner → three gooey drops that flip over each other, ink on a yellow tile (yellow drops on dark and red buttons).
 - **Why:** Yu wanted one distinctive loader, sent a recording of the motion and picked option E, ink on yellow (chat, 8 Dec). Then asked for a different, circular one for "thinking".
@@ -20,7 +30,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** one more tap and a second state to maintain; the join code sits a button lower while typing. Three new strings in four languages, the Chinese, Malay and Tamil written by Claude.
 - **Risks to watch:** have a reader check the new Chinese, Malay and Tamil wording. Check on a real phone that the on-screen keyboard doesn't cover the button.
 - **Verified:** in a fake-mode browser: button, Return, leaving the field, offline error and retry, reopening, code loading while typing, Tamil at 200% text. In the iPhone simulator: type, tap Save, Change (its on-screen keyboard didn't show). Full suite 538 passed, 34 skipped. No live calls.
-- **Status:** built, not committed.
+- **Status:** committed `60f5b80`.
 
 ## 2026-12-08 · Submission rules confirmed: Devpost, 11:00 am 10 Dec, PDF deck, 3-minute video
 - **From → to:** `docs/07-submission.md` guessed the deadline, form fields and whether the repo must be public → it carries the organisers' Devpost checklist: closes 11:00 am SGT Thu 10 Dec; team name, title, tagline, description, deck as PDF, video of 3 minutes at most, GitHub link, live link; teams of 3–5, each joined with their SIT email. `docs/build-plan.md` takes the same deadline and the 3-minute cap (it said 3–5).

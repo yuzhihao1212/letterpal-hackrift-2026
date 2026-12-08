@@ -1056,7 +1056,6 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
   padding-left: 0.3em; /* the spacing after the last digit, put back on the left so it stays centred */
   font-variant-numeric: tabular-nums;
 }
-.join-code.is-loading { color: var(--muted); }
 .join-code-note { color: var(--muted); font-size: 0.9375rem; }
 .join-where { color: var(--muted); font-size: 0.875rem; overflow-wrap: anywhere; }
 .family-add > .btn.ghost { align-self: center; }
@@ -2394,9 +2393,7 @@ a:focus-visible {
 }
 
 /* Reading bar: ink, notched per step, with a soft light wave running through the filled part
-   every --beat, and Pal walking its front edge (WALK_PAL in app.js). progress() sets --p (0-100)
-   and data-pace from the bar's speed; Pal's stride follows it, and Pal lunges as each wave
-   reaches the front. */
+   every --beat. progress() sets --p (0-100); the thinker beside the step words shows it's busy. */
 @property --p {
   syntax: "<number>";
   inherits: true;
@@ -2405,14 +2402,14 @@ a:focus-visible {
 
 .read-bar {
   --beat: 1.6s;
-  --stride: 0.55s;
   position: relative;
-  padding-top: 34px;
   transition: --p 0.35s ease-out;
 }
 
-.read-bar[data-pace="fast"] { --stride: 0.4s; }
-.read-bar[data-pace="slow"] { --stride: 0.8s; }
+.read-head { display: flex; align-items: center; gap: var(--sp-3); }
+.read-head .thinker { padding: 4px; border-radius: 16px; }
+.read-head .thinker svg { width: 52px; height: 52px; }
+.read-head .read-now { display: flex; align-items: center; flex: 1; min-width: 0; }
 
 .read-track {
   position: relative;
@@ -2458,55 +2455,6 @@ a:focus-visible {
   background: var(--card);
   mix-blend-mode: difference;
   opacity: 0.35;
-}
-
-.read-pal {
-  position: absolute;
-  top: -2px;
-  left: clamp(0px, calc(var(--p) * 1% - 30px), calc(100% - 52px));
-  width: 52px;
-  color: var(--text);
-  pointer-events: none;
-}
-
-.read-pal svg { display: block; width: 100%; height: auto; overflow: visible; }
-.read-pal svg * { transform-box: view-box; }
-.read-pal .pp-paper { fill: var(--card); }
-
-/* Lean into the walk; on each beat a small wind-up, then a push forward as the wave arrives. */
-.pp-lean {
-  transform-origin: 70px 102px;
-  animation: pp-lean var(--beat) cubic-bezier(0.45, 0, 0.25, 1) infinite;
-}
-
-@keyframes pp-lean {
-  0%, 46% { transform: rotate(7deg); }
-  58% { transform: rotate(3deg) translateX(-1px); }
-  70% { transform: rotate(15deg) translateX(3px) scale(1.03, 0.96); }
-  100% { transform: rotate(7deg); }
-}
-
-/* The walk: legs and arms swing in turn (each arm with the other side's leg); the body rises
-   as a leg passes under it and settles as both feet land. */
-.pp-bob { animation: pp-bob var(--stride) ease-in-out infinite; }
-@keyframes pp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
-
-.pp-leg-a { transform-origin: 54.5px 86px; animation: pp-step var(--stride) ease-in-out infinite alternate; }
-.pp-leg-b { transform-origin: 85.5px 86px; animation: pp-step var(--stride) ease-in-out infinite alternate-reverse; }
-@keyframes pp-step { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
-
-.pp-arm-back { transform-origin: 22px 58px; animation: pp-swing var(--stride) ease-in-out infinite alternate-reverse; }
-.pp-arm-front { transform-origin: 118px 58px; animation: pp-swing var(--stride) ease-in-out infinite alternate; }
-@keyframes pp-swing { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
-
-.pp-eyes { transform-origin: 77px 49px; animation: pp-blink 3.8s infinite; }
-@keyframes pp-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.15); } }
-
-.pp-speed { opacity: 0; animation: pp-speed var(--beat) ease-out infinite; }
-@keyframes pp-speed {
-  0%, 58% { opacity: 0; transform: translateX(8px); }
-  70% { opacity: 1; transform: none; }
-  90%, 100% { opacity: 0; transform: translateX(-6px); }
 }
 
 .steps ol {
@@ -2574,20 +2522,6 @@ a:focus-visible {
   font-size: 1rem;
   font-weight: 600;
   padding: var(--sp-1) 0;
-}
-
-.spin {
-  width: 20px;
-  height: 20px;
-  flex: none;
-  border: 3px solid var(--line);
-  border-top-color: var(--text);
-  border-radius: 50%;
-  animation: spin 0.75s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
 }
 
 /* ---------- Senior Result Screen ---------- */
@@ -4092,9 +4026,7 @@ h2[tabindex="-1"]:focus,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spin,
   .read-fill::before,
-  .read-pal *,
   .scan-lens.is-mark::after,
   .player-track.is-waiting .player-fill,
   .sub-now.is-new,
@@ -4107,7 +4039,6 @@ h2[tabindex="-1"]:focus,
     transition: none;
   }
 
-  .pp-lean { transform: rotate(7deg); }
   .scan-lens.is-mark::after { opacity: 0.55; }
 
   .btn,
@@ -4751,12 +4682,7 @@ body.is-landing {
   font-size: 14px;
   font-weight: 700;
 }
-.tp-dots { display: inline-flex; gap: 4px; }
-.tp-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--text); animation: tp-dot 1.2s ease-in-out infinite; }
-.tp-dots i:nth-child(2) { animation-delay: 0.15s; }
-.tp-dots i:nth-child(3) { animation-delay: 0.3s; }
 
-@keyframes tp-dot { 50% { opacity: 0.25; transform: translateY(-2px); } }
 
 /* Result */
 .tp-label { color: var(--muted); font-size: 13px; font-weight: 700; }
@@ -5049,7 +4975,6 @@ body.is-landing {
   .land-card,
   .land-who.in .land-card { opacity: 1; animation: none; }
   .tour-more .icon,
-  .tp-dots i,
   .tp-phone .is-focus { animation: none; }
   .lang-menu-pop {
     animation: none;
@@ -5885,3 +5810,155 @@ details.is-gliding { overflow: hidden; }
 .ask-all-letter-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .ask-all-letter-line { color: var(--muted); font-size: 0.9375rem; }
 .ask-all-letter .quote-chip { margin: 0; }
+
+/* ---------- Loader ---------- */
+/* An end drop flips over the top into the middle while the middle one swings under to the end,
+   then the other side does the same (traced from a reference recording, 1.2 s a loop). The three
+   keyframe sets leave the drops in each other's places, so the loop restarts unseen. */
+.loader {
+  display: inline-flex;
+  flex: none;
+  padding: 1px 3px;
+  border-radius: 8px;
+  background: var(--hl);
+}
+.loader svg { display: block; width: 36px; height: 22px; overflow: visible; }
+.loader circle { fill: var(--text); animation-duration: 1.2s; animation-timing-function: linear; animation-iteration-count: infinite; }
+.loader-a { animation-name: loader-a; }
+.loader-b { animation-name: loader-b; }
+.loader-c { animation-name: loader-c; }
+.btn.primary .loader,
+.btn.danger .loader { background: none; }
+.btn.primary .loader circle,
+.btn.danger .loader circle { fill: var(--hl); }
+[aria-busy="true"] > .busy-mark ~ .icon { display: none; }
+/* In place of the join code: as tall as the digits, so nothing jumps when they arrive. */
+.join-code.is-loading { display: flex; justify-content: center; align-items: center; min-height: 3.3rem; padding: 0; }
+.join-code.is-loading .loader { border-radius: 14px; padding: 2px 8px; }
+.join-code.is-loading svg { width: 74px; height: 45px; }
+@keyframes loader-a {
+  0% { transform: translate(0, 0); }
+  4.17% { transform: translate(0, -3px); }
+  8.33% { transform: translate(1.5px, -7px); }
+  12.5% { transform: translate(8.5px, -14px); }
+  16.67% { transform: translate(13.5px, -19px); }
+  20.83% { transform: translate(25.5px, -18px); }
+  25% { transform: translate(30.5px, -16px); }
+  29.17% { transform: translate(34.5px, -12px); }
+  33.33% { transform: translate(38.5px, -9px); }
+  37.5% { transform: translate(38.5px, -4px); }
+  41.67% { transform: translate(39px, -2px); }
+  45.83% { transform: translate(39.5px, -0.5px); }
+  50% { transform: translate(39.5px, 0); }
+  54.17% { transform: translate(39px, 4px); }
+  58.33% { transform: translate(45px, 12px); }
+  62.5% { transform: translate(64px, 13px); }
+  66.67% { transform: translate(69px, 9px); }
+  70.83% { transform: translate(70px, 6px); }
+  75% { transform: translate(71px, 5px); }
+  79.17% { transform: translate(71px, 3px); }
+  83.33% { transform: translate(71px, 1.5px); }
+  87.5% { transform: translate(71.5px, 0); }
+  91.67% { transform: translate(71.5px, 0); }
+  95.83% { transform: translate(71.5px, 0); }
+  100% { transform: translate(71.5px, 0); }
+}
+@keyframes loader-b {
+  0% { transform: translate(0, 0); }
+  4.17% { transform: translate(0.5px, 4px); }
+  8.33% { transform: translate(-5.5px, 12px); }
+  12.5% { transform: translate(-24.5px, 13px); }
+  16.67% { transform: translate(-29.5px, 9px); }
+  20.83% { transform: translate(-30.5px, 6px); }
+  25% { transform: translate(-31.5px, 5px); }
+  29.17% { transform: translate(-31.5px, 3px); }
+  33.33% { transform: translate(-31.5px, 1.5px); }
+  37.5% { transform: translate(-32px, 0); }
+  41.67% { transform: translate(-32px, 0); }
+  45.83% { transform: translate(-32px, 0); }
+  50% { transform: translate(-32px, 0); }
+  54.17% { transform: translate(-32px, 0); }
+  58.33% { transform: translate(-32px, 0); }
+  62.5% { transform: translate(-32px, 0); }
+  66.67% { transform: translate(-32px, 0); }
+  70.83% { transform: translate(-32px, 0); }
+  75% { transform: translate(-32px, 0); }
+  79.17% { transform: translate(-32px, 0); }
+  83.33% { transform: translate(-32px, 0); }
+  87.5% { transform: translate(-32px, 0); }
+  91.67% { transform: translate(-32px, 0); }
+  95.83% { transform: translate(-32px, 0); }
+  100% { transform: translate(-32px, 0); }
+}
+@keyframes loader-c {
+  0% { transform: translate(0, 0); }
+  4.17% { transform: translate(0, 0); }
+  8.33% { transform: translate(0, 0); }
+  12.5% { transform: translate(0, 0); }
+  16.67% { transform: translate(0, 0); }
+  20.83% { transform: translate(0, 0); }
+  25% { transform: translate(0, 0); }
+  29.17% { transform: translate(0, 0); }
+  33.33% { transform: translate(0, 0); }
+  37.5% { transform: translate(0, 0); }
+  41.67% { transform: translate(0, 0); }
+  45.83% { transform: translate(0, 0); }
+  50% { transform: translate(0, 0); }
+  54.17% { transform: translate(0, -3px); }
+  58.33% { transform: translate(-1.5px, -7px); }
+  62.5% { transform: translate(-8.5px, -14px); }
+  66.67% { transform: translate(-13.5px, -19px); }
+  70.83% { transform: translate(-25.5px, -18px); }
+  75% { transform: translate(-30.5px, -16px); }
+  79.17% { transform: translate(-34.5px, -12px); }
+  83.33% { transform: translate(-38.5px, -9px); }
+  87.5% { transform: translate(-38.5px, -4px); }
+  91.67% { transform: translate(-39px, -2px); }
+  95.83% { transform: translate(-39.5px, -0.5px); }
+  100% { transform: translate(-39.5px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-a, .loader-b, .loader-c { animation-name: none; }
+}
+
+/* ---------- Thinker ---------- */
+/* Three drops bloom out of one, turn two thirds of the way round and fold back (1.8 s). Each
+   sits in a group turned 120 degrees from the last, so one set of keyframes moves all three. */
+.thinker {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--hl);
+}
+.thinker svg { display: block; width: 30px; height: 30px; }
+.thinker circle { fill: var(--text); animation: think 1.8s linear infinite; }
+.step .mark .thinker { padding: 1px; border-radius: 7px; }
+.step .mark .thinker svg { width: 24px; height: 24px; }
+@keyframes think {
+  0% { transform: translate(0, 0) scale(1.15); }
+  5% { transform: translate(0.01px, -0.54px) scale(1.146); }
+  10% { transform: translate(0.18px, -2.09px) scale(1.136); }
+  15% { transform: translate(0.85px, -4.45px) scale(1.119); }
+  20% { transform: translate(2.5px, -7.18px) scale(1.098); }
+  25% { transform: translate(5.5px, -9.53px) scale(1.075); }
+  30% { transform: translate(9.86px, -10.5px) scale(1.052); }
+  35% { transform: translate(14.94px, -9.05px) scale(1.031); }
+  40% { transform: translate(19.37px, -4.54px) scale(1.014); }
+  45% { transform: translate(21.29px, 2.69px) scale(1.004); }
+  50% { transform: translate(19.05px, 11px) scale(1); }
+  55% { transform: translate(12.98px, 17.09px) scale(1.004); }
+  60% { transform: translate(5.75px, 19.05px) scale(1.014); }
+  65% { transform: translate(-0.37px, 17.46px) scale(1.031); }
+  70% { transform: translate(-4.16px, 13.78px) scale(1.052); }
+  75% { transform: translate(-5.5px, 9.53px) scale(1.075); }
+  80% { transform: translate(-4.97px, 5.75px) scale(1.098); }
+  85% { transform: translate(-3.43px, 2.96px) scale(1.119); }
+  90% { transform: translate(-1.73px, 1.2px) scale(1.136); }
+  95% { transform: translate(-0.46px, 0.28px) scale(1.146); }
+  100% { transform: translate(0, 0) scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Still, and open, so it reads as three drops rather than one dot. */
+  .thinker circle { animation: none; transform: translate(0, -18px); }
+}

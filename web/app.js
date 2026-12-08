@@ -1562,40 +1562,59 @@ function changeParts(h, deadline) {
 }
 
 
+// Loading: three drops that flip over each other ("Loader" in styles.css). Ink on a yellow tile,
+// plain yellow on dark and red buttons. Decorative: the words beside it, or aria-busy, say it.
+let loaderCount = 0;
+function loader() {
+  const goo = `goo-${++loaderCount}`;
+  const box = el("span", { class: "loader busy-mark", "aria-hidden": "true" });
+  box.innerHTML = `<svg viewBox="-15 -34 102 62" focusable="false">
+    <filter id="${goo}" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="-30" y="-50" width="132" height="100">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="5"/>
+      <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"/>
+    </filter>
+    <g filter="url(#${goo})"><circle class="loader-a" cx="0" cy="0" r="13"/><circle class="loader-b" cx="32" cy="0" r="13"/><circle class="loader-c" cx="71.5" cy="0" r="13"/></g>
+  </svg>`;
+  return box;
+}
+
+// Thinking: while the model reads, explains or answers, three drops bloom out of one and fold
+// back, turning as they go ("Thinker" in styles.css). Same tile and goo as the loader.
+function thinker() {
+  const goo = `goo-${++loaderCount}`;
+  const box = el("span", { class: "thinker busy-mark", "aria-hidden": "true" });
+  const drops = [0, 120, 240].map((turn) => `<g transform="rotate(${turn})"><circle r="10"/></g>`).join("");
+  box.innerHTML = `<svg viewBox="-36 -36 72 72" focusable="false">
+    <filter id="${goo}" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="-48" y="-48" width="96" height="96">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4"/>
+      <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/>
+    </filter>
+    <g filter="url(#${goo})">${drops}</g>
+  </svg>`;
+  return box;
+}
+
+// A button waiting on the server: aria-busy, with the loader (or the thinker) where its icon was.
+function setBusy(button, on, mark = loader) {
+  if (on) button.setAttribute("aria-busy", "true");
+  else button.removeAttribute("aria-busy");
+  const had = button.querySelector(":scope > .busy-mark");
+  if (on && !had) button.prepend(mark());
+  if (!on && had) had.remove();
+}
+
 function status(text) {
-  return el("div", { class: "status", role: "status" }, el("span", { class: "spin", "aria-hidden": "true" }), text);
+  return el("div", { class: "status", role: "status" }, thinker(), text);
 }
 
 // What the senior sees while a letter is read (steps 0-2) and explained (steps 3-4).
 const LETTER_STEPS = ["got", "sender", "sums", "safe", "plain"];
 
-// Pal walking the front of the reading bar ("Reading bar" in styles.css). Drawn on the same grid,
-// strokes and paper as the other poses (web/brand/mascot-*.svg), eyes ahead and an open smile.
-// Legs, arms, bob, lean, eyes and speed lines are their own groups so CSS can move each.
-const WALK_PAL = `<svg viewBox="0 0 150 116" aria-hidden="true">
-  <path class="pp-speed" d="M-4 30 H10 M-8 44 H4" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-  <g class="pp-lean">
-    <g class="pp-leg pp-leg-a"><rect x="48" y="84" width="13" height="18" rx="5" class="pp-paper" stroke="currentColor" stroke-width="4"/></g>
-    <g class="pp-leg pp-leg-b"><rect x="79" y="84" width="13" height="18" rx="5" class="pp-paper" stroke="currentColor" stroke-width="4"/></g>
-    <g class="pp-bob">
-      <g class="pp-arm pp-arm-back"><path d="M24 58 Q12 64 10 75" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="10" cy="80" r="6.5" class="pp-paper" stroke="currentColor" stroke-width="4"/></g>
-      <rect x="20" y="16" width="100" height="70" rx="10" class="pp-paper" stroke="currentColor" stroke-width="5"/>
-      <path d="M23 20 L70 54 L117 20" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="57" cy="48" r="13" class="pp-paper" stroke="currentColor" stroke-width="4"/>
-      <circle cx="87" cy="48" r="13" class="pp-paper" stroke="currentColor" stroke-width="4"/>
-      <path d="M70 47 Q72 45 74 47" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
-      <g class="pp-eyes"><circle cx="62" cy="49" r="3.6" fill="currentColor"/><circle cx="92" cy="49" r="3.6" fill="currentColor"/></g>
-      <path d="M69 65 Q75 75 81 65 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
-      <g class="pp-arm pp-arm-front"><path d="M116 58 Q130 62 134 71" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="135" cy="76" r="6.5" class="pp-paper" stroke="currentColor" stroke-width="4"/></g>
-    </g>
-  </g>
-</svg>`;
-
 // A list of steps that ticks off while the model works. We only hear back when a call ends,
 // so run(i, last) starts at step i and moves on by time, but never past `last`: the final
 // step of each call stays open until its answer arrives.
-// With oneLine (the letter screens), the current step shows in large words over a bar that Pal
-// walks along. The bar runs on a curve: quick at first, then ever slower, so it never fills before
+// With oneLine (the letter screens), the current step shows in large words beside the thinker,
+// over a bar. The bar runs on a curve: quick at first, then ever slower, so it never fills before
 // the answer comes; the step follows the bar, and onStep(i) hears each change (the photo's lens).
 // Without it, the full checklist (answers to questions).
 function progress(keys, oneLine = false, onStep = null) {
@@ -1608,10 +1627,9 @@ function progress(keys, oneLine = false, onStep = null) {
       notch.style.left = `${(n * 100) / keys.length}%`;
       return notch;
     });
-    const pal = el("span", { class: "read-pal" });
-    pal.innerHTML = WALK_PAL;
-    bar = el("div", { class: "read-bar" }, el("div", { class: "read-track" }, el("span", { class: "read-fill" }), notches), pal);
-    node = el("div", { class: "read-status" }, el("div", { class: "read-lines", "aria-hidden": "true" }, now, bar), live);
+    bar = el("div", { class: "read-bar" }, el("div", { class: "read-track" }, el("span", { class: "read-fill" }), notches));
+    node = el("div", { class: "read-status" },
+      el("div", { class: "read-lines", "aria-hidden": "true" }, el("div", { class: "read-head" }, thinker(), now), bar), live);
     paint = (i) => {
       now.textContent = keys[i] ? t(keys[i]) : "";
       const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1627,11 +1645,11 @@ function progress(keys, oneLine = false, onStep = null) {
     paint = (i) => {
       items.forEach((li, j) => {
         li.className = "step" + (j < i ? " done" : j === i ? " now" : "");
-        li.firstChild.replaceChildren(...(j < i ? [icon("check")] : j === i ? [el("span", { class: "spin" })] : []));
+        li.firstChild.replaceChildren(...(j < i ? [icon("check")] : j === i ? [thinker()] : []));
       });
     };
   }
-  let at = -1, timer = null, raf = 0, pct = 0, pace = "";
+  let at = -1, timer = null, raf = 0, pct = 0;
   const step = 100 / keys.length;
   const setPct = (p) => { pct = p; bar.style.setProperty("--p", p.toFixed(2)); };
   function show(i) {
@@ -1659,10 +1677,6 @@ function progress(keys, oneLine = false, onStep = null) {
       setPct(from + (to - from) * (1 - k));
       const s = Math.min(last, Math.max(i, Math.floor(pct / step)));
       if (s !== at) show(s);
-      // Pal's stride follows the bar's speed in %/s: brisk at first, then slower as it creeps.
-      const speed = ((to - from) / TAU) * k;
-      const next = speed > 6 ? "fast" : speed > 2 ? "even" : "slow";
-      if (next !== pace) { pace = next; bar.dataset.pace = pace; }
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -2933,7 +2947,7 @@ function tourPhone() {
     reading: el("div", { class: "tp-screen tp-reading" },
       head(gt("readingHead")),
       tourLetter("tp-read-letter"),
-      el("div", { class: "tp-status" }, el("span", { class: "tp-dots" }, el("i"), el("i"), el("i")), t("sums"))),
+      el("div", { class: "tp-status" }, thinker(), t("sums"))),
     result: el("div", { class: "tp-screen tp-result" },
       head("letterpal"),
       el("div", { class: "tp-label" }, gt("explainLabel")),
@@ -4355,7 +4369,7 @@ function setupView(step) {
         if (hello) hello.pause();
         try { sessionStorage.setItem("lp_terms", JSON.stringify({ v: TERMS_VERSION, at: new Date().toISOString() })); } catch {}
         const reduced = motionReduced();
-        agree.setAttribute("aria-busy", "true");
+        setBusy(agree, true);
         announce(t("agreed"));
         bottom.classList.add("is-leaving");
         bottom.inert = true; // nothing to tap once it has faded
@@ -4686,12 +4700,12 @@ function deletedView(hid, until, justNow) {
     type: "button",
     class: "btn dock-main",
     onclick: async () => {
-      undoBtn.setAttribute("aria-busy", "true");
+      setBusy(undoBtn, true);
       try {
         await api(`/api/households/${encodeURIComponent(hid)}/restore`, { method: "POST" });
         route(); // back to the same page, now whole again
       } catch (e) {
-        undoBtn.removeAttribute("aria-busy");
+        setBusy(undoBtn, false);
         if (e.status === 404) return lostView(hid); // the undo had just ended
         err.textContent = e.message;
       }
@@ -4900,13 +4914,13 @@ function joinRequestCard(hid, household, req, done) {
   const err = el("p", { class: "error", role: "alert" });
   const go = (allow) => async (e) => {
     const b = e.currentTarget;
-    b.setAttribute("aria-busy", "true");
+    setBusy(b, true);
     try {
       const out = await answerJoin(hid, household, req, allow);
       if (out.member) announce(t("joinAllowed", req.name));
       done(out);
     } catch (e2) {
-      b.removeAttribute("aria-busy");
+      setBusy(b, false);
       if (e2.status !== 404) { err.textContent = e2.message; return; }
       household.join_requests = (household.join_requests || []).filter((r) => r.id !== req.id);
       done(null);
@@ -5011,7 +5025,7 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
     const yes = el("button", {
       type: "button", class: "btn danger",
       onclick: async () => {
-        yes.setAttribute("aria-busy", "true");
+        setBusy(yes, true);
         try {
           await api(`/api/households/${encodeURIComponent(hid)}/members/${encodeURIComponent(m.id)}`, { method: "DELETE" });
           household.members = household.members.filter((x) => x.id !== m.id);
@@ -5020,7 +5034,7 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
           changed();
           (sheet.querySelector("[data-remove]") || closeBtn).focus();
         } catch (e) {
-          yes.removeAttribute("aria-busy");
+          setBusy(yes, false);
           err.textContent = e.message;
         }
       },
@@ -5063,7 +5077,7 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
       if (v === saved()) { if (v) lock(byHand); return; }
       saving = true;
       err.textContent = "";
-      saveBtn.setAttribute("aria-busy", "true");
+      setBusy(saveBtn, true);
       try {
         const out = await api(`/api/households/${encodeURIComponent(hid)}`, {
           method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ senior_name: v }),
@@ -5080,7 +5094,7 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
         err.textContent = e.status ? e.message : t("errorGeneric"); // no status: the phone is offline
       } finally {
         saving = false;
-        saveBtn.removeAttribute("aria-busy");
+        setBusy(saveBtn, false);
       }
     }
     function lock(focusChange) {
@@ -5133,7 +5147,7 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
     }, icon("send"), el("span", {}, t("joinSendLink")));
     let middle;
     if (!joinCode) {
-      middle = [el("p", { class: "join-code is-loading", "aria-busy": "true" }, "····")];
+      middle = [el("p", { class: "join-code is-loading", "aria-busy": "true" }, loader())];
     } else if (joinCode.error) {
       middle = [el("p", { class: "error", role: "alert" }, joinCode.error),
         el("button", { type: "button", class: "btn", onclick: fetchCode }, t("tryAgain"))];
@@ -5651,7 +5665,7 @@ async function seniorView(hid, myToken) {
           loadingSample = true;
           errLine.textContent = "";
           sampleButtons.forEach((b) => { b.disabled = true; });
-          btn.setAttribute("aria-busy", "true");
+          setBusy(btn, true);
           try {
             const blob = await api(`/api/samples/${encodeURIComponent(sample.id)}`);
             if (myToken !== viewToken || !target.isConnected) return;
@@ -5661,7 +5675,7 @@ async function seniorView(hid, myToken) {
             if (myToken !== viewToken || !target.isConnected) return;
             loadingSample = false;
             sampleButtons.forEach((b) => { b.disabled = false; });
-            btn.removeAttribute("aria-busy");
+            setBusy(btn, false);
             errLine.textContent = ex.message || t("errorGeneric");
           }
         },
@@ -6248,10 +6262,10 @@ async function seniorView(hid, myToken) {
       if (state === "loading") {
         btn.setAttribute("aria-busy", "true");
         if (compact) {
-          btn.replaceChildren(el("span", { class: "spin", "aria-hidden": "true" }));
+          btn.replaceChildren(loader());
           btn.setAttribute("aria-label", text);
         } else {
-          btn.replaceChildren(icon("play"), label);
+          btn.replaceChildren(loader(), label);
         }
       } else {
         btn.removeAttribute("aria-busy");
@@ -6340,13 +6354,13 @@ async function seniorView(hid, myToken) {
 
     function setMic(state) {
       mic.classList.toggle("recording", state === "rec");
-      if (state === "busy") mic.setAttribute("aria-busy", "true"); else mic.removeAttribute("aria-busy");
       micLabel.textContent = state === "rec" ? t("doneAsking") : state === "busy" ? t("thinking") : t("ask");
       if (state === "rec") {
         mic.replaceChildren(el("span", { class: "rec-dot", "aria-hidden": "true" }), icon("stop"), micLabel);
       } else {
         mic.replaceChildren(icon("mic"), micLabel);
       }
+      setBusy(mic, state === "busy", thinker);
     }
 
     mic.addEventListener("click", async () => {
@@ -6899,13 +6913,13 @@ async function familyView(hid, myToken) {
       type: "button",
       class: "btn danger-line",
       onclick: async () => {
-        delBtn.setAttribute("aria-busy", "true");
+        setBusy(delBtn, true);
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
         try {
           const out = await api(`/api/households/${encodeURIComponent(hid)}`, { method: "DELETE" });
           if (myToken === viewToken) deletedView(hid, out.undo_until, true);
         } catch (e) {
-          delBtn.removeAttribute("aria-busy");
+          setBusy(delBtn, false);
           delErr.textContent = e.message;
         }
       },
@@ -7281,7 +7295,7 @@ async function familyView(hid, myToken) {
     const yes = el("button", {
       type: "button", class: "btn danger-line", "data-key": `${key}-yes`,
       onclick: async () => {
-        yes.setAttribute("aria-busy", "true");
+        setBusy(yes, true);
         try {
           await api(`/api/households/${encodeURIComponent(hid)}/letters/${encodeURIComponent(l.id)}`, { method: "DELETE" });
           removingLetter = null;
@@ -7292,7 +7306,7 @@ async function familyView(hid, myToken) {
           renderContent();
           filterBar.querySelector('[aria-pressed="true"]')?.focus();
         } catch (e) {
-          yes.removeAttribute("aria-busy");
+          setBusy(yes, false);
           err.textContent = e.message;
         }
       },
@@ -7365,9 +7379,9 @@ async function familyView(hid, myToken) {
 
     function setMic(state) {
       mic.classList.toggle("recording", state === "rec");
-      if (state === "busy") mic.setAttribute("aria-busy", "true"); else mic.removeAttribute("aria-busy");
       micLabel.textContent = state === "rec" ? t("doneAsking") : state === "busy" ? t("thinking") : t("askAll");
       mic.replaceChildren(...(state === "rec" ? [el("span", { class: "rec-dot", "aria-hidden": "true" }), icon("stop")] : [icon("mic")]), micLabel);
+      setBusy(mic, state === "busy", thinker);
     }
     const stopRec = () => { clearTimeout(timer); if (rec) { rec.cancel(); rec = null; } };
 
@@ -7879,7 +7893,7 @@ function joinView(myToken, prefill = "") {
         const digits = codeIn.value.replace(/\D/g, "");
         if (digits.length !== 4) { err.textContent = t("joinCodeHint"); codeIn.focus(); return; }
         if (!nameIn.value.trim()) { err.textContent = t("typeNameHint"); nameIn.focus(); return; }
-        submit.setAttribute("aria-busy", "true");
+        setBusy(submit, true);
         try {
           const { token } = await api("/api/join", {
             method: "POST",
@@ -7890,7 +7904,7 @@ function joinView(myToken, prefill = "") {
           keepToken(token);
           wait(token);
         } catch (e2) {
-          submit.removeAttribute("aria-busy");
+          setBusy(submit, false);
           err.textContent = e2.status === 429 ? t("joinTooMany") : e2.status === 404 ? t("joinBadCode") : e2.message;
           codeIn.focus();
         }
