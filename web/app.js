@@ -123,7 +123,7 @@ const T = {
     lostTitle: "This link no longer works.",
     startAgain: "Start again",
     lostWhy: "This link may have been turned off, or copied wrong.",
-    lostAsk: "Ask your family to send the link again.",
+    lostAsk: "Ask your family for a new code or link.",
     audioFailed: "Audio didn't load.",
     familyWho: "Who can see the letters",
     addSomeone: "Add someone",
@@ -136,6 +136,11 @@ const T = {
     you: "You",
     seniorNameLabel: "Your name, so they know it's you",
     lettersOf: (n) => `${n}'s letters`,
+    yourLetters: "Your letters",
+    familyLetters: "Family letters",
+    whoseLetters: "Whose letters",
+    joinAnother: "Join another family",
+    removeFromPhone: (n) => `Remove ${n} from this phone`,
     ifNeeded: "If needed",
     tickedAt: (name, when) => `${name} · ${when}`,
     todayAt: (time) => `today ${time}`,
@@ -374,7 +379,7 @@ const T = {
     lostTitle: "此链接已失效。",
     startAgain: "重新开始",
     lostWhy: "这个链接可能已被关闭，或者没有复制完整。",
-    lostAsk: "请家人再发一次链接。",
+    lostAsk: "请家人给你新的代码或链接。",
     audioFailed: "音频没有加载出来。",
     familyWho: "谁能看到这些信",
     addSomeone: "添加联系人",
@@ -387,6 +392,11 @@ const T = {
     you: "你",
     seniorNameLabel: "你的称呼，让家人知道是你",
     lettersOf: (n) => `${n}的信`,
+    yourLetters: "你的信",
+    familyLetters: "家人的信",
+    whoseLetters: "谁的信",
+    joinAnother: "加入另一个家庭",
+    removeFromPhone: (n) => `从这部手机移除${n}`,
     ifNeeded: "如有需要",
     tickedAt: (name, when) => `${name} · ${when}`,
     todayAt: (time) => `今天 ${time}`,
@@ -625,7 +635,7 @@ const T = {
     lostTitle: "Pautan ini sudah tidak sah.",
     startAgain: "Mula semula",
     lostWhy: "Pautan ini mungkin sudah ditutup, atau tidak disalin dengan betul.",
-    lostAsk: "Minta keluarga anda hantar pautan sekali lagi.",
+    lostAsk: "Minta kod atau pautan baharu daripada keluarga anda.",
     audioFailed: "Audio tidak dapat dimuatkan.",
     familyWho: "Siapa boleh lihat surat-surat ini",
     addSomeone: "Tambah seseorang",
@@ -638,6 +648,11 @@ const T = {
     you: "Anda",
     seniorNameLabel: "Nama anda, supaya mereka tahu ini anda",
     lettersOf: (n) => `Surat ${n}`,
+    yourLetters: "Surat anda",
+    familyLetters: "Surat keluarga",
+    whoseLetters: "Surat siapa",
+    joinAnother: "Sertai keluarga lain",
+    removeFromPhone: (n) => `Buang ${n} dari telefon ini`,
     ifNeeded: "Jika perlu",
     tickedAt: (name, when) => `${name} · ${when}`,
     todayAt: (time) => `hari ini ${time}`,
@@ -876,7 +891,7 @@ const T = {
     lostTitle: "இந்த இணைப்பு இனி செயல்படாது.",
     startAgain: "மீண்டும் தொடங்கு",
     lostWhy: "இந்த இணைப்பு நிறுத்தப்பட்டிருக்கலாம், அல்லது சரியாக நகலெடுக்கப்படவில்லை.",
-    lostAsk: "இணைப்பை மீண்டும் அனுப்ப உங்கள் குடும்பத்தினரிடம் கேளுங்கள்.",
+    lostAsk: "புதிய குறியீடு அல்லது இணைப்பை உங்கள் குடும்பத்தினரிடம் கேளுங்கள்.",
     audioFailed: "ஒலி ஏற்றப்படவில்லை.",
     familyWho: "கடிதங்களை யார் பார்க்கலாம்",
     addSomeone: "ஒருவரைச் சேர்",
@@ -889,6 +904,11 @@ const T = {
     you: "நீங்கள்",
     seniorNameLabel: "உங்கள் பெயர், இது நீங்கள் என்று அவர்களுக்குத் தெரிய",
     lettersOf: (n) => `${n} அவர்களின் கடிதங்கள்`,
+    yourLetters: "உங்கள் கடிதங்கள்",
+    familyLetters: "குடும்பக் கடிதங்கள்",
+    whoseLetters: "யாருடைய கடிதங்கள்",
+    joinAnother: "வேறொரு குடும்பத்தில் சேர்",
+    removeFromPhone: (n) => `${n} இந்த ஃபோனிலிருந்து நீக்கு`,
     ifNeeded: "தேவைப்பட்டால்",
     tickedAt: (name, when) => `${name} · ${when}`,
     todayAt: (time) => `இன்று ${time}`,
@@ -1844,8 +1864,16 @@ function tabHeader(topTabSlot, onLang, addCleanup, household) {
   const names = household ? familyNames(household) : [];
   // On a helper's phone, whose letters these are ("Ah Ma's letters"), once the senior has said.
   const whose = household && !isOwner(household) && household.senior_name ? t("lettersOf", household.senior_name) : null;
+  // On a phone with two or more families, the line under the name says whose letters these are
+  // and opens the list to switch.
+  const fams = household ? savedFamilies() : [];
+  const here = fams.find((f) => f.key === accessKey);
+  const sub = here && fams.length > 1
+    ? el("button", { type: "button", class: "family-switch", "aria-haspopup": "dialog", "data-key": "family-switch", onclick: () => familySwitcher(accessKey) },
+        el("span", {}, familyLabel(here)), icon("chevronDown"))
+    : whose || (names.length ? t("connectedWith", names.join(", ")) : null);
   return el("div", { class: "app-header" },
-    el("div", { class: "header-left" }, brand(false, whose || (names.length ? t("connectedWith", names.join(", ")) : null), true)),
+    el("div", { class: "header-left" }, brand(false, sub, true)),
     topTabSlot,
     el("div", { class: "header-tools" }, guideButton(), langMenuButton(lang, onLang, addCleanup)),
   );
@@ -2262,6 +2290,42 @@ function rememberReturn(url) {
 function savedReturn() {
   try { return sessionStorage.getItem(RETURN_KEY) || (ownDevice() && localStorage.getItem(HOME_KEY)) || null; } catch { return null; }
 }
+
+// Every family this phone has opened, so someone in two (their own letters and a parent's) can
+// switch, and joining one never loses the other. Kept like the return link: for this tab
+// always, on the device only for "my own phone". In the order they were added, so the list
+// never reorders under a finger.
+const FAMILIES_KEY = "lp_families";
+function savedFamilies() {
+  try {
+    const list = JSON.parse(sessionStorage.getItem(FAMILIES_KEY) || (ownDevice() && localStorage.getItem(FAMILIES_KEY)) || "[]");
+    return Array.isArray(list) ? list.filter((f) => f && typeof f.key === "string" && f.key) : [];
+  } catch { return []; }
+}
+function storeFamilies(list) {
+  try {
+    const raw = JSON.stringify(list);
+    sessionStorage.setItem(FAMILIES_KEY, raw);
+    if (ownDevice()) localStorage.setItem(FAMILIES_KEY, raw);
+  } catch {}
+}
+// Called once a household has opened: adds it, or updates the senior's name if it changed.
+function rememberFamily(key, household) {
+  const owner = isOwner(household);
+  const entry = { key, owner, name: owner ? "" : household.senior_name || "" };
+  const list = savedFamilies();
+  const at = list.findIndex((f) => f.key === key);
+  if (at < 0) list.push(entry);
+  else if (list[at].owner === entry.owner && list[at].name === entry.name) return;
+  else list[at] = entry;
+  storeFamilies(list);
+}
+function forgetFamily(key) {
+  const list = savedFamilies();
+  if (list.some((f) => f.key === key)) storeFamilies(list.filter((f) => f.key !== key));
+}
+const familyUrl = (f) => `/?h=${encodeURIComponent(f.key)}${f.owner ? "" : "&v=family"}`;
+const familyLabel = (f) => (f.owner ? t("yourLetters") : f.name ? t("lettersOf", f.name) : t("familyLetters"));
 
 // A plain click on an in-app link moves without reloading; a new tab or window works as a link.
 function linkTo(url, attrs = {}) {
@@ -3154,10 +3218,13 @@ function setDevice(own) {
       sessionStorage.removeItem("lp_device");
       const r = sessionStorage.getItem(RETURN_KEY);
       if (r) localStorage.setItem(HOME_KEY, r);
+      const fams = sessionStorage.getItem(FAMILIES_KEY);
+      if (fams) localStorage.setItem(FAMILIES_KEY, fams);
     } else {
       sessionStorage.setItem("lp_device", "shared");
       localStorage.removeItem("lp_device");
       localStorage.removeItem(HOME_KEY);
+      localStorage.removeItem(FAMILIES_KEY);
     }
   } catch {}
 }
@@ -3183,6 +3250,58 @@ function phoneChoices(onPick, current = null) {
 }
 
 // Settings' "This phone": the setup question again, in a sheet, so a mis-tap can be undone.
+// "Whose letters": each family on this phone, the one open ticked, and Join another family.
+// A helper's family can be removed from the phone (rejoining takes a new code); the senior's
+// own letters can't be removed here, since nothing else leads back to them.
+function familySwitcher(current) {
+  const before = document.activeElement;
+  const closeBtn = el("button", { type: "button", class: "family-sheet-close", "aria-label": t("close"), onclick: () => close() }, icon("x"));
+  const list = el("div", { class: "switch-list" });
+  const go = (url) => (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    close(false);
+    navigate(url);
+  };
+  function renderList() {
+    list.replaceChildren(
+      ...savedFamilies().map((f) => {
+        const here = f.key === current;
+        const label = familyLabel(f);
+        return el("div", { class: "switch-row" + (here ? " is-here" : "") },
+          el("a", { class: "switch-go", href: familyUrl(f), "aria-current": here ? "page" : null, onclick: go(familyUrl(f)) },
+            faceAvatar({ name: f.owner ? t("you") : f.name || "?" }),
+            el("span", { class: "switch-name" }, label),
+            here ? icon("check", "switch-tick") : null),
+          !here && !f.owner
+            ? el("button", { type: "button", class: "btn switch-remove", "aria-label": t("removeFromPhone", label),
+                onclick: () => { forgetFamily(f.key); renderList(); list.querySelector(".switch-go")?.focus(); } }, t("removeMember"))
+            : null);
+      }),
+      el("a", { class: "switch-row switch-join", href: "/join", onclick: go("/join") },
+        el("span", { class: "switch-plus", "aria-hidden": "true" }, icon("plus")), el("span", { class: "switch-name" }, t("joinAnother"))),
+    );
+  }
+  renderList();
+  const sheet = el("section", { class: "helper-sheet switch-sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "switch-q" },
+    el("div", { class: "family-sheet-head" }, el("h2", { id: "switch-q" }, t("whoseLetters")), closeBtn), list);
+  const backdrop = el("div", { class: "helper-backdrop", onclick: (e) => { if (e.target === backdrop) close(); } }, sheet);
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  function close(refocus = true) {
+    document.removeEventListener("keydown", onKey);
+    backdrop.inert = true;
+    app.inert = false;
+    playClose(backdrop, () => backdrop.remove());
+    if (!refocus) return;
+    const back = before && before.isConnected ? before : document.querySelector('[data-key="family-switch"]');
+    if (back && back.focus) back.focus();
+  }
+  document.addEventListener("keydown", onKey);
+  document.body.append(backdrop);
+  app.inert = true;
+  (list.querySelector('[aria-current="page"]') || closeBtn).focus();
+}
+
 function deviceSheet(onChange) {
   const before = document.activeElement;
   const closeBtn = el("button", { type: "button", class: "family-sheet-close", "aria-label": t("close"), onclick: () => close() }, icon("x"));
@@ -3927,9 +4046,11 @@ async function startView() {
   }
 }
 
-function lostView() {
+function lostView(hid = null) {
   runCleanup();
   rememberReturn(null);
+  if (hid) forgetFamily(hid);
+  const other = savedFamilies()[0]; // another family on this phone to go back to, if any
   document.documentElement.lang = lang;
 
   const topChrome = el("header", { class: "app-chrome-top" },
@@ -3945,11 +4066,12 @@ function lostView() {
   );
 
   const bottomChrome = el("div", { class: "app-chrome-bottom no-tabs" },
-    el("div", { class: "app-dock" },
-      el("a", {
-        class: "btn primary dock-main",
-        ...linkTo("/"),
-      }, t("startAgain")),
+    // A helper whose link stopped most likely needs a new code; their other letters stay a tap away.
+    el("div", { class: "app-dock is-stacked" },
+      el("a", { class: "btn primary dock-main", ...linkTo("/join") }, icon("users"), el("span", {}, t("joinWithCode"))),
+      other
+        ? el("a", { class: "btn", ...linkTo(familyUrl(other)) }, familyLabel(other))
+        : el("a", { class: "btn", ...linkTo("/") }, t("startAgain")),
     ),
   );
 
@@ -3960,7 +4082,7 @@ function lostView() {
 // 404: the link leads nowhere. 410: the senior's own link after "Delete all", still inside the undo.
 const gone = (e) => e.status === 404 || e.status === 410;
 function goneView(hid, e) {
-  return e.status === 410 && e.info && e.info.undo_until ? deletedView(hid, e.info.undo_until, false) : lostView();
+  return e.status === 410 && e.info && e.info.undo_until ? deletedView(hid, e.info.undo_until, false) : lostView(hid);
 }
 
 // After "Delete all": every helper's link has stopped, but the senior can undo it until a set
@@ -3985,7 +4107,7 @@ function deletedView(hid, until, justNow) {
         route(); // back to the same page, now whole again
       } catch (e) {
         undoBtn.removeAttribute("aria-busy");
-        if (e.status === 404) return lostView(); // the undo had just ended
+        if (e.status === 404) return lostView(hid); // the undo had just ended
         err.textContent = e.message;
       }
     },
@@ -4006,7 +4128,7 @@ function deletedView(hid, until, justNow) {
     el("div", { class: "app-dock is-stacked" },
       undoBtn,
       // Start again forgets this link on the device; the undo still works from the link itself.
-      el("a", { class: "btn primary dock-main", ...linkTo("/"), onclick: (e) => { rememberReturn(null); linkTo("/").onclick(e); } }, t("startAgain")),
+      el("a", { class: "btn primary dock-main", ...linkTo("/"), onclick: (e) => { rememberReturn(null); forgetFamily(hid); linkTo("/").onclick(e); } }, t("startAgain")),
     ),
   );
   app.replaceChildren(topChrome, scroll, bottomChrome);
@@ -4551,6 +4673,7 @@ async function seniorView(hid, myToken) {
   }
   if (myToken !== viewToken) return;
   rememberReturn(location.pathname + location.search);
+  rememberFamily(hid, household);
 
   let openTaskCount = 0;
   let previewUrl = null;
@@ -5677,6 +5800,7 @@ async function familyView(hid, myToken) {
   }
   if (myToken !== viewToken) return;
   rememberReturn(location.pathname + location.search);
+  rememberFamily(hid, household);
 
   let activeFilter = "todo"; // todo | done: letters still needing something, or finished
   let latestTasks = [];
@@ -6349,6 +6473,7 @@ async function settingsView(hid, myToken) {
   }
   if (myToken !== viewToken) return;
   rememberReturn(location.pathname + location.search);
+  rememberFamily(hid, household);
 
   // The senior's language is "lang"; a helper keeps their own, as on the Family page.
   const owner = isOwner(household);
@@ -6396,6 +6521,9 @@ async function settingsView(hid, myToken) {
       onclick: () => familySheet(hid, household, render),
     }, "users", t("familyWho"), names.length ? names.join(", ") : null);
 
+    // Someone helping more than one family joins the next one here; this one stays on the phone.
+    const join = row({ ...linkTo("/join"), "data-key": "join" }, "plus", t("joinAnother"), null);
+
     const linkUrl = `${location.origin}/?h=${encodeURIComponent(hid)}${owner ? "" : "&v=family"}`;
     const share = row({
       "data-key": "share",
@@ -6430,7 +6558,7 @@ async function settingsView(hid, myToken) {
       el("h1", { class: "sr-only" }, t("navSettings")),
       el("div", { class: "settings" },
         el("h2", { class: "settings-group-label" }, t("navFamily")),
-        el("div", { class: "group-box settings-group" }, people, share),
+        el("div", { class: "group-box settings-group" }, people, share, join),
         el("h2", { class: "settings-group-label" }, t("onThisPhone")),
         el("div", { class: "group-box settings-group" }, device, language, textSize, terms, privacy),
       ),
@@ -6634,7 +6762,8 @@ function appEntry(p) {
     if (!n && !(history.state && history.state.setup === 0)) n = savedSetupStep();
     return setupView(n);
   }
-  const back = savedReturn();
+  const fams = savedFamilies();
+  const back = savedReturn() || (fams.length ? familyUrl(fams[0]) : null);
   if (back && /[?&]h=/.test(back)) {
     history.replaceState(null, "", back);
     return route();
