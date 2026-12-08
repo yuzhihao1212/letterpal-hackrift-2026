@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-08 · One flipping-drops loader for ordinary waits; thinking gets its own
+- **From → to:** busy buttons only dimmed, the join code showed "····" and the compact Listen button a ring spinner → three gooey drops that flip over each other, ink on a yellow tile (yellow drops on dark and red buttons).
+- **Why:** Yu wanted one distinctive loader, sent a recording of the motion and picked option E, ink on yellow (chat, 8 Dec). Then asked for a different, circular one for "thinking".
+- **Problem it solves:** a dimmed button barely showed that anything was happening.
+- **Why this way:** inline SVG with CSS keyframes traced from the recording: no new files or libraries. Plain ink, Pal's glasses, a pixel envelope and the recording's teal and blue lost in mockups. The reading screen, "Explaining", the question steps and the mic are thinking states and stay as they are until Yu picks that animation.
+- **Trade-offs:** yellow now has a use beyond "look here" (noted in `brand.md`). The blur filter redraws each frame, so it should cost more battery than a ring (not measured). Two loading looks exist until thinking is built.
+- **Risks to watch:** jank on older Android phones; if seen, replace the blur with a moving shape.
+- **Verified:** join code and four button styles in a fake-mode browser; drops, merge and animation in Safari on the iPhone simulator. Not checked: a real phone, reduced motion, the Listen and Home sample buttons while busy. No live calls.
+- **Status:** built, not committed.
+
 ## 2026-12-08 · The senior's name has a Save button and shows when it's locked in
 - **From → to:** the name field in "Who can see the letters" saved silently on leaving it, and a failed save was ignored → a "Save name" button appears while typing, then a green row shows the name with a tick and "Change". Return and leaving the field still save. A failed save says so and keeps the typed name.
 - **Why:** Yu: entering a name with no lock-in button gives no feedback (chat with screenshot, 8 Dec). Picked option A from a mockup.
@@ -15,12 +25,12 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 ## 2026-12-08 · Submission rules confirmed: Devpost, 11:00 am 10 Dec, PDF deck, 3-minute video
 - **From → to:** `docs/07-submission.md` guessed the deadline, form fields and whether the repo must be public → it carries the organisers' Devpost checklist: closes 11:00 am SGT Thu 10 Dec; team name, title, tagline, description, deck as PDF, video of 3 minutes at most, GitHub link, live link; teams of 3–5, each joined with their SIT email. `docs/build-plan.md` takes the same deadline and the 3-minute cap (it said 3–5).
 - **Why:** organiser announcement Yu shared in chat on 8 Dec.
-- **Problem it solves:** three open questions were blocking the deck, video and repo work. Solo entry needs the organisers' written OK before submitting.
+- **Problem it solves:** three open questions were blocking the deck, video and repo work. Solo entry needed the organisers' OK: they said yes and Devpost has a solo option; Yu joined solo (chat, 8 Dec).
 - **Why this way:** the checklist sits at the top of the submission doc so it's ticked off where the text is copied from. The Devpost join link stays out of the repo (organisers asked to keep it in the participant group).
 - **Trade-offs:** none in the app. It exposes risks: Letterpal is entered solo (Yu, chat, 8 Dec) against a stated 3–5 minimum, the repo is private while judges must open it, and no deck or video exists yet. The README and submission now list Yu alone and credit Muhammad Raees Irfan for the start screen and sample letters in the earlier version, rather than dropping their name while their work may still be in the code.
 - **Risks to watch:** a 3-minute cap means the video script must be cut, not just trimmed; the old `docs/06-demo-video.md` plan runs to 3:00 with no slack.
 - **Verified:** text matched against the screenshot of the announcement. Not checked: Devpost's own field limits.
-- **Status:** committed `50d6251`; the solo-entry update not committed yet.
+- **Status:** committed `50d6251`; solo entry in `2b486d3`; the organisers' OK recorded after that, not committed yet.
 
 ## 2026-12-08 · Safety test rerun on the live build: 36 of 36; photographed letters tomorrow
 - **From → to:** the only safety result was 5 Dec, on the earlier service, before the Cloud Vision check and code scam signs → rerun on `letterpal` revision 00021 (`aeda60c`): 36 of 36 checks passed, 18 English and 18 Chinese, all from live calls (`evals/runs/safety-2026-12-08T135844Z.json`). `evals/safety.py` now sends the household key (`X-Letterpal-Key`) that the plan and ask routes need. README, submission text and `docs/08-safety-eval.md` cite the new run; the README and submission also cite the 8 Dec 120/120 eval instead of 7 Dec's 19/20.

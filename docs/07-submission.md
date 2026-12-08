@@ -4,8 +4,9 @@ Submitted on Devpost. Opens 12:00 am SGT Wed 9 Dec 2026; **closes 11:00 am SGT T
 
 ## Devpost checklist
 
-- [ ] Yu has clicked **Join hackathon** with the same SIT email used to register.
-- [ ] **TODO (Yu): solo entry.** The announcement says teams of 3–5; Letterpal is entered solo. Get the organisers' OK in writing before 10 Dec, then make the one project under My projects.
+- [x] Yu has joined HackRift on Devpost as a solo entrant, with the SIT email used to register (8 Dec).
+- [x] Solo entry OK'd by the organisers, and Devpost offers a solo option (8 Dec).
+- [ ] Make the one project under My projects once submissions open (12:00 am 9 Dec).
 - [ ] **TODO (Yu):** exact registered HackRift team name.
 - [ ] Project title, tagline and description (below).
 - [ ] **TODO:** pitch deck **as a PDF**. None exists for this build yet.
