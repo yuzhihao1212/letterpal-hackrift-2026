@@ -257,3 +257,47 @@ def test_a_main_model_read_is_not_flagged_for_the_fallback():
     r = read_with([busy(), GOOD])
     assert r["low_confidence"] == []
     assert not any("backup model" in n for n in r["check_notes"])
+
+
+class ReplyingTTS:
+    """The TTS route (Interactions API): each reply is an error to raise or WAV bytes to return."""
+    def __init__(self, replies):
+        self.replies, self.calls = list(replies), 0
+
+    def create(self, **_):
+        self.calls += 1
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return SimpleNamespace(output_audio=SimpleNamespace(data=reply, mime_type="audio/wav", sample_rate=24000))
+
+
+def speaker(replies):
+    tts = ReplyingTTS(replies)
+    l = LLM(SimpleNamespace(models=None), Settings(gemini_api_key="k", retry_wait_s=0),
+            tts_client=SimpleNamespace(interactions=tts))
+    return l, tts
+
+
+WAV = pcm_to_wav(b"\x01\x00" * 8, rate=24000)
+
+
+def test_busy_speech_is_asked_once_more():
+    l, tts = speaker([genai_errors.APIError(503, {"error": {"message": "overloaded"}}), WAV])
+    assert l.speech("hello")[1] == "audio/wav"
+    assert tts.calls == 2
+
+
+def test_speech_still_busy_gives_up_after_two():
+    busy = genai_errors.APIError(503, {"error": {"message": "overloaded"}})
+    l, tts = speaker([busy, busy])
+    with pytest.raises(LLMError):
+        l.speech("hello")
+    assert tts.calls == 2
+
+
+def test_a_bad_speech_request_isnt_retried():
+    l, tts = speaker([genai_errors.APIError(400, {"error": {"message": "bad"}})])
+    with pytest.raises(LLMError):
+        l.speech("hello")
+    assert tts.calls == 1

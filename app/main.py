@@ -31,7 +31,9 @@ from app.history import related
 from app.checks import is_share_task
 from app.config import Settings, get_settings
 from app.gemini import LLM, STREAM_RATE, LLMError, make_client, make_tts_client, pcm_to_wav, wav_to_pcm
-from app.pipeline import LANGUAGES, apply_ocr, ask_letter, plan_letter, read_letter
+from app.gemini import busy as gemini_busy
+from app import scam_signals
+from app.pipeline import LANGUAGES, apply_ocr, ask_letter, plan_letter, read_letter, with_code_signals
 from app.store import MEMBER_PREFIX, Store, make_store, utcnow
 
 logs.setup()
@@ -300,7 +302,10 @@ class HouseholdNames(BaseModel):
 
 
 @app.post("/api/households", status_code=201)
-def create_household(body: NewHousehold | None = None, store: Store = Depends(get_store)) -> dict:
+def create_household(request: Request, body: NewHousehold | None = None,
+                     store: Store = Depends(get_store)) -> dict:
+    if not _new_households.allow(_caller(request)):
+        raise HTTPException(429, TOO_MANY_TODAY)
     return {"id": store.create_household((body.caregiver_name if body else "").strip())}
 
 
@@ -382,6 +387,12 @@ class TryLimit:
                 self._hits.popitem(last=False)
             return ok
 
+    def full(self, who: str) -> bool:
+        """Whether the next try would be refused, without counting one."""
+        now = time.monotonic()
+        with self._lock:
+            return sum(now - t < self.window_s for t in self._hits.get(who, [])) >= self.n
+
 
 JOIN_TRIES = 10
 _join_tries = TryLimit(JOIN_TRIES, 600)
@@ -395,6 +406,46 @@ def _caller(request: Request) -> str:
     if forwarded:
         return forwarded.split(",")[-1].strip()
     return request.client.host if request.client else ""
+
+
+# ---- Spending caps ----
+# Every read, question and new recording is a paid Gemini (and Vision) call, and the link is public.
+# These cap what one household, one address and the whole service can spend in a day. Per caller
+# address is generous because a venue or a home shares one address. Per instance, like TryLimit:
+# fine while Cloud Run runs one (deploy.sh sets --max-instances 1). Fake mode spends nothing, so it
+# isn't capped. The daily total stops at about US$10 of reads (about 2 US cents each, expected).
+DAY = 86400
+TOO_MANY_TODAY = "Letterpal has done a lot today. Try again tomorrow, or ask a family member."
+_new_households = TryLimit(20, 3600)
+_spend_lock = threading.Lock()  # check-then-count as one step
+_caps = {
+    "read": {"household": TryLimit(30, DAY), "caller": TryLimit(100, DAY), "all": TryLimit(500, DAY)},
+    "ask": {"household": TryLimit(60, DAY), "caller": TryLimit(200, DAY), "all": TryLimit(1000, DAY)},
+    "speech": {"household": TryLimit(80, DAY), "caller": TryLimit(250, DAY), "all": TryLimit(1200, DAY)},
+}
+
+
+def spend(kind: str, hid: str, request: Request, s: Settings) -> None:
+    """Count one paid call, or answer 429 when a cap is reached. Every cap is checked before any is
+    counted, so a caller stopped by their own cap doesn't use up the household's or the day's."""
+    if s.fake_gemini:
+        return
+    caps = _caps[kind]
+    checks = [(caps["household"], hid), (caps["caller"], _caller(request)), (caps["all"], "all")]
+    with _spend_lock:
+        for (limit, who), scope in zip(checks, ("household", "caller", "all")):
+            if limit.full(who):
+                log.warning("cap reached step=%s scope=%s", kind, scope)
+                raise HTTPException(429, TOO_MANY_TODAY)
+        for limit, who in checks:
+            limit.allow(who)
+
+
+def reset_caps() -> None:
+    """Tests start each case with fresh counters."""
+    for limit in [_new_households, *(c for caps in _caps.values() for c in caps.values())]:
+        with limit._lock:
+            limit._hits.clear()
 
 
 @app.post("/api/households/{hid}/join-code", status_code=201)
@@ -533,6 +584,7 @@ def list_tasks(access: Access = Depends(household_access), store: Store = Depend
 
 @app.post("/api/households/{hid}/letters", status_code=201)
 async def upload_letter(
+    request: Request,
     access: Access = Depends(household_access),
     file: UploadFile = File(...),
     language: str = Form("zh"),
@@ -549,6 +601,7 @@ async def upload_letter(
     image = await file.read()
     if len(image) > s.max_upload_mb * 1024 * 1024:
         raise HTTPException(413, f"Photo is too large (max {s.max_upload_mb:g} MB).")
+    spend("read", hid, request, s)
     key = await run_in_threadpool(demo_cache.match, image, fingerprint)
 
     demo = await run_in_threadpool(demo_cache.load_key, key)
@@ -577,6 +630,8 @@ async def upload_letter(
     if ocr_live and s.demo_record:
         demo_cache.record(key, "ocr", words)
     result = apply_ocr(result, words, s)
+    # Scam signs code can check, from Vision's text when there is one (not from Gemini's view).
+    result["scam_signals"] = scam_signals.find(scam_signals.letter_text(result.get("extraction"), words))
     # The image itself is never stored; only its demo-cache key (a hash, or a matched demo letter).
     try:
         lid = store.add_letter(hid, {"language": language, "image_key": key, "read": result, "cached": cached,
@@ -643,9 +698,10 @@ async def _make_plan(lid: str, store: Store, s: Settings) -> dict:
     demo = await run_in_threadpool(demo_cache.load_key, letter.get("image_key", ""))
     cached = False
     saved = demo_cache.plan_for(demo, letter["language"])
+    signals = letter["read"].get("scam_signals") or []
     try:
         result = await _gemini_step(s, bool(saved), plan_letter,
-                                    get_llm(), s, letter["read"]["extraction"], letter["language"])
+                                    get_llm(), s, letter["read"]["extraction"], letter["language"], signals)
     except (LLMError, HTTPException) as e:
         if not saved:
             log.warning("plan failed, no demo cache: %s", e)
@@ -653,6 +709,7 @@ async def _make_plan(lid: str, store: Store, s: Settings) -> dict:
         # Saved plans from before the share-task check (5 Dec) may still hold one; serve them the same rules.
         tasks = saved["plan"]["tasks"]
         result = {**saved, "plan": {**saved["plan"], "tasks": [t for t in tasks if not is_share_task(t["title"])]}}
+        result = with_code_signals(result, signals, letter["language"])
         cached = True
         await _fake_wait(s, "plan")
     else:
@@ -668,7 +725,7 @@ async def _make_plan(lid: str, store: Store, s: Settings) -> dict:
 
 
 @app.post("/api/letters/{lid}/speech")
-def speak(lid: str, access: Access = Depends(key_access), store: Store = Depends(get_store),
+def speak(lid: str, request: Request, access: Access = Depends(key_access), store: Store = Depends(get_store),
           s: Settings = Depends(get_settings)) -> Response:
     letter = _own(store.get_letter(lid), access, "Letter")
     plan = letter.get("plan")
@@ -676,6 +733,7 @@ def speak(lid: str, access: Access = Depends(key_access), store: Store = Depends
         raise HTTPException(409, "Make the explanation first.")
     hit = _audio.get(lid)
     if not hit:
+        spend("speech", letter["household_id"], request, s)
         try:
             hit = _audio.put(lid, get_llm().speech(plan["plan"]["explanation"]))
             if s.demo_record and not plan.get("cached"):
@@ -693,6 +751,7 @@ def speak(lid: str, access: Access = Depends(key_access), store: Store = Depends
 @app.post("/api/letters/{lid}/ask", status_code=201)
 async def ask(
     lid: str,
+    request: Request,
     question: str = Form(""),
     audio: UploadFile | None = File(None),
     access: Access = Depends(key_access),
@@ -713,6 +772,7 @@ async def ask(
             raise HTTPException(413, "That recording is too long. Ask a shorter question.")
     if not data and not question:
         raise HTTPException(422, "Ask a question, or tap one of the suggestions.")
+    spend("ask", letter["household_id"], request, s)
 
     cache_sub = f"{letter['language']}:{question}"
     cached = False
@@ -738,13 +798,14 @@ async def ask(
 
 
 @app.post("/api/answers/{aid}/speech")
-def speak_answer(aid: str, access: Access = Depends(key_access), store: Store = Depends(get_store),
+def speak_answer(aid: str, request: Request, access: Access = Depends(key_access), store: Store = Depends(get_store),
                  s: Settings = Depends(get_settings)) -> Response:
     ans = _own(store.get_answer(aid), access, "Answer")
     letter = _letter(ans["letter_id"], store)
     cache_sub = f"{letter['language']}:{ans['question']}"
     hit = _audio.get(aid)
     if not hit:
+        spend("speech", letter["household_id"], request, s)
         try:
             hit = _audio.put(aid, get_llm().speech(ans["answer"]))
             if s.demo_record and not ans.get("spoken") and not ans.get("cached"):
@@ -774,7 +835,8 @@ def _pcm_response(chunks, rate: int) -> StreamingResponse:
 
 
 def _stream_speech(key: str, text: str, on_done: Callable[[bytes], None],
-                   cached_wav: Callable[[], bytes | None], unavailable: str) -> StreamingResponse:
+                   cached_wav: Callable[[], bytes | None], unavailable: str,
+                   charge: Callable[[], None]) -> StreamingResponse:
     """Stream speech as raw PCM so the phone can start playing in a few seconds.
 
     Already made: replay it. Live: pull the first piece before answering, so a failed call can
@@ -784,10 +846,19 @@ def _stream_speech(key: str, text: str, on_done: Callable[[bytes], None],
     made = _as_pcm(hit[0]) if hit else None
     if made:
         return _pcm_response(iter([made[0]]), made[1])
+    charge()  # only a new recording costs anything
     t0 = time.perf_counter()
     try:
-        chunks = get_llm().speech_stream(text)
-        first = next(chunks)
+        try:
+            chunks = get_llm().speech_stream(text)
+            first = next(chunks)
+        except Exception as e:
+            if not gemini_busy(e):
+                raise
+            log.warning("step=speech_stream busy=%s; asking once more", type(e).__name__)
+            time.sleep(get_settings().retry_wait_s)
+            chunks = get_llm().speech_stream(text)
+            first = next(chunks)
     except Exception as e:  # SDK errors, LLMError, StopIteration (no audio at all)
         log.warning("step=speech_stream failed=%s", type(e).__name__)
         wav = cached_wav()
@@ -817,7 +888,7 @@ def _stream_speech(key: str, text: str, on_done: Callable[[bytes], None],
 
 
 @app.post("/api/letters/{lid}/speech/stream")
-def speak_stream(lid: str, access: Access = Depends(key_access), store: Store = Depends(get_store),
+def speak_stream(lid: str, request: Request, access: Access = Depends(key_access), store: Store = Depends(get_store),
                  s: Settings = Depends(get_settings)) -> StreamingResponse:
     letter = _own(store.get_letter(lid), access, "Letter")
     plan = letter.get("plan")
@@ -834,11 +905,12 @@ def speak_stream(lid: str, access: Access = Depends(key_access), store: Store = 
         return base64.b64decode(b64) if b64 else None
 
     return _stream_speech(lid, plan["plan"]["explanation"], done, cached,
-                          "Couldn't make the audio right now. The text explanation is above.")
+                          "Couldn't make the audio right now. The text explanation is above.",
+                          lambda: spend("speech", letter["household_id"], request, s))
 
 
 @app.post("/api/answers/{aid}/speech/stream")
-def speak_answer_stream(aid: str, access: Access = Depends(key_access), store: Store = Depends(get_store),
+def speak_answer_stream(aid: str, request: Request, access: Access = Depends(key_access), store: Store = Depends(get_store),
                         s: Settings = Depends(get_settings)) -> StreamingResponse:
     ans = _own(store.get_answer(aid), access, "Answer")
     letter = _letter(ans["letter_id"], store)
@@ -855,7 +927,8 @@ def speak_answer_stream(aid: str, access: Access = Depends(key_access), store: S
             b64 = demo_cache.speech_for(demo, letter["language"], any_language=True)
         return base64.b64decode(b64) if b64 else None
 
-    return _stream_speech(aid, ans["answer"], done, cached, "Couldn't make the audio right now. The answer is on screen.")
+    return _stream_speech(aid, ans["answer"], done, cached, "Couldn't make the audio right now. The answer is on screen.",
+                          lambda: spend("speech", letter["household_id"], request, s))
 
 
 class TaskUpdate(BaseModel):

@@ -44,6 +44,11 @@ def _busy(e: Exception) -> bool:
     return isinstance(e, genai_errors.APIError) and e.code in BUSY and not _spend_capped(e)
 
 
+def busy(e: Exception) -> bool:
+    """Worth asking the same model once more. Speech has no backup model, so it only retries."""
+    return _busy(e) or (getattr(e, "status_code", None) in BUSY and not _spend_capped(e))
+
+
 def _spend_capped(e: Exception) -> bool:
     """429 because the project hit its monthly spending cap (seen 7 Dec 2026). Every model bills to
     the same project, so neither a retry nor the fallback can help: fail at once."""
@@ -261,10 +266,15 @@ class LLM:
     def speech(self, text: str) -> tuple[bytes, str]:
         """Text to speech. Returns (audio bytes, mime type) the browser can play."""
         t0 = time.perf_counter()
-        try:
-            data, mime, rate = self.speech_raw(text)
-        except Exception as e:
-            log.warning("step=speech api_error=%s", type(e).__name__)
-            raise LLMError(f"speech call failed: {type(e).__name__}") from e
+        for attempt in (1, 2):
+            try:
+                data, mime, rate = self.speech_raw(text)
+                break
+            except Exception as e:
+                log.warning("step=speech try=%d api_error=%s", attempt, type(e).__name__)
+                if attempt == 1 and busy(e):  # a busy model: wait and ask once more
+                    time.sleep(self.s.retry_wait_s)
+                    continue
+                raise LLMError(f"speech call failed: {type(e).__name__}") from e
         log.info("step=speech ms=%d mime=%s", round((time.perf_counter() - t0) * 1000), mime)
         return playable(data, mime, rate)

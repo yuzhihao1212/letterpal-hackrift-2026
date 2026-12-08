@@ -18,3 +18,11 @@ def _no_live_vision(monkeypatch):
 
     monkeypatch.setattr(ocr, "read_text", refuse)
     monkeypatch.setattr(ocr, "_get_session", refuse)
+
+
+@pytest.fixture(autouse=True)
+def _fresh_caps():
+    """Each test starts with the spending caps at zero (app/main.py, spend)."""
+    from app import main
+    main.reset_caps()
+    yield

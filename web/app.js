@@ -349,6 +349,7 @@ const T = {
     cancel: "Cancel",
     letterDefault: "Letter",
     errorGeneric: "Something went wrong. Try again.",
+    tooManyToday: "Letterpal has done a lot today. Try again tomorrow, or ask a family member.",
     languageLabel: "Language",
   },
   zh: {
@@ -637,6 +638,7 @@ const T = {
     cancel: "取消",
     letterDefault: "信件",
     errorGeneric: "出错了，请再试一次。",
+    tooManyToday: "Letterpal 今天已经处理了很多，请明天再试，或者请家人帮忙。",
     languageLabel: "语言",
   },
   ms: {
@@ -925,6 +927,7 @@ const T = {
     cancel: "Batal",
     letterDefault: "Surat",
     errorGeneric: "Maaf, ada masalah. Sila cuba sekali lagi.",
+    tooManyToday: "Letterpal sudah banyak bekerja hari ini. Cuba lagi esok, atau minta bantuan ahli keluarga.",
     languageLabel: "Bahasa",
   },
   ta: {
@@ -1213,6 +1216,7 @@ const T = {
     cancel: "ரத்து செய்",
     letterDefault: "கடிதம்",
     errorGeneric: "ஏதோ தவறு நடந்துவிட்டது. மீண்டும் முயற்சிக்கவும்.",
+    tooManyToday: "Letterpal இன்று நிறைய வேலை செய்துவிட்டது. நாளை மீண்டும் முயலவும், அல்லது குடும்பத்தினரின் உதவியைக் கேளுங்கள்.",
     languageLabel: "மொழி",
   },
 };
@@ -1468,6 +1472,8 @@ async function api(path, opts = {}) {
   if (!res.ok) {
     let detail = t("errorGeneric");
     try { detail = (await res.json()).detail || detail; } catch {}
+    // A spending cap (app/main.py, spend): say it in her language, not the server's English.
+    if (res.status === 429) detail = t("tooManyToday");
     const err = new Error(typeof detail === "object" ? detail.message : detail);
     err.status = res.status;
     if (typeof detail === "object") err.info = detail; // e.g. 410: when the undo of "Delete all" ends
@@ -5765,11 +5771,13 @@ async function seniorView(hid, myToken) {
     return el("span", { class: "sender-avatar", "aria-hidden": "true" }, initialsOf(name));
   }
 
-  function senderRow(x, risk, demoChip) {
+  // `signs`: scam signs code found (app/scam_signals.py). Any at all, and the screen no longer
+  // says "no scam signs found", even when the model saw none.
+  function senderRow(x, risk, demoChip, signs = []) {
     const raw = x.sender && x.sender.value;
     const named = tidyName(raw);
     const name = named || t("letterDefault");
-    const clear = risk && (risk.level === "none" || risk.level === "low");
+    const clear = risk && (risk.level === "none" || risk.level === "low") && !signs.length;
     return el("section", { class: "sender-row" },
       senderBadge(raw || "", x.letter_type, risk && risk.level),
       el("div", { class: "sender-body" },
@@ -5904,7 +5912,7 @@ async function seniorView(hid, myToken) {
     resultStack.replaceChildren(
       ...[
         // A scam's sender is whoever it pretends to be, so it gets no name badge: the warning leads.
-        scam ? null : senderRow(x, p.plan.scam_risk, demoChip()),
+        scam ? null : senderRow(x, p.plan.scam_risk, demoChip(), p.scam_signals || []),
         scamBanner,
         todo,
         scam ? null : changeCard(r.history, r.extraction, !!(todo && todo.querySelector(".todo-when"))),
@@ -5921,11 +5929,11 @@ async function seniorView(hid, myToken) {
     if (scam) {
       dockSlot.replaceChildren(
         el("a", { class: "btn danger dock-main", href: "tel:1799" }, icon("phone"), el("span", {}, t("callScamShield"))),
-        speakButton(`/api/letters/${encodeURIComponent(lid)}/speech`, "btn dock-side", { prefetch: true, compact: true, bar: true }),
+        speakButton(`/api/letters/${encodeURIComponent(lid)}/speech`, "btn dock-side", { prefetch: true, compact: true, bar: true, text: p.plan.explanation }),
       );
     } else {
       dockSlot.replaceChildren(...[
-        speakButton(`/api/letters/${encodeURIComponent(lid)}/speech`, "btn primary dock-main", { prefetch: true, bar: true }),
+        speakButton(`/api/letters/${encodeURIComponent(lid)}/speech`, "btn primary dock-main", { prefetch: true, bar: true, text: p.plan.explanation }),
         sendButton(),
       ].filter(Boolean));
     }
@@ -5933,9 +5941,15 @@ async function seniorView(hid, myToken) {
     screenReady(scam ? t("scamHeading") : sender);
   }
 
+  // Which voice can read `text`: from its script, since a letter keeps the language it was read in
+  // even after the app's language changes. Latin script is English or Malay, whichever she reads.
+  const scriptLang = (text) => /[\u3400-\u9fff]/.test(text) ? "zh" : /[\u0b80-\u0bff]/.test(text) ? "ta"
+    : lang === "ms" ? "ms" : "en";
+
   // Listen / answer audio. Streams first (sound in a few seconds), falls back to the
-  // whole-file route (which itself falls back to the demo cache). Tap again to pause.
-  function speakButton(path, cls, { autoplay = false, prefetch = false, compact = false, bar = false, errorNote = null } = {}) {
+  // whole-file route (which itself falls back to the demo cache), then to the phone's own voice
+  // reading `text`, if the phone has one for her language. Tap again to pause.
+  function speakButton(path, cls, { autoplay = false, prefetch = false, compact = false, bar = false, errorNote = null, text = "" } = {}) {
     let f = prefetch ? Player.feed(path + "/stream") : null;
     let playing = null, loading = false;
     const label = el("span", {}, t("listen"));
@@ -5982,7 +5996,14 @@ async function seniorView(hid, myToken) {
           if (myToken !== viewToken) return;
           if (Player.current && Player.current !== playing) return; // another button took over
           show("loading");
-          await Player.playBlob(await api(path, { method: "POST" }), hooks);
+          try {
+            await Player.playBlob(await api(path, { method: "POST" }), hooks);
+          } catch (e2) {
+            if (!text || myToken !== viewToken) throw e2;
+            if (Player.current && Player.current !== playing) return;
+            // No progress bar: the phone's voice can't report where it has got to.
+            await Player.speakText(text, scriptLang(text), { ...hooks, onBegin: (h) => { playing = h; } });
+          }
         }
       } catch (e) {
         if (myToken !== viewToken) return;
@@ -6118,7 +6139,7 @@ async function seniorView(hid, myToken) {
       a.source_quote ? quoteChip(a.source_quote, letterLang, t("fromLetter")) : null,
       a.cached ? el("div", { class: "badge-row" }, el("span", { class: "badge cached" }, t("cached"))) : null,
       el("div", { class: "answer-actions" }, speakError,
-        speakButton(`/api/answers/${encodeURIComponent(a.id)}/speech`, "btn compact", { autoplay: true, errorNote: speakError }),
+        speakButton(`/api/answers/${encodeURIComponent(a.id)}/speech`, "btn compact", { autoplay: true, errorNote: speakError, text: a.answer }),
       ),
     );
   }

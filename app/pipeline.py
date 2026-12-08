@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 from google.genai import types
 
-from app import schemes
+from app import scam_signals, schemes
 from pydantic import ValidationError
 
 from app.checks import (
@@ -16,7 +16,7 @@ from app.checks import (
 )
 from app.config import Settings
 from app.gemini import LLM
-from app.schemas import AskAnswer, LetterExtraction, LetterPlan, Task
+from app.schemas import AskAnswer, LetterExtraction, LetterPlan, ScamRisk, Task
 
 PROMPTS = Path(__file__).with_name("prompts")
 LANGUAGES = {"en": "English", "zh": "Simplified Chinese (Mandarin)", "ms": "Malay", "ta": "Tamil"}
@@ -115,7 +115,32 @@ def drop_share_tasks(p: LetterPlan) -> tuple[LetterPlan, list[str]]:
     return p.model_copy(update={"tasks": [t for t in p.tasks if not is_share_task(t.title)]}), dropped
 
 
-def plan_letter(llm: LLM, s: Settings, extraction: dict, language: str) -> dict:
+MAX_SCAM_REASONS = 4
+
+
+def with_code_signals(result: dict, signals: list[dict] | None, language: str) -> dict:
+    """The plan with the scam signs code found (app/scam_signals.py) put on top of the model's view.
+
+    A strong sign makes the letter a scam whatever the model said: the plan gets the scam rules
+    (one task, call ScamShield) and the signs lead its reasons. Weak signs never change the level;
+    they ride along as `scam_signals`, so the screen stops saying "no scam signs found". Code only
+    raises the warning. `model_scam_level` keeps the model's own call, so evals can score the
+    model alone, code alone and both. Safe to run twice."""
+    signals = signals or []
+    p = LetterPlan.model_validate(result["plan"])
+    out = {**result, "scam_signals": signals, "model_scam_level": result.get("model_scam_level", p.scam_risk.level)}
+    if not (scam_signals.is_scam(signals) or p.scam_risk.level == "high") or not signals:
+        return out
+    # At most four lines for her to read: code's strong signs, then the model's reasons, then weak signs.
+    strong = [r for r in scam_signals.reasons([f for f in signals if f.get("strong")], language) if r not in p.scam_risk.reasons]
+    weak = [r for r in scam_signals.reasons([f for f in signals if not f.get("strong")], language) if r not in p.scam_risk.reasons]
+    model = [r for r in p.scam_risk.reasons if r not in strong and r not in weak]
+    p = p.model_copy(update={"scam_risk": ScamRisk(level="high", reasons=[*strong, *model, *weak][:MAX_SCAM_REASONS])})
+    p = enforce_scam_rules(p, language)
+    return {**out, "plan": p.model_dump(), "schemes": schemes.resolve(p.scheme_ids)}
+
+
+def plan_letter(llm: LLM, s: Settings, extraction: dict, language: str, signals: list[dict] | None = None) -> dict:
     lang = LANGUAGES.get(language, LANGUAGES["en"])
     system = (PROMPTS / "plan.md").read_text(encoding="utf-8").replace("{language}", lang).replace("{schemes}", schemes.prompt_block())
     contents = [
@@ -131,7 +156,7 @@ def plan_letter(llm: LLM, s: Settings, extraction: dict, language: str) -> dict:
     picked = schemes.resolve(plan.scheme_ids)
     plan = ensure_may_help(plan, extraction, picked, language)
     plan.suggested_questions = [q.strip() for q in plan.suggested_questions if q.strip()][:MAX_QUESTIONS]
-    return {"plan": plan.model_dump(), "schemes": picked, "dropped_tasks": dropped}
+    return with_code_signals({"plan": plan.model_dump(), "schemes": picked, "dropped_tasks": dropped}, signals, language)
 
 
 def ensure_may_help(p: LetterPlan, extraction: dict, picked: list[dict], language: str) -> LetterPlan:

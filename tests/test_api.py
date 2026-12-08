@@ -712,3 +712,39 @@ def test_pages_and_scripts_are_checked_with_the_server_each_time(client):
         assert again.status_code == 304  # unchanged: nothing is sent again
     hid = client.post("/api/households").json()["id"]
     assert client.get(f"/api/households/{hid}").headers["cache-control"] == "no-store"
+
+
+def test_a_busy_speech_stream_is_asked_once_more(client, monkeypatch):
+    from google.genai import errors as genai_errors
+    monkeypatch.setenv("RETRY_WAIT_S", "0")
+    hid = client.post("/api/households").json()["id"]
+    lid = upload(client, hid).json()["letter_id"]
+    client.post(f"/api/letters/{lid}/plan")
+    tries = []
+    real = client.fake.speech_stream
+
+    def flaky(text):
+        tries.append(text)
+        if len(tries) == 1:
+            raise genai_errors.APIError(503, {"error": {"message": "overloaded"}})
+        return real(text)
+
+    monkeypatch.setattr(client.fake, "speech_stream", flaky)
+    r = client.post(f"/api/letters/{lid}/speech/stream")
+    assert r.status_code == 200 and r.content == b"".join(client.fake.pcm_chunks)
+    assert len(tries) == 2
+
+
+def test_a_scam_sign_in_the_letter_overrides_a_calm_model(client):
+    import copy
+    read = copy.deepcopy(HDB_READ)
+    read["extraction"]["required_action"]["source_quote"] = "Reply with the OTP we sent to receive your refund."
+    client.fake.read = read
+    hid = client.post("/api/households").json()["id"]
+    up = upload(client, hid).json()
+    assert [f["kind"] for f in up["scam_signals"]] == ["asks_secret"]
+    p = client.post(f"/api/letters/{up['letter_id']}/plan").json()
+    assert p["plan"]["scam_risk"]["level"] == "high" and p["model_scam_level"] != "high"
+    assert [t["title"] for t in p["tasks"]] == [SCAM_TASK["zh"]]
+    again = client.post(f"/api/letters/{up['letter_id']}/plan").json()  # stored, not redone
+    assert again["plan"]["scam_risk"] == p["plan"]["scam_risk"]

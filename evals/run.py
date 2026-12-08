@@ -19,6 +19,7 @@ from pathlib import Path
 
 from app.config import get_settings
 from app.gemini import LLM, LLMError, make_client
+from app import scam_signals
 from app.pipeline import PROMPTS, ask_letter, plan_letter, read_letter
 from evals.score import score, score_answer
 
@@ -73,7 +74,10 @@ def main() -> int:
             try:
                 read = read_letter(llm, s, image, "image/png")
                 t1 = time.perf_counter()
-                plan = plan_letter(llm, s, read["extraction"], args.language)
+                # Code's scam signs from the lines Gemini quoted (the eval runs without Vision). The
+                # plan keeps the model's own call as model_scam_level, to score each apart.
+                signals = scam_signals.find(scam_signals.letter_text(read["extraction"], None))
+                plan = plan_letter(llm, s, read["extraction"], args.language, signals)
                 t2 = time.perf_counter()
                 fails = score(exp, read, plan, args.language)
                 questions = plan["plan"].get("suggested_questions") or []

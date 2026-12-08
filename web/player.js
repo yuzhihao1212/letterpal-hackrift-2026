@@ -26,6 +26,7 @@ const Player = (() => {
     s.buffer = c.createBuffer(1, 1, c.sampleRate);
     s.connect(c.destination);
     s.start(0);
+    primeSpeech();
   }
 
   // Speed for every playback: 0.85 when the senior turns on "Slower" (app.js keeps the choice).
@@ -314,13 +315,95 @@ const Player = (() => {
     return replay([{ samples: decoded.getChannelData(0), rate: decoded.sampleRate }], hooks);
   }
 
+  // ---- The phone's own voice: the backup when Gemini's speech can't be had ----
+  // Only a voice for the text's own language is used (never Chinese read by an English voice).
+  // Mandarin voices come before Cantonese (zh-HK), since the text is written Mandarin.
+  const VOICE_ORDER = { zh: ["zh-sg", "zh-cn", "zh-tw", "zh"], en: ["en-sg", "en-gb", "en-us", "en"],
+                        ms: ["ms-sg", "ms-my", "ms"], ta: ["ta-sg", "ta-in", "ta"] };
+  const synth = typeof speechSynthesis !== "undefined" ? speechSynthesis : null;
+
+  async function voiceFor(lang) {
+    if (!synth) return null;
+    let voices = synth.getVoices();
+    if (!voices.length) { // Chrome fills the list a moment after the page loads
+      await new Promise((r) => { synth.addEventListener("voiceschanged", r, { once: true }); setTimeout(r, 800); });
+      voices = synth.getVoices();
+    }
+    const norm = (v) => v.lang.toLowerCase().replace("_", "-");
+    for (const want of VOICE_ORDER[lang] || [lang]) {
+      const v = voices.find((x) => norm(x) === want) || voices.find((x) => norm(x).startsWith(want + "-") && norm(x) !== "zh-hk");
+      if (v) return v;
+    }
+    return voices.find((x) => norm(x).startsWith(lang)) || null;
+  }
+
+  // iPhone only lets speech start from a tap; call this inside the tap, before any waiting.
+  let primed = false;
+  function primeSpeech() {
+    if (!synth || primed) return;
+    primed = true;
+    const u = new SpeechSynthesisUtterance("");
+    u.volume = 0;
+    synth.speak(u);
+  }
+
+  // Speak `text` with the phone's voice. Rejects before any sound if there's no voice for `lang`.
+  // Sentence by sentence, because some browsers stop one long utterance after about 15 s.
+  async function speakText(text, lang, { onBegin = () => {}, onStart = () => {}, onEnd = () => {} } = {}) {
+    const voice = await voiceFor(lang);
+    if (!voice) throw new Error("no phone voice for " + lang);
+    stopCurrent();
+    synth.cancel();
+    const parts = String(text).split(/(?<=[.!?。！？])\s*/).map((s) => s.trim()).filter(Boolean);
+    let started = false, stopped = false, paused = false, resolve, reject;
+    const done = new Promise((res, rej) => { resolve = res; reject = rej; });
+    const end = (complete) => {
+      if (stopped) return;
+      stopped = true;
+      if (current === h) current = null;
+      onEnd(complete);
+      resolve(complete);
+    };
+    const h = {
+      voice: "phone",
+      push() {}, finish() {}, load() {}, skip() {}, retime() {},
+      stop() { if (stopped) return; synth.cancel(); end(false); },
+      pause() { paused = true; synth.pause(); },
+      resume() { paused = false; synth.resume(); },
+      get position() { return 0; },
+      get length() { return 0; },
+      get complete() { return true; },
+      get paused() { return paused; },
+      get started() { return started; },
+      get stopped() { return stopped; },
+      done,
+    };
+    parts.forEach((part, i) => {
+      const u = new SpeechSynthesisUtterance(part);
+      u.voice = voice;
+      u.lang = voice.lang;
+      u.rate = rate;
+      if (i === 0) u.onstart = () => { started = true; onStart(); };
+      if (i === parts.length - 1) u.onend = () => end(true);
+      u.onerror = (e) => {
+        if (stopped || e.error === "interrupted" || e.error === "canceled") return;
+        if (!started) { stopped = true; if (current === h) current = null; reject(new Error(e.error)); return; }
+        end(false);
+      };
+      synth.speak(u);
+    });
+    current = h;
+    onBegin(h);
+    return done;
+  }
+
   // The app sets the link's key here; audio requests need it like any letter request.
   let headers = {};
 
   return {
     get headers() { return headers; },
     set headers(h) { headers = h || {}; },
-    unlock, feed, follow, playBlob, stopCurrent,
+    unlock, feed, follow, playBlob, stopCurrent, speakText, primeSpeech,
     get current() { return current; },
     get rate() { return rate; },
     set rate(r) { rate = r; if (current) current.retime(); },
