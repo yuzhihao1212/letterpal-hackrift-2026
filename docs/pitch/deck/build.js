@@ -127,8 +127,9 @@ async function main() {
   function card(slide, x, y, w, h, opts = {}) {
     const fill = opts.fill || C.background1;
     if (opts.stamp !== false) {
+      const edge = opts.edge || C.text1;
       slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.06, y: y + 0.06, w, h, rectRadius: 0.14,
-        fill: { color: C.text1 }, line: { color: C.text1, width: 0 }, objectName: id("Card edge") });
+        fill: { color: edge }, line: { color: edge, width: 0 }, objectName: id("Card edge") });
     }
     slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.14, fill: { color: fill },
       line: { color: opts.line || C.text1, width: 1.5 }, objectName: id(opts.name || "Card") });
@@ -139,7 +140,7 @@ async function main() {
     card(slide, x, y, w, h, { name: "Stat tile", stamp: opts.stamp });
     slide.addText(label, { x: x + 0.25, y: y + 0.2, w: w - 0.5, h: 0.55, fontSize: 14, color: C.text2,
       valign: "top", margin: 0, isTextBox: true, objectName: id("Stat label") });
-    slide.addText(value, { x: x + 0.25, y: y + 0.72, w: w - 0.5, h: opts.vh || 0.85, fontSize: opts.size || 44,
+    slide.addText(value, { x: x + 0.25, y: y + (opts.vy || 0.72), w: w - 0.5, h: opts.vh || 0.85, fontSize: opts.size || 44,
       bold: true, color: opts.color || C.text1, valign: "middle", margin: 0, isTextBox: true, objectName: id("Stat value") });
     if (detail) slide.addText(detail, { x: x + 0.25, y: y + h - 0.62, w: w - 0.5, h: 0.45, fontSize: 11,
       color: C.text2, valign: "bottom", margin: 0, isTextBox: true, objectName: id("Stat detail") });
@@ -209,26 +210,69 @@ async function main() {
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Problem" });
     s.addText("One Letter Can Cost a Senior Money, Help or Savings", { placeholder: "title" });
-    card(s, M, 1.65, 4.6, 4.55, { name: "Persona card" });
-    s.addText("PERSONA", { x: M + 0.3, y: 1.9, w: 2, h: 0.3, fontSize: 11, bold: true, color: C.text2, charSpacing: 1,
-      margin: 0, isTextBox: true, objectName: "Persona label" });
+    // Left: Mdm Tan and the two messages that arrive in one week.
+    s.addText("Mdm Tan, 78, lives alone.", { x: M, y: 1.5, w: 4.2, h: 0.45, fontSize: 20, bold: true, color: C.text1,
+      margin: 0, isTextBox: true, objectName: "Persona" });
+    s.addText("Priya, her daughter-in-law, works full time.", { x: M, y: 1.95, w: 4.2, h: 0.35, fontSize: 13,
+      color: C.text2, margin: 0, isTextBox: true, objectName: "Persona helper" });
+    // The HDB letter, drawn: sender, grey text lines, and the one line that matters on the highlighter.
+    const lx = M, ly = 2.5, lw = 4.1, lh = 2.3;
+    card(s, lx, ly, lw, lh, { name: "HDB letter" });
+    s.addText("Housing & Development Board", { x: lx + 0.25, y: ly + 0.2, w: lw - 0.5, h: 0.3, fontSize: 12, bold: true,
+      color: C.text1, margin: 0, isTextBox: true, objectName: "Letter sender" });
+    const bar = (y, w) => s.addShape(pres.shapes.RECTANGLE, { x: lx + 0.25, y, w, h: 0.07, fill: { color: "D9D6CC" },
+      line: { color: "D9D6CC", width: 0 }, objectName: id("Letter line") });
+    bar(ly + 0.65, 3.3); bar(ly + 0.82, 2.6); bar(ly + 0.99, 3.0);
+    s.addShape(pres.shapes.RECTANGLE, { x: lx + 0.2, y: ly + 1.17, w: 3.15, h: 0.4, fill: { color: C.accent1 },
+      line: { color: C.accent1, width: 0 }, objectName: "Letter highlight" });
+    s.addText("Pay $1,240.50 by 19 Dec 2026", { x: lx + 0.27, y: ly + 1.17, w: 3.1, h: 0.4, fontSize: 14, bold: true,
+      color: C.text1, valign: "middle", margin: 0, isTextBox: true, objectName: "Letter amount" });
+    bar(ly + 1.72, 3.1);
+    s.addText("In formal English. She reads Chinese.", { x: lx + 0.25, y: ly + lh - 0.42, w: lw - 0.5, h: 0.3,
+      fontSize: 11, italic: true, color: C.text2, margin: 0, isTextBox: true, objectName: "Letter note" });
+    // The same week, a scam SMS, in the danger colours.
+    const my = 5.05, mh = 1.15;
+    card(s, lx, my, lw, mh, { name: "Scam SMS", fill: DANGER_BG, line: DANGER, edge: DANGER });
     s.addText([
-      { text: "Mdm Tan, 78, lives alone.", options: { bold: true, fontSize: 20, color: C.text1, breakLine: true } },
-      { text: "An English letter from HDB says she owes $1,240.50 by 19 Dec. She reads Chinese. Her daughter-in-law Priya works full time and lives across town.",
-        options: { fontSize: 16, color: C.text1, breakLine: true } },
-      { text: " ", options: { fontSize: 8, breakLine: true } },
-      { text: "The same week, an SMS \"from MAS\" tells her to move her savings to a safe account.",
-        options: { fontSize: 16, color: C.text1 } },
-    ], { x: M + 0.3, y: 2.3, w: 4.0, h: 2.7, valign: "top", margin: 0, paraSpaceAfter: 6, isTextBox: true,
-      objectName: "Persona story" });
-    s.addImage({ data: stop.data, x: M + 2.95, y: 4.95, w: 1.4, h: 1.4 * stop.ratio, objectName: "Pal with a scam SMS" });
-    const x0 = M + 5.0, tw = 7.13 - 0.0;
-    stat(s, x0, 1.65, tw, 1.35, "Seniors 65+ living alone, with no one at home to read the mail", "87,000",
-      null, { vh: 0.6, size: 36 });
-    stat(s, x0, 3.25, tw, 1.35, "Qualify for ComCare long-term aid but don't take it up", "4 in 5", null,
-      { vh: 0.6, size: 36 });
-    stat(s, x0, 4.85, tw, 1.35, "Lost to government-impersonation scams in 2025 (34% of victims were 65+)",
-      "$242.9M", null, { vh: 0.6, size: 36, color: C.accent2 });
+      { text: 'SMS from "MAS"', options: { bold: true, fontSize: 11, breakLine: true } },
+      { text: "Move your savings to a safe account now.", options: { fontSize: 14 } },
+    ], { x: lx + 0.25, y: my + 0.15, w: lw - 1.35, h: mh - 0.3, color: DANGER_TEXT, valign: "middle", margin: 0,
+      paraSpaceAfter: 2, isTextBox: true, objectName: "Scam SMS text" });
+    s.addImage({ data: stop.data, x: lx + lw - 1.0, y: my + (mh - 0.85 * stop.ratio) / 2, w: 0.85,
+      h: 0.85 * stop.ratio, objectName: "Pal with a scam SMS" });
+
+    // Right: three figures, each with its own kind of chart.
+    const x0 = M + 4.45, rw = W - M - x0, gap = 0.25, half = (rw - gap) / 2;
+    // 87,000 as houses, one per 10,000 seniors; the ninth is cut to 70%.
+    stat(s, x0, 1.5, rw, 1.75, "Seniors 65+ living alone", "87,000", null);
+    const house = await icon("LuHouse", INK);
+    const hs = 0.42, hg = 0.08, hx = x0 + 3.0, hy = 1.5 + 0.55;
+    for (let i = 0; i < 8; i++) s.addImage({ data: house, x: hx + i * (hs + hg), y: hy, w: hs, h: hs, objectName: id("House") });
+    const part = await sharp(Buffer.from(house.split(",")[1], "base64")).extract({ left: 0, top: 0, width: 179, height: 256 })
+      .png().toBuffer();
+    s.addImage({ data: "image/png;base64," + part.toString("base64"), x: hx + 8 * (hs + hg), y: hy, w: hs * 0.7, h: hs,
+      objectName: "House, 70%" });
+    s.addText("1 house = 10,000 seniors", { x: hx, y: hy + hs + 0.12, w: 4.3, h: 0.3, fontSize: 11, color: C.text2,
+      margin: 0, isTextBox: true, objectName: "House key" });
+    // 4 in 5 as five people: four who don't apply, one who does.
+    const ty = 3.5, th = 2.65;
+    stat(s, x0, ty, half, th, "Eligible for ComCare aid but don't apply", "4 in 5", null, { vy: 0.85 });
+    const missOut = await icon("LuUserX", DANGER), applied = await icon("LuUserCheck", INK);
+    for (let i = 0; i < 5; i++) s.addImage({ data: i < 4 ? missOut : applied, x: x0 + 0.25 + i * 0.62, y: ty + 1.85,
+      w: 0.5, h: 0.5, objectName: id(i < 4 ? "Person who doesn't apply" : "Person who applies") });
+    // $242.9M with a native doughnut: the share of victims aged 65+.
+    const dx = x0 + half + gap;
+    stat(s, dx, ty, half, th, "Lost to government-impersonation scams, 2025", "$242.9M", null,
+      { vy: 0.85, color: C.accent2 });
+    s.addChart(pres.charts.DOUGHNUT, [{ name: "Victims", labels: ["65+", "Under 65"], values: [34, 66] }], {
+      x: dx + 0.15, y: ty + 1.6, w: 0.95, h: 0.95, holeSize: 58, chartColors: [DANGER, "E4E1D8"], showLegend: false,
+      showValue: false, showPercent: false, showLabel: false, showTitle: false, dataBorder: { pt: 0, color: "FFFFFF" },
+      objectName: "Victims 65+ doughnut", altText: "34% of victims were 65 or older" });
+    s.addText([
+      { text: "34%", options: { bold: true, fontSize: 18, color: C.text1, breakLine: true } },
+      { text: "of victims were 65+", options: { fontSize: 12, color: C.text2 } },
+    ], { x: dx + 1.2, y: ty + 1.7, w: half - 1.4, h: 0.75, valign: "middle", margin: 0, isTextBox: true,
+      objectName: "Victims 65+ label" });
     s.addText("Sources: MOH (Oct 2025, 2024 figure); SMU study of Singaporeans aged 50–70 (Feb 2026), which names stigma as the main reason; Singapore Police Force, Annual Scam and Cybercrime Brief 2025.",
       { x: M, y: 6.42, w: W - 2 * M, h: 0.45, fontSize: 10, color: C.text2, margin: 0, valign: "top", isTextBox: true,
         objectName: "Sources" });

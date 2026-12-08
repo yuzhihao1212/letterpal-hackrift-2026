@@ -2,6 +2,15 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Slide 2 shows each figure as its own chart
+- **From → to:** a persona paragraph beside three identical big-number tiles → the persona as a headline over a drawn HDB letter (the amount on the highlighter) and a red scam SMS with Pal. The three figures now have their own visuals: 87,000 as nine houses (one per 10,000, the last cut to 70%), 4 in 5 as four crossed-out people and one ticked, and $242.9M with a native PowerPoint doughnut for the 34% of victims aged 65+.
+- **Why:** Yu wanted slide 2 more visual, "using different type of dashboard presentations", and picked option A from a mock-up (chat, 9 Dec).
+- **Problem it solves:** three look-alike tiles read as a wall of numbers; the story sat in a paragraph.
+- **Why this way:** option B added a CDC-vouchers vs ComCare bar (97.7% vs about 1 in 5) and a scam-case trend (3,363, +123.6%). It made a sharper argument but meant two more figures to check against their sources the night before the deadline.
+- **Trade-offs:** same figures and sources, so nothing new to verify; more shapes on the slide to keep aligned. The house row rounds 87,000 to 8.7 icons, which the key explains.
+- **Verified:** slide viewed in the PDF; `validate.py` passes.
+- **Status:** built, not committed.
+
 ## 2026-12-09 · The cover pairs the family drawing with the phones, both in English
 - **From → to:** a dark cover with two 3D phones (hers in Chinese) and three named chips → a paper cover. The tagline sits on the left with a new one-line subtitle, "Every letter explained. Every to-do shared.", and the landing page's drawing of Mdm Tan and Priya sits under it. Both 3D phones are on the right and both are in English (hers at the largest text size). The URL and credit sit under the phones. The chips are gone.
 - **Why:** Yu asked to use the family drawing on the cover, then to keep the phones too, picked layout E from three renders, and asked for English phones and a new subtitle (chat, 8–9 Dec).
