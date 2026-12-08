@@ -5717,3 +5717,55 @@ details.is-gliding { overflow: hidden; }
   border: 1.5px dashed var(--muted);
 }
 .switch-plus .icon { width: 20px; height: 20px; }
+
+/* ---- Family: what to do first, and questions about all the letters ---- */
+.first-slot:empty { display: none; }
+.first-slot { display: grid; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.first-strip { padding: var(--sp-4); }
+.first-strip h2 { font-size: 1.125rem; margin: 0 0 var(--sp-2); }
+.first-list { list-style: none; margin: 0; padding: 0; }
+.first-list li + li { border-top: 1px solid var(--line); }
+.first-row {
+  display: flex; align-items: center; gap: var(--sp-3); width: 100%;
+  min-height: 56px; padding: var(--sp-2) 0; border: 0; background: none;
+  color: var(--text); text-align: left; font: inherit; cursor: pointer;
+}
+.first-n {
+  display: grid; place-items: center; flex: none; width: 30px; height: 30px;
+  border-radius: var(--r-pill); background: var(--bg); font-weight: 700;
+}
+.first-row.is-scam .first-n { background: var(--danger); color: var(--on-primary); }
+.first-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.first-name { font-weight: 700; overflow-wrap: anywhere; }
+.first-line { color: var(--muted); font-size: 0.9375rem; }
+.first-row.is-scam .first-line { color: var(--danger-text); font-weight: 600; }
+.first-go, .ask-all-go { flex: none; width: 20px; height: 20px; color: var(--muted); }
+.first-row:hover .first-name { text-decoration: underline; }
+
+.ask-all { display: grid; gap: var(--sp-2); }
+.ask-all .chips { margin-bottom: 0; }
+.btn.ask-all-mic { min-height: 60px; font-size: 1.0625rem; font-weight: 700; border: 2px solid var(--text); justify-content: flex-start; }
+.btn.ask-all-mic .icon { width: 24px; height: 24px; }
+.btn.ask-all-mic.recording { background: var(--danger); border-color: var(--danger); color: var(--on-primary); }
+.ask-all .error:empty { display: none; }
+.ask-all-answer:empty { display: none; }
+.ask-all-result {
+  border: 1px solid var(--line); border-radius: var(--r-group);
+  background: var(--card); padding: var(--sp-4); display: grid; gap: var(--sp-3);
+}
+.ask-all-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-3); }
+.ask-all-top .answer-q { margin: 0; }
+.ask-all-result .answer-a { margin: 0; font-size: 1.125rem; }
+.ask-all-letters { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.ask-all-letter {
+  display: grid; gap: var(--sp-1); width: 100%; padding: var(--sp-3);
+  border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg);
+  color: var(--text); text-align: left; font: inherit; cursor: pointer;
+}
+.ask-all-letter.is-scam { background: var(--danger-bg); border-color: var(--danger); }
+.ask-all-letter-head { display: flex; align-items: center; gap: var(--sp-2); font-weight: 700; }
+.ask-all-letter-head > .icon:first-child { width: 20px; height: 20px; flex: none; }
+.ask-all-letter.is-scam .ask-all-letter-head, .ask-all-letter.is-scam .ask-all-letter-line { color: var(--danger-text); }
+.ask-all-letter-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ask-all-letter-line { color: var(--muted); font-size: 0.9375rem; }
+.ask-all-letter .quote-chip { margin: 0; }

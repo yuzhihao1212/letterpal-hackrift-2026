@@ -144,3 +144,21 @@ class AskAnswer(BaseModel):
     source_quote: str | None = Field(
         None, description="One source_quote from the letter fields that supports the answer, copied exactly, or null.",
     )
+
+
+class LetterCite(BaseModel):
+    letter: str = Field(description="The id of one of her letters, as given (L1, L2, ...).")
+    source_quote: str | None = Field(
+        None, description="One source_quote from that letter's fields that supports the answer, copied exactly, or null.",
+    )
+
+
+class HouseholdAnswer(BaseModel):
+    """Answer one question about all of her letters, typed or spoken."""
+
+    question: str = Field(description="The question as asked, written out in the answer language. Empty if the recording was unclear.")
+    on_topic: bool = Field(description="False if the question is not about her letters or what to do next.")
+    answer: str = Field(description="2 to 4 short sentences in the answer language.")
+    letters: list[LetterCite] = Field(
+        default_factory=list, description="The letters the answer is about, most important first, at most 3.",
+    )

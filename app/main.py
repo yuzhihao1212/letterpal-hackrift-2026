@@ -32,7 +32,7 @@ from app.checks import is_share_task
 from app.config import Settings, get_settings
 from app.gemini import LLM, STREAM_RATE, LLMError, make_client, make_tts_client, pcm_to_wav, wav_to_pcm
 from app.gemini import busy as gemini_busy
-from app import scam_signals
+from app import household as ask_all_letters, scam_signals
 from app.pipeline import LANGUAGES, apply_ocr, ask_letter, plan_letter, read_letter, with_code_signals
 from app.store import MEMBER_PREFIX, Store, make_store, utcnow
 
@@ -797,18 +797,71 @@ async def ask(
     return rec
 
 
+@app.post("/api/households/{hid}/ask", status_code=201)
+async def ask_all(
+    request: Request,
+    question: str = Form(""),
+    language: str = Form("en"),
+    audio: UploadFile | None = File(None),
+    access: Access = Depends(household_access),
+    store: Store = Depends(get_store),
+    s: Settings = Depends(get_settings),
+) -> dict:
+    """One question about all of her letters. Code sets the order and checks what is cited
+    (app/household.py); the answer is kept like a letter's, without a letter, so it can be heard."""
+    if language not in LANGUAGES:
+        raise HTTPException(422, f"Language must be one of {', '.join(LANGUAGES)}.")
+    letters = store.list_letters(access.hid)
+    if not any((l.get("plan") or {}).get("plan") for l in letters):
+        raise HTTPException(409, "Scan a letter first.")
+    question = " ".join(question.split())[:300]
+    data, mime = None, ""
+    if audio is not None:
+        mime = (audio.content_type or "").split(";")[0].strip().lower()
+        if mime not in ASK_AUDIO_TYPES:
+            raise HTTPException(415, "Send the question as a WAV recording.")
+        data = await audio.read()
+        if len(data) > ASK_AUDIO_MAX_MB * 1024 * 1024:
+            raise HTTPException(413, "That recording is too long. Ask a shorter question.")
+    if not data and not question:
+        raise HTTPException(422, "Ask a question, or tap one of the suggestions.")
+    spend("ask", access.hid, request, s)
+    tasks = store.list_tasks(access.hid)
+    cached = False
+    try:
+        result = await run_in_threadpool(
+            ask_all_letters.ask_household, get_llm(), s, letters, tasks, language,
+            question="" if data else question, audio=data, audio_mime=mime)
+    except (LLMError, HTTPException) as e:
+        if not s.fake_gemini:
+            log.warning("ask_all failed: %s", e)
+            raise HTTPException(503, "Couldn't answer right now. Try again, or ask a family member.")
+        result, cached = ask_all_letters.fake_answer(letters, tasks, language, question, bool(data)), True
+    finally:
+        data = None  # the recording is never stored or logged
+    return store.add_answer(access.hid, "", {**result, "language": language, "cached": cached})
+
+
+def _answer_letter(ans: dict, store: Store) -> dict:
+    """The letter an answer is about. An answer about all her letters has none: its language
+    is its own, and there's no demo cache to play from."""
+    if ans.get("letter_id"):
+        return _letter(ans["letter_id"], store)
+    return {"language": ans.get("language", "en"), "image_key": "", "household_id": ans["household_id"]}
+
+
 @app.post("/api/answers/{aid}/speech")
 def speak_answer(aid: str, request: Request, access: Access = Depends(key_access), store: Store = Depends(get_store),
                  s: Settings = Depends(get_settings)) -> Response:
     ans = _own(store.get_answer(aid), access, "Answer")
-    letter = _letter(ans["letter_id"], store)
+    letter = _answer_letter(ans, store)
     cache_sub = f"{letter['language']}:{ans['question']}"
     hit = _audio.get(aid)
     if not hit:
         spend("speech", letter["household_id"], request, s)
         try:
             hit = _audio.put(aid, get_llm().speech(ans["answer"]))
-            if s.demo_record and not ans.get("spoken") and not ans.get("cached"):
+            if s.demo_record and letter["image_key"] and not ans.get("spoken") and not ans.get("cached"):
                 demo_cache.record(letter["image_key"], "ask_speech", base64.b64encode(hit[0]).decode(), cache_sub)
         except (LLMError, HTTPException):
             demo = demo_cache.load_key(letter.get("image_key", "")) or {}
@@ -913,11 +966,11 @@ def speak_stream(lid: str, request: Request, access: Access = Depends(key_access
 def speak_answer_stream(aid: str, request: Request, access: Access = Depends(key_access), store: Store = Depends(get_store),
                         s: Settings = Depends(get_settings)) -> StreamingResponse:
     ans = _own(store.get_answer(aid), access, "Answer")
-    letter = _letter(ans["letter_id"], store)
+    letter = _answer_letter(ans, store)
     cache_sub = f"{letter['language']}:{ans['question']}"
 
     def done(wav: bytes) -> None:
-        if s.demo_record and not ans.get("spoken") and not ans.get("cached"):
+        if s.demo_record and letter["image_key"] and not ans.get("spoken") and not ans.get("cached"):
             demo_cache.record(letter["image_key"], "ask_speech", base64.b64encode(wav).decode(), cache_sub)
 
     def cached() -> bytes | None:

@@ -297,6 +297,10 @@ const T = {
     ifIgnored: "If you don't pay",
     ifHard: "If paying is hard",
     askHeading: "Ask about this letter",
+    firstTitle: "What to do first",
+    firstScam: "Scam. Don't pay. Call 1799.",
+    askAll: "Ask about all the letters",
+    askAllChips: ["Which letter first?", "How much do I owe in total?", "Is any of them a scam?"],
     ask: "Ask by voice",
     doneAsking: "Tap when done",
     thinking: "Thinking…",
@@ -586,6 +590,10 @@ const T = {
     ifIgnored: "如果不付款",
     ifHard: "如果付款有困难",
     askHeading: "就这封信提问",
+    firstTitle: "先做这些",
+    firstScam: "骗局。不要付钱，请打 1799。",
+    askAll: "问问所有的信",
+    askAllChips: ["先处理哪封信？", "我一共要付多少钱？", "有没有骗局？"],
     ask: "语音提问",
     doneAsking: "说完了",
     thinking: "正在想…",
@@ -875,6 +883,10 @@ const T = {
     ifIgnored: "Jika anda tidak membayar",
     ifHard: "Jika sukar membayar",
     askHeading: "Tanya tentang surat ini",
+    firstTitle: "Buat dahulu",
+    firstScam: "Penipuan. Jangan bayar. Hubungi 1799.",
+    askAll: "Tanya tentang semua surat",
+    askAllChips: ["Surat mana dahulu?", "Berapa jumlah yang perlu saya bayar?", "Adakah antaranya penipuan?"],
     ask: "Tanya guna suara",
     doneAsking: "Tekan bila selesai",
     thinking: "Sedang menyemak…",
@@ -1155,6 +1167,10 @@ const T = {
     ifIgnored: "செலுத்தாவிட்டால்",
     ifHard: "செலுத்துவது கடினமாக இருந்தால்",
     askHeading: "இந்தக் கடிதம் பற்றிக் கேளுங்கள்",
+    firstTitle: "முதலில் செய்ய வேண்டியவை",
+    firstScam: "மோசடி. பணம் செலுத்த வேண்டாம். 1799-ஐ அழைக்கவும்.",
+    askAll: "எல்லாக் கடிதங்கள் பற்றியும் கேளுங்கள்",
+    askAllChips: ["எந்தக் கடிதத்தை முதலில் பார்க்க வேண்டும்?", "மொத்தம் எவ்வளவு செலுத்த வேண்டும்?", "இவற்றில் ஏதாவது மோசடியா?"],
     ask: "குரலில் கேளுங்கள்",
     doneAsking: "முடிந்ததும் தட்டவும்",
     thinking: "சிந்திக்கிறது…",
@@ -6425,12 +6441,13 @@ async function familyView(hid, myToken) {
   const inviteSlot = el("div");
   const joinSlot = el("div", { class: "join-requests" });
   const contentBox = el("div", { class: "family-cards" });
+  const firstSlot = el("div", { class: "first-slot" });
   const dangerZone = el("div", { class: "danger-zone" });
   const tabSlot = el("div");
   const topTabSlot = el("div", { class: "top-tab-slot" });
   const bottomChrome = el("div", { class: "app-chrome-bottom" }, tabSlot);
 
-  scroll.append(el("h1", { class: "sr-only" }, t("familyTitle")), peopleSlot, joinSlot, inviteSlot, contentBox, dangerZone);
+  scroll.append(el("h1", { class: "sr-only" }, t("familyTitle")), peopleSlot, joinSlot, inviteSlot, firstSlot, contentBox, dangerZone);
   app.replaceChildren(topChrome, scroll, bottomChrome);
   app.classList.add("is-wide"); // on a wide screen the letter cards sit in two columns
 
@@ -6456,6 +6473,7 @@ async function familyView(hid, myToken) {
         localStorage.setItem("familyLang", lang);
         document.documentElement.lang = lang;
         renderTopChrome();
+        if (allAsk) allAsk.relabel();
         renderContent();
         renderDangerZone();
       }, (fn) => headerCleanups.push(fn), household),
@@ -6963,7 +6981,7 @@ async function familyView(hid, myToken) {
         ))
       : null;
 
-    return el("article", { class: "group-box letter-card" + (isScam ? " is-scam" : "") },
+    return el("article", { class: "group-box letter-card" + (isScam ? " is-scam" : ""), id: `letter-${l.id}`, tabindex: "-1" },
       el("div", { class: "letter-head" },
         el("div", { class: "letter-sender" },
           el("span", { class: "letter-dot" + (isScam ? " is-scam" : "") }, icon(isScam ? "alert" : "doc")),
@@ -7060,6 +7078,186 @@ async function familyView(hid, myToken) {
     target.focus({ preventScroll: true });
   }
 
+  // ---- What to do first, and questions about all the letters ----
+  // The order is code's (renderContent's: scams, then the nearest due date), never the model's.
+  // The ask box is built once and kept, so the 5 s refresh can't cut off a recording.
+  const senderOf = (l) => tidyName((((l.read || {}).extraction || {}).sender || {}).value) || t("letterDefault");
+  const letterById = (id) => latestLetters.find((l) => l.id === id);
+
+  function goToLetter(id) {
+    const card = document.getElementById(`letter-${id}`);
+    if (!card) return;
+    card.scrollIntoView({ behavior: motionReduced() ? "auto" : "smooth", block: "start" });
+    card.focus({ preventScroll: true });
+  }
+
+  // One line on what a letter wants: a scam's fixed warning, or the amount and when it's due.
+  function firstLine(l) {
+    if (isScamLetter(l)) return t("firstScam");
+    const x = (l.read || {}).extraction || {};
+    const due = nextDueOf(l);
+    const d = due ? daysUntil(due) : null;
+    const when = due ? `${t("dueOn", niceDate(due, lang))} · ${d < 0 ? t("overdue") : d === 0 ? t("today") : t("inDays", d)}` : null;
+    return [x.amount && x.amount.value != null ? money(x.amount.value) : null, when].filter(Boolean).join(" · ");
+  }
+
+  let allAsk = null;
+  function askAllBox() {
+    const answerSlot = el("div", { class: "ask-all-answer" });
+    const err = el("p", { class: "error", role: "alert" });
+    const micLabel = el("span", {}, t("askAll"));
+    const mic = el("button", { type: "button", class: "btn ask-all-mic", "data-key": "ask-all" }, icon("mic"), micLabel);
+    let rec = null, timer = null, busy = false;
+    const chipRow = el("div", { class: "chips" });
+    const drawChips = () => chipRow.replaceChildren(...t("askAllChips").map((q, i) => el("button", {
+      type: "button", class: "chip", "data-key": `ask-all:${i}`,
+      onclick: () => { if (busy) return; Player.stopCurrent(); Player.unlock(); send({ question: q }); },
+    }, q)));
+
+    function setMic(state) {
+      mic.classList.toggle("recording", state === "rec");
+      if (state === "busy") mic.setAttribute("aria-busy", "true"); else mic.removeAttribute("aria-busy");
+      micLabel.textContent = state === "rec" ? t("doneAsking") : state === "busy" ? t("thinking") : t("askAll");
+      mic.replaceChildren(...(state === "rec" ? [el("span", { class: "rec-dot", "aria-hidden": "true" }), icon("stop")] : [icon("mic")]), micLabel);
+    }
+    const stopRec = () => { clearTimeout(timer); if (rec) { rec.cancel(); rec = null; } };
+
+    mic.addEventListener("click", async () => {
+      if (busy) return;
+      Player.stopCurrent();
+      err.textContent = "";
+      if (rec) {
+        clearTimeout(timer);
+        const wav = rec.stop();
+        rec = null;
+        Player.unlock();
+        if (!wav) { setMic("idle"); err.textContent = t("tooShort"); return; }
+        return send({ audio: wav });
+      }
+      Player.unlock();
+      try { rec = await Voice.start(); } catch { err.textContent = t("noMic"); return; }
+      setMic("rec");
+      timer = setTimeout(() => rec && mic.click(), Voice.MAX_SECONDS * 1000);
+    });
+
+    async function send({ question, audio }) {
+      if (busy) return;
+      busy = true;
+      err.textContent = "";
+      setMic("busy");
+      const steps = progress(audio ? ["hearing", "looking", "answering"] : ["looking", "answering"]);
+      answerSlot.replaceChildren(el("div", { class: "answer-item" },
+        question ? el("p", { class: "answer-q" }, `“${question}”`) : null, steps.node));
+      steps.run(0, audio ? 2 : 1);
+      const form = new FormData();
+      if (audio) form.append("audio", audio, "question.wav"); else form.append("question", question);
+      form.append("language", lang);
+      try {
+        const a = await api(`/api/households/${encodeURIComponent(hid)}/ask`, { method: "POST", body: form });
+        if (myToken !== viewToken) return;
+        answerSlot.replaceChildren(allAnswerCard(a, () => { answerSlot.replaceChildren(); mic.focus(); }));
+        answerSlot.scrollIntoView({ behavior: motionReduced() ? "auto" : "smooth", block: "start" });
+        announce(a.answer);
+      } catch (e) {
+        answerSlot.replaceChildren();
+        err.textContent = e.message;
+      } finally {
+        steps.stop();
+        busy = false;
+        setMic("idle");
+      }
+    }
+
+    drawChips();
+    const node = el("div", { class: "ask-all" }, mic, chipRow, err, answerSlot);
+    return { node, stopRec, relabel: () => { drawChips(); if (!busy && !rec) setMic("idle"); } };
+  }
+
+  function listenButton(a) {
+    const label = el("span", {}, t("listen"));
+    const btn = el("button", { type: "button", class: "btn compact" }, icon("play"), label);
+    let playing = null;
+    const show = (state) => {
+      label.textContent = { playing: t("pause"), loading: t("gettingAudio"), failed: t("tryAgain") }[state] || t("listen");
+      btn.replaceChildren(icon({ playing: "pause", failed: "rotateCcw" }[state] || "play"), label);
+    };
+    const hooks = { onBegin: (h) => { playing = h; }, onStart: () => show("playing"), onEnd: () => { playing = null; show("idle"); } };
+    async function play() {
+      show("loading");
+      try {
+        try {
+          await Player.follow(Player.feed(`/api/answers/${encodeURIComponent(a.id)}/speech/stream`), hooks);
+        } catch {
+          if (myToken !== viewToken) return;
+          await Player.speakText(a.answer, lang, hooks); // the phone's own voice
+        }
+      } catch {
+        if (myToken === viewToken) { show("failed"); announce(t("audioFailed")); }
+      }
+    }
+    btn.addEventListener("click", () => {
+      Player.unlock();
+      if (playing && Player.current === playing && !playing.stopped) {
+        if (playing.paused) { playing.resume(); show("playing"); } else { playing.pause(); show("idle"); }
+        return;
+      }
+      play();
+    });
+    return { btn, play };
+  }
+
+  // The answer, then each letter it's about with the line it came from. A scam letter shows its
+  // fixed warning, never an amount. A tap on a letter goes to its card.
+  function allAnswerCard(a, onClose) {
+    const listen = listenButton(a);
+    const cited = (a.letters || []).map((c) => ({ c, l: letterById(c.letter_id) })).filter(({ l }) => l);
+    const node = el("div", { class: "answer-item ask-all-result" },
+      el("div", { class: "ask-all-top" },
+        a.question ? el("p", { class: "answer-q" }, `“${a.question}”`) : el("span"),
+        el("button", { type: "button", class: "family-sheet-close", "aria-label": t("close"), onclick: () => { Player.stopCurrent(); onClose(); } }, icon("x")),
+      ),
+      el("p", { class: "answer-a", lang }, a.answer),
+      el("div", { class: "answer-actions" }, listen.btn),
+      cited.length ? el("ul", { class: "ask-all-letters", role: "list" }, ...cited.map(({ c, l }) => el("li", {},
+        el("button", { type: "button", class: "ask-all-letter" + (c.scam ? " is-scam" : ""), onclick: () => goToLetter(l.id) },
+          el("span", { class: "ask-all-letter-head" },
+            icon(c.scam ? "alert" : "doc"),
+            el("span", { class: "ask-all-letter-name" }, senderOf(l)),
+            icon("chevronRight", "ask-all-go")),
+          el("span", { class: "ask-all-letter-line" }, firstLine(l)),
+          c.source_quote ? quoteChip(c.source_quote, letterLangOf((l.read || {}).extraction), t("fromLetter"), "span") : null,
+        )))) : null,
+      a.cached ? el("div", { class: "badge-row" }, el("span", { class: "badge cached" }, t("cached"))) : null,
+    );
+    setTimeout(() => { if (myToken === viewToken && node.isConnected) listen.play(); }, 0);
+    return node;
+  }
+
+  function renderFirst(todo) {
+    const explained = todo.filter((l) => l.plan && l.plan.plan);
+    if (activeFilter !== "todo" || explained.length < 2) {
+      if (allAsk) allAsk.stopRec();
+      firstSlot.replaceChildren();
+      return;
+    }
+    if (!allAsk) {
+      allAsk = askAllBox();
+      const prev = activeCleanup;
+      activeCleanup = () => { allAsk && allAsk.stopRec(); prev && prev(); };
+    }
+    const strip = el("section", { class: "group-box first-strip", "aria-labelledby": "first-title" },
+      el("h2", { id: "first-title" }, t("firstTitle")),
+      el("ol", { class: "first-list" }, ...explained.slice(0, 3).map((l, i) => el("li", {},
+        el("button", { type: "button", class: "first-row" + (isScamLetter(l) ? " is-scam" : ""), "data-key": `first:${l.id}`, onclick: () => goToLetter(l.id) },
+          el("span", { class: "first-n", "aria-hidden": "true" }, String(i + 1)),
+          el("span", { class: "first-text" },
+            el("span", { class: "first-name" }, senderOf(l)),
+            el("span", { class: "first-line" }, firstLine(l))),
+          icon("chevronRight", "first-go"))))),
+    );
+    firstSlot.replaceChildren(strip, allAsk.node);
+  }
+
   function renderContent() {
     const keep = focusedKey();
     // Scams first, then the soonest due date, then the newest letter.
@@ -7118,6 +7316,7 @@ async function familyView(hid, myToken) {
         ? list.map(letterCard)
         : [el("div", { class: "group-box family-empty empty-with-mascot" }, emptyPose ? mascot(emptyPose) : null, el("p", { class: "empty-state" }, emptyMsg))]),
     );
+    renderFirst(todo);
     // A finished letter moves to Done, taking its tick with it: then the active filter takes focus.
     refocus(keep, ".filter-pill.active");
   }
