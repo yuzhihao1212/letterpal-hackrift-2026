@@ -1,6 +1,6 @@
 # Market Analysis
 
-_As of 5 Dec 2026._
+_As of 5 Dec 2026. Existing solutions and what we can claim updated 8 Dec 2026, after finding LetterKey._
 
 ## Executive summary
 
@@ -12,7 +12,7 @@ Singapore's support system works when claiming is simple and breaks down when it
 - **40%** of older adults with no plans to make a Lasting Power of Attorney say the process is too complex or time-consuming, and **45%** of online applicants needed help ([SMU ROSA](https://rosa.smu.edu.sg/sites/rosa.smu.edu.sg/files/Briefs/May26/Patterns%20in%20awareness%20and%20uptake%20of%20the%20LPA%20among%20older%20adults%20in%20Singapore.pdf)).
 - **$242.9M** was lost to government-impersonation scams in 2025, and 34% of victims were 65 or older ([SPF](https://www.police.gov.sg/-/media/SPF/Advisories/Scams/Annual-Scam-and-Cybercrime-Brief-2025.pdf)).
 
-**The gap:** chat.gov.sg explains schemes in general but will not read personal letters, check eligibility or help submit anything. Overseas letter apps prove the idea works but none is built for Singapore.
+**The gap:** chat.gov.sg explains schemes in general but will not read personal letters, check eligibility or help submit anything. Reading a letter for a senior has already been piloted in Singapore: LetterKey (GovTech Build for Good 2025) reached 150 seniors at a community centre and an Active Ageing Centre. Its own pilot found the slowest part is what comes after understanding: the follow-up actions. That step, shared with the family member who helps, is where Letterpal is different ([build.gov.sg](https://www.build.gov.sg/bfg25-accelerator/letterkey/)).
 
 ## The problem Letter-to-Action solves
 
@@ -67,12 +67,18 @@ Official notices are also moving off paper. Since May 2025 the CDCs no longer po
 | [SG Digital Community Hubs](https://www.mddi.gov.sg/newsroom/digital-first-but-not-digital-only/) | Digital Ambassadors teach seniors digital skills at 37 hubs and 200 roving counters | Teaches skills; doesn't handle a specific letter at home when it arrives |
 | [Dutiful](https://devpost.com/software/dutiful) (US, iOS, Sep 2026) | Photo of a letter → plain summary, due date, reminders, filing per family member; built on Gemini | US-focused; no Singapore agencies, schemes or dialects; its own user research found caregivers had already built workarounds |
 | [xPlainly](https://play.google.com/store/apps/details?id=app.xplainly) (Germany) | Explains German official letters in 26 languages; EU data storage | Germany only |
+| [LetterKey](https://www.build.gov.sg/bfg25-accelerator/letterkey/) (GovTech Build for Good 2025; [letterkey.sg](https://letterkey.sg/)) | Kiosk and WhatsApp bot: scan a letter, get a short summary and audio in English, Mandarin, Malay, Tamil, Hokkien and Cantonese. Pilots at Bukit Panjang CC (People's Association) and Senja Fei Yue AAC: 150 users, 300+ documents, 13 document types, 25% WhatsApp retention | Stops at understanding. Its AAC partner said follow-up actions take staff the most time, and its roadmap names that as the next step. No shared task list for a family helper, and no published check of its answers against the letter (read 8 Dec; page dated 26 Aug 2025) |
+| HelpMeRead (GovTech, 2025), ReadLiao (hack.gov.sg, 2024) | Letter summarisers and translators built at government hackathons | No published pilot results found (search summaries only, not opened) |
+| [ScamShield](https://www.scamshield.gov.sg/) (OGP, SPF, NCPC) | Blocks scam calls, flags scam SMS, report bot | Doesn't read letters or bills. A partner, not a rival: Letterpal sends scam cases to its 1799 helpline |
 
-**What we can uniquely claim:**
+**What we can uniquely claim** (updated 8 Dec; the 5 Dec list claimed "built for Singapore" with dialects and form filling, but LetterKey is also built for Singapore and has dialects, and Letterpal does neither dialects nor form filling):
 
-1. **Built for Singapore.** It knows HDB, CPF, IRAS, MOH, ComCare and CHAS letters, links to the official scheme page, and explains in Mandarin, Malay, Tamil and dialects by voice.
-2. **Family workflow.** The parent snaps the photo; the caregiver gets the task list and the deadline.
-3. **A person approves before anything is submitted.** It fills the form but never presses submit. This is the step chat.gov.sg explicitly won't do.
+1. **From understanding to done.** Each letter becomes dated tasks, shared with the family member who helps. This is the follow-up step LetterKey's AAC partner called the most time-consuming.
+2. **Every fact is checked against the letter.** An independent OCR read (Cloud Vision) has to contain each amount, date and reference the model reports; anything that can't be traced is marked "check".
+3. **Scam signs are checked in code, not only by the model.** Links, numbers and requests in the letter's text can overrule a calm model, and a scam gets one instruction: call ScamShield on 1799.
+4. **Nothing to install, nothing kept.** It opens in the phone's browser with no account, and photos are read once and never saved.
+
+**Not ours to claim:** being the first letter reader for Singapore seniors (LetterKey piloted one in 2025), dialects (LetterKey has Hokkien and Cantonese; Letterpal has English, Chinese, Malay and Tamil), or filling in forms (not built).
 
 Two lessons from Dutiful's research to plan for: reminders mattered more than translation to most people interviewed, and whether people will pay is unproven. Lead the demo with deadlines and actions, not translation.
 
@@ -137,6 +143,7 @@ The OECD makes the same point about public services: data and AI can widen acces
 - [chat.gov.sg explainer, Aug 2026 — MissLobang](https://www.misslobang.com/article/chat-gov-sg-singapore-government-ai-chatbot-2026)
 - [Dutiful — Devpost](https://devpost.com/software/dutiful)
 - [xPlainly — Google Play](https://play.google.com/store/apps/details?id=app.xplainly)
+- [LetterKey, Build for Good 2025 Accelerator, Aug 2025 — GovTech](https://www.build.gov.sg/bfg25-accelerator/letterkey/)
 - [Intelligent Document Processing Market — Mordor Intelligence](https://www.mordorintelligence.com/industry-reports/intelligent-document-processing-market)
 - [Elderly Care Apps Market — SkyQuest via GII](https://www.giiresearch.com/report/sky2003796-elderly-care-apps-market-size-share-growth.html)
 - Gemini 4 prices: [emergent.sh](https://emergent.sh/news/gemini-4-neon-release-date), [Root-Nation](https://root-nation.com/en/news-en/it-news-en/en-google-launches-gemini-4-neon-with-carbon-quality-at-flash-speeds/)
