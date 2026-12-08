@@ -40,13 +40,14 @@ def tour_explain() -> dict[str, str]:
     return js_texts("TOUR_EXPLAIN")
 
 
-def save_mp3(wav: bytes, out: Path) -> None:
-    """Compresses a WAV to a small mono MP3 with ffmpeg."""
+def save_mp3(wav: bytes, out: Path, lead_ms: int = 0) -> None:
+    """Compresses a WAV to a small mono MP3 with ffmpeg, after `lead_ms` of silence."""
     out.parent.mkdir(parents=True, exist_ok=True)
+    pad = ["-af", f"adelay={lead_ms}:all=1"] if lead_ms else []
     with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
         tmp.write(wav)
         tmp.flush()
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp.name,
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp.name, *pad,
                         "-ac", "1", "-b:a", "48k", str(out)], check=True)
     print(f"{out.relative_to(ROOT)}  {out.stat().st_size // 1024} KB")
 
