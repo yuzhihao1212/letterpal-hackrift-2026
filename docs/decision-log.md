@@ -12,6 +12,16 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Verified:** read `app/pipeline.py` (`ask_letter`), `app/scam_signals.py` and `app/schemes.json` (9 schemes) to confirm what the app already does. The score figures are estimates, not measured.
 - **Status:** decided, nothing built.
 
+## 2026-12-08 · Each kind of AI work has its own drop motion
+- **From → to:** every AI wait showed the blooming drops (entry below) → listening: three drops bounce; reading: one sweeps along a line; checking: one runs round a ring; explaining and answering: the bloom.
+- **Why:** Yu asked for a slightly different motion per phase and picked option B from a mockup ("Build B", chat, 8 Dec).
+- **Problem it solves:** a long wait looked the same from start to end.
+- **Why this way:** option A (four circular variations, Claude's pick) lost: Yu preferred shapes that are easier to tell apart. Same tile and goo, so it stays one set.
+- **Trade-offs:** four animations to maintain instead of one. Listening looks close to the ordinary flipping loader. The steps move on a timer, not on word from the model, so a motion shows the likely stage.
+- **Risks to watch:** the ring's small drops are faint at checklist size; if a reader can't see them, enlarge them.
+- **Verified:** full suite 538 passed, 34 skipped. Fake-mode browser: each step picks its motion and a sample read went from reading to checking. Safari on the iPhone simulator drew all four. Not checked: a real phone, reduced motion, the mic during a real recording, the guide's picture. No live calls.
+- **Status:** built, not committed.
+
 ## 2026-12-08 · AI waits get blooming drops; the walking Pal goes
 - **From → to:** the reading screen showed a walking Pal; "Explaining", the question steps, the mic and the guide's picture had their own marks → all show three ink drops blooming out of one and turning, on a yellow tile. Finishes the entry below.
 - **Why:** Yu asked for a circular, different motion for "thinking" and picked T1: "use T1 for explaining" (chat, 8 Dec). Claude read "explaining" as every AI wait.
@@ -20,7 +30,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** the walking Pal, a bit of character on the longest wait, is gone. At small sizes the bloom looks like one dot for part of each loop. The blur filter should cost more battery (not measured).
 - **Risks to watch:** jank on older Android phones; if seen, replace the blur with a moving shape.
 - **Verified:** full suite 538 passed, 34 skipped. Fake-mode browser and Safari on the iPhone simulator showed it. Not checked: a real phone, reduced motion, the mic during a real recording, the guide's picture. No live calls.
-- **Status:** built, not committed.
+- **Status:** committed `e759992`.
 
 ## 2026-12-08 · One flipping-drops loader for ordinary waits; thinking gets its own
 - **From → to:** busy buttons only dimmed, the join code showed "····" and the compact Listen button a ring spinner → three gooey drops that flip over each other, ink on a yellow tile (yellow drops on dark and red buttons).
@@ -30,7 +40,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** yellow now has a use beyond "look here" (noted in `brand.md`). The blur filter redraws each frame, so it should cost more battery than a ring (not measured). Two loading looks exist until thinking is built.
 - **Risks to watch:** jank on older Android phones; if seen, replace the blur with a moving shape.
 - **Verified:** join code and four button styles in a fake-mode browser; drops, merge and animation in Safari on the iPhone simulator. Not checked: a real phone, reduced motion, the Listen and Home sample buttons while busy. No live calls.
-- **Status:** built, not committed.
+- **Status:** committed `e759992`.
 
 ## 2026-12-08 · The senior's name has a Save button and shows when it's locked in
 - **From → to:** the name field in "Who can see the letters" saved silently on leaving it, and a failed save was ignored → a "Save name" button appears while typing, then a green row shows the name with a tick and "Change". Return and leaving the field still save. A failed save says so and keeps the typed name.

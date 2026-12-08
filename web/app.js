@@ -1578,18 +1578,26 @@ function loader() {
   return box;
 }
 
-// Thinking: while the model reads, explains or answers, three drops bloom out of one and fold
-// back, turning as they go ("Thinker" in styles.css). Same tile and goo as the loader.
-function thinker() {
+// The AI at work, one motion for each kind of work: "hear" (drops bounce like a voice), "read"
+// (one drop sweeps along a line), "check" (one runs round a ring), "explain" (they bloom).
+const turned = (angles, drop) => angles.map((a) => `<g transform="rotate(${a})">${drop}</g>`).join("");
+const THINK_DROPS = {
+  hear: '<circle cx="-21" r="8.5"/><circle r="8.5"/><circle cx="21" r="8.5"/>',
+  read: '<circle cx="-22" r="5.5"/><circle r="5.5"/><circle cx="22" r="5.5"/><circle class="run" r="10"/>',
+  check: turned([0, 60, 120, 180, 240, 300], '<circle cy="-20" r="5"/>') + '<circle class="run" r="9"/>',
+  explain: turned([0, 120, 240], '<circle r="10"/>'),
+};
+// Which motion each step of progress() shows. Anything else, "Explaining" included, blooms.
+const STEP_MOTION = { got: "read", sender: "read", looking: "read", sums: "check", safe: "check", hearing: "hear" };
+function thinker(kind = "explain") {
   const goo = `goo-${++loaderCount}`;
-  const box = el("span", { class: "thinker busy-mark", "aria-hidden": "true" });
-  const drops = [0, 120, 240].map((turn) => `<g transform="rotate(${turn})"><circle r="10"/></g>`).join("");
+  const box = el("span", { class: `thinker think-${kind} busy-mark`, "aria-hidden": "true" });
   box.innerHTML = `<svg viewBox="-36 -36 72 72" focusable="false">
     <filter id="${goo}" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="-48" y="-48" width="96" height="96">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="4"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="${kind === "explain" ? 4 : 3.5}"/>
       <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/>
     </filter>
-    <g filter="url(#${goo})">${drops}</g>
+    <g filter="url(#${goo})">${THINK_DROPS[kind]}</g>
   </svg>`;
   return box;
 }
@@ -1622,6 +1630,8 @@ function progress(keys, oneLine = false, onStep = null) {
   let node, paint, bar = null;
   if (oneLine) {
     const now = el("p", { class: "read-now" });
+    let motion = STEP_MOTION[keys[0]] || "explain";
+    let mark = thinker(motion);
     const notches = [1, 2, 3, 4].map((n) => {
       const notch = el("span", { class: "read-notch" });
       notch.style.left = `${(n * 100) / keys.length}%`;
@@ -1629,9 +1639,16 @@ function progress(keys, oneLine = false, onStep = null) {
     });
     bar = el("div", { class: "read-bar" }, el("div", { class: "read-track" }, el("span", { class: "read-fill" }), notches));
     node = el("div", { class: "read-status" },
-      el("div", { class: "read-lines", "aria-hidden": "true" }, el("div", { class: "read-head" }, thinker(), now), bar), live);
+      el("div", { class: "read-lines", "aria-hidden": "true" }, el("div", { class: "read-head" }, mark, now), bar), live);
     paint = (i) => {
       now.textContent = keys[i] ? t(keys[i]) : "";
+      const next = keys[i] ? STEP_MOTION[keys[i]] || "explain" : motion;
+      if (next !== motion) {        // the same kind of work keeps its animation running
+        motion = next;
+        const swapped = thinker(motion);
+        mark.replaceWith(swapped);
+        mark = swapped;
+      }
       const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!reduced && now.animate) {
         now.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
@@ -1645,7 +1662,7 @@ function progress(keys, oneLine = false, onStep = null) {
     paint = (i) => {
       items.forEach((li, j) => {
         li.className = "step" + (j < i ? " done" : j === i ? " now" : "");
-        li.firstChild.replaceChildren(...(j < i ? [icon("check")] : j === i ? [thinker()] : []));
+        li.firstChild.replaceChildren(...(j < i ? [icon("check")] : j === i ? [thinker(STEP_MOTION[keys[j]])] : []));
       });
     };
   }
@@ -2947,7 +2964,7 @@ function tourPhone() {
     reading: el("div", { class: "tp-screen tp-reading" },
       head(gt("readingHead")),
       tourLetter("tp-read-letter"),
-      el("div", { class: "tp-status" }, thinker(), t("sums"))),
+      el("div", { class: "tp-status" }, thinker("check"), t("sums"))),
     result: el("div", { class: "tp-screen tp-result" },
       head("letterpal"),
       el("div", { class: "tp-label" }, gt("explainLabel")),
@@ -6360,7 +6377,7 @@ async function seniorView(hid, myToken) {
       } else {
         mic.replaceChildren(icon("mic"), micLabel);
       }
-      setBusy(mic, state === "busy", thinker);
+      setBusy(mic, state === "busy", () => thinker("hear"));
     }
 
     mic.addEventListener("click", async () => {
@@ -7381,7 +7398,7 @@ async function familyView(hid, myToken) {
       mic.classList.toggle("recording", state === "rec");
       micLabel.textContent = state === "rec" ? t("doneAsking") : state === "busy" ? t("thinking") : t("askAll");
       mic.replaceChildren(...(state === "rec" ? [el("span", { class: "rec-dot", "aria-hidden": "true" }), icon("stop")] : [icon("mic")]), micLabel);
-      setBusy(mic, state === "busy", thinker);
+      setBusy(mic, state === "busy", () => thinker("hear"));
     }
     const stopRec = () => { clearTimeout(timer); if (rec) { rec.cancel(); rec = null; } };
 

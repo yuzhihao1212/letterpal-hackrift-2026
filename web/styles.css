@@ -5922,8 +5922,9 @@ details.is-gliding { overflow: hidden; }
 }
 
 /* ---------- Thinker ---------- */
-/* Three drops bloom out of one, turn two thirds of the way round and fold back (1.8 s). Each
-   sits in a group turned 120 degrees from the last, so one set of keyframes moves all three. */
+/* One tile, one motion per kind of AI work (thinker() in app.js). "Explain": three drops bloom
+   out of one, turn two thirds of the way round and fold back (1.8 s). Each sits in a group
+   turned 120 degrees from the last, so one set of keyframes moves all three. */
 .thinker {
   display: inline-flex;
   flex: none;
@@ -5932,7 +5933,25 @@ details.is-gliding { overflow: hidden; }
   background: var(--hl);
 }
 .thinker svg { display: block; width: 30px; height: 30px; }
-.thinker circle { fill: var(--text); animation: think 1.8s linear infinite; }
+.thinker circle { fill: var(--text); }
+.think-explain circle { animation: think 1.8s linear infinite; }
+.think-hear circle { animation: think-hear 1s ease-in-out infinite; }
+.think-hear circle:nth-of-type(2) { animation-delay: -0.66s; }
+.think-hear circle:nth-of-type(3) { animation-delay: -0.33s; }
+.think-read .run { animation: think-read 1.5s ease-in-out infinite; }
+.think-check .run { animation: think-check 1.5s linear infinite; }
+@keyframes think-hear {
+  0%, 100% { transform: translateY(9px); }
+  50% { transform: translateY(-13px); }
+}
+@keyframes think-read {
+  0%, 100% { transform: translateX(-22px); }
+  60% { transform: translateX(22px); }
+}
+@keyframes think-check {
+  from { transform: rotate(0deg) translateY(-20px); }
+  to { transform: rotate(360deg) translateY(-20px); }
+}
 .step .mark .thinker { padding: 1px; border-radius: 7px; }
 .step .mark .thinker svg { width: 24px; height: 24px; }
 @keyframes think {
@@ -5959,6 +5978,8 @@ details.is-gliding { overflow: hidden; }
   100% { transform: translate(0, 0) scale(1.15); }
 }
 @media (prefers-reduced-motion: reduce) {
-  /* Still, and open, so it reads as three drops rather than one dot. */
-  .thinker circle { animation: none; transform: translate(0, -18px); }
+  /* Still, and the bloom held open, so it reads as three drops rather than one dot. */
+  .think-explain circle { animation: none; transform: translate(0, -18px); }
+  .think-hear circle, .think-read .run, .think-check .run { animation: none; }
+  .think-check .run { transform: translateY(-20px); }
 }
