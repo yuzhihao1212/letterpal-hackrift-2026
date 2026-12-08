@@ -2,6 +2,15 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Slide 5 shows how far each tool takes her
+- **From → to:** "Reading the Letter Is Only Half the Job", a six-row Yes/No table (translate apps, LetterKey, Letterpal) with a yellow footer card → "Others Help Her Understand. Letterpal Gets It Done.": three stops on a line (Read it, Understand it, Get it done) and one bar per tool running to the last stop it reaches. Under Letterpal's extra stretch, three icons say what "done" holds: dated steps, her circle, ticked. LetterKey's partner quote is one line at the foot.
+- **Why:** Yu asked for the same creative effort as the Responsible AI slide, liked the "how far does each tool take her" idea, asked for it simpler and less crowded, and picked 1B (chat, 9 Dec).
+- **Problem it solves:** the table was a wall of Yes/No, and the main point sat in the footer.
+- **Why this way:** the torn-letter idea needed custom shapes and still read as two lists; the iceberg compared the tools less precisely. 1A had no hint of what "done" means.
+- **Trade-offs:** the slide drops the "Not published" cells and the fact-check and scam rows (slides 6 and 7 cover them), and LetterKey's six languages with dialects move to the speaker notes, as does Dutiful. Bar lengths are a judgement of where each tool stops, not a measurement.
+- **Verified:** claims match `docs/01-market-analysis.md` (LetterKey page read 8 Dec: stops at understanding, partner quote, 6 languages). Slide viewed in the PDF; `validate.py` passes.
+- **Status:** built, not committed.
+
 ## 2026-12-09 · Slide 12: Responsible AI as a promise letter to Mdm Tan
 - **From → to:** no ethics slide → a new slide 12, "Responsible AI, Written as a Promise to Mdm Tan". It shows a letter ("Dear Mdm Tan," … "Yours, Letterpal") with five highlighted promises, each tagged in the margin with a Singapore principle: Explainable, Fair, Human-centric (twice) and Privacy (PDPA). Three tilted postage stamps hold the proof (120/120 evals, 36/36 prompt-injection checks, 1799 for every scam) under a "Tested live 8 Dec 2026" postmark, with a "Not yet" line beneath. The deck is now 14 slides.
 - **Why:** Yu asked for a Responsible AI and Ethics slide aligned with Singapore's AI principles, then for something far more creative and easier to read, and picked the letter from three mock-ups (chat, 9 Dec). Yu flagged that "Dear Ma," reads oddly from the app, so the letter is addressed to Mdm Tan by name; the cover keeps "Dear Ma" because there it's the family speaking.
@@ -9,7 +18,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** the AI Facts label (after Twilio's AI Nutrition Facts) scans faster but is less warm; will / will-never is simplest but shows no proof; the earlier two-column draft read like a policy. The letter echoes the cover's note.
 - **Trade-offs:** about 30 s more in the talk. The stamps repeat slide 11's numbers. "Singapore principle" tags say the promises are mapped to the framework, not certified against it. NRIC masking moved to the notes to keep each promise on one line.
 - **Verified:** the framework's two principles (PDPC/IMDA 2nd ed., 2020: agent read p.15, my fetched summary agrees), the nine GenAI dimensions (read on aiverifyfoundation.sg) and the PDPA's name (pdpc.gov.sg) were checked. Each promise was checked in code: photo and voice never stored (`app/main.py:635`, `:795`), eligibility blocked (`app/checks.py:312`), joins need approval (`app/main.py:466`, `:493`), scam rule (`app/household.py:115`). Slide viewed in the PDF; `validate.py` passes.
-- **Status:** built, not committed.
+- **Status:** committed `3c1a5ab`.
 
 ## 2026-12-09 · Slide 4 is a Trusted Circle timeline, letter to paid
 - **From → to:** slide 4's family section → "Her Trusted Circle, from Letter to Paid": five steps on one line (the letter arrives, she lets Priya in, "I'll do it", a gentle reminder, paid and ticked), each with a real crop of the app at one shared scale on a stamp card, and a yellow band defining the Trusted Circle (family, a friend or an Active Ageing Centre social worker; she can remove anyone and their link stops at once). `scripts/pitch_screens.py` now also captures `en-senior-done` (Priya ticks the payment; Mdm Tan's phone shows who and when).
@@ -114,7 +123,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** the questions look less like buttons; the card above loses emphasis while two or more letters wait. A family's join request keeps its dark "Allow".
 - **Risks to watch:** if readers stop tapping the questions, give them an edge back.
 - **Verified:** fake-mode browser at phone size: dark button 68 px, card button white, back to dark on the Done tab, recording red, busy mark. Full suite 538 passed, 34 skipped. Not checked: iPhone Safari, a real phone, other languages. No live calls.
-- **Status:** committed `6eef50e`. Built as Cloud Run revision `letterpal-00023-xxq`, not serving yet: traffic is still pinned to `letterpal-00021-vd5` from a roll back at 22:39.
+- **Status:** committed `6eef50e`. Live as Cloud Run revision `letterpal-00023-xxq` (checked 9 Dec).
 
 ## 2026-12-08 · Slide titles in title case
 - **From → to:** slide titles and the tagline in sentence case ("Built for older eyes, ears and hands") → title case with short connecting words lowercase ("Built for Older Eyes, Ears and Hands"). Two titles got shorter to stay on one line: slide 2 "One Letter Can Cost a Senior Money, Help or Savings", slide 4 "Two Phones, One List: Who's on Each Step".
@@ -189,7 +198,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** four animations to maintain instead of one. Listening looks close to the ordinary flipping loader. The steps move on a timer, not on word from the model, so a motion shows the likely stage.
 - **Risks to watch:** the ring's small drops are faint at checklist size; if a reader can't see them, enlarge them.
 - **Verified:** full suite 538 passed, 34 skipped. Fake-mode browser: each step picks its motion and a sample read went from reading to checking. Safari on the iPhone simulator drew all four. Not checked: a real phone, reduced motion, the mic during a real recording, the guide's picture. No live calls.
-- **Status:** committed `1dc0ff9`. Deployed 8 Dec as `letterpal-00022-dtw`. Rolled back to `letterpal-00021-vd5` at 22:39.
+- **Status:** committed `1dc0ff9`. Deployed 8 Dec, rolled back at 22:39, live again in `letterpal-00023-xxq` (checked 9 Dec).
 
 ## 2026-12-08 · AI waits get blooming drops; the walking Pal goes
 - **From → to:** the reading screen showed a walking Pal; "Explaining", the question steps, the mic and the guide's picture had their own marks → all show three ink drops blooming out of one and turning, on a yellow tile. Finishes the entry below.
@@ -199,7 +208,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** the walking Pal, a bit of character on the longest wait, is gone. At small sizes the bloom looks like one dot for part of each loop. The blur filter should cost more battery (not measured).
 - **Risks to watch:** jank on older Android phones; if seen, replace the blur with a moving shape.
 - **Verified:** full suite 538 passed, 34 skipped. Fake-mode browser and Safari on the iPhone simulator showed it. Not checked: a real phone, reduced motion, the mic during a real recording, the guide's picture. No live calls.
-- **Status:** committed `e759992`. Deployed 8 Dec as `letterpal-00022-dtw`. Rolled back to `letterpal-00021-vd5` at 22:39.
+- **Status:** committed `e759992`. Deployed 8 Dec, rolled back at 22:39, live again in `letterpal-00023-xxq` (checked 9 Dec).
 
 ## 2026-12-08 · One flipping-drops loader for ordinary waits; thinking gets its own
 - **From → to:** busy buttons only dimmed, the join code showed "····" and the compact Listen button a ring spinner → three gooey drops that flip over each other, ink on a yellow tile (yellow drops on dark and red buttons).
@@ -209,7 +218,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** yellow now has a use beyond "look here" (noted in `brand.md`). The blur filter redraws each frame, so it should cost more battery than a ring (not measured). Two loading looks exist until thinking is built.
 - **Risks to watch:** jank on older Android phones; if seen, replace the blur with a moving shape.
 - **Verified:** join code and four button styles in a fake-mode browser; drops, merge and animation in Safari on the iPhone simulator. Not checked: a real phone, reduced motion, the Listen and Home sample buttons while busy. No live calls.
-- **Status:** committed `e759992`. Deployed 8 Dec as `letterpal-00022-dtw`. Rolled back to `letterpal-00021-vd5` at 22:39.
+- **Status:** committed `e759992`. Deployed 8 Dec, rolled back at 22:39, live again in `letterpal-00023-xxq` (checked 9 Dec).
 
 ## 2026-12-08 · The senior's name has a Save button and shows when it's locked in
 - **From → to:** the name field in "Who can see the letters" saved silently on leaving it, and a failed save was ignored → a "Save name" button appears while typing, then a green row shows the name with a tick and "Change". Return and leaving the field still save. A failed save says so and keeps the typed name.
@@ -219,7 +228,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** one more tap and a second state to maintain; the join code sits a button lower while typing. Three new strings in four languages, the Chinese, Malay and Tamil written by Claude.
 - **Risks to watch:** have a reader check the new Chinese, Malay and Tamil wording. Check on a real phone that the on-screen keyboard doesn't cover the button.
 - **Verified:** in a fake-mode browser: button, Return, leaving the field, offline error and retry, reopening, code loading while typing, Tamil at 200% text. In the iPhone simulator: type, tap Save, Change (its on-screen keyboard didn't show). Full suite 538 passed, 34 skipped. No live calls.
-- **Status:** committed `60f5b80`. Deployed 8 Dec as `letterpal-00022-dtw`. Rolled back to `letterpal-00021-vd5` at 22:39.
+- **Status:** committed `60f5b80`. Deployed 8 Dec, rolled back at 22:39, live again in `letterpal-00023-xxq` (checked 9 Dec).
 
 ## 2026-12-08 · Submission rules confirmed: Devpost, 11:00 am 10 Dec, PDF deck, 3-minute video
 - **From → to:** `docs/07-submission.md` guessed the deadline, form fields and whether the repo must be public → it carries the organisers' Devpost checklist: closes 11:00 am SGT Thu 10 Dec; team name, title, tagline, description, deck as PDF, video of 3 minutes at most, GitHub link, live link; teams of 3–5, each joined with their SIT email. `docs/build-plan.md` takes the same deadline and the 3-minute cap (it said 3–5).

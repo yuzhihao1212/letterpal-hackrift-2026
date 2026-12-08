@@ -418,33 +418,49 @@ async function main() {
   pres.addSection({ title: "Market" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Market" });
-    s.addText("Reading the Letter Is Only Half the Job", { placeholder: "title" });
-    // Native table: what each kind of tool does. Letterpal's column is highlighted.
-    const head = (t, fill) => ({ text: t, options: { bold: true, fontSize: 14, color: C.text1, fill: { color: fill },
-      valign: "middle", align: "center" } });
-    const yes = (t = "Yes") => ({ text: t, options: { bold: true, color: OK, align: "center" } });
-    const no = (t = "No") => ({ text: t, options: { color: C.text2, align: "center" } });
-    const ours = (t = "Yes") => ({ text: t, options: { bold: true, color: C.text1, align: "center", fill: { color: HL_SOFT } } });
-    const label = (t, bold) => ({ text: t, options: { bold: !!bold, color: C.text1 } });
-    const rows = [
-      [head("", PAPER), head("Translate or scan apps", PAPER), head("LetterKey", PAPER), head("Letterpal", HL)],
-      [label("Explains the letter aloud, in her language"), no("Translates the text"), yes("Yes, 6 languages"), ours("Yes, 4 languages")],
-      [label("Turns it into dated steps"), no(), no(), ours()],
-      [label("Family in another home sees the steps", true), no(), no(), ours()],
-      [label("Shows who's on each step; sends reminders", true), no(), no(), ours()],
-      [label("Checks each fact against the letter"), no(), no("Not published"), ours()],
-      [label("Scam signs checked in code, then 1799"), no(), no("Not published"), ours()],
+    s.addText("Others Help Her Understand. Letterpal Gets It Done.", { placeholder: "title" });
+    // Three stops on one line; each tool's bar runs to the last stop it reaches.
+    const cx0 = 3.4, colW = (W - M - cx0) / 3, mid = (k) => cx0 + colW * (k + 0.5);
+    const dy = 1.75, dd = 0.36;
+    s.addShape(pres.shapes.LINE, { x: mid(0), y: dy + dd / 2, w: mid(2) - mid(0), h: 0, line: { color: C.text1, width: 3 },
+      objectName: "Stop line" });
+    ["Read it", "Understand it", "Get it done"].forEach((t, k) => {
+      const last = k === 2;
+      s.addShape(pres.shapes.OVAL, { x: mid(k) - dd / 2, y: dy, w: dd, h: dd, fill: { color: last ? C.accent3 : C.background1 },
+        line: { color: last ? C.accent3 : C.text1, width: 2.5 }, objectName: id("Stop") });
+      s.addText(t, { x: mid(k) - colW / 2, y: dy + 0.48, w: colW, h: 0.45, fontSize: 20, bold: true,
+        color: last ? OK : C.text1, align: "center", margin: 0, isTextBox: true, objectName: id("Stop name") });
+    });
+    const bars = [
+      ["Translate apps", 0, "D3D1C7", false],
+      ["LetterKey", 1, "B4B2A9", false],
+      ["Letterpal", 2, HL, true],
     ];
-    s.addTable(rows, { x: M, y: 1.6, w: W - 2 * M, colW: [4.9, 2.45, 2.45, W - 2 * M - 9.8], rowH: 0.56,
-      fontSize: 14, fontFace: "Arial", valign: "middle", margin: [0, 0.15, 0, 0.15],
-      border: { type: "solid", pt: 1, color: "C9C6BB" }, fill: { color: WHITE }, objectName: "Comparison table" });
-    card(s, M, 5.75, W - 2 * M, 0.72, { name: "Gap card", fill: C.accent1 });
-    s.addText("LetterKey's Active Ageing Centre partner named the follow-up actions as the slowest part of helping with letters. That's the part Letterpal shares with family.",
-      { x: M + 0.25, y: 5.75, w: W - 2 * M - 0.5, h: 0.72, fontSize: 14, bold: true, color: C.text1, valign: "middle",
-        margin: 0, isTextBox: true, objectName: "Gap line" });
-    s.addText("LetterKey: build.gov.sg Build for Good 2025 page, read 8 Dec 2026. Dutiful (US, iOS) also files letters per family member, with no Singapore agencies or schemes.",
-      { x: M, y: 6.6, w: W - 2 * M, h: 0.3, fontSize: 10, color: C.text2, margin: 0, isTextBox: true, objectName: "Sources" });
-    s.addNotes("Reading letters for seniors isn't new. Translate apps turn the text into another language, and LetterKey, from GovTech's Build for Good 2025, reads a letter aloud in six languages and dialects; it reached 150 users. But its Active Ageing Centre partner said the slowest part is what comes after understanding. That's the gap: Letterpal turns the letter into dated steps, puts them on the phone of whoever helps, shows who's on each one and lets them remind her. It also checks every fact against the letter and checks scam signs in code.");
+    bars.forEach(([who, k, fill, ours], i) => {
+      const y = 2.85 + i * 0.8, bh = 0.42;
+      s.addText(who, { x: M, y, w: cx0 - M - 0.2, h: bh, fontSize: 20, bold: true, color: ours ? C.text1 : C.text2,
+        valign: "middle", margin: 0, isTextBox: true, objectName: id("Tool name") });
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: cx0, y, w: mid(k) - cx0 + bh / 2, h: bh, rectRadius: bh / 2,
+        fill: { color: fill }, line: { color: ours ? C.text1 : fill, width: ours ? 2 : 0 }, objectName: id(`${who} bar`) });
+    });
+    // What Letterpal adds after "Understand it": icons under that stretch, Ticked right under the last stop.
+    const done = [["LuCalendarDays", "Dated steps"], ["LuUsers", "Her circle"], ["LuCheck", "Ticked"]];
+    for (let k = 0; k < done.length; k++) {
+      const [ic, t] = done[k];
+      const x = mid(1) + (mid(2) - mid(1)) * [0.2, 0.6, 1][k], d = 0.58, y = 5.1, last = k === 2;
+      s.addShape(pres.shapes.OVAL, { x: x - d / 2, y, w: d, h: d, fill: { color: last ? C.accent3 : C.background1 },
+        line: { color: last ? C.accent3 : C.text1, width: 1.5 }, objectName: id("Done icon circle") });
+      s.addImage({ data: await icon(ic, last ? WHITE : INK), x: x - 0.16, y: y + d / 2 - 0.16, w: 0.32, h: 0.32,
+        objectName: id("Done icon") });
+      s.addText(t, { x: x - 0.6, y: y + d + 0.08, w: 1.2, h: 0.3, fontSize: 13, bold: true, color: C.text2, align: "center",
+        margin: 0, isTextBox: true, objectName: id("Done label") });
+    }
+    s.addText([
+      { text: "\"Follow-up actions are the slowest part.\"  ", options: { bold: true, color: C.text1 } },
+      { text: "LetterKey's Active Ageing Centre partner (build.gov.sg, Build for Good 2025, read 8 Dec 2026)", options: { color: C.text2 } },
+    ], { x: M, y: 6.4, w: W - 2 * M, h: 0.4, fontSize: 14, margin: 0, valign: "middle", isTextBox: true,
+      objectName: "LetterKey quote" });
+    s.addNotes("Reading letters for seniors isn't new. Translate apps turn the text into another language. LetterKey, from GovTech's Build for Good 2025, reads a letter aloud in six languages, including Hokkien and Cantonese, which we don't do, and it reached 150 users. But its own Active Ageing Centre partner said follow-up actions are the slowest part of helping with letters. That's where Letterpal keeps going: the letter becomes dated steps, someone in her Trusted Circle takes one on, and it's ticked when it's done. Dutiful, in the US, also files letters for each family member, but it has no Singapore agencies or schemes.");
   }
 
   // ---- 6. Shows its source -------------------------------------------------------------------
