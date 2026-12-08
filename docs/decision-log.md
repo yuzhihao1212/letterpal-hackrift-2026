@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · "What to do first" rows lead with a calendar of the due date
+- **From → to:** each row had a grey number (1, 2, 3), the sender, and one grey line ("$1,240.50 · Due 19 Dec 2026 · in 10 days"), so the rows looked alike → each row starts with a small calendar: the month on a yellow band, the day big below it. The amount is in bold ink, then "· in 10 days" in grey. Overdue turns the month band and the words red. A scam gets a red tile with a shield and keeps its red scam line; a letter with no date gets a plain grey page.
+- **Why:** Yu found the strip bland, with tasks hard to tell apart (chat, 9 Dec), and picked option B from a mockup: a calendar date per row, over A (each task its own tile) and C (the first task as a big card).
+- **Problem it solves:** with two bills only the sender names differed; the date and amount she acts on were buried in one grey line.
+- **Why this way:** A separated the tasks most but added about 40 px to a strip that already pushes the first letter below the first screen. C made task 1 clear but left 2 and 3 alike and added a second dark button beside the mic. B gives each row a different face from its own date at about the same height.
+- **Trade-offs:** the order numbers go; the order now shows only by position (still scam first, then nearest date; screen readers still hear a numbered list). The year leaves the screen; screen readers still hear "Due 19 Dec 2026". The calendar takes about 20 px more width than the number, so Tamil "overdue" at 200% on a 320 px phone now breaks inside the word. About +30 lines app.js, +25 styles.css; month names come from the phone (12月, Dis, டிச.), no new strings.
+- **Risks to watch:** a yellow band on every date may read as "urgent" for a bill a month away. If testers say so, keep yellow for the next 7 days and make the rest grey.
+- **Verified:** new tests/test_first_calendar.py (5 tests): scam, overdue and dated rows, the bold amount, the hidden calendar with the full date read out, no-date rows, months in Chinese, Malay and Tamil with no sideways scroll at 320 px. Screenshots headless (fake data, no paid calls) in English, Chinese, Tamil at 320 px, and 160% and 200% text; fixed "in 10 / days" splitting and a dot left at a line's end. Full suite 545 passed, 34 skipped. Not checked: a real phone, a screen reader.
+- **Status:** built, not committed.
+
 ## 2026-12-09 · The To do / Done switch glides, and the list slides with it
 - **From → to:** tapping To do or Done redrew the whole switch, so the white side jumped across and the list swapped in one frame → the white side with its ink edge is one piece behind both sides and glides across in 0.32 s; the list ("What to do first" and the cards) slides 24 px the same way and fades out in 0.14 s, then the other list comes in from the far side in 0.22 s.
 - **Why:** Yu asked for a smoother slide between To do and Done (chat, 9 Dec) and picked option A from a mockup: glide and slide, over B (glide and fade).
@@ -10,7 +20,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** the list takes about 0.36 s to swap instead of 0; a tap mid-swap carries on from where the list is. About +50 lines in app.js and +15 in styles.css. Reduced motion: a plain swap, no glide.
 - **Risks to watch:** the Keep card's button still turns black at once when the To do strip goes (its own rule, not animated), which can look like a flicker during the slide. If testers notice, fade that too.
 - **Verified:** new tests/test_filter_slide.py (2 tests): the white side and list animate on a tap, end over the chosen side with the right card count, full opacity, the same button still focused; three quick taps end on the last; reduced motion swaps at once. Frames captured headless at 375 px (fake data, no paid calls): one outline mid-glide after fixing a second ink border on the chosen side. Full suite 540 passed, 34 skipped. Not checked: a real phone, Tamil, 200% text, the wide layout.
-- **Status:** built, not committed.
+- **Status:** committed `d7f4a8b`.
 
 ## 2026-12-09 · A 20-second animated intro opens the demo video
 - **From → to:** a title card and a letter on a table under 20 seconds of narration (planned, never recorded) → `docs/video/letterpal-intro.mp4`: five 4-second scenes drawn in code. Rain and an envelope's lines re-form into "A letter came."; formal words lift off the letter under "Can't read it."; one lit window, "Living alone", with the 87,000 figure; a pile of messages with one scam, "Real or fake?"; then the highlighter wipes to Pal and the wordmark. It has its own sound and needs no narration.

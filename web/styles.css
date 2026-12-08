@@ -5789,14 +5789,32 @@ details.is-gliding { overflow: hidden; }
   min-height: 56px; padding: var(--sp-2) 0; border: 0; background: none;
   color: var(--text); text-align: left; font: inherit; cursor: pointer;
 }
-.first-n {
-  display: grid; place-items: center; flex: none; width: 30px; height: 30px;
-  border-radius: var(--r-pill); background: var(--bg); font-weight: 700;
+/* The row's date as a small desk calendar: month on a yellow band, the day big below it. */
+.first-cal {
+  display: grid; grid-template-rows: auto 1fr; flex: none; min-width: 50px; min-height: 54px;
+  border: 1.5px solid var(--text); border-radius: 10px; overflow: hidden;
+  background: var(--card); color: var(--text); text-align: center;
 }
-.first-row.is-scam .first-n { background: var(--danger); color: var(--on-primary); }
+.first-cal-m {
+  padding: 1px 5px; background: var(--hl); white-space: nowrap;
+  font-size: min(0.75rem, 17px); font-weight: 700; line-height: 1.4;
+}
+.first-cal-d {
+  display: grid; place-items: center; padding: 2px 5px 3px;
+  font-family: var(--font-display); font-size: min(1.375rem, 32px); font-weight: 700; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.first-cal.is-late .first-cal-m { background: var(--danger); color: var(--on-primary); }
+.first-cal.is-scam, .first-cal.is-plain { grid-template-rows: 1fr; place-items: center; }
+.first-cal.is-scam { border-color: var(--danger); background: var(--danger); color: var(--on-primary); }
+.first-cal.is-plain { border-color: var(--line); background: var(--bg); color: var(--muted); }
+.first-cal .icon { width: 24px; height: 24px; }
+.first-amount { color: var(--text); font-weight: 700; }
+.first-left { display: inline-block; max-width: 100%; } /* moves down as one piece; wraps inside only if a line is too short for it */
+.first-late { color: var(--danger-text); font-weight: 600; }
 .first-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
 .first-name { font-weight: 700; overflow-wrap: anywhere; }
-.first-line { color: var(--muted); font-size: 0.9375rem; }
+.first-line { color: var(--muted); font-size: 0.9375rem; overflow-wrap: anywhere; } /* Tamil "overdue" at 200% is wider than the column */
 .first-row.is-scam .first-line { color: var(--danger-text); font-weight: 600; }
 .first-go, .ask-all-go { flex: none; width: 20px; height: 20px; color: var(--muted); }
 .first-row:hover .first-name { text-decoration: underline; }

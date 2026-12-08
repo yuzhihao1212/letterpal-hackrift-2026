@@ -7381,6 +7381,36 @@ async function familyView(hid, myToken) {
     return [x.amount && x.amount.value != null ? money(x.amount.value) : null, when].filter(Boolean).join(" · ");
   }
 
+  // Each row of "What to do first" leads with its date as a small calendar, so the bills look
+  // different at a glance by the day she acts on (the order is still the list's). A scam gets a
+  // red shield, a letter with no date a plain page. The calendar is decoration: the full date is
+  // read out from the line beside it.
+  function firstCal(l) {
+    if (isScamLetter(l)) return el("span", { class: "first-cal is-scam", "aria-hidden": "true" }, icon("shield"));
+    const due = nextDueOf(l);
+    if (!due) return el("span", { class: "first-cal is-plain", "aria-hidden": "true" }, icon("doc"));
+    const day = new Date(due + "T00:00:00");
+    return el("span", { class: "first-cal" + (daysUntil(due) < 0 ? " is-late" : ""), "aria-hidden": "true" },
+      el("span", { class: "first-cal-m" }, day.toLocaleDateString(LOCALES[lang] || "en-SG", { month: "short" })),
+      el("span", { class: "first-cal-d" }, String(day.getDate())));
+  }
+
+  // The amount in ink, then how long is left; the calendar already shows the date.
+  function firstMeta(l) {
+    if (isScamLetter(l)) return el("span", { class: "first-line" }, t("firstScam"));
+    const x = (l.read || {}).extraction || {};
+    const amount = x.amount && x.amount.value != null ? money(x.amount.value) : null;
+    const due = nextDueOf(l);
+    const d = due ? daysUntil(due) : null;
+    const left = due ? (d < 0 ? t("overdue") : d === 0 ? t("today") : t("inDays", d)) : null;
+    return el("span", { class: "first-line" },
+      amount ? el("strong", { class: "first-amount" }, amount) : null,
+      amount && left ? " " : null,
+      // "· in 10 days" wraps as one piece, never "in 10 / days" or a dot left at a line's end.
+      left ? el("span", { class: "first-left" + (d < 0 ? " first-late" : "") }, (amount ? "·\u00a0" : "") + left) : null,
+      due ? el("span", { class: "sr-only" }, ` · ${t("dueOn", niceDate(due, lang))}`) : null);
+  }
+
   let allAsk = null;
   function askAllBox() {
     const answerSlot = el("div", { class: "ask-all-answer" });
@@ -7532,10 +7562,10 @@ async function familyView(hid, myToken) {
       el("h2", { id: "first-title" }, t("firstTitle")),
       el("ol", { class: "first-list" }, ...explained.slice(0, 3).map((l, i) => el("li", {},
         el("button", { type: "button", class: "first-row" + (isScamLetter(l) ? " is-scam" : ""), "data-key": `first:${l.id}`, onclick: () => goToLetter(l.id) },
-          el("span", { class: "first-n", "aria-hidden": "true" }, String(i + 1)),
+          firstCal(l),
           el("span", { class: "first-text" },
             el("span", { class: "first-name" }, senderOf(l)),
-            el("span", { class: "first-line" }, firstLine(l))),
+            firstMeta(l)),
           icon("chevronRight", "first-go"))))),
     );
     firstSlot.replaceChildren(strip, allAsk.node);
