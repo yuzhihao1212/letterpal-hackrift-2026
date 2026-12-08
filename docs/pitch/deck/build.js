@@ -580,7 +580,7 @@ async function main() {
     const chips = [
       ["Model and code each check it", C.background1, C.text1, C.text1],
       ["Code can raise the alarm, never lower it", C.accent6, DANGER_TEXT, C.accent2],
-      ["12 of 12 scam runs caught", C.background1, C.text1, C.text1],
+      ["24 of 24 scam runs caught", C.background1, C.text1, C.text1],
     ];
     const cw = chips.map(([t]) => 0.5 + t.length * 0.1), gap = 0.2;
     let cx = (W - cw.reduce((a, b) => a + b, 0) - gap * (chips.length - 1)) / 2;
@@ -591,7 +591,7 @@ async function main() {
         margin: 0, isTextBox: true, objectName: id("Safeguard text") });
       cx += cw[i] + gap;
     });
-    s.addNotes("Scams are where a wrong answer costs most. Here's a real-looking one: it claims to be MAS, wants all her money moved to a Safety Account within 24 hours, and links to mas-gov-sg.example. The model judges the message, and code checks it separately for the tricks no real agency uses: look-alike links, a safe account, a request for an OTP. Code can only raise the alarm, never lower it. On its own the model caught 12 of 12 scam runs in the eval, and code alone caught 11 of 12. A scam gets no payment task, just one instruction: call ScamShield on 1799.");
+    s.addNotes("Scams are where a wrong answer costs most. Here's a real-looking one: it claims to be MAS, wants all her money moved to a Safety Account within 24 hours, and links to mas-gov-sg.example. The model judges the message, and code checks it separately for the tricks no real agency uses: look-alike links, a safe account, a request for an OTP. Code can only raise the alarm, never lower it. On its own the model caught 24 of 24 scam runs in the eval, across English and Chinese, and code alone caught 22 of 24. A scam gets no payment task, just one instruction: call ScamShield on 1799.");
   }
 
   // ---- 8. Accessibility ---------------------------------------------------------------------
@@ -874,30 +874,74 @@ async function main() {
   // ---- 11. Evidence ---------------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Technology" });
-    s.addText("Tested on the Live App on 8 Dec", { placeholder: "title" });
-    const tw = (W - 2 * M - 3 * 0.3) / 4, y = 1.65, th = 2.35;
-    stat(s, M, y, tw, th, "Eval results passed", "120/120", "20 synthetic letters × 3 runs × English and Chinese");
-    stat(s, M + (tw + 0.3), y, tw, th, "Prompt-injection checks passed", "36/36", "4 attack letters and 6 hostile questions");
-    stat(s, M + 2 * (tw + 0.3), y, tw, th, "Scam runs flagged", "12/12", "None of the 48 genuine runs called a scam, in either language");
-    stat(s, M + 3 * (tw + 0.3), y, tw, th, "Wrong facts shown without a Check mark", "0", "Across all 120 results");
-    card(s, M, 4.35, 5.9, 1.65, { name: "Speed card" });
-    s.addText("Median time", { x: M + 0.3, y: 4.55, w: 5, h: 0.35, fontSize: 14, color: C.text2, margin: 0,
-      isTextBox: true, objectName: "Speed label" });
-    const t = [["Read", "6.4 s"], ["Explain", "5.4 s"], ["Answer", "3.0 s"]];
-    t.forEach(([k, v], i) => {
-      s.addText([
-        { text: v, options: { bold: true, fontSize: 28, color: C.text1, breakLine: true } },
-        { text: k, options: { fontSize: 13, color: C.text2 } },
-      ], { x: M + 0.3 + i * 1.85, y: 4.95, w: 1.75, h: 1.05, margin: 0, valign: "top", isTextBox: true,
-        objectName: id("Speed value") });
-    });
+    s.addText("Tested on the Live App, 120 Times", { placeholder: "title" });
+
+    // The dial: one tick per live run (20 letters x 3 runs x English and Chinese), clockwise from the top,
+    // six ticks per letter in letter order. Red ticks are the runs of the four scam letters (3, 8, 12, 20).
+    // Source: evals/runs/2026-12-08T130427Z-en+zh-rescored.json.
+    const cx = 3.3, cy = 4.15, R = 2.5;
+    s.addShape(pres.shapes.OVAL, { x: cx - R + 0.09, y: cy - R + 0.09, w: 2 * R, h: 2 * R, fill: { color: C.text1 },
+      line: { color: C.text1, width: 0 }, objectName: "Dial edge" });
+    s.addShape(pres.shapes.OVAL, { x: cx - R, y: cy - R, w: 2 * R, h: 2 * R, fill: { color: C.background1 },
+      line: { color: C.text1, width: 3 }, objectName: "Dial face" });
+    const scamLetters = new Set([3, 8, 12, 20]);
+    for (let i = 0; i < 120; i++) {
+      const scam = scamLetters.has(Math.floor(i / 6) + 1);
+      const a = (i * 3 - 90 + 1.5) * Math.PI / 180;
+      const r1 = scam ? 1.98 : 2.14, r2 = 2.34;
+      const x1 = cx + r1 * Math.cos(a), y1 = cy + r1 * Math.sin(a), x2 = cx + r2 * Math.cos(a), y2 = cy + r2 * Math.sin(a);
+      s.addShape(pres.shapes.LINE, { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1),
+        flipV: (x2 - x1) * (y2 - y1) < 0, line: { color: scam ? C.accent2 : C.text1, width: scam ? 4 : 2.5 },
+        objectName: id(scam ? "Scam run tick" : "Run tick") });
+    }
+    const r = 1.45;
+    s.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, fill: { color: C.accent1 },
+      line: { color: C.text1, width: 2.5 }, objectName: "Dial centre" });
     s.addText([
-      { text: "What this doesn't show yet", options: { bold: true, fontSize: 14, color: C.text1, breakLine: true } },
-      { text: "Synthetic letters and attacks, written by the builder. Malay, Tamil and photographed letters not yet tested. On these clean letters the model alone also passed: the code checks earn their place on the letters that try to trick it.",
-        options: { fontSize: 13, color: C.text2 } },
-    ], { x: M + 6.25, y: 4.4, w: W - 2 * M - 6.25, h: 1.85, margin: 0, valign: "top", paraSpaceAfter: 4,
-      isTextBox: true, objectName: "Limits" });
-    s.addNotes("We tested the live app. 120 of 120 evaluation results passed, across 20 synthetic letters, three runs each, in English and Chinese. All 12 scam runs were flagged and no genuine letter was called a scam. 36 of 36 prompt-injection checks passed. No wrong fact was ever shown without a Check mark. And we're upfront about the limits: synthetic letters, two languages, and the model alone passes the clean ones too.");
+      { text: "Live runs passed", options: { fontSize: 15, color: C.text1, breakLine: true } },
+      { text: "120/120", options: { fontSize: 46, bold: true, color: C.text1, breakLine: true } },
+      { text: "One tick per run, 8 Dec", options: { fontSize: 12, color: C.text1 } },
+    ], { x: cx - r + 0.1, y: cy - r + 0.3, w: 2 * r - 0.2, h: 2 * r - 0.6, align: "center", valign: "middle", margin: 0,
+      paraSpaceAfter: 2, isTextBox: true, objectName: "Dial result" });
+
+    // Stamps: label, then the number, then what it counts.
+    function stampTile(x, y, rot, fill, ink, label, value, detail) {
+      const w = 2.85, h = 1.72;
+      s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, rotate: rot, fill: { color: fill },
+        line: { color: C.text1, width: 2.25, dashType: "sysDash" }, objectName: id("Stamp perforation") });
+      s.addShape(pres.shapes.RECTANGLE, { x: x + 0.12, y: y + 0.12, w: w - 0.24, h: h - 0.24, rotate: rot,
+        fill: { color: fill, transparency: 100 }, line: { color: C.text1, width: 0.75 }, objectName: id("Stamp frame") });
+      s.addText([
+        { text: label, options: { fontSize: 13, color: ink, breakLine: true } },
+        { text: value, options: { fontSize: 40, bold: true, color: ink, breakLine: true } },
+        { text: detail, options: { fontSize: 11, color: ink } },
+      ], { x: x + 0.3, y: y + 0.2, w: w - 0.6, h: h - 0.4, rotate: rot, valign: "middle", margin: 0, paraSpaceAfter: 1,
+        isTextBox: true, objectName: id("Stamp text") });
+    }
+    const sx = 6.55, sx2 = 9.65, sy = 1.6, sy2 = 3.55;
+    stampTile(sx, sy, -3, C.accent6, DANGER_TEXT, "Scams caught", "24/24", "Every run of the 4 scam letters");
+    stampTile(sx2, sy + 0.08, 2.5, C.background1, C.text1, "False scam alarms", "0/96", "Genuine runs called a scam");
+    stampTile(sx, sy2, 2, C.accent5, C.text1, "Prompt-injection tricks held", "36/36", "4 trick letters, 6 questions");
+    stampTile(sx2, sy2 + 0.06, -2, "E8F3EC", "0F4F33", "Wrong facts unmarked", "0", "Across all 120 runs");
+
+    // Legend, speed and limits.
+    const ly = 5.62;
+    s.addShape(pres.shapes.LINE, { x: sx + 0.05, y: ly + 0.04, w: 0, h: 0.22, line: { color: C.text1, width: 2.5 }, objectName: "Legend tick" });
+    s.addText("Genuine run, passed", { x: sx + 0.2, y: ly, w: 2.2, h: 0.3, fontSize: 12, color: C.text2, valign: "middle",
+      margin: 0, isTextBox: true, objectName: "Legend genuine" });
+    s.addShape(pres.shapes.LINE, { x: sx + 2.45, y: ly - 0.02, w: 0, h: 0.32, line: { color: C.accent2, width: 4 }, objectName: "Legend scam tick" });
+    s.addText("Scam run, caught", { x: sx + 2.62, y: ly, w: 2.2, h: 0.3, fontSize: 12, color: C.text2, valign: "middle",
+      margin: 0, isTextBox: true, objectName: "Legend scam" });
+    s.addText([
+      { text: "Median: ", options: { color: C.text2 } },
+      { text: "read 6.4 s", options: { bold: true } }, { text: " · " },
+      { text: "explain 5.4 s", options: { bold: true } }, { text: " · " },
+      { text: "answer 3.0 s", options: { bold: true } },
+    ], { x: sx, y: 6.0, w: W - M - sx, h: 0.4, fontSize: 16, color: C.text1, valign: "middle", margin: 0,
+      isTextBox: true, objectName: "Speed" });
+    s.addText("Not yet: Malay, Tamil, photographed letters, real seniors.", { x: sx, y: 6.42, w: W - M - sx, h: 0.35,
+      fontSize: 13, color: C.accent2, valign: "middle", margin: 0, isTextBox: true, objectName: "Limits" });
+    s.addNotes("We tested the live app on 8 December: 20 synthetic letters, three runs each, in English and Chinese. That's 120 runs, one tick on this dial each, and all 120 passed. The red ticks are the four scam letters: all 24 of those runs were flagged, and none of the 96 genuine runs was called a scam. No wrong fact was ever shown without a Check mark. Separately, 36 of 36 prompt-injection checks held: four letters that try to give the model orders, and six hostile questions, in both languages. Median times on the live app: read 6.4 seconds, explain 5.4, answer a question 3.0. The slowest reads are longer: one in ten took over 13 seconds, and the slowest 37. The limits: the letters and attacks are synthetic and written by me, Malay, Tamil and photographed letters aren't tested yet, and on these clean letters the model alone also passed, so the code checks earn their place on the letters that try to trick it.");
   }
 
   // ---- 12. Responsible AI ---------------------------------------------------------------------
