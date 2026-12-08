@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · The To do / Done switch glides, and the list slides with it
+- **From → to:** tapping To do or Done redrew the whole switch, so the white side jumped across and the list swapped in one frame → the white side with its ink edge is one piece behind both sides and glides across in 0.32 s; the list ("What to do first" and the cards) slides 24 px the same way and fades out in 0.14 s, then the other list comes in from the far side in 0.22 s.
+- **Why:** Yu asked for a smoother slide between To do and Done (chat, 9 Dec) and picked option A from a mockup: glide and slide, over B (glide and fade).
+- **Problem it solves:** the jump gave no sense of where the letters went, and the switch felt cheap next to the rest of the app's motion.
+- **Why this way:** B was calmer but didn't show direction. A full-width swipe between two pages was set aside: more motion than older readers need, and swipe gestures would fight the page's own scroll. The switch is now built once and updated in place, so the 5 s refresh changes only the counts and focus stays on the side she tapped.
+- **Trade-offs:** the list takes about 0.36 s to swap instead of 0; a tap mid-swap carries on from where the list is. About +50 lines in app.js and +15 in styles.css. Reduced motion: a plain swap, no glide.
+- **Risks to watch:** the Keep card's button still turns black at once when the To do strip goes (its own rule, not animated), which can look like a flicker during the slide. If testers notice, fade that too.
+- **Verified:** new tests/test_filter_slide.py (2 tests): the white side and list animate on a tap, end over the chosen side with the right card count, full opacity, the same button still focused; three quick taps end on the last; reduced motion swaps at once. Frames captured headless at 375 px (fake data, no paid calls): one outline mid-glide after fixing a second ink border on the chosen side. Full suite 540 passed, 34 skipped. Not checked: a real phone, Tamil, 200% text, the wide layout.
+- **Status:** built, not committed.
+
 ## 2026-12-09 · A 20-second animated intro opens the demo video
 - **From → to:** a title card and a letter on a table under 20 seconds of narration (planned, never recorded) → `docs/video/letterpal-intro.mp4`: five 4-second scenes drawn in code. Rain and an envelope's lines re-form into "A letter came."; formal words lift off the letter under "Can't read it."; one lit window, "Living alone", with the 87,000 figure; a pile of messages with one scam, "Real or fake?"; then the highlighter wipes to Pal and the wordmark. It has its own sound and needs no narration.
 - **Why:** Yu shared a Douyin clip (lines forming characters, type landing on the beat, cut-out layers) and asked for an intro in that style to state the problem (chat, 9 Dec). Yu picked option A (fully animated) over B (his own phone footage with type on top), then asked for English only.

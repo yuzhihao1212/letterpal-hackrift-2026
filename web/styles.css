@@ -711,7 +711,24 @@ body.welcoming #app .brand { visibility: hidden; }
   color: var(--muted);
   font-size: min(0.9375rem, 20px); /* stops growing at 20 px, like the tab labels: the Tamil To do's longest word (161 px at 28 px) must fit half of a 320 px phone */
 }
-.seg-track .filter-pill.active { background: var(--card); border-color: var(--text); color: var(--text); }
+/* The chosen side's white with an ink edge is one piece behind both sides: it glides across
+   when she switches, with the words fading from grey to ink as it arrives. */
+.seg-track { position: relative; }
+.seg-thumb {
+  position: absolute;
+  top: var(--sp-1);
+  bottom: var(--sp-1);
+  left: var(--sp-1);
+  width: calc((100% - 3 * var(--sp-1)) / 2);
+  border: 1.5px solid var(--text);
+  border-radius: var(--r-control);
+  background: var(--card);
+  transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.seg-track.on-done .seg-thumb { transform: translateX(calc(100% + var(--sp-1))); }
+.seg-track .filter-pill { position: relative; z-index: 1; }
+.seg-track .filter-pill.active { background: none; border-color: transparent; color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .seg-thumb { transition: none; } }
 @media (hover: hover) { .seg-track .filter-pill:not(.active):hover { color: var(--text); } }
 /* Icon, name and count run as one line of text, so long names (Tamil, large text) wrap between
    words, not mid-word or into a stack of separate pieces. */

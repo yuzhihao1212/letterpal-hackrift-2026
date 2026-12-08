@@ -7541,6 +7541,65 @@ async function familyView(hid, myToken) {
     firstSlot.replaceChildren(strip, allAsk.node);
   }
 
+  // One switch, two sides that look different: To do has a clock and a yellow count (it needs
+  // you), Done a green tick and a green count. A count of 0 goes grey. It's built once and then
+  // updated in place, so the white side (one piece behind both) can glide from one to the other.
+  function drawFilter(nTodo, nDone) {
+    let track = filterBar.querySelector(".seg-track");
+    if (!track) {
+      track = el("div", { class: "seg-track" }, el("span", { class: "seg-thumb", "aria-hidden": "true" }),
+        ...[["todo", "clock"], ["done", "checkCircle"]].map(([id, ic]) =>
+          el("button", { type: "button", class: `filter-pill is-${id}`, "data-key": `filter:${id}`, onclick: () => pickFilter(id) },
+            el("span", { class: "filter-inner" },
+              icon(ic, "filter-icon"), el("span", { class: "filter-label" }), el("span", { class: "filter-count" })))));
+      filterBar.replaceChildren(track);
+    }
+    for (const [id, label, n] of [["todo", t("filterTodo"), nTodo], ["done", t("filterDone"), nDone]]) {
+      const pill = track.querySelector(`.is-${id}`);
+      pill.querySelector(".filter-label").textContent = label;
+      const count = pill.querySelector(".filter-count");
+      count.textContent = String(n);
+      count.classList.toggle("is-zero", !n);
+    }
+    markFilter();
+  }
+
+  function markFilter() {
+    const track = filterBar.querySelector(".seg-track");
+    if (!track) return;
+    track.classList.toggle("on-done", activeFilter === "done");
+    for (const pill of track.querySelectorAll(".filter-pill")) {
+      const on = pill.classList.contains(`is-${activeFilter}`);
+      pill.classList.toggle("active", on);
+      pill.setAttribute("aria-pressed", String(on));
+    }
+  }
+
+  // The other side tapped: the white side glides over (CSS), the list slides a little the same
+  // way and fades, then the other list comes in from the far side. Reduced motion: a plain swap.
+  let swapToken = 0;
+  function pickFilter(id) {
+    if (id === activeFilter) return;
+    const dir = id === "done" ? 1 : -1;
+    activeFilter = id;
+    const token = ++swapToken;
+    const parts = [firstSlot, contentBox];
+    if (motionReduced()) { renderContent(); return; }
+    markFilter();
+    // A tap mid-swap carries on from where the list is, not from the start.
+    const from = parts.map((p) => { const cs = getComputedStyle(p); return { opacity: cs.opacity, transform: cs.transform }; });
+    parts.forEach((p) => p.getAnimations().forEach((a) => a.id === "list-swap" && a.cancel()));
+    const outs = parts.map((p, i) => p.animate([from[i], { opacity: 0, transform: `translateX(${-24 * dir}px)` }],
+      { duration: 140, easing: "ease-in", fill: "forwards", id: "list-swap" }));
+    outs[1].onfinish = () => {
+      if (token !== swapToken) return;
+      renderContent();
+      outs.forEach((a) => a.cancel());
+      parts.forEach((p) => p.animate([{ opacity: 0, transform: `translateX(${24 * dir}px)` }, { opacity: 1, transform: "none" }],
+        { duration: 220, easing: "cubic-bezier(0.3, 0.7, 0.2, 1)", id: "list-swap" }));
+    };
+  }
+
   function renderContent() {
     const keep = focusedKey();
     // Scams first, then the soonest due date, then the newest letter.
@@ -7554,19 +7613,7 @@ async function familyView(hid, myToken) {
     tabSlot.replaceChildren(buildTabBar("family", hid, todo.length));
     topTabSlot.replaceChildren(buildTabBar("family", hid, todo.length, null, true));
 
-    // One switch, two sides that look different: To do has a clock and a yellow count (it needs
-    // you), Done a green tick and a green count. A count of 0 goes grey.
-    filterBar.replaceChildren(el("div", { class: "seg-track" },
-      ...[["todo", "clock", t("filterTodo"), todo.length], ["done", "checkCircle", t("filterDone"), done.length]].map(([id, ic, label, n]) =>
-        el("button", {
-          type: "button",
-          class: `filter-pill is-${id}` + (activeFilter === id ? " active" : ""),
-          "data-key": `filter:${id}`,
-          "aria-pressed": String(activeFilter === id),
-          onclick: () => { activeFilter = id; renderContent(); },
-        }, el("span", { class: "filter-inner" },
-          icon(ic, "filter-icon"), el("span", { class: "filter-label" }, label), el("span", { class: "filter-count" + (n ? "" : " is-zero") }, String(n))))),
-    ));
+    drawFilter(todo.length, done.length);
 
     // A helper without a photo is asked once for one (they have their own face on their phone).
     // The senior with nobody named yet (they started without one) is asked to add someone.
