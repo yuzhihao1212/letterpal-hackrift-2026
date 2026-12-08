@@ -1373,6 +1373,8 @@ function senderKind(name, letterType) {
 // keyboard and screen-reader users start at the top of what changed, not back on the page body.
 // Only for a change of screen, never for a timed refresh. Leaves focus alone while a sheet is open.
 function screenReady(title, target = null) {
+  readyCount++;
+  if (readyHook) queueMicrotask(readyHook); // a page move waiting for this page (movePage)
   document.title = title ? `${title} · Letterpal` : DEFAULT_TITLE;
   if (document.querySelector('[aria-modal="true"]')) return;
   const node = target || app.querySelector("h1") || app.querySelector("h2");
@@ -2247,8 +2249,11 @@ function welcomeOnce() {
   timers.push(setTimeout(fly, WELCOME_FLY_FALLBACK_MS));
 }
 
+// Where this page sits in the app's own history, so Back and Forward know which way they go.
+let histAt = (history.state && history.state.at) || 0;
 function navigate(url) {
-  history.pushState({ app: true }, "", url); // marks a step taken inside the app, for Back buttons
+  histAt = ((history.state && history.state.at) || 0) + 1;
+  history.pushState({ app: true, at: histAt }, "", url); // app: a step taken inside the app, for Back buttons
   route();
 }
 
@@ -2363,6 +2368,85 @@ function tabSwitch(from, to, url) {
     { duration: 90, easing: "ease-in", fill: "forwards" }).then(arrive);
 }
 
+// Every other page change in the app (Terms, Privacy, Join, a family from the switcher, the
+// logo, joining, Back and Forward): the tab switch's motion without the pill. The header and tab
+// bar are redrawn in place; the page drifts 8 px away and fades (90 ms), the new page stays hidden
+// until it is drawn (its screenReady; at most 1.5 s, so a slow network shows its loading state),
+// then fades in from 24 px on the side it came from (220 ms). dir: 1 deeper, -1 back, 0 in place
+// (it rises 8 px instead). Taps are ignored only while the old page leaves (so a double tap can't
+// go two pages); the new header works at once. Reduced motion: fades only. The
+// guide is a web page of its own and keeps its highlighter wipe. Animations have the id
+// "page-move", so tests can wait for them.
+let pageRun = 0;
+let readyCount = 0; // screenReady calls so far
+let readyHook = null; // movePage waiting for the new page to be drawn
+function movePage(dir, change) {
+  const old = app.querySelector(".app-scroll");
+  if (!old || app.classList.contains("land-shell") || !old.getClientRects().length) { change(); return; }
+  const run = ++pageRun;
+  const reduced = motionReduced();
+  const play = (node, frames, opts) => node.animate(frames, { id: "page-move", ...opts }).finished.catch(() => {});
+  const settle = () => { if (run === pageRun) softBusy = false; };
+  softBusy = true;
+  const away = reduced || !dir ? [{ opacity: 1 }, { opacity: 0 }]
+    : [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${-8 * dir}px)` }];
+  // A page still hidden by the move before (tapped away before it was drawn) has nothing to fade.
+  const leaving = old.style.opacity === "0" ? Promise.resolve()
+    : play(old, away, { duration: 90, easing: "ease-in", fill: "forwards" });
+  leaving.then(() => {
+    if (run !== pageRun) return;
+    const readyAt = readyCount;
+    let fresh = null, shown = false, timer = null;
+    const show = () => {
+      if (shown || run !== pageRun) return;
+      shown = true;
+      watch.disconnect();
+      clearTimeout(timer);
+      if (readyHook === look) readyHook = null;
+      if (!fresh || !fresh.isConnected) return;
+      fresh.style.removeProperty("opacity");
+      const into = reduced ? [{ opacity: 0 }, { opacity: 1 }]
+        : [{ opacity: 0, transform: dir ? `translateX(${24 * dir}px)` : "translateY(8px)" }, { opacity: 1, transform: "none" }];
+      play(fresh, into, { duration: reduced ? 120 : 220, easing: "cubic-bezier(.2,.8,.2,1)" });
+    };
+    const look = () => {
+      if (run !== pageRun) { watch.disconnect(); clearTimeout(timer); if (readyHook === look) readyHook = null; return; } // a newer move took over
+      if (shown) return;
+      const n = app.querySelector(".app-scroll");
+      if (n && n !== old && n !== fresh) {
+        if (fresh) fresh.style.removeProperty("opacity");
+        fresh = n;
+        fresh.style.opacity = "0";
+      }
+      if (fresh && readyCount > readyAt) show();
+    };
+    const watch = new MutationObserver(look);
+    watch.observe(app, { childList: true, subtree: true });
+    readyHook = look;
+    change();
+    settle(); // taps work again: the new page's header is up
+    if (app.classList.contains("land-shell")) { shown = true; watch.disconnect(); readyHook = null; return; }
+    look();
+    timer = setTimeout(() => { look(); show(); }, 1500);
+  });
+}
+
+// What kind of page an address is: "app" (letters, family, settings, join, terms, privacy),
+// "land" (the guide) or "setup" (the start page and its steps, which move on their own).
+function pageKind(url = location.href) {
+  const u = new URL(url, location.origin);
+  const path = u.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/guide" && !u.searchParams.get("h")) return "land";
+  if (u.searchParams.get("h") || ["/join", "/terms", "/privacy"].includes(path)) return "app";
+  return "setup";
+}
+
+// A link inside the app: moves to the page unless it is the guide (the highlighter wipe).
+function goTo(url, dir = 1) {
+  if (pageKind(url) === "land") return navigate(url);
+  movePage(dir, () => navigate(url));
+}
+
 // ---------- landing ----------
 // The guide at /guide: what Letterpal does, for someone who wants the whole story first. Its
 // "Read a letter" goes back into the app at "/" (the start page and setup on a first visit, or
@@ -2466,7 +2550,7 @@ function linkTo(url, attrs = {}) {
     onclick: (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
-      navigate(url);
+      goTo(url);
     },
   };
 }
@@ -2481,14 +2565,19 @@ function homeLink() {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
       if (isLanding()) return backToTop();
-      navigate("/");
+      if (setupDone()) movePage(-1, () => navigate("/"));
+      else navigate("/");
     },
   };
 }
 
 // The Guide button: an open book with a small "i", and the word. Opens the tour at /guide.
 function guideButton() {
-  return el("a", { class: "guide-btn", ...linkTo("/guide") },
+  return el("a", { class: "guide-btn", href: "/guide", onclick: (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    wipeTo("/guide", true);
+  } },
     el("span", { class: "guide-ico" }, icon("book"), icon("info", "guide-info")),
     el("span", { class: "guide-label" }, t("guide")),
   );
@@ -3392,7 +3481,7 @@ function familySwitcher(current) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     close(false);
-    navigate(url);
+    movePage(0, () => navigate(url));
   };
   function renderList() {
     list.replaceChildren(
@@ -4969,7 +5058,7 @@ async function seniorView(hid, myToken) {
     const open = (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
-      navigate(familyHref);
+      goTo(familyHref);
     };
     const panel = el("section", { class: "home-side", "aria-labelledby": "home-side-title" },
       el("div", { class: "home-side-head" },
@@ -7144,8 +7233,10 @@ function joinView(myToken, prefill = "") {
         if (s.status === "allowed") {
           stop();
           keepToken(null);
-          history.replaceState(null, "", `/?h=${encodeURIComponent(s.key)}&v=family`);
-          route();
+          movePage(1, () => {
+            history.replaceState({ app: true, at: histAt }, "", `/?h=${encodeURIComponent(s.key)}&v=family`);
+            route();
+          });
         } else if (s.status === "declined") showEnd(t("joinDeclined"));
         else if (s.status === "expired") showEnd(t("joinExpired"));
       } catch (e) {
@@ -7165,6 +7256,7 @@ function joinView(myToken, prefill = "") {
 // ---------- route ----------
 function route() {
   const myToken = ++viewToken;
+  shownKind = pageKind();
   // The landing page is a full-width web page; every other view is the phone-sized app shell.
   const landing = isLanding();
   app.className = landing ? "land-shell" : "app-shell";
@@ -7240,7 +7332,18 @@ function appEntry(p) {
   startView();
 }
 
-window.addEventListener("popstate", () => { if (closePhotoViewer) closePhotoViewer(); else route(); });
+let shownKind = pageKind();
+window.addEventListener("popstate", () => {
+  if (closePhotoViewer) return closePhotoViewer();
+  const at = (history.state && history.state.at) || 0;
+  const dir = at < histAt ? -1 : 1;
+  histAt = at;
+  const from = shownKind;
+  shownKind = pageKind();
+  // Into an app page from an app or setup page moves; setup steps and the guide keep their own.
+  if (shownKind === "app" && from !== "land") movePage(dir, route);
+  else route();
+});
 applyTextSize();
 route();
 welcomeOnce();
