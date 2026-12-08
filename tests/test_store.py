@@ -302,3 +302,76 @@ def test_lists_leave_out_a_record_that_is_not_whole():
     home["answers"]["ghost"] = {"answer": "?"}
     assert [l["id"] for l in s.list_letters(hid)] == [lid]
     assert s.list_tasks(hid) == [] and s.list_answers(lid) == []
+
+
+# ---- "Delete all" with an undo ----
+UNTIL = "2099-01-01T00:00:00+00:00"
+
+
+def test_a_deleted_household_can_be_restored_whole(store):
+    hid = store.create_household()
+    lid = store.add_letter(hid, {"read": READ})
+    m = store.add_member(hid, "Priya")
+    store.new_join_code(hid)
+    assert store.mark_deleted(hid, UNTIL)
+    assert store.get_household(hid)["deleted_until"] == UNTIL
+    with pytest.raises(KeyError):  # a letter read meanwhile isn't kept
+        store.add_letter(hid, {"read": READ})
+    assert store.restore_household(hid)
+    assert not store.get_household(hid).get("deleted_until")
+    assert store.get_letter(lid) is not None and store.find_member(m["code"])[1]["name"] == "Priya"
+    assert store.mark_deleted("nope", UNTIL) is False and store.restore_household("nope") is False
+
+
+def test_deleting_ends_the_live_join_code_and_waiting_requests(store):
+    hid = store.create_household()
+    token = store.request_join(store.new_join_code(hid)["code"], "Priya")
+    code = store.new_join_code(hid)["code"]
+    store.mark_deleted(hid, UNTIL)
+    assert store.request_join(code, "Ahmad") is None
+    assert store.join_status(token) is None
+
+
+def test_the_ttl_takes_a_deleted_household_when_the_undo_ends(fs_store):
+    hid = fs_store.create_household()
+    fs_store.mark_deleted(hid, UNTIL)
+    assert fs_store.households.document(hid).get().to_dict()["expire_at"] == datetime.fromisoformat(UNTIL)
+    with pytest.raises(KeyError):  # a late write must not push expire_at 90 days on again
+        fs_store.set_caregiver_name(hid, "Wei Ming")
+    assert fs_store.households.document(hid).get().to_dict()["expire_at"] == datetime.fromisoformat(UNTIL)
+    fs_store.restore_household(hid)
+    assert 89 <= (fs_store.households.document(hid).get().to_dict()["expire_at"] - datetime.now(timezone.utc)).days <= 90
+
+
+def test_a_plan_finished_after_the_delete_is_not_saved(store):
+    hid = store.create_household()
+    lid = store.add_letter(hid, {"read": READ})
+    store.mark_deleted(hid, UNTIL)
+    if isinstance(store, MemoryStore):  # the memory store has no TTL to protect; it saves and purges later
+        return
+    assert store.save_plan(lid, {"plan": {}}, [{"title": "Pay"}]) is None
+
+
+def test_delete_household_removes_the_household_document_last():
+    """If a later batch fails, the household is still there, so a retry finds everything."""
+    db = FakeFirestore()
+    s = FirestoreStore(db, cache_s=0)
+    hid = s.create_household()
+    for _ in range(450):  # more than one batch of 400
+        s.add_tasks(hid, s.add_letter(hid, {"read": READ}), [])
+    real_batch, made = db.batch, []
+
+    def batch():
+        b = real_batch()
+        made.append(b)
+        if len(made) == 2:
+            b.commit = lambda: (_ for _ in ()).throw(RuntimeError("network"))
+        return b
+
+    db.batch = batch
+    with pytest.raises(RuntimeError):
+        s.delete_household(hid)
+    assert s.has_household(hid)
+    db.batch = real_batch
+    s.delete_household(hid)
+    assert not s.has_household(hid) and db.data["ids"] == {}

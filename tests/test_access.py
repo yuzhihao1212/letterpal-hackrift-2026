@@ -4,7 +4,7 @@ helper, an unknown key, and another household. Runs on both stores, like the API
 import app.main as main
 from app.store import FirestoreStore
 from tests.fake_firestore import FakeFirestore
-from tests.test_api import client, everything_stored, upload  # noqa: F401  (client is a fixture)
+from tests.test_api import client, everything_stored, undo_ends, upload  # noqa: F401  (client is a fixture)
 
 
 def setup_family(c):
@@ -129,11 +129,19 @@ def test_the_owner_sees_when_a_link_was_first_opened(client):
     assert client.get(f"/api/households/{hid}").json()["members"][0]["opened_at"] == first  # set once
 
 
-def test_delete_all_turns_off_every_helper_link(client):
-    hid, _, _, _, priya = setup_family(client)
-    assert client.delete(f"/api/households/{hid}").status_code == 204
+def test_delete_all_turns_off_every_helper_link_at_once(client, monkeypatch):
+    hid, lid, tid, _, priya = setup_family(client)
+    assert client.delete(f"/api/households/{hid}").status_code == 200
     assert client.get(f"/api/households/{priya['code']}").status_code == 404
-    assert priya["code"] not in everything_stored()
+    as_key(client, priya["code"])
+    assert client.patch(f"/api/tasks/{tid}", json={"status": "done"}).status_code == 404
+    assert client.post(f"/api/letters/{lid}/speech").status_code == 404
+    as_key(client, hid)
+    assert client.patch(f"/api/tasks/{tid}", json={"status": "done"}).status_code == 410
+    assert client.post(f"/api/households/{hid}/members", json={"name": "Ahmad"}).status_code == 410
+    undo_ends(monkeypatch)
+    assert client.get(f"/api/households/{priya['code']}").status_code == 404  # this visit purges it
+    assert priya["code"] not in everything_stored() and lid not in everything_stored()
 
 
 def test_a_name_is_needed_to_add_someone(client):

@@ -151,9 +151,10 @@ def test_deleting_the_family_ends_codes_and_requests(client):
     hid = client.post("/api/households").json()["id"]
     token = join(client, new_code(client, hid)).json()["token"]
     code = new_code(client, hid)
-    assert client.delete(f"/api/households/{hid}").status_code == 204
+    assert client.delete(f"/api/households/{hid}").status_code == 200
     assert client.get(f"/api/join/{token}").status_code == 404
     assert join(client, code).status_code == 404
+    main._store.delete_household(hid)  # what the end of the undo does
     assert token not in everything_stored()
 
 

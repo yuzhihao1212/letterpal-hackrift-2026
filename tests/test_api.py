@@ -76,6 +76,12 @@ def everything_stored() -> str:
     return str(s.db.data) if isinstance(s, FirestoreStore) else str([s.households, s.letters, s.tasks, s.answers])
 
 
+def undo_ends(monkeypatch):
+    """Move the server's clock past the end of a "Delete all" undo."""
+    later = main.utcnow() + main.timedelta(seconds=main.UNDO_S + 60)
+    monkeypatch.setattr(main, "utcnow", lambda: later)
+
+
 def upload(c, hid, data=PNG, mime="image/png", language="zh"):
     c.headers["X-Letterpal-Key"] = hid  # letter, task and answer routes need the caller's key, as the app sends it
     return c.post(f"/api/households/{hid}/letters", files={"file": ("l.png", data, mime)}, data={"language": language})
@@ -155,13 +161,61 @@ def test_upload_validation(client):
     assert upload(client, "nope").status_code == 404
 
 
-def test_delete_household_removes_everything(client):
+def test_delete_household_removes_everything_when_the_undo_ends(client, monkeypatch):
     hid = client.post("/api/households").json()["id"]
     lid = upload(client, hid).json()["letter_id"]
     client.post(f"/api/letters/{lid}/plan")
-    assert client.delete(f"/api/households/{hid}").status_code == 204
+    r = client.delete(f"/api/households/{hid}")
+    assert r.status_code == 200
+    until = main.datetime.fromisoformat(r.json()["undo_until"])
+    assert main.timedelta(hours=23, minutes=59) < until - main.utcnow() <= main.timedelta(hours=24)
+    gone = client.get(f"/api/households/{hid}")
+    assert gone.status_code == 410 and gone.json()["detail"]["undo_until"] == r.json()["undo_until"]
+    assert client.post(f"/api/letters/{lid}/plan").status_code == 410  # nothing works meanwhile
+    undo_ends(monkeypatch)
+    assert client.get(f"/api/households/{hid}").status_code == 404  # purged on this visit
     assert main._store.get_letter(lid) is None and main._store.list_tasks(hid) == []
     assert lid not in everything_stored()
+
+
+def test_undo_brings_everything_back(client):
+    hid = client.post("/api/households").json()["id"]
+    lid = upload(client, hid).json()["letter_id"]
+    client.post(f"/api/letters/{lid}/plan")
+    priya = client.post(f"/api/households/{hid}/members", json={"name": "Priya"}).json()
+    client.delete(f"/api/households/{hid}")
+    r = client.post(f"/api/households/{hid}/restore")
+    assert r.status_code == 200 and [m["name"] for m in r.json()["members"]] == ["Priya"]
+    assert [l["id"] for l in client.get(f"/api/households/{hid}/letters").json()["letters"]] == [lid]
+    assert client.get(f"/api/households/{priya['code']}").status_code == 200  # her link works again
+    assert client.post(f"/api/households/{hid}/restore").status_code == 200  # a second tap is fine
+    assert client.delete(f"/api/households/{hid}").status_code == 200  # and it can be deleted again
+
+
+def test_only_the_senior_can_undo_and_only_in_time(client, monkeypatch):
+    hid = client.post("/api/households").json()["id"]
+    priya = client.post(f"/api/households/{hid}/members", json={"name": "Priya"}).json()
+    client.delete(f"/api/households/{hid}")
+    assert client.post(f"/api/households/{priya['code']}/restore").status_code == 404
+    assert client.post("/api/households/nope/restore").status_code == 404
+    undo_ends(monkeypatch)
+    assert client.post(f"/api/households/{hid}/restore").status_code == 404
+    assert priya["code"] not in everything_stored()
+
+
+def test_a_letter_read_during_the_undo_is_not_kept(client):
+    hid = client.post("/api/households").json()["id"]
+    client.delete(f"/api/households/{hid}")
+    main._store.restore_household(hid)  # the read started before the delete ...
+    real = main._store.add_letter
+
+    def deleted_meanwhile(h, data):
+        main._store.mark_deleted(h, (main.utcnow() + main.timedelta(hours=1)).isoformat())
+        return real(h, data)
+
+    main._store.add_letter = deleted_meanwhile  # ... and the delete landed before it was saved
+    assert upload(client, hid).status_code == 404
+    assert "Housing" not in everything_stored()
 
 
 def test_cancel_deletes_the_letter_and_its_tasks(client):
@@ -524,7 +578,7 @@ def test_deleting_a_household_frees_its_audio(client):
     assert client.post(f"/api/answers/{aid}/speech").status_code == 200
     assert lid in main._audio and aid in main._audio
 
-    assert client.delete(f"/api/households/{hid}").status_code == 204
+    assert client.delete(f"/api/households/{hid}").status_code == 200
     assert lid not in main._audio and aid not in main._audio
     assert keep in main._audio  # someone else's audio stays
 

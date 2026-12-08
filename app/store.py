@@ -205,11 +205,33 @@ class MemoryStore:
     def join_status(self, token: str) -> dict | None:
         with self._lock:
             hit = self.join_tokens.get(token)
-            req = self.households.get(hit[0], {}).get("joins", {}).get(hit[1]) if hit else None
+            h = self.households.get(hit[0], {}) if hit else {}
+            req = None if h.get("deleted_until") else h.get("joins", {}).get(hit[1])
             return _join_answer(req) if req else None
 
     def get_household(self, hid: str) -> dict | None:
         return self.households.get(hid)
+
+    def mark_deleted(self, hid: str, until: str) -> bool:
+        """"Delete all": every link stops at once, but the senior can undo it until `until`.
+        The live join code goes now; the letters go for good when the household is purged."""
+        with self._lock:
+            h = self.households.get(hid)
+            if h is None:
+                return False
+            h["deleted_until"] = until
+            old = h.pop("join_code", None)
+            if old and self.join_codes.get(old["code"], ("",))[0] == hid:
+                del self.join_codes[old["code"]]
+            return True
+
+    def restore_household(self, hid: str) -> bool:
+        with self._lock:
+            h = self.households.get(hid)
+            if h is None:
+                return False
+            h.pop("deleted_until", None)
+            return True
 
     def set_caregiver_name(self, hid: str, caregiver_name: str) -> None:
         with self._lock:
@@ -228,7 +250,8 @@ class MemoryStore:
         record = mask_data({**data, "id": lid, "household_id": hid,
                             "created_at": datetime.now(timezone.utc).isoformat()})
         with self._lock:
-            if hid not in self.households:  # deleted while the letter was being read
+            h = self.households.get(hid)
+            if h is None or h.get("deleted_until"):  # deleted while the letter was being read
                 raise KeyError(hid)
             self.letters[lid] = record
         return lid
@@ -332,6 +355,8 @@ class Store(Protocol):
     def list_answers(self, lid: str) -> list[dict]: ...
     def delete_letter(self, lid: str) -> list[str]: ...
     def delete_household(self, hid: str) -> None: ...
+    def mark_deleted(self, hid: str, until: str) -> bool: ...
+    def restore_household(self, hid: str) -> bool: ...
     def add_member(self, hid: str, name: str) -> dict: ...
     def list_members(self, hid: str) -> list[dict]: ...
     def remove_member(self, hid: str, mid: str) -> bool: ...
@@ -426,7 +451,12 @@ class FirestoreStore:
         return hid
 
     def _write(self, hid: str, fields: dict, new_ids: dict[str, str]) -> None:
-        """Update the household and record new IDs in one atomic batch."""
+        """Update the household and record new IDs in one atomic batch.
+
+        Not on a household waiting out its undo: the write would move `expire_at` 90 days on,
+        and the TTL would then keep letters the senior deleted. KeyError, as if it were gone."""
+        if (self._doc(hid) or {}).get("deleted_until"):
+            raise KeyError(hid)
         batch = self.db.batch()
         batch.update(self.households.document(hid), {**fields, "expire_at": self._expiry()})
         for item_id, kind in new_ids.items():
@@ -647,7 +677,10 @@ class FirestoreStore:
         if not hid:
             return None
         self._forget(hid)  # fresh: the senior's answer may have come in on another instance
-        for req in ((self._doc(hid) or {}).get("joins") or {}).values():
+        doc = self._doc(hid) or {}
+        if doc.get("deleted_until"):
+            return None
+        for req in (doc.get("joins") or {}).values():
             if isinstance(req, dict) and req.get("token") == token:
                 return _join_answer(req)
         return None
@@ -657,7 +690,7 @@ class FirestoreStore:
 
     def get_household(self, hid: str) -> dict | None:
         doc = self._doc(hid)
-        return {k: doc[k] for k in ("id", "caregiver_name", "created_at")} if doc else None
+        return {k: doc.get(k) for k in ("id", "caregiver_name", "created_at", "deleted_until")} if doc else None
 
     def has_household(self, hid: str) -> bool:
         return self._doc(hid) is not None
@@ -671,6 +704,7 @@ class FirestoreStore:
 
         lid = _id()
         record = mask_data({**data, "id": lid, "household_id": hid, "created_at": self._now().isoformat()})
+        self._forget(hid)  # fresh: "Delete all" may have been tapped while the letter was being read
         try:
             self._write(hid, {field_path("letters", lid): record}, {lid: "letter"})
         except NotFound:  # the household was deleted while the letter was being read
@@ -708,7 +742,7 @@ class FirestoreStore:
         for _ in range(SAVE_PLAN_TRIES):
             snap = ref.get()
             doc = snap.to_dict() if snap.exists else None
-            if not doc or lid not in doc.get("letters", {}):
+            if not doc or lid not in doc.get("letters", {}) or doc.get("deleted_until"):
                 self._forget(hid)
                 return None
             out = [mask_data({**t, "id": _id(), "household_id": hid, "letter_id": lid, "status": "todo"}) for t in tasks]
@@ -782,8 +816,11 @@ class FirestoreStore:
         return list(kinds)
 
     def delete_household(self, hid: str) -> None:
+        """For good. The household document goes last: if a batch fails, a retry still finds the
+        rest through it, so nothing is left behind that no one can reach."""
+        self._forget(hid)
         doc = self._doc(hid)
-        refs = [self.households.document(hid)]
+        refs = []
         if doc:
             refs += [self.ids.document(i) for kind in ("letters", "tasks", "answers") for i in doc.get(kind, {})]
             refs += [self.ids.document(m["code"]) for m in (doc.get("members") or {}).values()
@@ -793,6 +830,7 @@ class FirestoreStore:
             live = doc.get("join_code")
             if isinstance(live, dict) and not _past(live["expires_at"]):  # an expired one may be someone else's now
                 refs.append(self._code_ref(live["code"]))
+        refs.append(self.households.document(hid))
         for start in range(0, len(refs), 400):  # a batch takes at most 500 writes
             batch = self.db.batch()
             for ref in refs[start:start + 400]:
@@ -802,6 +840,42 @@ class FirestoreStore:
         with self._lock:
             for k in [k for k, v in self._owner.items() if v == hid]:
                 del self._owner[k]
+
+    def mark_deleted(self, hid: str, until: str) -> bool:
+        """Every link stops at once; the senior can undo until `until`. `expire_at` moves to that
+        time, so the TTL policy removes the household even if no one opens the link again."""
+        from google.api_core.exceptions import NotFound
+        from google.cloud.firestore import DELETE_FIELD
+
+        self._forget(hid)
+        doc = self._doc(hid)
+        if doc is None:
+            return False
+        batch = self.db.batch()
+        live = doc.get("join_code")
+        if isinstance(live, dict) and not _past(live["expires_at"]):
+            batch.delete(self._code_ref(live["code"]))
+        batch.update(self.households.document(hid), {"deleted_until": until, "join_code": DELETE_FIELD,
+                                                     "expire_at": datetime.fromisoformat(until)})
+        try:
+            batch.commit()
+        except NotFound:
+            return False
+        finally:
+            self._forget(hid)
+        return True
+
+    def restore_household(self, hid: str) -> bool:
+        from google.api_core.exceptions import NotFound
+        from google.cloud.firestore import DELETE_FIELD
+
+        try:
+            self.households.document(hid).update({"deleted_until": DELETE_FIELD, "expire_at": self._expiry()})
+        except NotFound:
+            return False
+        finally:
+            self._forget(hid)
+        return True
 
 
 def make_store(kind: str = "memory", *, project: str = "", database: str = "", retention_days: int = 90) -> Store:

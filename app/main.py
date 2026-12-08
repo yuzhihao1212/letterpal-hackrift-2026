@@ -8,6 +8,7 @@ import re
 import threading
 import time
 import weakref
+from datetime import datetime, timedelta
 from collections import OrderedDict
 from typing import Callable
 from functools import lru_cache
@@ -28,7 +29,7 @@ from app.checks import is_share_task
 from app.config import Settings, get_settings
 from app.gemini import LLM, STREAM_RATE, LLMError, make_client, make_tts_client, pcm_to_wav, wav_to_pcm
 from app.pipeline import LANGUAGES, apply_ocr, ask_letter, plan_letter, read_letter
-from app.store import MEMBER_PREFIX, Store, make_store
+from app.store import MEMBER_PREFIX, Store, make_store, utcnow
 
 logs.setup()
 log = logging.getLogger("letter.api")
@@ -191,7 +192,27 @@ class Access(NamedTuple):
 _KEY = re.compile(r"^(?:m\.)?[A-Za-z0-9_-]{1,64}$")
 
 
-def _resolve(key: str, store: Store) -> Access | None:
+# "Delete all" cuts every link off at once, but the senior can undo it for UNDO_S. That's longer
+# than 20 hours, so it isn't a time limit under WCAG 2.2.1. Then the household is purged: the next
+# time anyone's link is used, or by the Firestore TTL on `expire_at`, whichever comes first.
+UNDO_S = 24 * 3600
+
+
+def _forget_audio(hid: str, store: Store) -> None:
+    lids = [l["id"] for l in store.list_letters(hid)]
+    _audio.discard(lids + [a["id"] for lid in lids for a in store.list_answers(lid)])
+
+
+def _deleted_until(hid: str, store: Store) -> str | None:
+    """When the undo ends, for a household waiting out its undo. One past its time is purged here."""
+    until = (store.get_household(hid) or {}).get("deleted_until")
+    if until and datetime.fromisoformat(until) <= utcnow():
+        _forget_audio(hid, store)
+        store.delete_household(hid)
+    return until
+
+
+def _resolve(key: str, store: Store, deleted_ok: bool = False) -> Access | None:
     if not key or not _KEY.match(key):  # a header can hold anything; a "/" would break the doc path
         return None
     if key.startswith(MEMBER_PREFIX):
@@ -199,10 +220,20 @@ def _resolve(key: str, store: Store) -> Access | None:
         if not found:
             return None
         hid, member = found
+        if _deleted_until(hid, store):  # a helper's link just stops, as if removed
+            return None
         if not member.get("opened_at"):  # once: lets the owner see the link reached them
             store.mark_member_opened(hid, member["id"])
         return Access(hid, "member", member)
-    return Access(key, "owner", None) if store.has_household(key) else None
+    if store.get_household(key) is None:
+        return None
+    until = _deleted_until(key, store)
+    if until and store.get_household(key) is None:  # its undo had ended: purged just now
+        return None
+    if until and not deleted_ok:
+        # The senior's own link: say what happened, so the page can offer Undo.
+        raise HTTPException(410, {"message": "You deleted everything.", "undo_until": until})
+    return Access(key, "owner", None)
 
 
 def household_access(hid: str, store: Store = Depends(get_store)) -> Access:
@@ -449,13 +480,24 @@ def list_letters(access: Access = Depends(household_access), store: Store = Depe
     return {"letters": letters}
 
 
-@app.delete("/api/households/{hid}", status_code=204)
-def delete_household(access: Access = Depends(owner_access), store: Store = Depends(get_store)) -> Response:
-    hid = access.hid
-    lids = [l["id"] for l in store.list_letters(hid)]
-    _audio.discard(lids + [a["id"] for lid in lids for a in store.list_answers(lid)])
-    store.delete_household(hid)
-    return Response(status_code=204)
+@app.delete("/api/households/{hid}")
+def delete_household(access: Access = Depends(owner_access), store: Store = Depends(get_store)) -> dict:
+    """Every link stops now; the letters go for good when the undo ends."""
+    until = (utcnow() + timedelta(seconds=UNDO_S)).isoformat()
+    _forget_audio(access.hid, store)  # rebuilt from the letter if the senior undoes it
+    if not store.mark_deleted(access.hid, until):
+        raise HTTPException(404, "Household not found.")
+    return {"undo_until": until}
+
+
+@app.post("/api/households/{hid}/restore")
+def restore_household(hid: str, store: Store = Depends(get_store)) -> dict:
+    """Undo "Delete all". Only the senior's own link, and only before the undo ends."""
+    access = _resolve(hid, store, deleted_ok=True)
+    if not access or access.role != "owner":
+        raise HTTPException(404, "Household not found.")
+    store.restore_household(access.hid)
+    return _household_view(access, store)
 
 
 @app.delete("/api/households/{hid}/letters/{lid}", status_code=204)
