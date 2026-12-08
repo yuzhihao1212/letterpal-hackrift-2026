@@ -168,29 +168,24 @@ async function main() {
       valign: "middle", margin: 0, isTextBox: true, objectName: "Wordmark" });
     // Hero: the headline left; her phone and Wei Ming's on the right, with stamped chips for what
     // passes between them.
-    s.addText("A Letter Becomes a", { x: M, y: 1.75, w: 6.4, h: 0.85, fontSize: 44, bold: true,
+    s.addText("A Letter Becomes a", { x: M, y: 2.0, w: 6.4, h: 0.85, fontSize: 44, bold: true,
       color: C.background1, margin: 0, isTextBox: true, objectName: "Title line 1" });
     // The highlighter on the one word that matters.
-    s.addShape(pres.shapes.RECTANGLE, { x: M - 0.05, y: 2.68, w: 2.12, h: 0.8, fill: { color: C.accent1 },
+    s.addShape(pres.shapes.RECTANGLE, { x: M - 0.05, y: 2.93, w: 2.12, h: 0.8, fill: { color: C.accent1 },
       line: { color: C.accent1, width: 0 }, objectName: "Highlighter" });
-    s.addText("To-Do,", { x: M + 0.05, y: 2.65, w: 2.0, h: 0.85, fontSize: 44, bold: true, color: C.text1,
+    s.addText("To-Do,", { x: M + 0.05, y: 2.9, w: 2.0, h: 0.85, fontSize: 44, bold: true, color: C.text1,
       margin: 0, isTextBox: true, objectName: "Title highlight" });
-    s.addText("Not a Worry.", { x: M + 2.25, y: 2.65, w: 4.3, h: 0.85, fontSize: 44, bold: true,
+    s.addText("Not a Worry.", { x: M + 2.25, y: 2.9, w: 4.3, h: 0.85, fontSize: 44, bold: true,
       color: C.background1, margin: 0, isTextBox: true, objectName: "Title line 2" });
     s.addText("She snaps a letter and hears it in her language. Her family sees what's due, and who's on it.",
-      { x: M, y: 3.8, w: 5.6, h: 0.85, fontSize: 18, color: "D9D7CF", margin: 0, isTextBox: true,
+      { x: M, y: 4.2, w: 5.6, h: 0.85, fontSize: 18, color: "D9D7CF", margin: 0, isTextBox: true,
         objectName: "Subtitle" });
-    s.addText("来信好办", { x: M, y: 4.8, w: 3, h: 0.45, fontSize: 18, color: "D9D7CF", fontFace: ZH_FONT, margin: 0, isTextBox: true,
-      objectName: "Chinese name" });
-    // QR to the live app
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M, y: 5.65, w: 1.25, h: 1.25, rectRadius: 0.1,
-      fill: { color: C.background1 }, line: { color: C.background1, width: 0 }, objectName: "QR backing" });
-    s.addImage({ data: qr, x: M + 0.08, y: 5.73, w: 1.09, h: 1.09, objectName: "QR code to the live app" });
+    // Credit and the live link, quiet at the foot; the closing slide carries the QR.
     s.addText([
-      { text: "Try it on your phone", options: { bold: true, fontSize: 14, color: C.background1, breakLine: true } },
-      { text: "letterpal-n64wsjkiaa-as.a.run.app", options: { fontSize: 12, color: "D9D7CF", breakLine: true } },
-      { text: "Yu ZhiHao · solo entry · HackRift 2026", options: { fontSize: 12, color: "D9D7CF" } },
-    ], { x: M + 1.45, y: 5.7, w: 4.6, h: 1.15, valign: "middle", margin: 0, isTextBox: true, objectName: "Try it" });
+      { text: "letterpal-n64wsjkiaa-as.a.run.app", options: { breakLine: true } },
+      { text: "Yu ZhiHao · solo entry · HackRift 2026" },
+    ], { x: M, y: 6.2, w: 5.6, h: 0.7, fontSize: 12, color: "A9A79E", valign: "bottom", margin: 0, isTextBox: true,
+      objectName: "Credit" });
 
     // Her phone (Chinese, largest text) in front of Wei Ming's, in 3D: rendered by hero_phones.py.
     const heroH = 6.75, heroW = heroH * (2200 / 2160);

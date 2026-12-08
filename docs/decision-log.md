@@ -2,13 +2,21 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-08 · A quieter cover: no QR code or Chinese line
+- **From → to:** the cover had the QR code with "Try it on your phone", the URL and credit beside it, and 来信好办 under the subtitle → headline and subtitle with more space between them, and the URL and credit as two small grey lines at the foot. The closing slide keeps its QR code.
+- **Why:** Yu wanted the cover simple, with room to breathe (chat, 8 Dec).
+- **Problem it solves:** the left half had five things competing with the headline.
+- **Trade-offs:** a judge holding the PDF can't scan their way to the app from the cover; the URL is still there, and the last slide has the QR. The Chinese name no longer appears anywhere in the deck.
+- **Verified:** cover viewed in the PDF; `validate.py` passes.
+- **Status:** built, not committed.
+
 ## 2026-12-08 · Smaller chips on the title slide
 - **From → to:** the three chips were 0.56 in tall with 15 pt text → 0.42 in with 11.5 pt text, a smaller icon and offset, and nudged so each still overlaps a phone's edge.
 - **Why:** Yu found the tags too big (chat, 8 Dec).
 - **Problem it solves:** the chips competed with the headline and hid more of the phones.
 - **Trade-offs:** 11.5 pt is harder to read from the back of a room; the chips are a garnish, and the phones and headline carry the message.
 - **Verified:** title page viewed in the PDF; `validate.py` passes.
-- **Status:** built, not committed.
+- **Status:** committed `15cef44`.
 
 ## 2026-12-08 · The title slide shows two phones in 3D
 - **From → to:** headline, subtitle and QR beside one flat phone (the English HDB result) → the same headline and QR beside Mdm Tan's phone (Chinese, largest text) in front of Wei Ming's, rendered in 3D, with three stamped chips: "Wei Ming is on it", "Wei Ming reminded you" and a red "Scam? Call 1799". Subtitle now "She snaps a letter and hears it in her language. Her family sees what's due, and who's on it."
