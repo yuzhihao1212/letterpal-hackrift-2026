@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-08 · "Skip setup" on the language page, through a sheet that still asks to agree
+- **From → to:** setup always took four taps (language, agree, text size, whose phone) → a quiet "Skip setup" under "Join with a code" opens a sheet: English, Normal text, Not remembered on this phone, the same terms line as step 1, and "Agree and start". That saves the terms (marked `via: "skip"`), English, 100% text and a shared phone, then plays the usual ready animation into Home. Closing the sheet (X, Escape, tapping outside) saves nothing.
+- **Why:** Yu asked for a Skip with defaults (English, 100%, voice guide on, terms agreed) and picked option A, the sheet, from a mockup with B (one tap, terms inline) and C (skip on the terms step) (chat, 8 Dec).
+- **Problem it solves:** helpers, judges and confident users had to click through questions meant for older first-time readers.
+- **Why this way:** Yu's first idea recorded agreement on Skip with no terms shown; that isn't real consent, and the terms themselves say agreeing is a tap, so the sheet shows the line and its button says "Agree". B was faster, but a stray tap would drop an older reader into English with nothing to undo it. C kept her language but saved only two taps. Shared phone was picked as the default because Yu's spec left it open and it keeps nothing on a clinic or family phone. The voice guide keeps what the page's switch says (on unless she turned it off just above), rather than forcing it on.
+- **Trade-offs:** 3 new strings in 4 languages and one new icon (`type`). The language page is about 50 px taller, since Skip wraps under "Join with a code" at 375 px; it may sit below the fold on small phones, which suits a secondary action. Skippers start at 100% text, not the 130% that normal setup starts older readers at; Settings changes it. Skippers never hear the welcome clip. A shared phone means setup comes back next time the tab is new.
+- **Risks to watch:** if older readers tap Skip by mistake and press Agree without reading, they land in English; watch for that in testing, and if it happens, move Skip to the terms step (C). Chinese, Malay and Tamil wording not checked by a native reader.
+- **Verified:** Browser pane, fake mode (no paid calls): 375 px English sheet, Escape closes it and focus returns to Skip; Agree and start lands on Home in English with terms `via: "skip"`, `lp_text` 1, shared; Tamil at 320 px has no sideways scroll; the Terms link closes the sheet and opens /terms. New tests/test_skip_setup.py (4 tests); full suite 526 passed, 34 skipped. Not checked: a real phone, the iOS Simulator, reduced motion, 200% text, a screen reader.
+- **Status:** built, not committed.
+
 ## 2026-12-08 · Setup step 1 welcome stops flickering; "Letters, made easy."; Chinese title centred
 - **From → to:** after picking a language, the step 1 title flashed in, vanished, then rose again, and "Welcome" snapped back to full size when the slide-in ended → the welcome pops and settles once, and the title rises once at about 2 s. The English title "Letters, made plain." → "Letters, made easy." The Chinese title drops its trailing 。 ("来信，说得明白").
 - **Why:** Yu saw the glitch on the iPhone simulator, asked for "easy" over "plain", and pointed out the Chinese title sat off-centre (chat, 8 Dec).
@@ -10,7 +20,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** step 1's text no longer slides sideways with the rest, only fades in (the welcome has its own motion). No real cost otherwise; the Chinese title now has no full stop while the English one keeps its own.
 - **Risks to watch:** if another step gets its own CSS entry motion, it needs the same exemption or it will flicker the same way.
 - **Verified:** Browser pane, fake mode (no paid calls), 375 px: frames sampled through the first 2.4 s show no flash; the Chinese title's midpoint is 187 px against 188 px for 欢迎. iOS Simulator (iPhone 16 Pro Max, Safari): English shows the settled "Welcome / Letters, made easy.". Full suite 522 passed, 34 skipped. Not checked: Malay and Tamil on screen, reduced motion, 200% text.
-- **Status:** built, not committed.
+- **Status:** committed `a299f17`.
 
 ## 2026-12-08 · A voice guide switch on the language page, and a welcome on setup step 1
 - **From → to:** picking a language went straight to the terms step, and any setup voice just played → the language page has a "Voice guide" switch under the four languages (on by default). Picking a language opens step 1 with "Welcome" in that language: it pops in large with a hop from Pal, then settles above the title (about 1.9 s). Her language's recorded welcome plays only while the switch is on. Settings has the same switch under "On this phone". The choice is kept for the tab during setup and moves to the phone with "my own phone", like text size.

@@ -17,6 +17,7 @@ const ICONS = {
   chevronLeft: '<path d="m15 18-6-6 6-6"/>',
   chevronRight: '<path d="m9 18 6-6-6-6"/>',
   chevronDown: '<path d="m6 9 6 6 6-6"/>',
+  type: '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/>',
   globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
   play: '<polygon points="6 3 20 12 6 21 6 3"/>',
   pause: '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
@@ -151,6 +152,9 @@ const T = {
     finish: "Done",
     sendLinkTo: (n) => `Send ${n} their link`,
     joinWithCode: "Join with a code",
+    skipSetup: "Skip setup",
+    skipTitle: "Start with these",
+    skipStart: "Agree and start",
     joinTitle: "Join a family",
     joinCode: "Code",
     yourName: "Your name",
@@ -446,6 +450,9 @@ const T = {
     finish: "完成",
     sendLinkTo: (n) => `把链接发给 ${n}`,
     joinWithCode: "用代码加入",
+    skipSetup: "跳过设置",
+    skipTitle: "先用这些设置",
+    skipStart: "同意并开始",
     joinTitle: "加入家人",
     joinCode: "代码",
     yourName: "您的名字",
@@ -741,6 +748,9 @@ const T = {
     finish: "Selesai",
     sendLinkTo: (n) => `Hantar pautan kepada ${n}`,
     joinWithCode: "Sertai dengan kod",
+    skipSetup: "Langkau persediaan",
+    skipTitle: "Mula dengan tetapan ini",
+    skipStart: "Setuju dan mula",
     joinTitle: "Sertai keluarga",
     joinCode: "Kod",
     yourName: "Nama kamu",
@@ -1036,6 +1046,9 @@ const T = {
     finish: "முடிந்தது",
     sendLinkTo: (n) => `${n} க்கு இணைப்பை அனுப்பு`,
     joinWithCode: "குறியீட்டுடன் சேர்",
+    skipSetup: "அமைப்பைத் தவிர்",
+    skipTitle: "இவற்றுடன் தொடங்கவும்",
+    skipStart: "ஒப்புக்கொண்டு தொடங்கவும்",
     joinTitle: "குடும்பத்தில் சேர்",
     joinCode: "குறியீடு",
     yourName: "உங்கள் பெயர்",
@@ -3795,6 +3808,64 @@ function finishSetup(own, card = null) {
   readyPal(own, card);
 }
 
+// "Skip setup" on the language page: a sheet with what she'll get (English, normal text, not
+// remembered on this phone) above the same terms line as step 1, so skipping still agrees out
+// loud. The voice guide keeps whatever the switch on the page says. A stray tap only opens the
+// sheet; Settings changes any of it later.
+function skipSheet(opener) {
+  const closeBtn = el("button", { type: "button", class: "family-sheet-close", "aria-label": t("close"), onclick: () => close() }, icon("x"));
+  const row = (name, text, code) => el("li", { class: "skip-row", ...(code ? { lang: code } : {}) }, icon(name), el("span", {}, text));
+  const leave = (url) => ({ ...linkTo(url), onclick: (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    close(false);
+    goTo(url);
+  } });
+  const termsLink = el("a", { class: "setup-terms-link", ...leave("/terms") }, t("termsLink"));
+  const privacyLink = el("a", { class: "setup-terms-link", ...leave("/privacy") }, t("privacyLink"));
+  const start = el("button", {
+    type: "button",
+    class: "btn primary dock-main",
+    onclick: () => { close(false); skipSetup(); },
+  }, t("skipStart"));
+  const sheet = el("section", { class: "helper-sheet skip-sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "skip-q" },
+    el("div", { class: "family-sheet-head" }, el("h2", { id: "skip-q" }, t("skipTitle")), closeBtn),
+    el("ul", { class: "skip-rows" },
+      row("globe", LANG_FULL.en, "en"),
+      row("type", t("sizeNormal")),
+      row("smartphone", t("readyForget"))),
+    el("p", { class: "setup-fine" }, ...fillIn(t("termsLine"), termsLink, privacyLink)),
+    start);
+  const backdrop = el("div", { class: "helper-backdrop", onclick: (e) => { if (e.target === backdrop) close(); } }, sheet);
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  function close(refocus = true) {
+    document.removeEventListener("keydown", onKey);
+    backdrop.inert = true;
+    app.inert = false;
+    playClose(backdrop, () => backdrop.remove());
+    if (refocus && opener && opener.isConnected) opener.focus();
+  }
+  document.addEventListener("keydown", onKey);
+  document.body.append(backdrop);
+  app.inert = true;
+  start.focus();
+}
+
+// The standard settings: English, normal text, the terms agreed (marked as agreed through the skip
+// sheet), and this phone treated as shared, so nothing stays after the tab closes.
+function skipSetup() {
+  lang = "en";
+  try {
+    localStorage.setItem("lang", "en");
+    sessionStorage.setItem(LANG_PICKED_KEY, "1");
+    sessionStorage.setItem("lp_text", "1");
+    sessionStorage.setItem("lp_terms", JSON.stringify({ v: TERMS_VERSION, at: new Date().toISOString(), via: "skip" }));
+  } catch {}
+  document.documentElement.lang = "en";
+  applyTextSize();
+  finishSetup(false);
+}
+
 // ---------- Pal packs your choices ----------
 // After the last setup answer, Pal pops up and the reader's three choices tick in as chips, then
 // fly into Pal's mouth; Pal seals, then glides onto the Scan slot as Home fades in around it.
@@ -4194,7 +4265,11 @@ function setupView(step) {
         rows,
         voiceSwitch(),
         // Family joining someone's letters: they type the senior's code instead of setting up.
-        el("a", { class: "btn ghost join-entry", ...linkTo("/join") }, icon("users"), el("span", {}, t("joinWithCode")))));
+        // Skip setup: a sheet with the standard settings and the terms (skipSheet).
+        el("div", { class: "setup-extra" },
+          el("a", { class: "btn ghost join-entry", ...linkTo("/join") }, icon("users"), el("span", {}, t("joinWithCode"))),
+          el("button", { type: "button", class: "btn ghost skip-entry", "aria-haspopup": "dialog", onclick: (e) => { stopVoice(); skipSheet(e.currentTarget); } },
+            t("skipSetup")))));
     setupShow(0, [top, scroll], null);
     return;
   }

@@ -1082,6 +1082,15 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
 .join-form .btn.primary { margin-top: var(--sp-2); }
 .join-code-input { font-size: 1.75rem; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
 .join-entry { align-self: center; margin-top: var(--sp-4); }
+/* Language page: Join with a code and Skip setup share one quiet row, wrapping when text is big. */
+.setup-extra { align-self: center; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--sp-2); margin-top: var(--sp-4); }
+.setup-extra .btn { width: auto; }
+.setup-extra .join-entry { margin-top: 0; }
+.btn.ghost.skip-entry { color: var(--muted); text-decoration: underline; text-underline-offset: 0.2em; }
+.skip-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.skip-row { display: flex; align-items: center; gap: var(--sp-3); font-size: 1.125rem; overflow-wrap: anywhere; }
+.skip-row .icon { flex: none; width: 1.5rem; height: 1.5rem; }
+.skip-sheet .setup-fine { margin: 0; }
 
 .field-input::placeholder {
   color: var(--muted);
