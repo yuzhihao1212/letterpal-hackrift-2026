@@ -5611,17 +5611,18 @@ details.is-gliding { overflow: hidden; }
 .ready-fail[hidden] { display: none; }
 .ready-fail-text { margin: 0; font-weight: 700; font-size: min(1.25rem, 30px); }
 
-/* Suggested questions on the result: light chips (neutral fill, no ink edge), still 44 px+. */
-.ask-box .chip {
+/* Suggested questions, on a letter and for all letters: light chips (neutral fill, no ink edge), still 44 px+. */
+.ask-box .chip,
+.ask-all .chip {
   min-height: 48px;
   padding: 12px 16px;
   border-color: transparent;
   background: var(--card);
   box-shadow: none;
 }
-.ask-box .chip:focus-visible { outline: 3px solid var(--hl); box-shadow: 0 0 0 6px var(--text); }
-.ask-box .chip:hover { background: var(--card); border-color: var(--line); }
-.ask-box .chip:active { transform: none; background: var(--line); }
+:is(.ask-box, .ask-all) .chip:focus-visible { outline: 3px solid var(--hl); box-shadow: 0 0 0 6px var(--text); }
+:is(.ask-box, .ask-all) .chip:hover { background: var(--card); border-color: var(--line); }
+:is(.ask-box, .ask-all) .chip:active { transform: none; background: var(--line); }
 
 /* Who ticked a step, and when ("Priya · today 3:20 pm"). */
 .task-ticked {
@@ -5783,10 +5784,12 @@ details.is-gliding { overflow: hidden; }
 .first-go, .ask-all-go { flex: none; width: 20px; height: 20px; color: var(--muted); }
 .first-row:hover .first-name { text-decoration: underline; }
 
-.ask-all { display: grid; gap: var(--sp-2); }
+.ask-all { display: grid; gap: var(--sp-3); }
 .ask-all .chips { margin-bottom: 0; }
-.btn.ask-all-mic { min-height: 60px; font-size: 1.0625rem; font-weight: 700; border: 2px solid var(--text); justify-content: flex-start; }
-.btn.ask-all-mic .icon { width: 24px; height: 24px; }
+/* The voice button is dark and tall, so it can't be taken for one of the questions under it. */
+.btn.ask-all-mic { min-height: 68px; font-size: min(1.125rem, 28px); }
+.btn.ask-all-mic .icon { width: 28px; height: 28px; }
+.invite-slot.is-second .btn.primary { background: var(--card); border-color: var(--text); color: var(--text); }
 .btn.ask-all-mic.recording { background: var(--danger); border-color: var(--danger); color: var(--on-primary); }
 .ask-all .error:empty { display: none; }
 .ask-all-answer:empty { display: none; }

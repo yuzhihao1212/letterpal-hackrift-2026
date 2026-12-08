@@ -6718,7 +6718,7 @@ async function familyView(hid, myToken) {
   const filterBar = el("div", { class: "filter-bar is-seg", role: "group", "aria-label": t("familyTitle") });
   const scroll = el("div", { class: "app-scroll" });
   const peopleSlot = el("div", { class: "family-people" });
-  const inviteSlot = el("div");
+  const inviteSlot = el("div", { class: "invite-slot" });
   const joinSlot = el("div", { class: "join-requests" });
   const contentBox = el("div", { class: "family-cards" });
   const firstSlot = el("div", { class: "first-slot" });
@@ -7386,7 +7386,7 @@ async function familyView(hid, myToken) {
     const answerSlot = el("div", { class: "ask-all-answer" });
     const err = el("p", { class: "error", role: "alert" });
     const micLabel = el("span", {}, t("askAll"));
-    const mic = el("button", { type: "button", class: "btn ask-all-mic", "data-key": "ask-all" }, icon("mic"), micLabel);
+    const mic = el("button", { type: "button", class: "btn primary ask-all-mic", "data-key": "ask-all" }, icon("mic"), micLabel);
     let rec = null, timer = null, busy = false;
     const chipRow = el("div", { class: "chips" });
     const drawChips = () => chipRow.replaceChildren(...t("askAllChips").map((q, i) => el("button", {
@@ -7515,7 +7515,10 @@ async function familyView(hid, myToken) {
 
   function renderFirst(todo) {
     const explained = todo.filter((l) => l.plan && l.plan.plan);
-    if (activeFilter !== "todo" || explained.length < 2) {
+    const shows = activeFilter === "todo" && explained.length >= 2;
+    // The mic is then the screen's one dark button, so a card above it turns its own white.
+    inviteSlot.classList.toggle("is-second", shows);
+    if (!shows) {
       if (allAsk) allAsk.stopRec();
       firstSlot.replaceChildren();
       return;

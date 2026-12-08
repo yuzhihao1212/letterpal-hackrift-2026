@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-08 · The ask-all voice button is dark; its questions are flat chips
+- **From → to:** "Ask about all the letters" and its three questions shared a white fill, ink outline and ink edge → a tall dark button with a centred mic, and light chips with no edge, as on a letter's page. A card above (keep your link, add someone, reminders) turns its dark button white while the ask area shows.
+- **Why:** Yu: the voice button blends in with the questions (chat with screenshot, 8 Dec). Picked option A from a mockup.
+- **Problem it solves:** nothing said which control takes your voice.
+- **Why this way:** option B (one card, round mic, questions as rows) lost: taller, more code. The card above turns white to keep one dark button per screen (`brand.md` rule 1).
+- **Trade-offs:** the questions look less like buttons; the card above loses emphasis while two or more letters wait. A family's join request keeps its dark "Allow".
+- **Risks to watch:** if readers stop tapping the questions, give them an edge back.
+- **Verified:** fake-mode browser at phone size: dark button 68 px, card button white, back to dark on the Done tab, recording red, busy mark. Full suite 538 passed, 34 skipped. Not checked: iPhone Safari, a real phone, other languages. No live calls.
+- **Status:** built, not committed.
+
 ## 2026-12-08 · HackRift pitch deck: an 11-slide .pptx, exported to PDF
 - **From → to:** no deck for this build → `docs/pitch/letterpal-hackrift.pptx` (11 slides with speaker notes, built by `docs/pitch/deck/build.js`) and `docs/pitch/letterpal-hackrift.pdf` for Devpost. Screens come from `scripts/pitch_screens.py` in fake mode.
 - **Why:** Devpost asks for the deck as a PDF; Yu said "Start the deck" (chat, 8 Dec) after choosing .pptx now and an HTML deck only if shortlisted for the finals.
