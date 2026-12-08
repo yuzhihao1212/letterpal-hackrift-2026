@@ -97,7 +97,7 @@ The stages below are our proposal, not a standard.
 | **C. Host in the government's commercial cloud (GCC)** | The route if an agency adopts it as its own service. | Their security review, their tenancy; months, not weeks. | Only after a successful pilot. **[unverified: GCC 2.0 requirements]** |
 | **D. Kubernetes (GKE)** | Full control. | Most work to run; nothing we need. | Not planned. |
 
-**Cost at 1,000 seniors (expected, not measured):** at 4 letters a senior a month and about US$0.02 a letter for Gemini and Vision, that's about US$80 a month for the AI. Cloud Run and Firestore at this size should stay under US$20 a month. The per-letter figure is the build plan's estimate; the live eval runs would measure it.
+**Cost at 1,000 seniors (expected, not measured at scale):** at 4 letters a senior a month and about US$0.03 a letter to read, explain and speak (worked out from token counts at list prices on 5 Dec 2026, see README), that's about US$120 a month for the AI. Questions (about 1 US cent each) and Cloud Vision come on top. Cloud Run and Firestore at this size should stay under US$20 a month.
 
 ## Next steps
 

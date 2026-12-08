@@ -42,6 +42,15 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Verified:** "around 87,000 residents aged 65 and above were living alone" in 2024 read on the MOH page (9 Dec). Frames from every scene viewed after rendering. No paid API calls; nothing in `web/` or `app/` changed. Not yet watched by Yu, and not heard by anyone.
 - **Status:** built. This entry went in early with `2ad1836`; the film and its source follow in their own commit.
 
+## 2026-12-09 · Slide 13 is a line to the pilot; AI cost corrected to ~US$120
+- **From → to:** four stage cards beside two stat tiles (~US$80 AI, under US$20 hosting) and a hosts paragraph → a yellow transit line with four stations (Dry run, Shadow marked "Next stop", Assisted, Limited live) and each stage's length; a green "Gate to Assisted" card (at least 95% of facts match the helper, 0 harmful errors in the last 50 letters, every scam flagged) pointing at the bend; a blue fare card "Monthly AI cost for 1,000 seniors, expected: ~US$120, plus hosting under US$20"; and the possible hosts with "No organisation has agreed yet" in red. `docs/10-pilot-and-scaling.md` gets the same cost.
+- **Why:** Yu asked for the same creative effort on slide 13 and picked A of three illustrated concepts (chat, 9 Dec).
+- **Problem it solves:** the stage list read like a form, and the cost used the old US$0.02-a-letter estimate without speech, while README and `docs/05` already give about US$0.03 a letter to read, explain and speak (token counts at list prices, 5 Dec).
+- **Why this way:** stepping stones with a receipt (B) were plainer; a Pal comic strip (C) shrank cost and hosts to footnotes.
+- **Trade-offs:** only the first gate fits on the slide; the Assisted → Limited live rule (helper corrects fewer than 1 in 20 answers) is in the notes. The track is one image; stations and words stay editable. It borrows a transit-map look, not the MRT's colours or logo.
+- **Verified:** stages, lengths, gate rules and hosts against `docs/10-pilot-and-scaling.md`; 4,000 letters × US$0.03 = US$120; no other US$80 left in the docs. Slide viewed in the PDF; `validate.py` passes. Costs remain expected, not measured at scale.
+- **Status:** built, not committed.
+
 ## 2026-12-09 · Slide 11 is a 120-tick dial; scam counts cover both languages
 - **From → to:** four equal stat tiles (120/120, 36/36, 12/12 scams with "48 genuine runs", 0 wrong facts), a median-time card and a limits paragraph → title "Tested on the Live App, 120 Times"; a dial with one tick per live run (20 letters × 3 runs × English and Chinese, in letter order), the 24 runs of the 4 scam letters in red, and a yellow centre "Live runs passed 120/120"; four tilted postage-stamp tiles (Scams caught 24/24, False scam alarms 0/96, Prompt-injection tricks held 36/36, Wrong facts unmarked 0); a tick legend, the medians and a red "Not yet" line. Slide 7's chip and notes change from 12 of 12 (code alone 11 of 12) to 24 of 24 (22 of 24).
 - **Why:** Yu asked for the same effort on slide 11, then for something much more artistic; Yu picked the dial (B) of three illustrated concepts (chat, 9 Dec).
@@ -49,7 +58,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** the sorting-office scene (A) told more of a story but needed more artwork and blurred runs and letters; the marked exam script (C) felt light for an evidence slide.
 - **Trade-offs:** 120 tick shapes add objects to the file (editable, no visible cost). Tail times move to the notes: 1 in 10 reads took over 13.1 s, the slowest 37.0 s.
 - **Verified:** recomputed from `evals/runs/2026-12-08T130427Z-en+zh-rescored.json`: 120 of 120 passed; scam runs 24, flagged by the app 24, by the model 24, by code 22 (12, 12 and 11 per language); genuine 96, false alarms 0; silent wrong facts 0; medians read 6.4 s, plan 5.4 s, ask 3.0 s (40 asks); scam letters 3, 8, 12, 20. `evals/runs/safety-2026-12-08T135844Z.json`: 36 of 36 (12 letter checks and 6 questions per language). Slides 7 and 11 viewed in the PDF; `validate.py` passes.
-- **Status:** built, not committed.
+- **Status:** committed `9b909f6`.
 
 ## 2026-12-09 · Slide 10 puts Gemini 4 Hydrogen at the centre, with model and Vision marks
 - **From → to:** four equal step cards (Read, Explain and plan, Ask by voice, Speak) with model names in grey and a "Not an agent" box → title "Gemini 4 Hydrogen Thinks. Code Checks Every Answer."; a Hydrogen tile (our own flat crystal drawing, "Low thinking") fanning out to three rows, each with a yellow code-check chip; Read carries the Cloud Vision mark; Speak sits apart with its own white badge, the Gemini sparkle and "Gemini 3.8 Flash TTS" in black; a line on why Hydrogen beat Neon and on the Flash-Lite backup; "Not an agent, on purpose."; and "Powered by" the Google AI Studio logo.

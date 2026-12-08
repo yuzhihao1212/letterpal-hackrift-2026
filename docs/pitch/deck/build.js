@@ -1033,37 +1033,73 @@ async function main() {
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Feasibility" });
     s.addText("Ready for a Shadow Pilot with an Active Ageing Centre", { placeholder: "title" });
-    const stages = [
-      ["0", "Dry run", "Team only, synthetic and volunteered letters", "1 week"],
-      ["1", "Shadow", "Staff help as usual; Letterpal's answer is graded afterwards", "4–6 weeks"],
-      ["2", "Assisted", "The helper checks every answer before the senior sees it", "2–4 weeks"],
-      ["3", "Limited live", "Seniors use it for letter types that passed, helper on call", "Reviewed monthly"],
+
+    // The track, drawn once as an image (ink under yellow, round joins); stations and words sit on it natively.
+    // Coordinates in hundredths of an inch. Stages from docs/10-pilot-and-scaling.md (our proposal, not a standard).
+    const y1 = 3.0, y2 = 4.5;
+    const track = `M 95 ${y1 * 100} L 520 ${y1 * 100} Q 560 ${y1 * 100} 580 ${y1 * 100 + 30} L 650 ${y2 * 100 - 30} Q 670 ${y2 * 100} 710 ${y2 * 100} L 1225 ${y2 * 100}`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1333" height="750" viewBox="0 0 1333 750">
+      <path d="${track}" fill="none" stroke="#${INK}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${track}" fill="none" stroke="#${HL}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const trackPng = await sharp(Buffer.from(svg), { density: 216 }).png().toBuffer();
+    s.addImage({ data: "image/png;base64," + trackPng.toString("base64"), x: 0, y: 0, w: W, h: 7.5, objectName: "Pilot line",
+      altText: "A line from dry run to limited live" });
+
+    const stations = [
+      { x: 1.45, y: y1, num: "0", name: "Dry run", lines: ["Team only, with letters", "staff volunteer · 1 week"] },
+      { x: 4.4, y: y1, num: "1", name: "Shadow", lines: ["Staff help as usual; Letterpal", "is graded afterwards · 4–6 weeks"], next: true },
+      { x: 8.2, y: y2, num: "2", name: "Assisted", lines: ["The helper checks every answer", "first · 2–4 weeks"] },
+      { x: 11.55, y: y2, num: "3", name: "Limited live", lines: ["Letter types that passed,", "helper on call · reviewed monthly"] },
     ];
-    const lw = 7.3, rh = 0.98;
-    stages.forEach(([num, head, body, len], i) => {
-      const y = 1.65 + i * (rh + 0.2);
-      card(s, M, y, lw, rh, { name: "Stage card", stamp: i === 1 });
-      s.addShape(pres.shapes.OVAL, { x: M + 0.22, y: y + 0.21, w: 0.56, h: 0.56,
-        fill: { color: i === 1 ? C.accent1 : C.background2 }, line: { color: C.text1, width: 1.25 }, objectName: id("Stage number circle") });
-      s.addText(num, { x: M + 0.22, y: y + 0.21, w: 0.56, h: 0.56, align: "center", valign: "middle", fontSize: 16,
-        bold: true, color: C.text1, margin: 0, isTextBox: true, objectName: id("Stage number") });
-      s.addText([
-        { text: head, options: { bold: true, fontSize: 16, color: C.text1, breakLine: true } },
-        { text: body, options: { fontSize: 13, color: C.text2 } },
-      ], { x: M + 1.0, y: y + 0.1, w: lw - 3.0, h: rh - 0.2, valign: "middle", margin: 0, isTextBox: true,
-        objectName: id("Stage text") });
-      s.addText(len, { x: M + lw - 1.9, y: y + 0.1, w: 1.7, h: rh - 0.2, align: "right", valign: "middle",
-        fontSize: 13, color: C.text2, margin: 0, isTextBox: true, objectName: id("Stage length") });
-    });
-    const x = M + lw + 0.4, w = W - M - x;
-    stat(s, x, 1.65, w, 1.75, "AI cost per 1,000 seniors a month", "~US$80", "Expected: 4 letters each, about US$0.02 a letter", { vh: 0.55, size: 32 });
-    stat(s, x, 3.6, w, 1.75, "Hosting at that size", "< US$20", "Cloud Run and Firestore in Singapore; expected", { vh: 0.55, size: 32 });
+    for (const st of stations) {
+      const d = 0.48, pw = st.next ? 1.0 : d;
+      s.addShape(st.next ? pres.shapes.ROUNDED_RECTANGLE : pres.shapes.OVAL, { x: st.x - pw / 2, y: st.y - d / 2, w: pw, h: d,
+        rectRadius: st.next ? d / 2 : undefined, fill: { color: C.background1 }, line: { color: C.text1, width: 3.5 },
+        objectName: id("Station " + st.num) });
+      s.addText(st.num, { x: st.x - pw / 2, y: st.y - d / 2, w: pw, h: d, align: "center", valign: "middle", fontSize: 17,
+        bold: true, color: C.text1, margin: 0, isTextBox: true, objectName: id("Station number") });
+      s.addText(st.name, { x: st.x - 1.4, y: st.y - 0.92, w: 2.8, h: 0.42, align: "center", valign: "bottom", fontSize: 20,
+        bold: true, color: C.text1, margin: 0, isTextBox: true, objectName: id("Station name") });
+      s.addText(st.lines.join("\n"), { x: st.x - 1.5, y: st.y + 0.36, w: 3.0, h: 0.6, align: "center", valign: "top",
+        fontSize: 12.5, color: C.text2, margin: 0, isTextBox: true, objectName: id("Station detail") });
+    }
+    s.addText("Next stop", { x: 4.4 - 0.7, y: y1 - 1.25, w: 1.4, h: 0.3, align: "center", valign: "middle", fontSize: 11,
+      bold: true, color: C.text1, fill: { color: C.accent1 }, margin: 0, isTextBox: true, objectName: "Next stop tag" });
+
+    // The gate between Shadow and Assisted.
+    const gx = 6.15, gy = 1.55, gw = 3.45, gh = 1.4;
+    card(s, gx, gy, gw, gh, { name: "Gate card", fill: "E8F3EC", line: C.accent3, edge: C.accent3 });
     s.addText([
-      { text: "Who could host it", options: { bold: true, fontSize: 14, color: C.text1, breakLine: true } },
-      { text: "Fei Yue (Senja AAC), People's Association community centres, IMDA's Digital Ambassadors. No organisation has agreed yet.",
-        options: { fontSize: 13, color: C.text2 } },
-    ], { x, y: 5.6, w, h: 0.95, margin: 0, valign: "top", paraSpaceAfter: 4, isTextBox: true, objectName: "Partners" });
-    s.addNotes("It runs today on Cloud Run in Singapore. The next step is a shadow pilot with an Active Ageing Centre: staff help seniors as usual, and Letterpal's answers are graded afterwards before anyone relies on them. It moves on only at 95% agreement and zero harmful errors in the last 50 letters. At 1,000 seniors we expect about US$80 a month in AI costs and under US$20 for hosting. No organisation has agreed yet.");
+      { text: "Gate to Assisted", options: { bold: true, fontSize: 14, breakLine: true } },
+      { text: "At least 95% of facts match the helper", options: { fontSize: 12.5, breakLine: true } },
+      { text: "0 harmful errors in the last 50 letters", options: { fontSize: 12.5, breakLine: true } },
+      { text: "Every scam the helper spotted, flagged", options: { fontSize: 12.5 } },
+    ], { x: gx + 0.2, y: gy + 0.1, w: gw - 0.35, h: gh - 0.2, color: "0F4F33", valign: "middle", margin: 0, paraSpaceAfter: 2,
+      isTextBox: true, objectName: "Gate rules" });
+    s.addShape(pres.shapes.LINE, { x: 6.12, y: gy + gh + 0.06, w: 0.35, h: 0.62, flipH: true,
+      line: { color: C.accent3, width: 2, dashType: "sysDot", endArrowType: "oval" }, objectName: "Gate pointer" });
+
+    // Fare card: the monthly cost.
+    const fx = M + 0.05, fy = 5.3, fw = 4.6, fh = 1.3;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: fx + 0.08, y: fy + 0.08, w: fw, h: fh, rectRadius: 0.16, rotate: -2,
+      fill: { color: C.text1 }, line: { color: C.text1, width: 0 }, objectName: "Fare card edge" });
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: fx, y: fy, w: fw, h: fh, rectRadius: 0.16, rotate: -2,
+      fill: { color: C.accent4 }, line: { color: C.text1, width: 1.5 }, objectName: "Fare card" });
+    s.addText([
+      { text: "Monthly AI cost for 1,000 seniors, expected", options: { fontSize: 12.5, breakLine: true } },
+      { text: "~US$120", options: { fontSize: 36, bold: true, breakLine: true } },
+      { text: "4 letters each at ~US$0.03 · plus hosting under US$20", options: { fontSize: 11.5 } },
+    ], { x: fx + 0.25, y: fy + 0.08, w: fw - 0.4, h: fh - 0.16, rotate: -2, color: "FFFFFF", valign: "middle", margin: 0,
+      isTextBox: true, objectName: "Fare card text" });
+
+    // Who could host it.
+    s.addText([
+      { text: "Possible hosts", options: { bold: true, fontSize: 15, color: C.text1, breakLine: true } },
+      { text: "Fei Yue (Senja AAC) · People's Association CCs · IMDA Digital Ambassadors", options: { fontSize: 13, color: C.text2, breakLine: true } },
+      { text: "No organisation has agreed yet.", options: { fontSize: 13, color: C.accent2 } },
+    ], { x: 5.75, y: 5.4, w: W - M - 5.75, h: 1.1, valign: "middle", margin: 0, paraSpaceAfter: 3, isTextBox: true,
+      objectName: "Partners" });
+    s.addNotes("It runs today on Cloud Run in Singapore, tested live. The next stop is a shadow pilot with an Active Ageing Centre: staff help seniors as usual, and Letterpal's answers are graded afterwards before anyone relies on them. It moves to the assisted stage only when at least 95% of facts match the helper, there are zero harmful errors in the last 50 letters, and every scam the helper spotted was flagged. From assisted to limited live, the helper must correct fewer than 1 in 20 answers and say it saves time. These stages are our proposal, not a standard. Cost at 1,000 seniors, expected: about US$120 a month for the AI, at four letters each and about US$0.03 a letter to read, explain and speak, measured from token counts at list prices; questions and Cloud Vision come on top; Cloud Run and Firestore should stay under US$20. Possible hosts are Fei Yue's Senja AAC, People's Association community centres and IMDA's Digital Ambassadors. No organisation has agreed yet.");
   }
 
   // ---- 14. Close -----------------------------------------------------------------------------
