@@ -163,14 +163,14 @@ async function main() {
     s.addImage({ data: mark, x: M, y: 0.6, w: 0.62, h: 0.62, objectName: "Letterpal mark" });
     s.addText("letterpal", { x: M + 0.8, y: 0.6, w: 3, h: 0.62, fontSize: 26, bold: true, color: C.background1,
       valign: "middle", margin: 0, isTextBox: true, objectName: "Wordmark" });
-    s.addText("A letter becomes a", { x: M, y: 2.0, w: 7.4, h: 0.9, fontSize: 48, bold: true,
+    s.addText("A Letter Becomes a", { x: M, y: 2.0, w: 7.4, h: 0.9, fontSize: 48, bold: true,
       color: C.background1, margin: 0, isTextBox: true, objectName: "Title line 1" });
     // The highlighter on the one word that matters.
-    s.addShape(pres.shapes.RECTANGLE, { x: M - 0.05, y: 2.98, w: 1.98, h: 0.86, fill: { color: C.accent1 },
+    s.addShape(pres.shapes.RECTANGLE, { x: M - 0.05, y: 2.98, w: 2.3, h: 0.86, fill: { color: C.accent1 },
       line: { color: C.accent1, width: 0 }, objectName: "Highlighter" });
-    s.addText("to-do,", { x: M + 0.05, y: 2.96, w: 1.9, h: 0.9, fontSize: 48, bold: true, color: C.text1,
+    s.addText("To-Do,", { x: M + 0.05, y: 2.96, w: 2.2, h: 0.9, fontSize: 48, bold: true, color: C.text1,
       margin: 0, isTextBox: true, objectName: "Title highlight" });
-    s.addText("not a worry.", { x: M + 2.12, y: 2.96, w: 5.2, h: 0.9, fontSize: 48, bold: true,
+    s.addText("Not a Worry.", { x: M + 2.44, y: 2.96, w: 5.2, h: 0.9, fontSize: 48, bold: true,
       color: C.background1, margin: 0, isTextBox: true, objectName: "Title line 2" });
     s.addText("She photographs a letter, bill or SMS and hears it in her language. The family member who helps sees what's due, and who's on it.",
       { x: M, y: 4.15, w: 6.9, h: 0.8, fontSize: 18, color: "D9D7CF", margin: 0, isTextBox: true,
@@ -194,7 +194,7 @@ async function main() {
   pres.addSection({ title: "Problem" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Problem" });
-    s.addText("A formal letter can cost a senior money, help or savings", { placeholder: "title" });
+    s.addText("One Letter Can Cost a Senior Money, Help or Savings", { placeholder: "title" });
     card(s, M, 1.65, 4.6, 4.55, { name: "Persona card" });
     s.addText("PERSONA", { x: M + 0.3, y: 1.9, w: 2, h: 0.3, fontSize: 11, bold: true, color: C.text2, charSpacing: 1,
       margin: 0, isTextBox: true, objectName: "Persona label" });
@@ -225,7 +225,7 @@ async function main() {
   pres.addSection({ title: "Solution" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
-    s.addText("Snap it, hear it, share it with family", { placeholder: "title" });
+    s.addText("Snap It, Hear It, Share It with Family", { placeholder: "title" });
     const h = 4.25, y = 1.5;
     const items = [
       [S.home, "1  Snap", "A letter, bill or SMS. The photo is never saved."],
@@ -249,7 +249,7 @@ async function main() {
   // ---- 4. Family -----------------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
-    s.addText("Two phones, one list: the family sees who's on each step", { placeholder: "title" });
+    s.addText("Two Phones, One List: Who's on Each Step", { placeholder: "title" });
     const ph = 4.75, py = 1.55;
     const pw1 = phone(s, S.helperHdb, M + 0.07, py, ph);
     const x2 = M + pw1 + 0.45;
@@ -271,7 +271,7 @@ async function main() {
   pres.addSection({ title: "Market" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Market" });
-    s.addText("Reading the letter is only half the job", { placeholder: "title" });
+    s.addText("Reading the Letter Is Only Half the Job", { placeholder: "title" });
     // Native table: what each kind of tool does. Letterpal's column is highlighted.
     const head = (t, fill) => ({ text: t, options: { bold: true, fontSize: 14, color: C.text1, fill: { color: fill },
       valign: "middle", align: "center" } });
@@ -304,7 +304,7 @@ async function main() {
   pres.addSection({ title: "Features" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Features" });
-    s.addText("Every amount and date points back to its line", { placeholder: "title" });
+    s.addText("Every Amount and Date Points Back to Its Line", { placeholder: "title" });
     phone(s, S.hdb, M + 0.07, 1.55, 4.9);
     const lx = 3.45, lw = 5.4, lh = lw * S.letter.ratio, ly = 2.45;
     card(s, lx, ly - 0.15, lw + 0.3, lh + 0.3, { name: "Letter card" });
@@ -321,7 +321,7 @@ async function main() {
   // ---- 7. Scams ------------------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Features" });
-    s.addText("A scam gets one instruction: call ScamShield 1799", { placeholder: "title" });
+    s.addText("A Scam Gets One Instruction: Call ScamShield 1799", { placeholder: "title" });
     phone(s, S.scam, M + 0.07, 1.55, 4.9);
     const x = 3.6, w = 4.45;
     card(s, x, 1.7, w, 4.55, { name: "Model card" });
@@ -362,7 +362,7 @@ async function main() {
   // ---- 8. Accessibility ---------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Features" });
-    s.addText("Built for older eyes, ears and hands", { placeholder: "title" });
+    s.addText("Built for Older Eyes, Ears and Hands", { placeholder: "title" });
     const ph = 4.75, py = 1.55;
     const pw1 = phone(s, S.hdb, M + 0.07, py, ph);
     const x2 = M + pw1 + 0.45;
@@ -398,7 +398,7 @@ async function main() {
   pres.addSection({ title: "Technology" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Technology" });
-    s.addText("One server checks every answer before a phone sees it", { placeholder: "title" });
+    s.addText("One Server Checks Every Answer Before a Phone Sees It", { placeholder: "title" });
     // A box: icon, bold name, one line. Drawn natively so it can be edited in PowerPoint.
     async function node(x, y, w, h, ic, head, body, opts = {}) {
       card(s, x, y, w, h, { name: id(head), fill: opts.fill, stamp: opts.stamp });
@@ -469,7 +469,7 @@ async function main() {
   // ---- 10. How the AI works -------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Technology" });
-    s.addText("Four Gemini steps, each checked by code", { placeholder: "title" });
+    s.addText("Four Gemini Steps, Each Checked by Code", { placeholder: "title" });
     const steps = [
       ["LuScanText", "Read", "Gemini 4 Hydrogen + Cloud Vision", "Value must be in its quoted line, and the line on the photo"],
       ["LuListChecks", "Explain and plan", "Gemini 4 Hydrogen", "Schemes from a hand-checked list; \"you are eligible\" refused"],
@@ -510,7 +510,7 @@ async function main() {
   // ---- 11. Evidence ---------------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Technology" });
-    s.addText("Tested on the live app on 8 Dec", { placeholder: "title" });
+    s.addText("Tested on the Live App on 8 Dec", { placeholder: "title" });
     const tw = (W - 2 * M - 3 * 0.3) / 4, y = 1.65, th = 2.35;
     stat(s, M, y, tw, th, "Eval results passed", "120/120", "20 synthetic letters × 3 runs × English and Chinese");
     stat(s, M + (tw + 0.3), y, tw, th, "Prompt-injection checks passed", "36/36", "4 attack letters and 6 hostile questions");
@@ -540,7 +540,7 @@ async function main() {
   pres.addSection({ title: "Feasibility" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Feasibility" });
-    s.addText("Ready for a shadow pilot with an Active Ageing Centre", { placeholder: "title" });
+    s.addText("Ready for a Shadow Pilot with an Active Ageing Centre", { placeholder: "title" });
     const stages = [
       ["0", "Dry run", "Team only, synthetic and volunteered letters", "1 week"],
       ["1", "Shadow", "Staff help as usual; Letterpal's answer is graded afterwards", "4–6 weeks"],
@@ -607,7 +607,7 @@ async function main() {
       fill: { color: C.background1 }, line: { color: C.background1, width: 0 }, objectName: "QR backing" });
     s.addImage({ data: qr, x: px + 0.1, y: 5.15, w: 1.3, h: 1.3, objectName: "QR code to the live app" });
     s.addText([
-      { text: "A letter becomes a to-do, not a worry.", options: { bold: true, fontSize: 16, color: C.background1, breakLine: true } },
+      { text: "A Letter Becomes a To-Do, Not a Worry.", options: { bold: true, fontSize: 16, color: C.background1, breakLine: true } },
       { text: "Try it on your phone", options: { fontSize: 12, color: "D9D7CF", breakLine: true } },
       { text: "letterpal-n64wsjkiaa-as.a.run.app", options: { fontSize: 11, color: "D9D7CF" } },
     ], { x: px + 1.75, y: 5.05, w: pw - 1.75, h: 1.5, valign: "middle", margin: 0, isTextBox: true, objectName: "Closing line" });

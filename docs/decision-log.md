@@ -12,6 +12,15 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Verified:** fake-mode browser at phone size: dark button 68 px, card button white, back to dark on the Done tab, recording red, busy mark. Full suite 538 passed, 34 skipped. Not checked: iPhone Safari, a real phone, other languages. No live calls.
 - **Status:** committed `6eef50e`. Built as Cloud Run revision `letterpal-00023-xxq`, not serving yet: traffic is still pinned to `letterpal-00021-vd5` from a roll back at 22:39.
 
+## 2026-12-08 · Slide titles in title case
+- **From → to:** slide titles and the tagline in sentence case ("Built for older eyes, ears and hands") → title case with short connecting words lowercase ("Built for Older Eyes, Ears and Hands"). Two titles got shorter to stay on one line: slide 2 "One Letter Can Cost a Senior Money, Help or Savings", slide 4 "Two Phones, One List: Who's on Each Step".
+- **Why:** Yu asked for titles to be capitalised, except words like "if", "or" and "with" (chat, 8 Dec); the rule is now in Yu's global CLAUDE.md.
+- **Problem it solves:** titles read as sentences rather than headings.
+- **Why this way:** only slide titles and the tagline changed; card and row headings, labels and the app's own UI copy keep sentence case.
+- **Trade-offs:** capitals take more width, so two titles lost words ("formal", "the family sees"). The title slide's highlighter is wider to fit "To-Do,".
+- **Verified:** all 13 PDF pages viewed in a grid, no title wraps onto content; `validate.py` passes.
+- **Status:** built, not committed.
+
 ## 2026-12-08 · An accessibility slide replaces the languages slide
 - **From → to:** slide 8 "In her language, out loud" (English and Chinese phones, language chips, three rows) → "Built for older eyes, ears and hands": the HDB result in English at normal text beside Chinese at the largest (double) size, and six points: text size, hear and ask, her language, no sign-up, contrast and button size, one clear next step. Still 13 slides.
 - **Why:** Yu asked for a slide on why the app is accessible and easy for older users (chat, 8 Dec).
