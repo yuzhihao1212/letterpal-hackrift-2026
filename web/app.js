@@ -352,6 +352,15 @@ const T = {
     deleteLoseAccess: (names) => `${names} will lose access`,
     deleteUndoNote: "You can undo this for 24 hours.",
     keepEverything: "Keep everything",
+    clearLetters: "Clear all letters",
+    clearTitle: "Clear all letters?",
+    clearFamilyStays: "Your family stays linked",
+    clearNoUndo: "This can't be undone.",
+    keepLetters: "Keep letters",
+    clearNow: "Clear letters",
+    deletePhrase: "Confirm Delete",
+    typeToDelete: (phrase) => `Type "${phrase}" to delete`,
+    typeMismatch: (phrase) => `Type "${phrase}" first.`,
     deleteEverything: "Delete everything",
     deletedTitle: "Everything is deleted",
     deletedEarlier: "You deleted everything",
@@ -656,6 +665,15 @@ const T = {
     deleteLoseAccess: (names) => `${names}将不能再查看`,
     deleteUndoNote: "24 小时内可以撤销。",
     keepEverything: "全部保留",
+    clearLetters: "清除所有信件",
+    clearTitle: "清除所有信件？",
+    clearFamilyStays: "家人仍然保持连接",
+    clearNoUndo: "清除后无法撤销。",
+    keepLetters: "保留信件",
+    clearNow: "清除信件",
+    deletePhrase: "确认删除",
+    typeToDelete: (phrase) => `输入「${phrase}」才能删除`,
+    typeMismatch: (phrase) => `先输入「${phrase}」。`,
     deleteEverything: "全部删除",
     deletedTitle: "已全部删除",
     deletedEarlier: "你已删除全部内容",
@@ -960,6 +978,15 @@ const T = {
     deleteLoseAccess: (names) => `${names} tidak akan dapat lihat lagi`,
     deleteUndoNote: "Anda boleh membatalkannya dalam masa 24 jam.",
     keepEverything: "Simpan semua",
+    clearLetters: "Kosongkan semua surat",
+    clearTitle: "Kosongkan semua surat?",
+    clearFamilyStays: "Keluarga anda kekal dipautkan",
+    clearNoUndo: "Ini tidak boleh dibatalkan.",
+    keepLetters: "Simpan surat",
+    clearNow: "Kosongkan surat",
+    deletePhrase: "Sahkan Padam",
+    typeToDelete: (phrase) => `Taip "${phrase}" untuk memadam`,
+    typeMismatch: (phrase) => `Taip "${phrase}" dahulu.`,
     deleteEverything: "Padam semuanya",
     deletedTitle: "Semuanya sudah dipadam",
     deletedEarlier: "Anda telah memadam semuanya",
@@ -1264,6 +1291,15 @@ const T = {
     deleteLoseAccess: (names) => `${names} இனி பார்க்க முடியாது`,
     deleteUndoNote: "24 மணி நேரத்திற்குள் இதைத் திரும்பப் பெறலாம்.",
     keepEverything: "அனைத்தையும் வைத்திரு",
+    clearLetters: "எல்லாக் கடிதங்களையும் அழி",
+    clearTitle: "எல்லாக் கடிதங்களையும் அழிக்கவா?",
+    clearFamilyStays: "உங்கள் குடும்பம் இணைந்தே இருக்கும்",
+    clearNoUndo: "இதைத் திரும்பப் பெற முடியாது.",
+    keepLetters: "கடிதங்களை வைத்திரு",
+    clearNow: "கடிதங்களை அழி",
+    deletePhrase: "Confirm Delete",
+    typeToDelete: (phrase) => `நீக்க "${phrase}" என்று தட்டச்சு செய்யுங்கள்`,
+    typeMismatch: (phrase) => `முதலில் "${phrase}" என்று தட்டச்சு செய்யுங்கள்.`,
     deleteEverything: "அனைத்தையும் நீக்கு",
     deletedTitle: "அனைத்தும் நீக்கப்பட்டது",
     deletedEarlier: "நீங்கள் அனைத்தையும் நீக்கினீர்கள்",
@@ -6724,6 +6760,7 @@ async function familyView(hid, myToken) {
   let latestLetters = [];
   let lastSnapshot = null;
   let confirmDeleteOpen = false;
+  let confirmClearOpen = false; // "Clear all letters" asking to confirm
   let removingLetter = null; // the letter whose "Remove this letter" is asking to confirm
   const openDetails = new Set();
 
@@ -6931,26 +6968,57 @@ async function familyView(hid, myToken) {
     ));
   }
 
+  // The phrase is typed in the screen's language; "Confirm Delete" in English always works too.
+  const typedPhrase = (v) => v.trim().replace(/\s+/g, " ").toLowerCase();
+  function phraseMatches(v) {
+    const got = typedPhrase(v);
+    return got === typedPhrase(t("deletePhrase")) || got === "confirm delete";
+  }
+
   function renderDangerZone() {
     if (!isOwner(household)) { dangerZone.replaceChildren(); return; } // only the senior's own link
+    if (confirmClearOpen) { renderClearConfirm(); return; }
     if (!confirmDeleteOpen) {
       dangerZone.replaceChildren(
-        el("button", {
-          type: "button",
-          class: "btn destructive-link",
-          onclick: () => {
-            confirmDeleteOpen = true;
-            renderDangerZone();
-            dangerZone.querySelector("#delete-q").focus(); // so a screen reader hears the question
-          },
-        }, icon("trash"), el("span", {}, t("deleteAll"))),
+        el("div", { class: "danger-links" },
+          el("button", {
+            type: "button",
+            class: "btn destructive-link",
+            onclick: () => {
+              confirmClearOpen = true;
+              renderDangerZone();
+              dangerZone.querySelector("#clear-q").focus();
+            },
+          }, icon("doc"), el("span", {}, t("clearLetters"))),
+          el("button", {
+            type: "button",
+            class: "btn destructive-link",
+            onclick: () => {
+              confirmDeleteOpen = true;
+              renderDangerZone();
+              dangerZone.querySelector("#delete-q").focus(); // so a screen reader hears the question
+            },
+          }, icon("trash"), el("span", {}, t("deleteAll"))),
+        ),
       );
       return;
     }
+    const phraseInput = el("input", {
+      type: "text", id: "delete-phrase", class: "field-input delete-phrase",
+      autocomplete: "off", autocapitalize: "off", spellcheck: "false",
+      "aria-describedby": "delete-phrase-err",
+      oninput: () => { delErr.textContent = ""; phraseInput.removeAttribute("aria-invalid"); },
+    });
     const delBtn = el("button", {
       type: "button",
       class: "btn danger-line",
       onclick: async () => {
+        if (!phraseMatches(phraseInput.value)) {
+          delErr.textContent = t("typeMismatch", t("deletePhrase"));
+          phraseInput.setAttribute("aria-invalid", "true");
+          phraseInput.focus();
+          return;
+        }
         setBusy(delBtn, true);
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
         try {
@@ -6962,11 +7030,11 @@ async function familyView(hid, myToken) {
         }
       },
     }, t("deleteEverything"));
-    const delErr = el("p", { class: "error", role: "alert" });
+    const delErr = el("p", { class: "error", role: "alert", id: "delete-phrase-err" });
     const close = () => {
       confirmDeleteOpen = false;
       renderDangerZone();
-      dangerZone.querySelector("button").focus();
+      dangerZone.querySelectorAll("button")[1].focus();
     };
     // What goes, in the senior's own terms: how many letters, and who loses access, by face.
     const counts = t("deleteCounts", latestLetters.length, latestTasks.length);
@@ -6985,10 +7053,61 @@ async function familyView(hid, myToken) {
             : null,
           el("li", { class: "delete-undo-note" }, el("span", { class: "delete-what-icon" }, icon("rotateCcw")), el("span", {}, t("deleteUndoNote"))),
         ),
+        el("label", { class: "delete-phrase-label", for: "delete-phrase" }, t("typeToDelete", t("deletePhrase"))),
+        phraseInput,
         delErr,
         el("div", { class: "confirm-actions is-stacked" },
           el("button", { type: "button", class: "btn primary", onclick: close }, t("keepEverything")),
           delBtn,
+        ),
+      ),
+    );
+  }
+
+  // "Clear all letters": the letters and their to-dos go, the family stays linked. One confirm.
+  function renderClearConfirm() {
+    const err = el("p", { class: "error", role: "alert" });
+    const close = () => {
+      confirmClearOpen = false;
+      renderDangerZone();
+      dangerZone.querySelector("button").focus();
+    };
+    const clearBtn = el("button", {
+      type: "button",
+      class: "btn danger-line",
+      onclick: async () => {
+        setBusy(clearBtn, true);
+        try {
+          await api(`/api/households/${encodeURIComponent(hid)}/letters`, { method: "DELETE" });
+          latestLetters = [];
+          latestTasks = [];
+          lastSnapshot = null;
+          openDetails.clear();
+          removingLetter = null;
+          renderContent();
+          close();
+        } catch (e) {
+          setBusy(clearBtn, false);
+          err.textContent = e.message;
+        }
+      },
+    }, t("clearNow"));
+    const counts = t("deleteCounts", latestLetters.length, latestTasks.length);
+    const people = (household.members || []);
+    dangerZone.replaceChildren(
+      el("div", { class: "confirm-bar delete-confirm", role: "alertdialog", "aria-labelledby": "clear-q", "aria-describedby": "clear-what" },
+        el("h2", { class: "confirm-title", id: "clear-q", tabindex: "-1" }, t("clearTitle")),
+        el("ul", { class: "delete-what", id: "clear-what" },
+          counts ? el("li", {}, el("span", { class: "delete-what-icon" }, icon("doc")), el("span", {}, counts)) : null,
+          people.length
+            ? el("li", {}, el("span", { class: "delete-faces" }, people.slice(0, 3).map((m) => faceAvatar(m))), el("span", {}, t("clearFamilyStays")))
+            : null,
+          el("li", {}, el("span", { class: "delete-what-icon" }, icon("alert")), el("span", {}, t("clearNoUndo"))),
+        ),
+        err,
+        el("div", { class: "confirm-actions is-stacked" },
+          el("button", { type: "button", class: "btn primary", onclick: close }, t("keepLetters")),
+          clearBtn,
         ),
       ),
     );

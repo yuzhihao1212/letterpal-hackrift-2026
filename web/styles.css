@@ -6036,3 +6036,16 @@ details.is-gliding { overflow: hidden; }
   .think-hear circle, .think-read .run, .think-check .run { animation: none; }
   .think-check .run { transform: translateY(-20px); }
 }
+
+/* "Clear all letters" and "Delete all family data", stacked at the foot of Family. */
+.danger-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+.delete-phrase-label {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--danger-text);
+}

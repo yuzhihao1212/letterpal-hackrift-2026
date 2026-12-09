@@ -573,6 +573,19 @@ def restore_household(hid: str, store: Store = Depends(get_store)) -> dict:
     return _household_view(access, store)
 
 
+@app.delete("/api/households/{hid}/letters")
+def clear_letters(access: Access = Depends(owner_access), store: Store = Depends(get_store)) -> dict:
+    """Settings → Clear letters: every letter goes, with its to-dos and answers. The family stays
+    linked, so a helper's link keeps working. No undo; "Delete all family data" is the one with undo."""
+    removed = 0
+    for letter in store.list_letters(access.hid):
+        gone = store.delete_letter(letter["id"])
+        if gone:
+            removed += 1
+            _audio.discard(gone)
+    return {"removed": removed}
+
+
 @app.delete("/api/households/{hid}/letters/{lid}", status_code=204)
 def delete_letter(lid: str, access: Access = Depends(household_access), store: Store = Depends(get_store)) -> Response:
     """Cancel on the reading screen: the reader gave up on this letter, so it leaves Family too.

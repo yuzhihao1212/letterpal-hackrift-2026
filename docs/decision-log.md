@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Add "Clear all letters" and a typed confirm on "Delete all family data"
+- **From → to:** the foot of the Family page had one button, "Delete all family data" (one confirm, 24-hour undo) → two: "Clear all letters" (removes every letter with its to-dos and answers, keeps family members linked, one confirm, no undo) and "Delete all family data", which now also needs the senior to type a phrase before it runs. The phrase follows the screen's language ("Confirm Delete", 「确认删除」, "Sahkan Padam"; Tamil uses "Confirm Delete"), and "confirm delete" in English always works, case and spaces ignored. New endpoint `DELETE /api/households/{hid}/letters`, senior's own link only.
+- **Why:** Yu, in chat, picked option B from the mockup: a reset between user-test seniors that keeps the iPad's family link, plus a typed double confirm on the step that wipes everything.
+- **Problem it solves:** between testers the only resets were removing letters one by one, or deleting the household, which also unlinks the family view on the iPad.
+- **Why this way:** option A (typed confirm only) was smaller but still broke the family link. The Delete button stays enabled and explains what to type when pressed, rather than sitting greyed out.
+- **Trade-offs:** typing is slow for seniors, especially in Tamil, so the English phrase is accepted everywhere. "Clear all letters" has no undo. Family-wide answers (asked across all letters) aren't tied to a letter and stay, as with single-letter removal. Adds about 150 lines of front end, an endpoint and 3 tests. The Malay and Tamil strings are Claude's and unchecked by a speaker.
+- **Risks to watch:** not live: the live site stays on `letterpal-00023-xxq` until traffic moves. If seniors struggle with the typed step, drop it back to one confirm; the undo already covers mistakes.
+- **Verified:** 3 new tests in `tests/test_access.py` on both stores (owner clears, family link survives; a helper gets 403; an empty family is fine); full suite 572 passed, 34 skipped. In the browser, fake mode, in-memory store, no Gemini key: cleared 2 letters and 4 to-dos with Mei still linked; "delete" was refused with the error shown; "confirm delete" deleted and showed the undo screen. Only English was checked on screen.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · Drop the optional email copy from the user test Form
 - **From → to:** an optional "Want a copy of your answers? Your email" question, plus a `sendCopy` script on an "On form submit" trigger that emailed the copy → no email question, no trigger and no email code. The Form has 13 questions, all taps, and collects no contact details at all. Reverses the email part of "The whole user test runs in the Form" (below).
 - **Why:** Yu, in chat, chose to drop it after the trigger couldn't be attached.

@@ -274,3 +274,29 @@ def test_a_task_change_is_exactly_one_of_status_claim_or_remind(client):
     other = client.post("/api/households").json()["id"]
     as_key(client, other)
     assert client.patch(f"/api/tasks/{tid}", json={"claim": True}).status_code == 404  # another family's step
+
+
+def test_owner_clears_letters_and_the_family_stays_linked(client):
+    hid, lid, tid, _, priya = setup_family(client)
+    second = upload(client, hid).json()["letter_id"]
+    out = client.delete(f"/api/households/{hid}/letters")
+    assert out.status_code == 200 and out.json() == {"removed": 2}
+    assert main._store.get_letter(lid) is None and main._store.get_letter(second) is None
+    assert client.get(f"/api/households/{hid}/letters").json()["letters"] == []
+    assert client.get(f"/api/households/{hid}/tasks").json()["tasks"] == []
+    owner_view = client.get(f"/api/households/{hid}").json()
+    assert [m["name"] for m in owner_view["members"]] == ["Priya"]
+    as_key(client, priya["code"])
+    assert client.get(f"/api/households/{priya['code']}").status_code == 200  # her link still works
+
+
+def test_a_helper_cannot_clear_letters(client):
+    hid, lid, _, _, priya = setup_family(client)
+    as_key(client, priya["code"])
+    assert client.delete(f"/api/households/{priya['code']}/letters").status_code == 403
+    assert main._store.get_letter(lid) is not None
+
+
+def test_clearing_an_empty_family_is_fine(client):
+    hid = client.post("/api/households").json()["id"]
+    assert client.delete(f"/api/households/{hid}/letters").json() == {"removed": 0}
