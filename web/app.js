@@ -4570,7 +4570,7 @@ const LEGAL = {
   privacy: {
     title: "privacyTitle",
     heading: "Privacy notice",
-    meta: "Version 1.1 · Effective 7 December 2026", // 1.1: photos of people on the family list
+    meta: "Version 1.2 · Effective 9 December 2026", // 1.1: photos of people on the family list. 1.2: names Cloud Vision
     other: ["/terms", "termsTitle"],
     keyPoints: [["camera", "kpPhoto"], ["doc", "kpKeep"], ["users", "kpLink"], ["trash", "kpDelete"]],
     sections: [
@@ -4580,7 +4580,7 @@ const LEGAL = {
         "This notice explains what we collect, why, who we share it with, how long we keep it and what you can ask us to do. It goes with our [Terms of use](/terms)."],
       ["collect", "What we collect",
         "Letterpal asks for no name, phone number, NRIC or bank details to start. It handles only what you give it:",
-        ["Photos of letters. Sent to Google's Gemini to be read. We don't store them.",
+        ["Photos of letters. Sent to Google to be read: Gemini reads the letter, and Cloud Vision reads the printed words a second time so we can check Gemini's answer. We don't store them.",
           "What's read from the letter: such as the sender, the type of letter, amounts, dates and reference numbers. Before we store it, we partly hide NRIC and FIN numbers and long account or card numbers. We also keep the plain-words explanation and your to-do list.",
           "Your questions and our answers. Typed questions are stored with their answers. A spoken question is sent to Gemini to be understood, then the recording is thrown away; we don't keep it.",
           "Family details: the names you give for yourself and your helpers, and when each helper's link was made and last opened.",
@@ -4603,13 +4603,13 @@ const LEGAL = {
         "By agreeing to the Terms of use, you consent to us collecting, using and sharing your personal data as this notice describes. You can withdraw consent at any time by deleting your family data or emailing us. Letterpal can't explain your letters without it, so withdrawing means you won't be able to keep using it."],
       ["share", "Who we share it with",
         "We share your personal data only with:",
-        ["Google, which reads photos of letters and voice questions and writes explanations through the Gemini API. We use Google's paid service, under which Google says it doesn't use what we send to improve its products, and keeps it only for a limited time to detect abuse and meet legal duties.",
+        ["Google, which reads photos of letters and voice questions and writes explanations through the Gemini API, and reads the words on each photo a second time through Cloud Vision. We use Google's paid services. Google says it doesn't use what we send to either one to improve its products. Gemini keeps it only for a limited time to detect abuse and meet legal duties. Cloud Vision reads each photo in memory and doesn't keep it.",
           "Google Cloud, which hosts Letterpal and its database.",
           "People who have your family link, who can see your letters, explanations and to-dos, and the names and photos on your family list.",
           "Authorities, when the law requires us to."],
         "No one else receives it."],
       ["overseas", "Data outside Singapore",
-        "Letterpal and its database run on Google Cloud in Singapore. To read your letters, Gemini may process them in other countries where Google has facilities. Google's terms with us limit how it may use this data: under our paid service, only to provide the service, detect abuse and meet legal duties. By using Letterpal, you consent to this transfer."],
+        "Letterpal and its database run on Google Cloud in Singapore. To read your letters, Gemini and Cloud Vision may process them in other countries where Google has facilities. Google's terms with us limit how it may use this data: under our paid service, only to provide the service, detect abuse and meet legal duties. By using Letterpal, you consent to this transfer."],
       ["keep", "How long we keep it",
         ["Photos of letters and voice recordings: not kept. They're dropped as soon as they've been read.",
           "Letters, explanations, to-dos, questions and family details (with any photos of people): until 24 hours after you tap \"Delete all family data\" (you can undo it until then; if no one opens the link again, removal can take up to a day longer), or deleted automatically 90 days after anyone last used your household.",
