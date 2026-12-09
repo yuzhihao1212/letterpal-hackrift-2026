@@ -267,6 +267,7 @@ const T = {
     changeSame: "Same amount",
     dueInDays: (n) => (n === 1 ? "Due tomorrow" : `Due in ${n} days`),
     dueTodayLong: "Due today",
+    dueWithinWeek: "Within a week",
     overdueBy: (n) => `Overdue by ${n} day${n === 1 ? "" : "s"}`,
     amount: "Amount",
     due: "Pay by",
@@ -339,6 +340,9 @@ const T = {
     noLettersSide: "No letters yet. They show up here once you read one.",
     explanationLabel: (langName) => `Explanation (${langName})`,
     detailsFromLetter: "Details from the letter",
+    moreTodos: (n) => (n === 1 ? "1 more to-do" : `${n} more to-dos`),
+    moreDone: (n) => `${n} done`,
+    showLess: "Show less",
     mayHelp: "Support schemes that may apply (the agency decides)",
     questionsAsked: "Questions asked",
     seeAnswer: "See the answer",
@@ -581,6 +585,7 @@ const T = {
     changeSame: "金额没变",
     dueInDays: (n) => `还有 ${n} 天到期`,
     dueTodayLong: "今天到期",
+    dueWithinWeek: "一周内到期",
     overdueBy: (n) => `已逾期 ${n} 天`,
     amount: "金额",
     due: "截止日期",
@@ -653,6 +658,9 @@ const T = {
     noLettersSide: "还没有信件。读过的信会显示在这里。",
     explanationLabel: (langName) => `信件解释（${langName}）`,
     detailsFromLetter: "信件详情",
+    moreTodos: (n) => `还有 ${n} 件事要做`,
+    moreDone: (n) => `已完成 ${n} 件`,
+    showLess: "收起",
     mayHelp: "可能适用的援助计划（由有关机构决定）",
     questionsAsked: "已问的问题",
     seeAnswer: "看回答",
@@ -895,6 +903,7 @@ const T = {
     changeSame: "Jumlah sama",
     dueInDays: (n) => `Tarikh akhir dalam ${n} hari`,
     dueTodayLong: "Tarikh akhir hari ini",
+    dueWithinWeek: "Dalam seminggu",
     overdueBy: (n) => `Lewat ${n} hari`,
     amount: "Jumlah",
     due: "Bayar sebelum",
@@ -967,6 +976,9 @@ const T = {
     noLettersSide: "Belum ada surat. Surat yang dibaca akan muncul di sini.",
     explanationLabel: (langName) => `Penjelasan (${langName})`,
     detailsFromLetter: "Butiran surat",
+    moreTodos: (n) => `${n} lagi perlu dibuat`,
+    moreDone: (n) => `${n} selesai`,
+    showLess: "Tunjuk kurang",
     mayHelp: "Skim bantuan yang mungkin dapat membantu (tertakluk pada kelulusan agensi)",
     questionsAsked: "Soalan yang ditanya",
     seeAnswer: "Lihat jawapan",
@@ -1272,6 +1284,9 @@ const T = {
     noLettersSide: "இன்னும் கடிதங்கள் இல்லை. படித்த கடிதங்கள் இங்கே தோன்றும்.",
     explanationLabel: (langName) => `விளக்கம் (${langName})`,
     detailsFromLetter: "கடித விவரங்கள்",
+    moreTodos: (n) => `இன்னும் ${n} செய்ய வேண்டியவை`,
+    moreDone: (n) => `${n} முடிந்தது`,
+    showLess: "குறைவாகக் காட்டு",
     mayHelp: "பொருந்தக்கூடிய உதவித் திட்டங்கள் (நிறுவனம் தீர்மானிக்கும்)",
     questionsAsked: "கேட்கப்பட்ட கேள்விகள்",
     seeAnswer: "பதிலைப் பார்க்கவும்",
@@ -1287,6 +1302,7 @@ const T = {
     changeSame: "அதே தொகை",
     dueInDays: (n) => (n === 1 ? "நாளையே கடைசி நாள்" : `${n} நாட்களில் கடைசி நாள்`),
     dueTodayLong: "இன்றே கடைசி நாள்",
+    dueWithinWeek: "ஒரு வாரத்துக்குள்",
     overdueBy: (n) => `${n} நாள் தாமதம்`,
     inDays: (d) => `${d} நாட்களில்`,
     deleteAll: "அனைத்து குடும்பத் தரவையும் நீக்கு",
@@ -6851,6 +6867,10 @@ async function familyView(hid, myToken) {
   let confirmClearOpen = false; // "Clear all letters" asking to confirm
   let removingLetter = null; // the letter whose "Remove this letter" is asking to confirm
   const openDetails = new Set();
+  // A letter card shows only its next to-do until it's opened (openCards). A step ticked on this
+  // visit stays where it was (tickedHere), so ticking never moves a row under a finger.
+  const openCards = new Set();
+  const tickedHere = new Set();
 
   let pollTimer = null;
   let headerCleanups = [];
@@ -7297,6 +7317,7 @@ async function familyView(hid, myToken) {
     const isOpen = openTask === task.id;
     const actionsId = `task-actions-${task.id}`;
     const tick = async () => {
+      tickedHere.add(task.id);
       row.classList.toggle("done");
       try {
         await api(`/api/tasks/${encodeURIComponent(task.id)}`, {
@@ -7473,6 +7494,12 @@ async function familyView(hid, myToken) {
       .sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || (a.due_date || "9999").localeCompare(b.due_date || "9999"));
     const tasks = ofLetter.filter((tk) => !tk.optional);
     const maybe = ofLetter.filter((tk) => tk.optional); // "If needed": said, but nothing to tick
+    // Closed: the next step to do (plus any ticked on this visit), the rest behind "more".
+    const expanded = openCards.has(l.id);
+    const nextUp = tasks.find((tk) => tk.status !== "done");
+    const shownTasks = expanded ? tasks : tasks.filter((tk) => tk === nextUp || tickedHere.has(tk.id));
+    const hiddenTodo = tasks.filter((tk) => !shownTasks.includes(tk) && tk.status !== "done").length;
+    const hiddenDone = tasks.filter((tk) => !shownTasks.includes(tk) && tk.status === "done").length;
     const cardDue = nextDueOf(l);
     // For a scam, the amount, deadline and action are the scammer's demands, so they're left out.
     const amount = !isScam && x.amount && x.amount.value != null ? money(x.amount.value) : null;
@@ -7549,8 +7576,8 @@ async function familyView(hid, myToken) {
             el("a", { class: "scam-call-link", href: "tel:1799" }, icon("phone"), el("span", {}, t("callScamShield"))),
           )
         : null,
-      tasks.length ? el("div", { class: "letter-tasks" }, tasks.map((tk) => taskRow(tk, cardDue, isScam, l))) : null,
-      maybe.length
+      shownTasks.length ? el("div", { class: "letter-tasks", id: `tasks-${l.id}` }, shownTasks.map((tk) => taskRow(tk, cardDue, isScam, l))) : null,
+      expanded && maybe.length
         ? el("div", { class: "letter-pad letter-maybe" },
             el("div", { class: "letter-maybe-label" }, t("ifNeeded")),
             maybe.map((tk) => { const shown = stepText(tk, l); return el("p", { class: "letter-maybe-text", lang: shown.lang }, shortTitle(shown.text)); }),
@@ -7559,8 +7586,22 @@ async function familyView(hid, myToken) {
       tasks.length || maybe.length ? translatedLine(l) : null,
       askedCallout ? el("div", { class: "letter-pad" }, askedCallout) : null,
       p ? null : el("div", { class: "letter-pad" }, status(t("explaining"))),
-      details,
+      expanded ? details : null,
+      p ? moreRow(l, expanded, hiddenTodo, hiddenDone) : null,
     );
+  }
+
+  // The card's last row: what's still folded away, or "Show less" once it's open.
+  function moreRow(l, expanded, hiddenTodo, hiddenDone) {
+    const label = expanded ? t("showLess")
+      : hiddenTodo ? t("moreTodos", hiddenTodo)
+      : hiddenDone ? t("moreDone", hiddenDone)
+      : t("detailsFromLetter");
+    return el("button", {
+      type: "button", class: "letter-more" + (expanded ? " is-open" : ""), "data-key": `more:${l.id}`,
+      "aria-expanded": String(expanded), "aria-controls": `letter-${l.id}`,
+      onclick: () => { if (expanded) openCards.delete(l.id); else openCards.add(l.id); renderContent(); },
+    }, el("span", {}, label), icon("chevronDown", "chev"));
   }
 
   // One letter out, with its to-dos and answers, without touching the rest.
@@ -7665,6 +7706,19 @@ async function familyView(hid, myToken) {
       el("span", { class: "first-cal-d" }, String(day.getDate())));
   }
 
+  // A tag only when time is short, set by the date alone: red once it's late, yellow for today
+  // and the week ahead. Most rows stay plain, so a tag still stands out. Never on a scam.
+  function firstTag(l) {
+    if (isScamLetter(l)) return null;
+    const due = nextDueOf(l);
+    if (!due) return null;
+    const d = daysUntil(due);
+    if (d < 0) return el("span", { class: "first-tag is-late" }, t("overdueBy", -d));
+    if (d === 0) return el("span", { class: "first-tag is-soon" }, t("dueTodayLong"));
+    if (d <= 7) return el("span", { class: "first-tag is-soon" }, t("dueWithinWeek"));
+    return null;
+  }
+
   // The amount in ink, then how long is left; the calendar already shows the date.
   function firstMeta(l) {
     if (isScamLetter(l)) return el("span", { class: "first-line" }, t("firstScam"));
@@ -7672,7 +7726,8 @@ async function familyView(hid, myToken) {
     const amount = x.amount && x.amount.value != null ? money(x.amount.value) : null;
     const due = nextDueOf(l);
     const d = due ? daysUntil(due) : null;
-    const left = due ? (d < 0 ? t("overdue") : d === 0 ? t("today") : t("inDays", d)) : null;
+    // Late or due today: the tag above already says so.
+    const left = due && d > 0 ? t("inDays", d) : null;
     return el("span", { class: "first-line" },
       amount ? el("strong", { class: "first-amount" }, amount) : null,
       amount && left ? " " : null,
@@ -7834,6 +7889,7 @@ async function familyView(hid, myToken) {
         el("button", { type: "button", class: "first-row" + (isScamLetter(l) ? " is-scam" : ""), "data-key": `first:${l.id}`, onclick: () => goToLetter(l.id) },
           firstCal(l),
           el("span", { class: "first-text" },
+            firstTag(l),
             el("span", { class: "first-name" }, senderOf(l)),
             firstMeta(l)),
           icon("chevronRight", "first-go"))))),

@@ -45,6 +45,8 @@ def _rows(browser, base_url, lang, seed, width=375):  # noqa: F811
                shown: (() => { const c = r.querySelector('.first-line').cloneNode(true);
                  c.querySelectorAll('.sr-only').forEach((n) => n.remove()); return c.textContent.replace(/\u00a0/g, ' ').trim(); })(),
                said: r.querySelector('.first-line').textContent,
+               tag: r.querySelector('.first-tag')?.textContent ?? null,
+               tagKind: r.querySelector('.first-tag')?.className.replace('first-tag', '').trim() ?? null,
                amountInk: getComputedStyle(r.querySelector('.first-amount') || r).fontWeight };
     })""")
     wide = page.evaluate("() => document.documentElement.scrollWidth > innerWidth")
@@ -64,13 +66,39 @@ def test_each_row_shows_its_date_amount_and_kind(browser, base_url):  # noqa: F8
     try:
         scam, overdue, hdb = rows
         assert (scam["cal"], scam["month"], scam["shown"]) == ("is-scam", None, "Scam. Don't pay. Call 1799.")
-        assert (overdue["cal"], overdue["day"], overdue["shown"]) == ("is-late", str(late.day), "$42.00 · overdue")
+        # Late: the red tag says so and by how much, so the line under the name is just the amount.
+        assert (overdue["cal"], overdue["day"], overdue["shown"]) == ("is-late", str(late.day), "$42.00")
+        assert (overdue["tag"], overdue["tagKind"]) == ("Overdue by 3 days", "is-late")
+        assert scam["tag"] is None and hdb["tag"] is None  # never on a scam; 10 days out is plain
         assert (hdb["cal"], hdb["month"], hdb["day"]) == ("", soon.strftime("%b"), str(soon.day))
         assert hdb["shown"] == "$1,240.50 · in 10 days"
         assert hdb["amountInk"] == "700"
         # Read out in full: the calendar is hidden, so the line carries the date with its year.
         assert all(r["hidden"] == "true" for r in rows)
         assert hdb["said"].endswith(f"Due {soon.day} {soon.strftime('%b')} {soon.year}")
+        assert not wide
+    finally:
+        context.close()
+    assert not errors, f"script errors: {errors}"
+
+
+def test_a_tag_only_when_time_is_short(browser, base_url):  # noqa: F811
+    today = date.today()
+
+    def seed(hid):
+        # The card shows three letters: today, the last day of the week ahead, and the first after it.
+        _letter(hid, "Due today", amount=10.0, due=today)
+        _letter(hid, "In seven", amount=30.0, due=today + timedelta(days=7))
+        _letter(hid, "In eight", amount=40.0, due=today + timedelta(days=8))
+
+    context, page, errors, rows, wide = _rows(browser, base_url, "en", seed)
+    try:
+        tags = sorted((r["shown"], r["tag"], r["tagKind"]) for r in rows)
+        assert tags == [
+            ("$10.00", "Due today", "is-soon"),  # "today" moves into the tag
+            ("$30.00 · in 7 days", "Within a week", "is-soon"),
+            ("$40.00 · in 8 days", None, None),
+        ], tags
         assert not wide
     finally:
         context.close()

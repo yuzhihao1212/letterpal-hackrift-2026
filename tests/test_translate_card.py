@@ -34,6 +34,8 @@ def _family(browser, base_url, language):  # noqa: F811
     s.save_plan(lid, {"plan": {"explanation": "x"}}, [{"title": ZH, "due_date": "2026-12-19"}, {"title": ZH_MAYBE, "optional": True}])
     page.goto(f"{base_url}/?h={hid}&v=family")
     page.wait_for_selector(".task-title")
+    page.click(".letter-more")  # "If needed" sits in the folded part of a closed card
+    page.wait_for_selector(".letter-maybe-text")
     return context, page, errors, asked
 
 

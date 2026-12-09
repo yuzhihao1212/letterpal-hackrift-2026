@@ -2,6 +2,33 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Letter cards on Family show only the next to-do until opened
+- **From → to:** every letter card showed all its to-dos, the "If needed" steps and a "Details from the letter" row, so two letters filled the screen → a closed card shows the first step not yet done, then one row saying what's folded away ("2 more to-dos", "1 done", or "Details from the letter"). Tapping it opens everything as before, with "Show less" at the bottom. A step ticked on this visit stays where it was, so the next one appears below it, never under the finger.
+- **Why:** Yu found the Family list crowded (screenshot in chat, 9 Dec) and picked "next to-do only" over tapping into each letter's page and over cards that expand in place.
+- **Problem it solves:** a senior or helper scrolling past several letters' worth of to-dos to find the one that matters now.
+- **Why this way:** the step to do now stays one tap from ticking; opening each letter's own page would cost a tap in and a Back for every tick, and expand-in-place still showed nothing until tapped.
+- **Trade-offs:** about 40 lines of JS and 25 of CSS, three new strings in 4 languages. Seeing the second step or the details now takes a tap. The open/closed state resets when the page reloads. The senior's latest question, the "what changed" line and the scam warning stay on the closed card.
+- **Risks to watch:** a helper missing a step that isn't first. If testers don't notice "more to-dos", make that row stand out more or open cards with only two steps.
+- **Verified:** new browser test (`tests/test_card_fold.py`): closed card shows 1 of 3 steps and "2 more to-dos", opening shows all 3, the details and "Show less" with focus kept, closing folds again, ticking keeps the step in place and shows the next with "1 more to-do". Screenshot of the closed card checked. Two translation tests now open the card first to reach "If needed". Full suite: 572 passed, 34 skipped before that fix; those 9 card tests pass after it. Not checked: a real phone, other languages on screen.
+- **Status:** built, not committed, not deployed.
+
+## 2026-12-09 · "What to do first" tags a letter only when time is short
+- **From → to:** each row showed the date, amount and "in N days" or "overdue", nothing more → a small tag above the sender when time is short, set by the due date alone: red "Overdue by N days" once late, yellow "Due today" on the day, yellow "Within a week" for 1 to 7 days. Rows further out stay plain. Never on a scam. The line under the name drops "overdue" and "today", since the tag now says it.
+- **Why:** Yu asked about priority tags (chat, 9 Dec) and picked "tag only when time is short" over one "Start here" tag and High/Medium/Low on every row.
+- **Problem it solves:** the card was in date order with a red calendar once late, but nothing said "this one can't wait" before the deadline passed.
+- **Why this way:** from the date alone, a tag is never a guess. High/Medium/Low would put "Low" on an $860 bill and tag every row; "Start here" repeats the card's title. "Within a week" instead of the mockup's "This week": due in 6 days can be next week.
+- **Trade-offs:** about 20 lines of JS and 8 of CSS, one new string in 4 languages. Today's sample letters (due 19 and 28 Dec) show no tag until 12 Dec, so the demo looks the same unless a letter due within a week is scanned.
+- **Verified:** browser tests seed letters 3 days late, due today, in 7, 8 and 10 days: tags and lines as above, none on the scam (`tests/test_first_calendar.py`, 6 passed). Fake mode at 375 px: three overdue rows with red tags. Not checked: Chinese, Malay, Tamil on screen.
+- **Status:** built, not committed, not deployed.
+
+## 2026-12-09 · Home icons grow with the text size; ScamShield pill keeps 1799 inside
+- **From → to:** home-screen icons were fixed in px, so at the largest text size the words doubled and the shield, photo, folder and envelope icons didn't → icons sized in em, keeping their balance with the text at every size. The ScamShield pill: at Large text 1799 dropped to a second row and poked out past the pill's round end → corners of 32px (its 8px padding plus 1799's half-height), so 1799 always sits inside the curve; the words keep a 7em basis, so at Normal it's one line and from Large up 1799 moves down alone while the words stay beside the shield.
+- **Why:** Yu found both on the live app (screenshots in chat, 9 Dec).
+- **Why this way:** an 8em basis left the shield alone on its own row at Largest; a 0 basis squeezed the words into one-word lines beside 1799 at Large.
+- **Trade-offs:** CSS only. At Large and up the pill is a rounded card, not a pill.
+- **Verified:** fake mode at 375 px, all four text sizes: pill 66 px tall on one line at Normal; at Large and Largest the words sit beside the shield, 1799 wraps below and stays inside the pill. Icons checked by eye at Normal and Largest. Brand tests pass.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · Privacy notice 1.2 names Cloud Vision
 - **From → to:** notice 1.1 said letter photos go to Google "through the Gemini API" and named only Gemini → 1.2 (effective 9 Dec 2026) says Gemini reads the letter and Cloud Vision reads the printed words a second time to check Gemini's answer. Three English lines change: "What we collect", "Who we share it with" and "Data outside Singapore". The key point on the agree screen and `TERMS_VERSION` stay as they are.
 - **Why:** Yu asked what keeps uploaded data safe under the PDPA (chat, 9 Dec). The check found the live app sends each photo to Cloud Vision as well (`OCR=vision`), which the notice didn't name. Yu chose option A from a side-by-side mockup.
@@ -20,7 +47,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** about 90 lines of JS and 100 of CSS, no server change. Shown for 1 to 4 people (5 on a helper's phone); past that the list alone. Long names are cut short in the picture (full in the list). The senior's circle has no photo, since there's no photo slot for the senior yet. The picture is hidden from screen readers because the list says the same.
 - **Risks to watch:** faces crowding on very narrow phones (under 320 px wide), or with a large text-size setting. If a tester taps a face in the picture expecting something, consider making faces open that person's row.
 - **Verified:** fake mode, in-memory store, 375 px wide: 1, 2, 3 and 4 helpers on the senior's phone, plus a helper's phone; no face or name runs past the sheet's edge; Add in the picture fetches a join code. Full test suite: 571 passed, 34 skipped, with one brand test then fixed (colour tokens, focus ring) and brand + strings tests rerun green. Not checked: the keyboard focus ring on Add by eye, other languages on screen, a real phone.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `d14c050`; live in `letterpal-00027-xpc` since 9 Dec, 19:20 SGT.
 
 ## 2026-12-09 · No needfinding survey before the deadline
 - **From → to:** an idea to run a second survey asking whether people in Singapore need help with official letters → not done. The need rests on the public figures in `docs/01-market-analysis.md`, LetterKey's 2025 pilot with 150 seniors, and question 10 of the running user-test Form ("Who usually helps you with letters?").
@@ -39,7 +66,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** matches the Back on other inner screens; a Cancel under the form would sit right next to Join.
 - **Trade-offs:** none beyond 10 lines of code. It reuses existing styles and strings.
 - **Verified:** fake mode, in-memory store: from a fresh device, /join → Back goes to the start page; from a household's Settings → "Join another family" → Back goes back to that Settings screen; at 1280 px wide the button shows. Strings, join, layout and family-switch tests pass.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `199d160`; live in `letterpal-00027-xpc` since 9 Dec, 19:20 SGT.
 
 ## 2026-12-09 · Live site moves from the pinned 8 Dec build to 9 Dec HEAD
 - **From → to:** 100% of traffic on `letterpal-00023-xxq` (8 Dec, pinned on purpose so judges saw the tested build) → 100% on `letterpal-00026-krq`, built from `51ac73c` with `scripts/deploy.sh` (local Docker build, image tag `51ac73c-173616`). Reverses the "keep 00023 live" decision below.

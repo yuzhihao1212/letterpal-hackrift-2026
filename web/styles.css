@@ -465,9 +465,11 @@ body.welcoming #app .brand { visibility: hidden; }
   text-align: center;
 }
 
+/* Icons on the home screen are sized in em, so they grow with the text-size setting (rem)
+   and keep the same balance at every step; in px they stayed small beside double-size words. */
 .photo-promise .icon {
-  width: 18px;
-  height: 18px;
+  width: 1.2em;
+  height: 1.2em;
   flex: none;
   color: var(--text);
 }
@@ -1344,7 +1346,7 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
 .home-sec-btn:lang(ta) { flex-basis: auto; min-width: 0; }
 
 .home-sec-btn:active { transform: scale(0.97); }
-.home-sec-btn .icon { width: 22px; height: 22px; }
+.home-sec-btn .icon { width: 1.3em; height: 1.3em; }
 
 /* Block, not flex: a <details> wraps its content in a box that would shrink to fit in flex. */
 .home-samples {
@@ -1380,7 +1382,7 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
 }
 .home-samples-toggle::-webkit-details-marker { display: none; }
 .home-samples-toggle:hover { border-color: var(--text); }
-.home-samples-toggle .icon { width: 16px; height: 16px; color: var(--muted); }
+.home-samples-toggle .icon { width: 1.15em; height: 1.15em; color: var(--muted); }
 .home-samples-toggle .chev { color: var(--text); transition: transform 0.18s ease; }
 .home-samples[open] .home-samples-toggle .chev { transform: rotate(180deg); }
 
@@ -1416,8 +1418,8 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
 .home-sample-btn:first-child { border-top: 0; }
 
 .home-sample-btn .icon {
-  width: 16px;
-  height: 16px;
+  width: 1.1em;
+  height: 1.1em;
   color: var(--muted);
 }
 
@@ -1445,17 +1447,23 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
   gap: var(--sp-2);
   margin: 0 var(--sp-2) var(--sp-3);
   padding: 8px 8px 8px 14px;
-  border-radius: var(--r-pill);
+  /* 8px padding + 1799's 24px half-height: the corners stay round around the button, a pill on
+     one line and a rounded card when 1799 wraps, never a button poking past the curve. */
+  border-radius: 32px;
   background: var(--card);
   border: 1px solid var(--line);
 }
 
 .home-scam-icon { display: grid; color: var(--danger-text); }
-.home-scam-icon .icon { width: 22px; height: 22px; }
+.home-scam-icon { font-size: 1.0625rem; } /* the question's size, so the shield keeps pace with it */
+.home-scam-icon .icon { width: 1.3em; height: 1.3em; }
 
 .home-scam-text {
   display: flex;
-  flex: 1 1 auto;
+  /* 7em: on one line with 1799 at normal size; from Large up 1799 moves down alone and the
+     words stay beside the shield (8em left the shield alone on its row at Largest; 0 squeezed
+     the words into one-word lines beside 1799). */
+  flex: 1 1 7em;
   flex-direction: column;
   min-width: min-content;
   line-height: 1.2;
@@ -1476,6 +1484,7 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
 
 /* White on --danger is allowed only for bold text of 18.66px or more (docs/brand.md, rule 5). */
 .home-scam-call {
+  flex: none;
   margin-left: auto;
   display: inline-flex;
   align-items: center;
@@ -1491,7 +1500,7 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
   text-decoration: none;
 }
 
-.home-scam-call .icon { width: 20px; height: 20px; }
+.home-scam-call .icon { width: 1em; height: 1em; }
 
 /* Desktop home (900px and up): the phone column widens into two columns, scanning on the left
    and the household's letters on the right, and the bottom tabs go (the panel links to Family).
@@ -3808,6 +3817,30 @@ button.detail-row:not(.is-flag):hover {
   color: var(--text);
 }
 
+/* A closed card's last row: "1 more to-do", "2 done" or the details; "Show less" once open.
+   Styled like the Details summary it stands in for. */
+.letter-more {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px var(--sp-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.letter-more .chev { width: 1.3em; height: 1.3em; flex: none; transition: transform 0.18s ease; }
+.letter-more.is-open .chev { transform: rotate(180deg); }
+.letter-more:focus-visible { outline: 3px solid var(--hl); outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--text); }
+
 .letter-details summary::-webkit-details-marker {
   display: none;
 }
@@ -5836,6 +5869,13 @@ details.is-gliding { overflow: hidden; }
 .first-left { display: inline-block; max-width: 100%; } /* moves down as one piece; wraps inside only if a line is too short for it */
 .first-late { color: var(--danger-text); font-weight: 600; }
 .first-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+/* Only when time is short (firstTag in app.js): red once late, yellow for the week ahead. */
+.first-tag {
+  justify-self: start; max-width: 100%; padding: 1px var(--sp-2); border-radius: var(--r-pill);
+  font-size: 0.8125rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere;
+}
+.first-tag.is-late { background: var(--danger-bg); color: var(--danger-text); }
+.first-tag.is-soon { background: var(--hl-soft); color: var(--text); }
 .first-name { font-weight: 700; overflow-wrap: anywhere; }
 .first-line { color: var(--muted); font-size: 0.9375rem; overflow-wrap: anywhere; } /* Tamil "overdue" at 200% is wider than the column */
 .first-row.is-scam .first-line { color: var(--danger-text); font-weight: 600; }
