@@ -3,8 +3,8 @@
 "Do this next" shows the first open step of the most urgent letter, a tick box and "See the letter".
 Ticking the step turns that button into Done; a moment later the card moves on to the next step
 and leaves a line with Undo. With every step ticked, Pal says "All done!". Each letter below is a row
-(date, name, amount, steps left); a tap opens its full card, and "Show less" turns it back into
-the row, with focus on it.
+(date, name, amount, steps left); a tap opens its full card, which keeps the row's own top, and a
+tap on that top turns it back into the row, with focus on it.
 """
 
 import app.main as main
@@ -89,9 +89,15 @@ def test_a_letter_row_opens_into_its_card_and_folds_back(browser, base_url):  # 
         page.click(".letter-row")
         titles = page.evaluate("() => [...document.querySelectorAll('.letter-card .task-title')].map((n) => n.textContent)")
         assert len(titles) == 3 and page.locator(".letter-card .letter-details").count() == 1
-        assert page.evaluate("() => document.activeElement.classList.contains('letter-more')")
+        # The open card keeps the row's top (calendar, name, amount) and says how many steps are left.
+        assert page.evaluate("""() => { const c = document.querySelector('.letter-card');
+          return [c.querySelector('.letter-close .first-name').textContent, !!c.querySelector('.letter-close .first-cal'),
+            c.querySelector('.letter-close .first-amount').textContent, c.querySelector('.letter-steps-label').textContent,
+            c.querySelector('.letter-close').getAttribute('aria-expanded'), !!c.querySelector('.letter-head'), !!c.querySelector('.letter-more')]; }""") \
+            == ["HDB", True, "$1,240.50", "3 steps left", "true", False, False]
+        assert page.evaluate("() => document.activeElement.classList.contains('letter-close')")
 
-        page.click(".letter-more")  # Show less
+        page.click(".letter-close")  # the card's top folds it back
         assert page.locator(".letter-card").count() == 0
         assert page.evaluate("() => document.activeElement.classList.contains('letter-row')"), "focus back on the row"
 

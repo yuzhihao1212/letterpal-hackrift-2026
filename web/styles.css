@@ -3003,7 +3003,6 @@ button.detail-row:not(.is-flag):hover {
 .result-fold summary:focus-visible { outline: 3px solid var(--hl); outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--text); }
 .result-fold-body { padding: 0 var(--sp-4) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); }
 .result-fold .about-card { padding: 0; border: 0; background: none; }
-.result-fold .chip { background: var(--bg); } /* white chips would vanish on the white card */
 
 /* A narrow column (a small phone, or large text: rem here follows the text size): the Demo chip
    drops under the name instead of squeezing it, and "· 12 days left" may wrap. */
@@ -4805,7 +4804,22 @@ body.is-landing {
 
 
 /* Result */
-.tp-label { color: var(--muted); font-size: 13px; font-weight: 700; }
+/* The What to do card, as on a letter's page: ink outline, the screen's one stamped card. */
+.tp-todo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 2px solid var(--text);
+  border-radius: var(--r-group);
+  background: var(--card);
+  box-shadow: var(--stamp) var(--stamp) 0 var(--text);
+}
+.tp-todo-head { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.tp-todo-head .icon { width: 16px; height: 16px; }
+.tp-todo-main { font-family: var(--font-display); font-size: 22px; line-height: 1.2; }
+.tp-todo-when { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; }
+.tp-todo-when .icon { width: 14px; height: 14px; flex: none; }
 .tp-explain {
   padding: 14px;
   border: 1px solid var(--line);
@@ -4817,10 +4831,6 @@ body.is-landing {
   line-height: 1.45;
 }
 .tp-explain:lang(ta) { font-size: 15px; }
-.tp-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.tp-facts div { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 12px; background: var(--card); font-size: 12px; }
-.tp-facts span { color: var(--muted); }
-.tp-facts b { font-size: 15px; }
 .tp-dock { display: flex; gap: 8px; margin-top: auto; }
 .tp-listen {
   display: flex;
@@ -4848,8 +4858,26 @@ body.is-landing {
 
 @keyframes tp-wave { 50% { transform: scaleY(0.35); } }
 
-.tp-share { display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
-.tp-share .icon { width: 20px; height: 20px; }
+/* Send to family, labelled as in the app: an ink-outlined card button beside Listen. */
+.tp-share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  padding: 0 8px;
+  border: 1.5px solid var(--text);
+  border-radius: 16px;
+  background: var(--card);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+.tp-share .icon { width: 18px; height: 18px; flex: none; }
 
 /* Tasks */
 .tp-task {
@@ -5295,9 +5323,10 @@ details.is-gliding { overflow: hidden; }
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
 }
 @media (min-width: 800px) { .land-top { display: none; } }
-/* With "Start" beside it the wordmark fits on most phones (it needs about 330 px); fold it only
-   where it wouldn't. In em, so a larger browser text size folds it sooner. */
-@media (max-width: 21.5em) { .land-nav.is-scrolled .header-titles { display: none; } }
+/* While the arrow shows, the wordmark folds away and the yellow tile stays. Folding only on the
+   narrowest phones wasn't enough: a returning reader's "My letters" is wider than "Start", and at
+   375 px the arrow sat on the word ("letterpa"). The word comes back at the top of the page. */
+@media (max-width: 799.98px) { .land-nav.is-scrolled .header-titles { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .land-top, .land-top.is-waiting { transition: none; }
 }
@@ -5772,6 +5801,21 @@ details.is-gliding { overflow: hidden; }
 :is(.ask-box, .ask-all) .chip:focus-visible { outline: 3px solid var(--hl); box-shadow: 0 0 0 6px var(--text); }
 :is(.ask-box, .ask-all) .chip:hover { background: var(--card); border-color: var(--line); }
 :is(.ask-box, .ask-all) .chip:active { transform: none; background: var(--line); }
+/* On a letter the questions sit on the white card, where a light chip vanished: there they are
+   full-width rows with the same thin outline as "Choose a photo" and an arrow, so they read as
+   buttons. Family's questions sit on paper and keep their pills. */
+.ask-box .chips:has(.ask-q) { flex-direction: column; }
+.ask-box .chip.ask-q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  width: 100%;
+  border-radius: var(--r-sm);
+  border-color: color-mix(in srgb, var(--text) 28%, transparent);
+}
+.ask-box .chip.ask-q:hover { border-color: var(--text); }
+.ask-q-chev { width: 20px; height: 20px; flex: none; color: var(--muted); }
 
 /* Who ticked a step, and when ("Priya · today 3:20 pm"). */
 .task-ticked {
@@ -6392,5 +6436,18 @@ details.is-gliding { overflow: hidden; }
 .letters-heading { margin: var(--sp-2) 0 0; font-size: 1.125rem; grid-column: 1 / -1; }
 .first-row.letter-row { padding: var(--sp-3) var(--sp-4); background: var(--card); border: 1px solid var(--line); }
 .row-steps { font-size: 0.875rem; }
+/* A row that was opened keeps its own top: the same date, name and amount, with the arrow turned
+   up. Three layers, each quieter than the last: the letter (bold), its steps, then the details. */
+.letter-close-h { margin: 0; font: inherit; text-wrap: wrap; } /* the name breaks where the row broke it */
+.first-row.letter-close { padding: var(--sp-3) var(--sp-4); }
+.letter-close .first-go { transform: rotate(180deg); }
+.letter-close:focus-visible { outline: 3px solid var(--hl); outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--text); }
+.letter-steps-label { padding: var(--sp-3) var(--sp-4) 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.875rem; font-weight: 600; }
+.letter-steps-label + .letter-tasks { border-top: 0; }
+.letter-card.is-row-open .task-title { font-weight: 500; }
+.letter-card.is-row-open .letter-details { background: transparent; }
+.letter-card.is-row-open .letter-details summary { justify-content: flex-start; color: var(--muted); font-weight: 500; }
+.letter-card.is-row-open .letter-details summary > span { text-decoration: underline; text-underline-offset: 3px; }
+.letter-card.is-row-open .letter-details summary .chev { color: var(--muted); }
 
 :is(.next-tick, .next-see, .next-undo-btn, .scam-strip, .letter-row, .all-done-scan):focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; box-shadow: 0 0 0 6px var(--text); }

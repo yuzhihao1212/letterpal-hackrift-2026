@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · An opened letter keeps its row's top
+- **From → to:** on To do, opening a letter's row swapped its top for the older card header (a page icon, the name, "amount · scan date", a blue due pill) and added a "Show less" bar under a "Details from the letter" bar → the open card keeps the row's own top (calendar, name, amount, time left) with the arrow turned up, and a tap on it folds the card. Under it: a "2 steps left" label, the steps in medium weight instead of bold, and "Details from the letter" as a quiet underlined line. The "Show less" bar is gone. Scam cards and the Done tab keep their cards as they were.
+- **Why:** Yu found the open card hard to read, with no clear hierarchy in each layer (chat, 9 Dec night), and picked option J after four rounds of mockups.
+- **Problem it solves:** the same letter looked like two different things open and closed, every line on the card was bold, and two grey bars at the foot read alike.
+- **Why this way:** option K (the next step as a large headline with its own tick box) repeated what "Do this next" already shows at the top of the page. Earlier rounds (amount as the headline, tiles, three bands, an inset panel, a tear-off stub) were drawn before the rows got their calendar and no longer fitted the page.
+- **Trade-offs:** the day the letter was scanned no longer shows on an open To do card (it still shows on Done). Folding the card is a tap on its top, a row about 80 px tall, instead of a full-width bar at the foot; after reading a long Details section the way to fold is back at the top. No new strings: the label reuses "N steps left". About 30 lines of JS and 12 of CSS.
+- **Risks to watch:** testers not finding how to close a letter once Details is open. If so, bring back a foot control for that state only.
+- **Verified:** fake mode, no paid calls. At 375 px: the open card's calendar and name sit at the same offsets as the closed row (17 and 79 px), focus lands on the card's top when it opens and back on the row when it folds, Details opens under it. At 320 px with the largest text: nothing cut off, no sideways scroll. `tests/test_card_fold.py` updated; with five related test files, 23 passed on a clean copy of `01da243` plus only this change. Full suite there: SUITE_RESULT. Not checked: a helper's view, a real phone, a screen reader, the wide layout.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · Steps no longer say "For family"
 - **From → to:** a step the plan marked for a helper carried a "For family" chip, on the letter card and on "Do this next", for the senior and helpers alike → no label on those steps. A helper still sees "For Ah Ma" on the steps only she can do in person, and "… is on it" still shows once a helper takes a step on.
 - **Why:** Yu found the chip confusing and worried it teaches the senior to hand every step to family, leaving her only the scanning (chat, 9 Dec night). Claude first recommended naming the helper instead ("Mei Ling can help with this") and withdrew that after reading the plan prompt.

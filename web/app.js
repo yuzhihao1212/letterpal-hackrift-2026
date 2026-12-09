@@ -2890,7 +2890,6 @@ const GUIDE = {
     steps: "Steps",
     backToTop: "Back to top",
     readingHead: "Reading your letter",
-    explainLabel: "What this letter says",
     payByDate: "19 Dec 2026",
     dueShort: "19 Dec",
     taskPay: "Pay $1,240.50 to HDB",
@@ -2936,7 +2935,6 @@ const GUIDE = {
     steps: "步骤",
     backToTop: "回到顶部",
     readingHead: "正在读你的信",
-    explainLabel: "这封信说什么",
     payByDate: "2026年12月19日",
     dueShort: "12月19日",
     taskPay: "付 $1,240.50 给建屋局",
@@ -2982,7 +2980,6 @@ const GUIDE = {
     steps: "Langkah",
     backToTop: "Kembali ke atas",
     readingHead: "Membaca surat anda",
-    explainLabel: "Apa kata surat ini",
     payByDate: "19 Dis 2026",
     dueShort: "19 Dis",
     taskPay: "Bayar $1,240.50 kepada HDB",
@@ -3028,7 +3025,6 @@ const GUIDE = {
     steps: "படிகள்",
     backToTop: "மேலே செல்",
     readingHead: "உங்கள் கடிதத்தைப் படிக்கிறது",
-    explainLabel: "இந்தக் கடிதம் என்ன சொல்கிறது",
     payByDate: "19 டிச. 2026",
     dueShort: "19 டிச.",
     taskPay: "HDB-க்கு $1,240.50 செலுத்துங்கள்",
@@ -3138,15 +3134,17 @@ function tourPhone() {
       el("div", { class: "tp-status" }, thinker("check"), t("sums"))),
     result: el("div", { class: "tp-screen tp-result" },
       head("letterpal"),
-      el("div", { class: "tp-label" }, gt("explainLabel")),
+      // The app's result as it is now: the What to do card first, the plain words under it, and
+      // Listen beside Send to family. Its words follow the phone's language (setPhoneLang).
+      el("div", { class: "tp-todo" },
+        el("div", { class: "tp-todo-head" }, icon("listChecks"), el("span", { class: "tp-todo-label" })),
+        el("b", { class: "tp-todo-main" }),
+        el("span", { class: "tp-todo-when" }, icon("clock"), el("span", {}))),
       el("div", { class: "tp-explain", id: "tp-explain" }),
-      el("div", { class: "tp-facts" },
-        el("div", {}, el("span", {}, t("amount")), el("b", {}, "$1,240.50")),
-        el("div", {}, el("span", {}, t("due")), el("b", {}, gt("payByDate")))),
       el("div", { class: "tp-dock" },
         el("span", { class: "tp-listen", id: "tp-listen" }, icon("play"), el("span", { class: "tp-listen-label" }, t("listen")),
           el("span", { class: "tp-waves" }, el("i"), el("i"), el("i"))),
-        el("span", { class: "tp-share" }, icon("send")))),
+        el("span", { class: "tp-share" }, icon("users"), el("span", { class: "tp-share-label" })))),
     tasks: el("div", { class: "tp-screen tp-tasks" },
       head(t("whatToDo")),
       el("div", { class: "tp-task", id: "tp-task", "data-task": "0" },
@@ -3312,6 +3310,15 @@ function landingView() {
     explain.textContent = TOUR_EXPLAIN[code];
     explain.setAttribute("lang", code);
     listenLabel.textContent = (T[code] && T[code].listen) || "Listen";
+    const words = (key) => (T[code] && T[code][key]) ?? T.en[key];
+    const date = (GUIDE[code] || GUIDE.en).payByDate;
+    // Before the page exists (the first call) only the phone; after it, the lens copies too.
+    (phone.closest(".land") || phone).querySelectorAll(".tp-result").forEach((scr) => {
+      scr.querySelector(".tp-todo-label").textContent = words("whatToDo");
+      scr.querySelector(".tp-todo-main").textContent = words("todoPay").replace("{x}", "$1,240.50");
+      scr.querySelector(".tp-todo-when > span").textContent = words("todoBy").replace("{x}", date);
+      scr.querySelector(".tp-share-label").textContent = words("sendTo")(null);
+    });
     langButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("lang") === code)));
     if (onLangChange) onLangChange();
   }
@@ -6649,14 +6656,14 @@ async function seniorView(hid, myToken) {
       ? el("div", { class: "chips" },
           questions.map((q) => el("button", {
             type: "button",
-            class: "chip",
+            class: "chip ask-q",
             onclick: () => {
               if (busy) return;
               Player.stopCurrent();
               Player.unlock();
               send({ question: q });
             },
-          }, q)))
+          }, el("span", {}, q), icon("chevronRight", "ask-q-chev"))))
       : null;
     let rec = null, timer = null, busy = false;
 
@@ -7694,17 +7701,40 @@ async function familyView(hid, myToken) {
         ))
       : null;
 
-    return el("article", { class: "group-box letter-card" + (isScam ? " is-scam" : ""), id: `letter-${l.id}`, tabindex: "-1" },
-      el("div", { class: "letter-head" },
-        el("div", { class: "letter-sender" },
-          el("span", { class: "letter-dot" + (isScam ? " is-scam" : "") }, icon(isScam ? "alert" : "doc")),
-          el("div", { class: "letter-titles" },
-            el("h3", {}, tidyName(x.sender && x.sender.value) || t("letterDefault")),
-            el("div", { class: "letter-sub" }, [amount, received].filter(Boolean).join(" · ")),
+    // A row on To do that was opened: the card keeps the row's own top (date, name, amount, time
+    // left), so the letter looks the same open or closed, and a tap on it folds the card back.
+    const asRow = expanded && !isScam && activeFilter === "todo";
+    const stepsLeft = tasks.filter((tk) => tk.status !== "done").length;
+    const head = asRow
+      ? el("h3", { class: "letter-close-h" },
+          el("button", {
+            type: "button", class: "first-row letter-close", "data-key": `more:${l.id}`,
+            "aria-expanded": "true", "aria-controls": `letter-${l.id}`,
+            onclick: () => {
+              openCards.delete(l.id);
+              renderContent();
+              document.querySelector(`[data-key="row:${l.id}"]`)?.focus(); // the row it turns back into
+            },
+          },
+            firstCal(l),
+            el("span", { class: "first-text" },
+              firstTag(l),
+              el("span", { class: "first-name" }, senderOf(l)),
+              p ? firstMeta(l) : null),
+            icon("chevronDown", "first-go")))
+      : el("div", { class: "letter-head" },
+          el("div", { class: "letter-sender" },
+            el("span", { class: "letter-dot" + (isScam ? " is-scam" : "") }, icon(isScam ? "alert" : "doc")),
+            el("div", { class: "letter-titles" },
+              el("h3", {}, tidyName(x.sender && x.sender.value) || t("letterDefault")),
+              el("div", { class: "letter-sub" }, [amount, received].filter(Boolean).join(" · ")),
+            ),
           ),
-        ),
-        isScam ? el("span", { class: "badge scam" }, t("scamBadge")) : cardDue ? cardDueLabel(cardDue) : null,
-      ),
+          isScam ? el("span", { class: "badge scam" }, t("scamBadge")) : cardDue ? cardDueLabel(cardDue) : null,
+        );
+
+    return el("article", { class: "group-box letter-card" + (isScam ? " is-scam" : "") + (asRow ? " is-row-open" : ""), id: `letter-${l.id}`, tabindex: "-1" },
+      head,
       changeLine(l, isScam, x),
       // The scam's own task already says "don't reply or pay", so the card adds only the warning line and the call.
       isScam
@@ -7713,6 +7743,7 @@ async function familyView(hid, myToken) {
             el("a", { class: "scam-call-link", href: "tel:1799" }, icon("phone"), el("span", {}, t("callScamShield"))),
           )
         : null,
+      asRow && stepsLeft > 1 ? el("div", { class: "letter-steps-label" }, t("stepsLeft", stepsLeft)) : null,
       shownTasks.length ? el("div", { class: "letter-tasks", id: `tasks-${l.id}` }, shownTasks.map((tk) => taskRow(tk, cardDue, isScam, l))) : null,
       expanded && maybe.length
         ? el("div", { class: "letter-pad letter-maybe" },
@@ -7724,7 +7755,7 @@ async function familyView(hid, myToken) {
       askedCallout ? el("div", { class: "letter-pad" }, askedCallout) : null,
       p ? null : el("div", { class: "letter-pad" }, status(t("explaining"))),
       expanded ? details : null,
-      p ? moreRow(l, expanded, hiddenTodo, hiddenDone) : null,
+      p && !asRow ? moreRow(l, expanded, hiddenTodo, hiddenDone) : null, // an opened row folds from its top
     );
   }
 
