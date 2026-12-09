@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Family circles sheet: your own circle apart from the circles you're in
+- **From → to:** the header's switcher sheet ("Whose letters") listed every circle the same way, an initial and "Your letters" / "Ah Ma's letters" → the sheet is "Family circles", with "My circle" (your face with the highlighter ring, the people you let in as small faces under it) and "Circles I'm in" (each senior's face, yours on its edge, and how many are in it), then Join another family circle as before. The header's circle name now ends in "…" before the Guide button.
+- **Why:** Yu asked how to show the user's own circle apart from the ones they're in, and picked "A: Two groups" from three mockups (chat, 9 Dec).
+- **Problem it solves:** someone in two circles couldn't tell at a glance which was theirs or who else was in each.
+- **Why this way:** B, a "whose circle" badge in the header, answers "where am I" but not "what have I got"; C, a circle strip on the Family circle page, pushed Do this next down on every visit. B could still be added on top.
+- **Trade-offs:** each saved circle now keeps its senior's photo and, for your own circle, up to four faces, in the phone's storage (each photo about 5-10 KB, so tens of KB at most); a circle shows them only after it has been opened once since this change. Strings: `familyCircles`, `myCircle`, `circlesIn`, `peopleCount` in 4 languages (Claude's translations, not checked by a native reader); `whoseLetters` removed.
+- **Risks to watch:** photos kept in local storage stay there after a helper is removed until the circle is opened again or forgotten from the sheet.
+- **Verified:** fake mode, 375 px English and 320 px Tamil at the largest text: both groups, photos, your face on Ah Ma's edge, "3 people"; header label measured to end before the Guide button (153 px vs 155 px) after it had run under it (266 px). `tests/test_family_switch.py` updated for the groups, your face and the count; with strings and brand, 13 passed. Full suite: 592 passed, 34 skipped. Not checked on a real phone or with a screen reader.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · The group is called a family circle everywhere
 - **From → to:** the app called the group three things: "family" on screen ("Join another family", "Send to family", the Family tab), "household" in the Terms and Privacy notice, and "family list" for the people in it → one name, "family circle", in all four languages (家庭圈, kumpulan keluarga, குடும்ப வட்டம்): the tab, the Settings heading, join, send, reminders, the delete and clear rows, the notification sent when reminders are turned on, the guide's title for sharing, and 22 phrases in the Terms and Privacy notice. Plain "family" stays where it means relatives ("ask a family member", "Made for the whole family", "If you're family").
 - **Why:** Yu asked to name it "family circle" consistently after seeing "Join another family" (chat, 9 Dec night), confirmed it's a new name, and chose the full sweep over a four-string rename.

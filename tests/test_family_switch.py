@@ -50,7 +50,7 @@ def _join(page, base, hid, name="Priya") -> None:
 
 
 def _rows(page) -> list[str]:
-    return page.locator(".switch-sheet .switch-name").all_inner_texts()
+    return page.locator(".switch-sheet :is(.switch-sec, .switch-label, .switch-join .switch-name)").all_inner_texts()
 
 
 def test_settings_offers_join_and_joining_keeps_your_own_letters(browser, base_url):  # noqa: F811
@@ -66,8 +66,11 @@ def test_settings_offers_join_and_joining_keeps_your_own_letters(browser, base_u
         _join(page, base_url, _ah_ma())
         assert page.locator(SWITCH).inner_text().strip() == "Ah Ma's letters"
         page.locator(SWITCH).click()
-        assert _rows(page) == ["Your letters", "Ah Ma's letters", "Join another family circle"]
-        assert page.locator('.switch-sheet [aria-current="page"] .switch-name').inner_text() == "Ah Ma's letters"
+        assert _rows(page) == ["My circle", "Your letters", "Circles I'm in", "Ah Ma's letters", "Join another family circle"]
+        assert page.locator('.switch-sheet [aria-current="page"] .switch-label').inner_text() == "Ah Ma's letters"
+        # Ah Ma's circle: her face in the middle, Priya's on its edge, and how many are in it.
+        assert page.locator('.switch-sheet [aria-current="page"] .is-me').inner_text() == "P"
+        assert page.locator('.switch-sheet [aria-current="page"] .switch-sub').inner_text() == "2 people"
         assert page.evaluate("() => document.activeElement.getAttribute('aria-current')") == "page"
 
         page.locator(".switch-sheet .switch-go", has_text="Your letters").click()
@@ -90,7 +93,7 @@ def test_a_helpers_family_can_be_removed_but_not_your_own(browser, base_url):  #
         assert removes.count() == 1  # Ah Ma's only: your own letters have no Remove
         assert removes.get_attribute("aria-label") == "Remove Ah Ma's letters from this phone"
         removes.click()
-        assert _rows(page) == ["Your letters", "Join another family circle"]
+        assert _rows(page) == ["My circle", "Your letters", "Join another family circle"]
         page.reload()
         page.wait_for_load_state("networkidle")
         assert page.locator(SWITCH).count() == 0

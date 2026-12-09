@@ -148,7 +148,10 @@ const T = {
     lettersOf: (n) => `${n}'s letters`,
     yourLetters: "Your letters",
     familyLetters: "Family circle letters",
-    whoseLetters: "Whose letters",
+    familyCircles: "Family circles",
+    myCircle: "My circle",
+    circlesIn: "Circles I'm in",
+    peopleCount: (n) => `${n} people`,
     joinAnother: "Join another family circle",
     removeFromPhone: (n) => `Remove ${n} from this phone`,
     ifNeeded: "If needed",
@@ -482,7 +485,10 @@ const T = {
     lettersOf: (n) => `${n}的信`,
     yourLetters: "你的信",
     familyLetters: "家庭圈的信",
-    whoseLetters: "谁的信",
+    familyCircles: "家庭圈",
+    myCircle: "我的家庭圈",
+    circlesIn: "我加入的家庭圈",
+    peopleCount: (n) => `${n} 人`,
     joinAnother: "加入另一个家庭圈",
     removeFromPhone: (n) => `从这部手机移除${n}`,
     ifNeeded: "如有需要",
@@ -816,7 +822,10 @@ const T = {
     lettersOf: (n) => `Surat ${n}`,
     yourLetters: "Surat anda",
     familyLetters: "Surat kumpulan keluarga",
-    whoseLetters: "Surat siapa",
+    familyCircles: "Kumpulan keluarga",
+    myCircle: "Kumpulan saya",
+    circlesIn: "Kumpulan yang saya sertai",
+    peopleCount: (n) => `${n} orang`,
     joinAnother: "Sertai kumpulan keluarga lain",
     removeFromPhone: (n) => `Buang ${n} dari telefon ini`,
     ifNeeded: "Jika perlu",
@@ -1150,7 +1159,10 @@ const T = {
     lettersOf: (n) => `${n} அவர்களின் கடிதங்கள்`,
     yourLetters: "உங்கள் கடிதங்கள்",
     familyLetters: "குடும்ப வட்டக் கடிதங்கள்",
-    whoseLetters: "யாருடைய கடிதங்கள்",
+    familyCircles: "குடும்ப வட்டங்கள்",
+    myCircle: "என் வட்டம்",
+    circlesIn: "நான் இருக்கும் வட்டங்கள்",
+    peopleCount: (n) => `${n} பேர்`,
     joinAnother: "வேறொரு குடும்ப வட்டத்தில் சேர்",
     removeFromPhone: (n) => `${n} இந்த ஃபோனிலிருந்து நீக்கு`,
     ifNeeded: "தேவைப்பட்டால்",
@@ -2789,14 +2801,23 @@ function storeFamilies(list) {
     if (ownDevice()) localStorage.setItem(FAMILIES_KEY, raw);
   } catch {}
 }
-// Called once a household has opened: adds it, or updates the senior's name if it changed.
+// Called once a household has opened: adds it, or updates it if its people changed. Each keeps
+// the faces the switcher draws: the senior's in the middle, and around her either the people she
+// let in (her own circle, the first four) or, in a circle you help in, your own.
+const facePart = (p) => ({ name: p.name || "", photo: p.photo || null });
 function rememberFamily(key, household) {
   const owner = isOwner(household);
-  const entry = { key, owner, name: owner ? "" : household.senior_name || "" };
+  const people = familyPeople(household);
+  const me = owner ? null : (household.members || []).find((m) => m.id === household.me);
+  const entry = {
+    key, owner, name: owner ? "" : household.senior_name || "", photo: household.senior_photo || null,
+    faces: owner ? people.slice(0, 4).map(facePart) : me ? [facePart(me)] : [],
+    count: people.length + (owner || household.senior_name ? 1 : 0),
+  };
   const list = savedFamilies();
   const at = list.findIndex((f) => f.key === key);
   if (at < 0) list.push(entry);
-  else if (list[at].owner === entry.owner && list[at].name === entry.name) return;
+  else if (JSON.stringify(list[at]) === JSON.stringify(entry)) return;
   else list[at] = entry;
   storeFamilies(list);
 }
@@ -3955,7 +3976,8 @@ function phoneChoices(onPick, current = null) {
 }
 
 // Settings' "This phone": the setup question again, in a sheet, so a mis-tap can be undone.
-// "Whose letters": each family on this phone, the one open ticked, and Join another family.
+// "Family circles": your own circle first, then the circles you help in, each drawn with faces
+// (Yu's pick, 9 Dec); the one open ticked, and Join another family circle.
 // A helper's family can be removed from the phone (rejoining takes a new code); the senior's
 // own letters can't be removed here, since nothing else leads back to them.
 function familySwitcher(current) {
@@ -3968,28 +3990,41 @@ function familySwitcher(current) {
     close(false);
     movePage(0, () => navigate(url));
   };
-  function renderList() {
-    list.replaceChildren(
-      ...savedFamilies().map((f) => {
-        const here = f.key === current;
-        const label = familyLabel(f);
-        return el("div", { class: "switch-row" + (here ? " is-here" : "") },
-          el("a", { class: "switch-go", href: familyUrl(f), "aria-current": here ? "page" : null, onclick: go(familyUrl(f)) },
-            faceAvatar({ name: f.owner ? t("you") : f.name || "?" }),
-            el("span", { class: "switch-name" }, label),
-            here ? icon("check", "switch-tick") : null),
+  // Your circle: you in the middle, the people you let in in a row under your name. A circle you
+  // help in: its senior in the middle with your face on her edge, and how many are in it.
+  function circleRow(f) {
+    const here = f.key === current;
+    const label = familyLabel(f);
+    const centre = faceAvatar({ name: f.owner ? t("you") : f.name || "?", photo: f.photo }, "is-circle");
+    const faces = f.faces || [];
+    const face = el("span", { class: "switch-face" }, centre,
+      !f.owner && faces[0] ? faceAvatar(faces[0], "is-me") : null);
+    const sub = f.owner
+      ? (faces.length ? el("span", { class: "switch-faces", "aria-hidden": "true" }, ...faces.map((p) => faceAvatar(p, "is-tiny"))) : null)
+      : (f.count ? el("span", { class: "switch-sub" }, t("peopleCount", f.count)) : null);
+    return el("div", { class: "switch-row" + (here ? " is-here" : "") },
+      el("a", { class: "switch-go", href: familyUrl(f), "aria-current": here ? "page" : null, onclick: go(familyUrl(f)) },
+        face,
+        el("span", { class: "switch-name" }, el("span", { class: "switch-label" }, label), sub),
+        here ? icon("check", "switch-tick") : null),
           !here && !f.owner
             ? el("button", { type: "button", class: "btn switch-remove", "aria-label": t("removeFromPhone", label),
                 onclick: () => { forgetFamily(f.key); renderList(); list.querySelector(".switch-go")?.focus(); } }, t("removeMember"))
             : null);
-      }),
+  }
+  function renderList() {
+    const all = savedFamilies();
+    const mine = all.filter((f) => f.owner), theirs = all.filter((f) => !f.owner);
+    list.replaceChildren(
+      ...(mine.length ? [el("h3", { class: "switch-sec" }, t("myCircle")), ...mine.map(circleRow)] : []),
+      ...(theirs.length ? [el("h3", { class: "switch-sec" }, t("circlesIn")), ...theirs.map(circleRow)] : []),
       el("a", { class: "switch-row switch-join", href: "/join", onclick: go("/join") },
         el("span", { class: "switch-plus", "aria-hidden": "true" }, icon("plus")), el("span", { class: "switch-name" }, t("joinAnother"))),
     );
   }
   renderList();
   const sheet = el("section", { class: "helper-sheet switch-sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "switch-q" },
-    el("div", { class: "family-sheet-head" }, el("h2", { id: "switch-q" }, t("whoseLetters")), closeBtn), list);
+    el("div", { class: "family-sheet-head" }, el("h2", { id: "switch-q" }, t("familyCircles")), closeBtn), list);
   const backdrop = el("div", { class: "helper-backdrop", onclick: (e) => { if (e.target === backdrop) close(); } }, sheet);
   const onKey = (e) => { if (e.key === "Escape") close(); };
   function close(refocus = true) {

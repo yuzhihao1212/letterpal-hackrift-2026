@@ -5947,7 +5947,10 @@ details.is-gliding { overflow: hidden; }
   color: var(--text);
   cursor: pointer;
 }
-.family-switch span { overflow: hidden; text-overflow: ellipsis; }
+/* As wide as the line under the name, no wider: a long name (Tamil, at 320 px) ends in … before the
+   Guide button instead of running under it. */
+.family-switch { max-width: calc(100% + 12px); }
+.family-switch span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .family-switch .icon { width: 16px; height: 16px; flex: none; }
 @media (hover: hover) { .family-switch:hover { background: var(--bg); } }
 
@@ -5965,7 +5968,21 @@ details.is-gliding { overflow: hidden; }
   font-size: 1.0625rem;
   font-weight: 600;
 }
-.switch-name { flex: 1; min-width: 0; }
+.switch-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.switch-label { overflow-wrap: anywhere; }
+.switch-sub { color: var(--muted); font-size: 0.9375rem; font-weight: 500; }
+/* "My circle" / "Circles I'm in": small headings that split your own circle from the ones you help in. */
+.switch-sec { margin: var(--sp-3) 0 0; font-size: 0.9375rem; font-weight: 700; color: var(--muted); }
+.switch-sec:first-child { margin-top: 0; }
+/* The circle's middle: its senior (you, in your own) with the highlighter ring; in a circle you
+   help in, your face sits on her edge. */
+.switch-face { position: relative; flex: none; display: inline-flex; margin: var(--sp-2) 6px var(--sp-2) 0; }
+.family-avatar.is-circle { width: 48px; height: 48px; font-size: 1.15rem; box-shadow: 0 0 0 3px var(--hl); }
+.family-avatar.is-me { position: absolute; right: -8px; bottom: -6px; width: 24px; height: 24px; font-size: 11px; border-width: 1.5px; }
+/* Your own circle: the people you let in, as a row of small overlapping faces under your name. */
+.switch-faces { display: flex; padding-left: 4px; }
+/* Fixed-size faces keep a fixed-size initial, so it fits at every text size. */
+.family-avatar.is-tiny { width: 24px; height: 24px; margin-left: -4px; font-size: 11px; border-width: 1.5px; }
 .switch-row.is-here .switch-tick { width: 22px; height: 22px; color: var(--ok); flex: none; }
 .switch-remove { min-height: 40px; padding: 0 var(--sp-3); font-size: 0.9375rem; flex: none; }
 .switch-join { border-bottom: 0; }
