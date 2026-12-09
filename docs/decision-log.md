@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Not building a "Singapore-worded" speaking setting (for now)
+- **From → to:** proposed: a per-phone setting that makes Letterpal explain letters, answer questions and speak in everyday Singapore wording ("Come, let's…", "Jom", spoken Tamil) → dropped; the app keeps its one plain, neutral register.
+- **Why:** Yu raised it after asking whether the welcome voice should sound Singaporean, chose to build it, then called it off as too risky and costly (chat, 9 Dec).
+- **Problem it would solve:** a neutral voice can feel distant to older Singaporeans; familiar wording might feel warmer.
+- **Why not:** it changes the Gemini plan and ask prompts, so the safety checks (the 120 live runs, the scam rules) would need re-running on both modes the day before the 11:00 am 10 Dec deadline, with the demo video still to record. A casual tone on an arrears notice or a scam warning can read as not serious. It also needs a mockup, new strings in 4 languages and a native check of spoken Malay and Tamil. A Singaporean accent was set aside too: Gemini's voices don't have one, and asking for a style in the text got read aloud before.
+- **Trade-offs:** keeps what's tested unchanged; costs the warmer local tone.
+- **Risks to watch:** if testers find the voice cold or "too government", revisit after the submission as an opt-in, with scam letters always kept plain and the safety eval run on both modes.
+- **Verified:** nothing built; read the plan and ask prompts to see what it would touch.
+- **Status:** dropped.
+
 ## 2026-12-09 · Family cards show a letter's steps in this phone's language
 - **From → to:** a letter's steps stayed in the language it was scanned in, under labels in this phone's language, so an English phone showed Chinese steps under "Due", "For family" and "If needed" → when the two differ, the card asks once for the steps in this phone's language and shows those, with a quiet line at the end: "Translated from 中文 · Show original" (tap again: "Show in English"). Her words show until the copy arrives, and stay if it can't be had. New route `POST /api/letters/{lid}/translate`, app/translate.py and prompts/translate.md.
 - **Why:** Yu asked why the card mixed Chinese and English (chat, 9 Dec), chose translate on open over an English copy made at scan time, then picked option A from a mockup (swap in, with a way back) over B (both languages, one under the other).
