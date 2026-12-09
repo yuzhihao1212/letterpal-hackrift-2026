@@ -6100,7 +6100,8 @@ details.is-gliding { overflow: hidden; }
 .danger-row .settings-sub { white-space: normal; overflow: visible; }
 .danger-row.is-delete .settings-label { color: var(--danger-text); }
 .danger-row.is-delete .settings-icon { background: var(--danger-bg); color: var(--danger-text); }
-.danger-row:focus-visible { outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--text); }
+/* The card clips an outer ring, so the same yellow-and-ink ring is drawn inside the row. */
+.danger-row:focus-visible { outline: 3px solid var(--hl); outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--text); }
 .delete-phrase-label {
   font-size: 1rem;
   font-weight: 600;

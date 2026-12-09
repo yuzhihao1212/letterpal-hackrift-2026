@@ -10,6 +10,7 @@ const ICONS = {
   scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="8" width="10" height="8" rx="1.5"/><path d="m7.5 9 4.5 3.5L16.5 9"/>',
   inbox: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>',
+  docX: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9.5 12.5 5 5"/><path d="m14.5 12.5-5 5"/>',
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
   shieldCheck: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
   arrowRight: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
@@ -7118,26 +7119,28 @@ async function familyView(hid, myToken) {
     if (!isOwner(household)) { dangerZone.replaceChildren(); return; } // only the senior's own link
     if (confirmClearOpen) { renderClearConfirm(); return; }
     if (!confirmDeleteOpen) {
+      // Two rows in one card, built like the Settings rows. Each says what it costs, in words the
+      // confirm steps already use; a full stop at the end of one is dropped so the two lines match.
+      const dangerRow = (cls, iconName, label, note, open) => el("button", { type: "button", class: `settings-row danger-row ${cls}`, onclick: open },
+        el("span", { class: "settings-icon" }, icon(iconName)),
+        el("span", { class: "settings-text" },
+          el("span", { class: "settings-label" }, label),
+          el("span", { class: "settings-sub" }, note.replace(/[.\u3002]$/, "")),
+        ),
+        icon("chevronRight", "row-chev"),
+      );
       dangerZone.replaceChildren(
-        el("div", { class: "danger-links" },
-          el("button", {
-            type: "button",
-            class: "btn destructive-link",
-            onclick: () => {
-              confirmClearOpen = true;
-              renderDangerZone();
-              dangerZone.querySelector("#clear-q").focus();
-            },
-          }, icon("doc"), el("span", {}, t("clearLetters"))),
-          el("button", {
-            type: "button",
-            class: "btn destructive-link",
-            onclick: () => {
-              confirmDeleteOpen = true;
-              renderDangerZone();
-              dangerZone.querySelector("#delete-q").focus(); // so a screen reader hears the question
-            },
-          }, icon("trash"), el("span", {}, t("deleteAll"))),
+        el("div", { class: "group-box settings-group danger-links" },
+          dangerRow("is-clear", "docX", t("clearLetters"), t("clearFamilyStays"), () => {
+            confirmClearOpen = true;
+            renderDangerZone();
+            dangerZone.querySelector("#clear-q").focus();
+          }),
+          dangerRow("is-delete", "trash", t("deleteAll"), t("deleteUndoNote"), () => {
+            confirmDeleteOpen = true;
+            renderDangerZone();
+            dangerZone.querySelector("#delete-q").focus(); // so a screen reader hears the question
+          }),
         ),
       );
       return;
