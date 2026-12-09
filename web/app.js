@@ -136,6 +136,7 @@ const T = {
     removeConfirm: (n) => `${n} will stop seeing the letters.`,
     addedOn: (d) => `Added ${d}`,
     notOpened: "Hasn't opened the link yet",
+    notOpenedShort: "Not opened yet",
     usesYourLink: "Uses your link",
     you: "You",
     seniorNameLabel: "Your name, so they know it's you",
@@ -449,6 +450,7 @@ const T = {
     removeConfirm: (n) => `${n} 将不能再看到这些信。`,
     addedOn: (d) => `${d} 加入`,
     notOpened: "还没打开链接",
+    notOpenedShort: "还没打开",
     usesYourLink: "用的是你的链接",
     you: "你",
     seniorNameLabel: "你的称呼，让家人知道是你",
@@ -762,6 +764,7 @@ const T = {
     removeConfirm: (n) => `${n} tidak akan dapat lihat surat lagi.`,
     addedOn: (d) => `Ditambah ${d}`,
     notOpened: "Belum buka pautan",
+    notOpenedShort: "Belum dibuka",
     usesYourLink: "Guna pautan anda sendiri",
     you: "Anda",
     seniorNameLabel: "Nama anda, supaya mereka tahu ini anda",
@@ -1075,6 +1078,7 @@ const T = {
     removeConfirm: (n) => `${n} இனி கடிதங்களைப் பார்க்க முடியாது.`,
     addedOn: (d) => `${d} அன்று சேர்க்கப்பட்டது`,
     notOpened: "இன்னும் இணைப்பைத் திறக்கவில்லை",
+    notOpenedShort: "இன்னும் திறக்கவில்லை",
     usesYourLink: "உங்கள் இணைப்பையே பயன்படுத்துகிறார்",
     you: "நீங்கள்",
     seniorNameLabel: "உங்கள் பெயர், இது நீங்கள் என்று அவர்களுக்குத் தெரிய",
@@ -5044,9 +5048,11 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
   const photoErr = el("p", { class: "error", role: "alert" });
   const requestsSlot = el("div", { class: "join-requests" });
   const addSlot = el("div", { class: "family-add" });
+  const hubSlot = el("div", { class: "family-hub-slot" });
   const closeBtn = el("button", { type: "button", class: "family-sheet-close", "aria-label": t("close"), onclick: () => close() }, icon("x"));
   const sheet = el("section", { class: "helper-sheet family-sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "family-q" },
     el("div", { class: "family-sheet-head" }, el("h2", { id: "family-q" }, send ? t("sendTo", null) : t("familyWho")), closeBtn),
+    send ? null : hubSlot,
     photoErr,
     owner ? requestsSlot : null,
     list,
@@ -5340,6 +5346,87 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
   }
   const newPhoto = (m) => photoChange(m, () => pickFacePhoto(hid, m.id));
 
+  // Who's linked, as a picture: the senior in the middle, each person joined by a line. A dashed
+  // line and a tag mark someone who hasn't opened their link yet (the senior's view only, as in
+  // the list). Up to 4 people (5 on a helper's phone); past that the list alone reads better.
+  // The list below says the same in words, so the picture is hidden from screen readers.
+  const HUB_ANGLES = { 1: [-90], 2: [180, 0], 3: [-150, -30, 90], 4: [-135, -45, 135, 45], 5: [-90, -18, 54, 126, 198] };
+  function renderHub() {
+    const people = familyPeople(household);
+    const canAdd = owner;
+    const slots = people.length + (canAdd ? 1 : 0);
+    if (!people.length || !HUB_ANGLES[slots]) { hubSlot.replaceChildren(); return; }
+    // Each layout's spread: as wide as the names allow without running past the sheet's edge.
+    const [RX, RY] = { 1: [118, 104], 2: [112, 104], 3: [110, 108], 4: [132, 112], 5: [110, 106] }[slots];
+    const W = 300, CX = 150, FACE = 26, MID = 38;
+    const waitingAt = (i) => owner && i < people.length && people[i].id && !people[i].opened_at;
+    const offs = HUB_ANGLES[slots].map((deg) => [RX * Math.cos((deg * Math.PI) / 180), RY * Math.sin((deg * Math.PI) / 180)]);
+    // Faces above the middle carry their name above them, so no line runs through a name.
+    const up = (i) => offs[i][1] < -10;
+    const label = (i) => (waitingAt(i) ? 48 : 26); // name, plus the tag when there is one
+    // Fit the box to what's drawn: no empty band above the top name or below the lowest one.
+    const CY = 6 - Math.min(-MID, ...offs.map(([, y], i) => y - FACE - (up(i) ? label(i) : 0)));
+    const H = Math.ceil(CY + Math.max(MID + 6, ...offs.map(([, y], i) => y + FACE + (up(i) ? 4 : label(i) + 2)))) + 4;
+    const at = (i) => [CX + offs[i][0], CY + offs[i][1]];
+    // Set through the style object: the page's CSP (style-src 'self') drops style="" attributes.
+    const place = (node, x, y) => { node.style.left = `${(x / W) * 100}%`; node.style.top = `${(y / H) * 100}%`; return node; };
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const box = el("div", { class: "family-hub" });
+    box.style.aspectRatio = `${W} / ${H}`;
+    svg.setAttribute("class", "hub-lines");
+    const svgEl = (tag, attrs) => {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      svg.append(n);
+      return n;
+    };
+    const nodes = [];
+    people.forEach((p, i) => {
+      const [x, y] = at(i);
+      const waiting = waitingAt(i);
+      svgEl("line", { x1: CX, y1: CY, x2: x, y2: y, class: waiting ? "hub-line is-waiting" : "hub-line" });
+      nodes.push(place(el("div", { class: "hub-node" + (waiting ? " is-waiting" : "") + (up(i) ? " is-up" : "") },
+        faceAvatar(p, "hub-face"),
+        el("span", { class: "hub-name" }, p.name),
+        waiting ? el("span", { class: "hub-tag" }, t("notOpenedShort")) : null), x, y));
+    });
+    // An envelope halfway along each line that's in use: the letters reach this person.
+    people.forEach((p, i) => {
+      if (waitingAt(i)) return;
+      const [x, y] = at(i);
+      // Halfway along the part of the line you can see, between the two faces.
+      const d = Math.hypot(x - CX, y - CY), k = (MID + d - FACE) / 2 / d;
+      const mx = CX + (x - CX) * k, my = CY + (y - CY) * k;
+      svgEl("circle", { cx: mx, cy: my, r: 11, class: "hub-badge" });
+      svgEl("path", { d: `M${mx - 5.5} ${my - 3.5}h11v7.5h-11z M${mx - 5.5} ${my - 3}l5.5 4 5.5-4`, class: "hub-envelope" });
+    });
+    let add = null;
+    if (canAdd) {
+      const [x, y] = at(people.length);
+      svgEl("line", { x1: CX, y1: CY, x2: x, y2: y, class: "hub-line is-add" });
+      add = el("button", {
+        type: "button", class: "hub-node hub-add" + (up(people.length) ? " is-up" : ""), "aria-label": t("addSomeone"),
+        onclick: () => {
+          if (mode !== "code") { mode = "code"; sentTo = null; fetchCode(); }
+          addSlot.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        },
+      }, el("span", { class: "hub-face is-add", "aria-hidden": "true" }, icon("plus")),
+        el("span", { class: "hub-name", "aria-hidden": "true" }, t("addShort")));
+      place(add, x, y);
+    }
+    const centre = owner ? t("you") : household.senior_name || "";
+    box.append(
+      svg,
+      el("div", { class: "hub-people", "aria-hidden": "true" },
+        place(el("div", { class: "hub-node hub-centre" },
+          el("span", { class: "hub-face is-centre" }, centre || icon("user"))), CX, CY),
+        ...nodes),
+      add || "");
+    hubSlot.replaceChildren(box);
+  }
+
   function render() {
     const rows = (household.members || []).map(row);
     if (household.caregiver_name) {
@@ -5353,6 +5440,7 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
     }
     list.replaceChildren(...rows);
     if (owner) { renderRequests(); renderAdd(); }
+    if (!send) renderHub();
   }
 
   function close() {
