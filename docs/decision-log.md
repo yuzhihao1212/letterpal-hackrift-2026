@@ -29,7 +29,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** at 375×812 the sheet is 593 px in 593 px of room at default text (was 689 px, plus about 60 px once Save appeared); one size up it's 787 px in 690 px, so a short scroll remains; at the largest text it still scrolls. The link is found less often down there. Field beside the button is narrower; at large text Save drops under it.
 - **Risks to watch:** seniors saving the name before showing the code may now feel the name is required; it isn't. If helpers far away can't find the link, raise it.
 - **Verified:** fake mode at 375 px (default and next text size) and 320 px Tamil at the largest text, measured as above. New `tests/test_add_sheet.py`: order name, code, link; Save visible before typing; nothing jumps on typing; fits at 375×812; empty Save goes back to the field. Full suite: 594 passed, 34 skipped. Not checked on a real phone or with a screen reader.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `587dba7` and pushed; not deployed.
 
 ## 2026-12-09 · The reading photo drifts and pulses instead of a gliding frame
 - **From → to:** while a letter was read, an ink frame glided over the photo to where the sender and the amount usually sit, dimming the rest → the whole photo drifts slowly, a light sheen passes over it, and it flashes highlighter yellow as each step starts. Nothing points at a spot.
