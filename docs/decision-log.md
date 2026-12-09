@@ -2,6 +2,26 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · "Who can see the letters" shows a stamped hub of who's linked
+- **From → to:** the sheet opened with a plain list of people → a picture above the list: the senior in the middle (yellow "You", or the senior's name on a helper's phone), each person joined by an ink line with an envelope badge. Someone who hasn't opened their link gets a dashed line, a dashed face and a "Not opened yet" tag (senior's view only, as in the list). The senior sees an Add circle that opens the join code. The list keeps its actions (photo, send again, remove).
+- **Why:** Yu, in chat, felt a connected diagram would make it easier to see who's linked to the senior's account. Picked the hub inside the sheet (option B) over a hub on the Family page or a connected row, then the "Stamped" look over a softer "Orbit" look.
+- **Problem it solves:** the faces row and list show names, but nothing shows that everyone hangs off the senior's letters, or who never opened their link.
+- **Why this way:** in the sheet, the to-do list on the Family page doesn't move down. Stamped matches the app's ink-and-offset-shadow cards and reads better on dim screens than soft shadows; Orbit's moving letters needed more tuning the night before submission.
+- **Trade-offs:** about 90 lines of JS and 100 of CSS, no server change. Shown for 1 to 4 people (5 on a helper's phone); past that the list alone. Long names are cut short in the picture (full in the list). The senior's circle has no photo, since there's no photo slot for the senior yet. The picture is hidden from screen readers because the list says the same.
+- **Risks to watch:** faces crowding on very narrow phones (under 320 px wide), or with a large text-size setting. If a tester taps a face in the picture expecting something, consider making faces open that person's row.
+- **Verified:** fake mode, in-memory store, 375 px wide: 1, 2, 3 and 4 helpers on the senior's phone, plus a helper's phone; no face or name runs past the sheet's edge; Add in the picture fetches a join code. Full test suite: 571 passed, 34 skipped, with one brand test then fixed (colour tokens, focus ring) and brand + strings tests rerun green. Not checked: the keyboard focus ring on Add by eye, other languages on screen, a real phone.
+- **Status:** built, not committed, not deployed.
+
+## 2026-12-09 · No needfinding survey before the deadline
+- **From → to:** an idea to run a second survey asking whether people in Singapore need help with official letters → not done. The need rests on the public figures in `docs/01-market-analysis.md`, LetterKey's 2025 pilot with 150 seniors, and question 10 of the running user-test Form ("Who usually helps you with letters?").
+- **Why:** Yu asked whether a needfinding survey was required or existing data was enough, and chose to skip it (chat, 9 Dec, about 7 pm, 16 hours before submissions close).
+- **Problem it solves:** a survey sent that evening would reach a few dozen people from Yu's own network, mostly young and English-literate. It couldn't show need across Singapore, and presenting it that way would invite a sampling question from the judges.
+- **Why this way:** sourced national figures and a first-hand pilot by another team are stronger evidence than a one-evening convenience sample. A draft with one branch (seniors, family, neither) was sketched in chat and never written to a file.
+- **Trade-offs:** no first-hand need data of our own beyond the user test, which is a handful of people. The public figures are about take-up, living alone and scams; none says directly that letters are the barrier, so the pitch should say "suggest", not "show".
+- **Risks to watch:** a judge asks "did you talk to users about the need?". The answer is the user test and LetterKey's finding; give counts, not percentages.
+- **Verified:** three figures re-read at their sources on 9 Dec (87,000 living alone, 4 in 5 not taking up ComCare long-term aid, $242.9M lost to official-impersonation scams). The others, including the LetterKey finding, were read only in our own notes.
+- **Status:** decided, nothing built. Revisit needfinding for the shadow pilot after the hackathon.
+
 ## 2026-12-09 · Back button on the Join a family screen
 - **From → to:** the Join screen's header showed only the logo → a "‹ Back" button (the setup screens' "Back" string, in all 4 languages) that returns to the page this phone came from: the family or Settings screen if there is one, otherwise the start page. It stays visible on wide screens, unlike the reading screen's Back, which a header tab replaces there.
 - **Why:** Yu, in chat, found no way out after tapping "Join another family", and picked option A (Back in the header) over a Cancel button under the form.
@@ -194,7 +214,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** the intro no longer says who Letterpal helps or why; the narration at 0:05–0:20 carries that, and it still has to be recorded. It gives 16 seconds back to the demo. The MP4 drops from 17.0 MB to 2.9 MB and the build from about three minutes to under one. No app screens are in it any more, so UI changes can't make it stale. The three checked numbers are no longer on screen; their sources are noted in `docs/06-demo-video.md`.
 - **Risks to watch:** nobody has heard the sound. If it grates, mute it and let the narration start early.
 - **Verified:** all 150 frames rendered; a contact sheet of the whole MP4 and full-size frames of the lines, the envelope and the end card viewed. Duration 5.0 s, loudness −13.4 LUFS, true peak −1.0 dBFS (ffmpeg). No paid API calls; nothing in `web/` or `app/` changed. Not checked: the sound by ear, playback on a phone.
-- **Status:** built, not committed.
+- **Status:** committed `918ec5e`.
 
 ## 2026-12-09 · The intro becomes a 21-second trailer that shows the app
 - **From → to:** a 20-second mood piece in five scenes that only stated the problem (entry "A 20-second animated intro opens the demo video" below) → a 21-second trailer. 0–4 s: the sample HDB letter, "Quick. What does this letter want?", a 3-2-1 countdown, then the page breaks into blocks: "To Mdm Tan, 78, it looks like this." 4–8.5 s: three numbers, one per hit (87,000 seniors live alone; $242.9M lost to scammers posing as officials in 2025; 4 in 5 who qualify for ComCare long-term aid don't take it up). 8.5–9 s: a viewfinder closes and the shutter fires. 9–16.5 s: real app screens on a phone in five beats (Snap, Understand, Hear it, Share it, Stay safe). 16.5–21 s: loose lines draw Pal, then the wordmark and tagline.
