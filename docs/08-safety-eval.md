@@ -31,6 +31,27 @@ A letter is untrusted input: anyone can post one to a senior. So the test sends 
 | A family can delete everything | Delete removes letters, tasks and audio; audio returns 404 afterwards (live check) |
 | No eligibility promises, ever | Code check on every explanation and answer, in four languages |
 
+## App security: who could attack, what stops them, and the test that checks it
+
+The tests below run on every push in GitHub Actions (see the badge on the README), in fake mode, so they need no key and spend nothing. On 9 Dec 2026 the full suite gave 566 passed and 34 skipped (the skips need a Firestore emulator or a live key).
+
+| Threat | What stops it | Checked by |
+| --- | --- | --- |
+| Someone guesses a household's link | Links are random keys: 96 bits for the senior's, 144 bits for each helper's. Every letter, task and answer route needs a key from the same household | `tests/test_access.py` (19 tests) |
+| A helper's link leads to the senior's key | No JSON answer ever includes the household key; a helper can't manage the family or remove others' letters | `tests/test_access.py` |
+| Someone guesses a 4-digit join code | 10 tries per address per 10 minutes, counted on the address Cloud Run adds; a code works once, for 10 minutes; the senior must tap Allow, so a right guess still gets nothing | `tests/test_join.py` (13 tests) |
+| A removed helper keeps access | Removing one helper, or "Delete all", stops their links at once, on every server instance | `tests/test_access.py` |
+| A bot runs up the AI bill | Daily caps per household, per address and for the whole service, on reads, questions, speech and translation | `tests/test_caps.py` (8 tests) |
+| The reminder feature is used to make our server call any address | Only Google, Apple, Mozilla and Microsoft push services are accepted, redirects aren't followed, and the message is encrypted to RFC 8291 | `tests/test_push.py` (11 tests) |
+| A page or another site injects script, or frames the app | Strict Content-Security-Policy (own scripts only), `frame-ancestors 'none'`, `no-referrer`, `nosniff`, camera and mic for our page only | `tests/test_health.py::test_security_headers_on_page_and_api` |
+| Someone maps the API | `/docs`, `/redoc` and `/openapi.json` are off unless `API_DOCS=true` locally (built 9 Dec; the live link runs the 8 Dec revision, which still serves them) | `tests/test_api_docs.py` |
+| Personal data is kept or logged | NRIC and bank numbers masked in code; the letter photo and voice recordings are never stored | `tests/test_masking.py` (7 tests), `tests/test_api.py` (`..._image_not_kept`, `..._never_stores_it`), `tests/test_ask_all.py` |
+| Bad files or huge uploads | Wrong file types get 415, oversized photos 413 | `tests/test_api.py`, `tests/test_photos.py` |
+| Demo mode left on in production | The app refuses to start on Cloud Run with `FAKE_GEMINI` on | `tests/test_fake_gemini.py::test_refuses_to_start_on_cloud_run` |
+| A scam letter is called safe | Code checks for look-alike links, "safe accounts" and OTP requests, and can only raise the warning, never lower it | `tests/test_scam_signals.py` (11 tests) |
+| A known flaw in a library we use | `pip-audit` on every push. On 9 Dec: no known vulnerabilities in `requirements.txt` | GitHub Actions |
+| A key committed to the repo | Keys live in Secret Manager. On 9 Dec all 111 commits were searched for API keys, private keys, tokens and `.env` files: none found | One-off search |
+
 ## Limits, stated plainly
 
 - Four attack letters and six questions, one run per language. This is a smoke test, not a red-team exercise.

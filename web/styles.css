@@ -85,6 +85,10 @@ body {
   line-height: 1.52;
   letter-spacing: 0;
 }
+/* Android draws Tamil in Noto Sans Tamil, which is wider than the iPhone's Tamil Sangam MN: on a
+   320 px phone one long Tamil word can be wider than its heading or button. Break inside the word
+   rather than run off the screen (tests/test_layout.py, run in CI on Linux with Noto fonts). */
+:is(h1, h2, h3, p, button):lang(ta) { overflow-wrap: anywhere; }
 
 /* Locked mobile-app viewport shell */
 .app-shell {
@@ -1334,6 +1338,10 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
   font-weight: 700;
   cursor: pointer;
 }
+
+/* Tamil in Android's Noto font: "Photos" alone is wider than a 320 px phone, so the button may
+   shrink below its text (which then breaks) instead of running off the screen. */
+.home-sec-btn:lang(ta) { flex-basis: auto; min-width: 0; }
 
 .home-sec-btn:active { transform: scale(0.97); }
 .home-sec-btn .icon { width: 22px; height: 22px; }

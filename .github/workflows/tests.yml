@@ -1,0 +1,43 @@
+# Runs the whole test suite and a dependency audit on every push and pull request.
+# No secrets: there's no Gemini key here, so every AI step answers from the demo cache and
+# nothing is spent. The browser tests use the runner's Google Chrome; the Noto fonts give
+# Chinese and Tamil real glyphs, so the layout checks measure real text.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"  # the same as the Dockerfile
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Fonts and ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-core ffmpeg
+      - name: Install
+        run: pip install -r requirements-dev.txt
+      - name: Google Chrome for the browser tests
+        run: google-chrome --version || python -m playwright install --with-deps chrome
+      - name: Tests
+        run: python -m pytest -q
+
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Known vulnerabilities in the app's packages
+        run: pip install pip-audit && pip-audit -r requirements.txt

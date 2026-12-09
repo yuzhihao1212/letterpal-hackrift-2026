@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Long Tamil words break instead of running off small Android screens
+- **From → to:** in Android's Tamil font (Noto Sans Tamil, wider than the iPhone's Tamil Sangam MN), five places ran off or touched the edge of a 320 px screen: setup step 1's heading, the home Photos button, the To do pill, "Ask by voice" and the scam alert title (the last two at 200% text), plus the family invite text → headings, paragraphs and buttons in Tamil may break inside a word (`overflow-wrap: anywhere`), and the home buttons may shrink below their label in Tamil.
+- **Why:** found while setting up CI (entry above): the layout tests run on Linux with Noto fonts, the same Tamil font Android phones use, and failed there though they pass on the Mac.
+- **Problem it solves:** a Tamil reader on a small Android phone could lose the start and end of a heading off the screen.
+- **Why this way:** one Tamil-only rule instead of per-element font sizes; shrinking fonts below 14 px would break our text-size floor.
+- **Trade-offs:** a word can now split mid-word at 320 px, e.g. the To do pill reads "வேண்டிய / வை". English, Chinese and Malay are unchanged.
+- **Risks to watch:** a native Tamil reader may find mid-word breaks odd; if so, shorten the Tamil labels instead.
+- **Verified:** the five Tamil layout cases pass on Linux (Python 3.12, Chrome, Noto fonts, amd64 container); full suite on the Mac 566 passed, 34 skipped; Tamil screens at 320 px screenshotted on Linux. Not checked on a real Android phone.
+- **Status:** built, not committed.
+
 ## 2026-12-09 · Add "Clear all letters" and a typed confirm on "Delete all family data"
 - **From → to:** the foot of the Family page had one button, "Delete all family data" (one confirm, 24-hour undo) → two: "Clear all letters" (removes every letter with its to-dos and answers, keeps family members linked, one confirm, no undo) and "Delete all family data", which now also needs the senior to type a phrase before it runs. The phrase follows the screen's language ("Confirm Delete", 「确认删除」, "Sahkan Padam"; Tamil uses "Confirm Delete"), and "confirm delete" in English always works, case and spaces ignored. New endpoint `DELETE /api/households/{hid}/letters`, senior's own link only.
 - **Why:** Yu, in chat, picked option B from the mockup: a reset between user-test seniors that keeps the iPad's family link, plus a typed double confirm on the step that wipes everything.
@@ -56,7 +66,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** CI runs in fake mode with no secrets, so it spends nothing and can't leak a key; the Noto fonts make the Chinese and Tamil layout checks measure real glyphs. Actions are pinned to major tags (v4, v5), not commit SHAs; pinning to SHAs is the stricter practice, left for later.
 - **Trade-offs:** about 5 to 8 minutes of runner time a push (free on a public repo). A flaky browser test would show a red X on the repo. The badge and the table only help once the repo is public.
 - **Risks to watch:** a red run the night before judging; if a browser test is flaky on Linux, fix it or move browser tests to their own job rather than hide the failure.
-- **Verified:** history scan of all 111 commits found no keys or secret files. The CI steps were run in an amd64 Linux container (Python 3.12, Chrome, Noto fonts): see the result below. Not yet run on GitHub.
+- **Verified:** history scan of all 111 commits found no keys or secret files. The CI steps were run in an amd64 Linux container (Python 3.12, Chrome, Noto fonts): the first run found five real Tamil overflows (entry above), fixed; the full suite then passed in that container, 566 passed, 34 skipped. Not yet run on GitHub.
 - **Status:** built, not committed.
 
 ## 2026-12-09 · User test answers go in a Google Form, not on paper

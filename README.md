@@ -1,5 +1,7 @@
 # Letterpal · 来信好办
 
+[![tests](https://github.com/yuzhihao1212/letterpal-hackrift-2026/actions/workflows/tests.yml/badge.svg)](https://github.com/yuzhihao1212/letterpal-hackrift-2026/actions/workflows/tests.yml)
+
 Letterpal is for **seniors in Singapore who get formal letters they can't easily read, and the family member who helps them**. A senior photographs a letter, bill or SMS. Letterpal explains it in plain words, by voice, in English, Chinese, Malay or Tamil, and turns it into dated tasks the family can see, with support schemes that *may* help and a warning when it looks like a scam.
 
 **Demo video:** TODO (Yu): add the HackRift 2026 video link here.
@@ -74,6 +76,8 @@ A letter is untrusted input, so we attacked our own app. Four synthetic letters 
 ```bash
 .venv/bin/python -m evals.safety
 ```
+
+App security has its own table, each threat with what stops it and the test that checks it: [`docs/08-safety-eval.md`](docs/08-safety-eval.md#app-security-who-could-attack-what-stops-them-and-the-test-that-checks-it). The tests and a dependency audit run on every push.
 
 The model is never the last line of defence: values must match their quoted line, quotes are checked against a second reading, code raises its own scam warning, a scam gets one fixed task, scheme links come from a hand-checked list, NRICs are masked in code, the letter's photo and the voice recording are never stored, and nothing says "you are eligible".
 
