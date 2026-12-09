@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · On Do this next, the tick leads and See the letter is a link
+- **From → to:** the card's heaviest control was "See the letter" (a 60 px pill with an ink outline, a hard shadow and the largest button text) under a tick row with a thin grey border; ticking filled that pill yellow and turned it into "Done" → the tick row has the 2 px ink border, and it is the tick row that fills yellow and says "Done". "See the letter" is a muted, underlined link under it, 44 px tall. The card is about 20 px shorter.
+- **Why:** Yu said the "See the letter" button was overpowering and picked option A from a mockup of four (chat, 9 Dec night).
+- **Problem it solves:** the card's job is the tick, but the eye landed on the side action first.
+- **Why this way:** option B (a small icon button beside the tick) had no word on it, which is harder for a senior to read. Option C (the step itself opens the letter) left only a small arrow to hint at the tap.
+- **Trade-offs:** the Done moment plays on a smaller surface than the old pill. The letter link is easier to miss for someone who wants the letter first; the letter's own row is just below. The demo video and deck shots of this card no longer match. No new strings.
+- **Risks to watch:** testers not finding the letter from this card. If so, give the link the outlined button style without the shadow.
+- **Verified:** fake mode, no paid calls. At 375 px: the tick has the ink border, the link has no border or shadow and is 44 px tall; the ticked look (yellow fill, "Done") was set in the page without sending a tick, since the preview's data is shared. At 320 px with the largest text: nothing cut off, no sideways scroll. `tests/test_card_fold.py` updated; it clicks the tick for real and checks the row says "Done" and the card moves on. Tests on a clean copy of `6c59424` plus only this change: 592 passed, 34 skipped. Not checked: a real phone, a screen reader, the other three languages.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · Family circles sheet: your own circle apart from the circles you're in
 - **From → to:** the header's switcher sheet ("Whose letters") listed every circle the same way, an initial and "Your letters" / "Ah Ma's letters" → the sheet is "Family circles", with "My circle" (your face with the highlighter ring, the people you let in as small faces under it) and "Circles I'm in" (each senior's face, yours on its edge, and how many are in it), then Join another family circle as before. The header's circle name now ends in "…" before the Guide button.
 - **Why:** Yu asked how to show the user's own circle apart from the ones they're in, and picked "A: Two groups" from three mockups (chat, 9 Dec).
@@ -20,7 +30,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** the labels are longer. The tab label takes two lines in Malay, at 320 px, and at the largest text in English, Malay and Tamil (the tab bar grows 20 to 24 px; its items now align to the top so the icons stay level). The guide phone's Send button takes two lines in English and three in Malay and Tamil. The Chinese, Malay and Tamil terms are unchecked by a native reader. The Terms and Privacy notice changed wording without a new version number, since the meaning is the same and a new `TERMS_VERSION` would ask everyone to agree again. The deck and the recorded intro video still show the old labels in their screenshots.
 - **Risks to watch:** a native reader finding one of the three translations odd; the wider Send button on the result screen at large text in Malay or Tamil. Way back for the tab alone: give it its own short label.
 - **Verified:** fake mode, no paid calls. Seen at 375 px in English: the tab bar, Settings heading and footer link, the guide page. Tab label measured at 320 and 375 px, normal and largest text, with all four languages' words. Tests, on a clean copy of `da32ccb` plus only this change: 589 passed, 3 failed (they quoted the old tab name) and 34 skipped; after fixing those three, the 60 tab, layout, label and brand tests passed. The whole suite was not re-run after that fix. Not checked: the other three languages on real screens beyond those measurements, a real phone, a screen reader.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `eb8d37c` and pushed; not deployed.
 
 ## 2026-12-09 · Your own face and name at the top of Settings, with the senior's own photo
 - **From → to:** the senior could add photos of her helpers but not of herself; she was her name (or "You") in a yellow circle → Settings opens with her face and name; a tap picks a photo ("Add your photo" / "Change photo"), and a bin beside it removes it. Her photo then shows in the middle of "Who can see the letters", first in a helper's faces row, and on steps she ticked. A helper gets the same row for their own photo (the one on the family list).

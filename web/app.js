@@ -8102,7 +8102,7 @@ async function familyView(hid, myToken) {
     return node;
   }
 
-  // To do, top of the page: the one step to do next with a big Done, the scam letters folded
+  // To do, top of the page: the one step to do next with its tick, the scam letters folded
   // behind one red strip, then Ask about all the letters (Yu's pick "B: one thing at a time", 9 Dec).
   function nextUp(todo) {
     for (const l of todo) {
@@ -8122,11 +8122,12 @@ async function familyView(hid, myToken) {
     const d = due ? daysUntil(due) : null;
     const when = firstTag(l) || (due ? el("span", { class: "first-tag" }, `${t("dueOn", niceDate(due, lang))} · ${t("inDays", d)}`) : null);
     const see = el("button", { type: "button", class: "next-see", "data-key": "next-see", onclick: () => goToLetter(l.id) },
-      el("span", { class: "next-fill", "aria-hidden": "true" }), icon("doc"), el("span", {}, t("nextSee")));
+      icon("doc"), el("span", {}, t("nextSee")));
     const tick = el("button", {
       type: "button", class: "next-tick", role: "checkbox", "aria-checked": "false", "data-key": "next-tick",
-      "aria-describedby": "next-step-text", onclick: () => tickNext(tk, shown, tick, see),
-    }, el("span", { class: "next-box", "aria-hidden": "true" }, icon("check")), el("span", {}, t("nextTick")));
+      "aria-describedby": "next-step-text", onclick: () => tickNext(tk, shown, tick),
+    }, el("span", { class: "next-fill", "aria-hidden": "true" }),
+      el("span", { class: "next-box", "aria-hidden": "true" }, icon("check")), el("span", { class: "next-tick-label" }, t("nextTick")));
     return el("section", { class: "group-box next-card", "aria-labelledby": "next-title" },
       el("h2", { id: "next-title", class: "next-label" }, t("nextTitle")),
       when,
@@ -8139,14 +8140,14 @@ async function familyView(hid, myToken) {
     );
   }
 
-  // Ticking the step turns "See the letter" into Done: the highlighter fills it, the word
-  // changes, and a moment later the card moves on (Yu's pick, 9 Dec). Nothing on the card says
+  // Ticking the step turns the tick row itself into Done: the highlighter fills it, the word
+  // changes, and a moment later the card moves on. The tick is the card's one strong control;
+  // "See the letter" is a quiet link under it (Yu's pick "A", 9 Dec). Nothing on the card says
   // Done until the step is ticked, so nobody taps Done before doing it.
-  function tickNext(tk, shown, tickBtn, seeBtn) {
+  function tickNext(tk, shown, tickBtn) {
     if (tickBtn.getAttribute("aria-checked") === "true") return;
     tickBtn.setAttribute("aria-checked", "true"); // not disabled: focus stays on it, and moves to the next card's tick
-    seeBtn.classList.add("is-done");
-    seeBtn.replaceChildren(el("span", { class: "next-fill", "aria-hidden": "true" }), icon("check"), el("span", {}, t("nextDone")));
+    tickBtn.querySelector(".next-tick-label").textContent = t("nextDone");
     announce(t("nextJustDone", shortTitle(shown.text)));
     const token = myToken;
     setTimeout(() => { if (token === viewToken && tickBtn.isConnected) markNextDone(tk, shown); }, motionReduced() ? 500 : 1100);

@@ -1,7 +1,7 @@
 """Family, To do: one step to do next, and each letter as a short row until it's opened.
 
-"Do this next" shows the first open step of the most urgent letter, a tick box and "See the letter".
-Ticking the step turns that button into Done; a moment later the card moves on to the next step
+"Do this next" shows the first open step of the most urgent letter, a tick row and a quiet
+"See the letter" link. Ticking the step turns the tick row into Done; a moment later the card moves on to the next step
 and leaves a line with Undo. With every step ticked, Pal says "All done!". Each letter below is a row
 (date, name, amount, steps left); a tap opens its full card, which keeps the row's own top, and a
 tap on that top turns it back into the row, with focus on it.
@@ -41,11 +41,16 @@ def test_ticking_turns_the_button_into_done_then_moves_on(browser, base_url):  #
     context, page, errors = _family(browser, base_url)
     try:
         assert _next(page) == {"step": "Pay HDB arrears of $1,240.50", "undo": None}
-        assert page.inner_text(".next-see").strip() == "See the letter", "no Done before the tick"
+        assert page.inner_text(".next-tick").strip() == "Tick when it's done", "no Done before the tick"
+        # The tick is the card's strong control; "See the letter" is a plain link under it.
+        assert page.evaluate("""() => { const see = getComputedStyle(document.querySelector('.next-see'));
+          const tick = getComputedStyle(document.querySelector('.next-tick'));
+          return [see.borderTopWidth, see.boxShadow, tick.borderTopWidth,
+            Math.round(document.querySelector('.next-see').getBoundingClientRect().height) >= 44]; }""") == ["0px", "none", "2px", True]
         page.click(".next-tick")
         assert page.evaluate("""() => [document.querySelector('.next-tick').getAttribute('aria-checked'),
-          document.querySelector('.next-see').classList.contains('is-done'),
-          document.querySelector('.next-see').textContent.trim()]""") == ["true", True, "Done"]
+          document.querySelector('.next-tick').textContent.trim(),
+          document.querySelector('.next-see').textContent.trim()]""") == ["true", "Done", "See the letter"]
         page.wait_for_function("() => document.querySelector('.next-step')?.textContent.startsWith('Contact')", timeout=4000)
         assert _next(page) == {"step": "Contact HDB Branch about a payment plan",
                                "undo": "Done: Pay HDB arrears of $1,240.50"}
