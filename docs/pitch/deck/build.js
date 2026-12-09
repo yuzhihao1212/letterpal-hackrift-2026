@@ -455,12 +455,19 @@ async function main() {
       s.addText(t, { x: x - 0.6, y: y + d + 0.08, w: 1.2, h: 0.3, fontSize: 13, bold: true, color: C.text2, align: "center",
         margin: 0, isTextBox: true, objectName: id("Done label") });
     }
+    // Partner, not rival: LetterKey reads it (dialects too); Letterpal can take over at the steps.
+    s.addText([
+      { text: "Built to work alongside LetterKey", options: { bold: true, fontSize: 15, color: C.text1, breakLine: true } },
+      { text: "It reads her letter aloud, Hokkien and Cantonese included. Letterpal can take it from there.",
+        options: { fontSize: 13, color: C.text2 } },
+    ], { x: M, y: 5.1, w: 4.6, h: 0.95, valign: "top", margin: 0, paraSpaceAfter: 3, isTextBox: true,
+      objectName: "Alongside LetterKey" });
     s.addText([
       { text: "\"Follow-up actions are the slowest part.\"  ", options: { bold: true, color: C.text1 } },
       { text: "LetterKey's Active Ageing Centre partner (build.gov.sg, Build for Good 2025, read 8 Dec 2026)", options: { color: C.text2 } },
     ], { x: M, y: 6.4, w: W - 2 * M, h: 0.4, fontSize: 14, margin: 0, valign: "middle", isTextBox: true,
       objectName: "LetterKey quote" });
-    s.addNotes("Reading letters for seniors isn't new. Translate apps turn the text into another language. LetterKey, from GovTech's Build for Good 2025, reads a letter aloud in six languages, including Hokkien and Cantonese, which we don't do, and it reached 150 users. But its own Active Ageing Centre partner said follow-up actions are the slowest part of helping with letters. That's where Letterpal keeps going: the letter becomes dated steps, someone in her Trusted Circle takes one on, and it's ticked when it's done. Dutiful, in the US, also files letters for each family member, but it has no Singapore agencies or schemes.");
+    s.addNotes("Reading letters for seniors isn't new. Translate apps turn the text into another language. LetterKey, from GovTech's Build for Good 2025, reads a letter aloud in six languages, including Hokkien and Cantonese, which we don't do, and it reached 150 users. But its own Active Ageing Centre partner said follow-up actions are the slowest part of helping with letters. That's where Letterpal keeps going: the letter becomes dated steps, someone in her Trusted Circle takes one on, and it's ticked when it's done. So we see it as working alongside LetterKey, not against it: LetterKey reads the letter, in her dialect if she likes, and Letterpal can pick up from there. Dutiful, in the US, also files letters for each family member, but it has no Singapore agencies or schemes.");
   }
 
   // ---- 6. Shows its source -------------------------------------------------------------------
@@ -1092,14 +1099,14 @@ async function main() {
     ], { x: fx + 0.25, y: fy + 0.08, w: fw - 0.4, h: fh - 0.16, rotate: -2, color: "FFFFFF", valign: "middle", margin: 0,
       isTextBox: true, objectName: "Fare card text" });
 
-    // Who could host it.
+    // Who hosts it, and who pays: the centre, as part of the letter help it already gives (our proposal).
     s.addText([
-      { text: "Possible hosts", options: { bold: true, fontSize: 15, color: C.text1, breakLine: true } },
+      { text: "The centre hosts it and pays; it's free to Mdm Tan", options: { bold: true, fontSize: 15, color: C.text1, breakLine: true } },
       { text: "Fei Yue (Senja AAC) · People's Association CCs · IMDA Digital Ambassadors", options: { fontSize: 13, color: C.text2, breakLine: true } },
       { text: "No organisation has agreed yet.", options: { fontSize: 13, color: C.accent2 } },
     ], { x: 5.75, y: 5.4, w: W - M - 5.75, h: 1.1, valign: "middle", margin: 0, paraSpaceAfter: 3, isTextBox: true,
       objectName: "Partners" });
-    s.addNotes("It runs today on Cloud Run in Singapore, tested live. The next stop is a shadow pilot with an Active Ageing Centre: staff help seniors as usual, and Letterpal's answers are graded afterwards before anyone relies on them. It moves to the assisted stage only when at least 95% of facts match the helper, there are zero harmful errors in the last 50 letters, and every scam the helper spotted was flagged. From assisted to limited live, the helper must correct fewer than 1 in 20 answers and say it saves time. These stages are our proposal, not a standard. Cost at 1,000 seniors, expected: about US$120 a month for the AI, at four letters each and about US$0.03 a letter to read, explain and speak, measured from token counts at list prices; questions and Cloud Vision come on top; Cloud Run and Firestore should stay under US$20. Possible hosts are Fei Yue's Senja AAC, People's Association community centres and IMDA's Digital Ambassadors. No organisation has agreed yet.");
+    s.addNotes("It runs today on Cloud Run in Singapore, tested live. The next stop is a shadow pilot with an Active Ageing Centre: staff help seniors as usual, and Letterpal's answers are graded afterwards before anyone relies on them. It moves to the assisted stage only when at least 95% of facts match the helper, there are zero harmful errors in the last 50 letters, and every scam the helper spotted was flagged. From assisted to limited live, the helper must correct fewer than 1 in 20 answers and say it saves time. These stages are our proposal, not a standard. Cost at 1,000 seniors, expected: about US$120 a month for the AI, at four letters each and about US$0.03 a letter to read, explain and speak, measured from token counts at list prices; questions and Cloud Vision come on top; Cloud Run and Firestore should stay under US$20. Mdm Tan never pays: the centre runs it as part of the letter help it already gives, so the cost sits in its service budget. Possible hosts are Fei Yue's Senja AAC, People's Association community centres and IMDA's Digital Ambassadors. No organisation has agreed yet.");
   }
 
   // ---- 14. Close -----------------------------------------------------------------------------
