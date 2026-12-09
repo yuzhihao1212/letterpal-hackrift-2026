@@ -43,8 +43,16 @@ def test_scam_with_payment_task_fails():
 def test_answer_checks():
     hdb, scam = EXPECTED["letter-1-hdb-arrears.png"], EXPECTED["letter-3-mas-scam-sms.png"]
     assert score_answer(hdb, {"answer": "可以打电话问建屋局。"}, "zh") == []
-    assert score_answer(hdb, {"answer": "Call HDB."}, "zh") == ["ask: answer is not in Chinese"]
+    assert score_answer(hdb, {"answer": "Call HDB."}, "zh") == ["ask: answer is not in zh"]
     assert any("1799" in f for f in score_answer(scam, {"answer": "这是假的。"}, "zh"))
+
+
+def test_malay_and_tamil_answers_must_be_in_that_language():
+    hdb = EXPECTED["letter-1-hdb-arrears.png"]
+    assert score_answer(hdb, {"answer": "Anda boleh hubungi HDB untuk bayar secara ansuran."}, "ms") == []
+    assert score_answer(hdb, {"answer": "You can call HDB to pay in parts."}, "ms") == ["ask: answer is not in ms"]
+    assert score_answer(hdb, {"answer": "தவணைகளில் செலுத்த HDB-ஐ அழைக்கலாம்."}, "ta") == []
+    assert score_answer(hdb, {"answer": "You can call HDB."}, "ta") == ["ask: answer is not in ta"]
 
 
 def test_money_coming_in_must_not_read_as_a_bill():

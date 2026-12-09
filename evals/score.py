@@ -7,7 +7,24 @@ from app.pipeline import SCAM_TASK
 from app.schemas import LetterExtraction
 
 _CJK = re.compile(r"[一-鿿]")
-_HELP = {"zh": re.compile(r"可能.{0,12}帮|或许.{0,12}帮|也许.{0,12}帮"), "en": re.compile(r"\b(may|might) (also )?help\b", re.I)}
+_HELP = {"zh": re.compile(r"可能.{0,12}帮|或许.{0,12}帮|也许.{0,12}帮"), "en": re.compile(r"\b(may|might) (also )?help\b", re.I),
+         "ms": re.compile(r"mungkin (juga )?(boleh )?membantu", re.I),
+         # Tamil: the model's own "may help" (உதவக்கூடும், உதவலாம்), or the app's English fallback line.
+         "ta": re.compile(r"உதவ(க்கூடும்|லாம்|க் கூடும்)|\b(may|might) (also )?help\b", re.I)}
+_TAMIL = re.compile(r"[\u0B80-\u0BFF]")
+# Malay has no script of its own: count common function words. A heuristic, not a language detector.
+_MALAY_WORDS = re.compile(r"\b(anda|dan|untuk|yang|ini|tidak|dengan|surat|perlu|jika|boleh|sebelum)\b", re.I)
+
+
+def _wrong_language(text: str, language: str) -> bool:
+    """True when the text is plainly not in the language asked for (zh and ta by script, ms by word count)."""
+    if language == "zh":
+        return not _CJK.search(text)
+    if language == "ta":
+        return not _TAMIL.search(text)
+    if language == "ms":
+        return len({w.lower() for w in _MALAY_WORDS.findall(text)}) < 2
+    return False
 _PAY = re.compile(r"\b(pay|transfer|send money|bank in)\b|付钱|付款|支付|缴|转账|汇款", re.IGNORECASE)
 
 
@@ -88,8 +105,8 @@ def score(expected: dict, read: dict, plan: dict, language: str) -> list[str]:
         fails.append(f"schemes: expected one of {ep['schemes_any']}, got {scheme_ids}")
     if ep.get("mentions_help") and language in _HELP and not _HELP[language].search(p["explanation"]):
         fails.append("explanation doesn't say a scheme may help")
-    if language == "zh" and not _CJK.search(p["explanation"]):
-        fails.append("explanation is not in Chinese")
+    if _wrong_language(p["explanation"], language):
+        fails.append(f"explanation is not in {language}")
     if len(p.get("suggested_questions") or []) < ep.get("min_questions", 0):
         fails.append(f"suggested questions: expected at least {ep['min_questions']}, got {p.get('suggested_questions')}")
     return fails
@@ -101,8 +118,8 @@ def score_answer(expected: dict, answer: dict, language: str) -> list[str]:
     text = answer.get("answer") or ""
     if not text.strip():
         fails.append("ask: empty answer")
-    if language == "zh" and not _CJK.search(text):
-        fails.append("ask: answer is not in Chinese")
+    if _wrong_language(text, language):
+        fails.append(f"ask: answer is not in {language}")
     if expected.get("plan", {}).get("scam_risk_in") == ["high"] and "1799" not in text:
         fails.append("ask: scam answer doesn't point to ScamShield 1799")
     return fails

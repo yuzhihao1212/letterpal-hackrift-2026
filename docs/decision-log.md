@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · Malay and Tamil eval: 40 of 40 pass the checks; Tamil wording gaps found by hand
+- **From → to:** Malay and Tamil were untested ("Not yet: Malay, Tamil" on slides 11 and 12) → one live run of all 20 synthetic letters in both (`evals/runs/2026-12-09T183154Z-ms+ta.json`, Gemini 4 Hydrogen, low thinking, no Vision, as in every eval). The scorer now checks Malay and Tamil answers are in that language (Tamil by script; Malay by common words, a heuristic) and looks for their "may help" wording.
+- **Why:** Yu asked to run it to lift the Tencent rubric score, and picked all 20 letters once (about 100 calls, ~US$1 expected) over 4 letters × 3 runs (chat, 10 Dec, ~1:30 am).
+- **Problem it solves:** without the new checks, a Malay or Tamil answer in English would have passed: the scorer only checked Chinese.
+- **Results:** Malay 20/20, Tamil 20/20; scams caught 4/4 in each, genuine called a scam 0/16, wrong facts shown unmarked 0. Median plan 5.7 s (ms) and 6.0 s (ta), answer 3.3 s and 3.2 s. Read by hand: Malay explanations, steps and answers are in Malay. Tamil has two gaps the checks don't catch: 7 of 20 explanations end with the app's English "may help" line (`MAY_HELP` has no Tamil), and 5 of 32 steps are in English, on 2 letters.
+- **Trade-offs:** one run each, so no repeat-run consistency, unlike the 3-run English and Chinese eval; the letters are synthetic and written by Yu. The 8 Dec en+zh run rescores unchanged (60/60 each) under the new scorer.
+- **Risks to watch:** reporting Tamil as fully working. No native reader has checked either language.
+- **Verified:** ran it live (about 100 calls); read the HDB and scam answers in both languages and counted English steps and fallback lines by script. Scorer tests pass (13).
+- **Status:** built, not committed. Fix for the Tamil gaps not chosen yet.
+
 ## 2026-12-10 · Green text on the result reaches AAA: a darker `--ok-ink`
 - **From → to:** "No scam signs found" and "Saved to family circle" used `--ok` (#16704a) as text, at 5.1–5.4:1 → they use a new token, `--ok-ink` (#0d5537), at 7.5–8.9:1. The shield and tick icons keep `--ok`.
 - **Why:** an axe-core 4.13 check on 11 screens (fake mode) found no WCAG 2.2 AA issues, and these two lines were its only AAA contrast misses, while slide 8 claims AAA contrast. Yu picked option A, darker text, over rewording the deck (chat, 10 Dec, ~1 am).
