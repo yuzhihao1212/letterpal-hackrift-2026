@@ -1,4 +1,5 @@
-"""Settings fits one phone screen: six rows in two cards, then one quiet line of links.
+"""Settings: your own face and name, then six rows in two cards, all on one phone screen; the quiet
+line of links under them may need a short scroll (since the profile row, 9 Dec).
 
 Text size is one row with - and + at the end (spoken as "Smaller" and "Bigger"); Join another
 family, Terms of use and Privacy notice are links under the cards, each still 44 px tall.
@@ -27,15 +28,16 @@ def _settings(browser, base_url, width=375, height=812):  # noqa: F811
     return context, page, errors
 
 
-def test_settings_is_six_rows_and_does_not_scroll(browser, base_url):  # noqa: F811
+def test_settings_rows_all_fit_on_one_screen(browser, base_url):  # noqa: F811
     context, page, errors = _settings(browser, base_url)
     try:
         rows = page.evaluate("""() => [...document.querySelectorAll('.settings-group')].map((g) =>
           [...g.children].map((r) => r.querySelector('.settings-label').textContent))""")
-        assert rows == [["Who can see the letters", "Share my link"],
+        assert rows == [["You"], ["Who can see the letters", "Share my link"],
                         ["Text size", "Language", "Voice guide", "This phone"]]
-        assert page.evaluate("""() => { const s = document.querySelector('.app-scroll');
-          return s.scrollHeight <= s.clientHeight + 1 && document.documentElement.scrollWidth <= innerWidth; }""")
+        assert page.evaluate("""() => { const s = document.querySelector('.app-scroll').getBoundingClientRect();
+          const last = [...document.querySelectorAll('.settings-group')].pop().getBoundingClientRect();
+          return last.bottom <= s.bottom + 1 && document.documentElement.scrollWidth <= innerWidth; }""")
         assert errors == []
     finally:
         context.close()

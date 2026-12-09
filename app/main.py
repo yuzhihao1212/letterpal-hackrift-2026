@@ -328,6 +328,7 @@ def _household_view(access: Access, store: Store) -> dict:
     out = {"role": access.role, "me": access.member["id"] if access.member else None,
            "caregiver_name": h.get("caregiver_name", ""), "created_at": h.get("created_at"),
            "senior_name": h.get("senior_name") or "",  # what the family calls the senior, for helpers' screens
+           "senior_photo": f"data:image/jpeg;base64,{h['senior_photo']}" if h.get("senior_photo") else None,
            "members": [member_view(m) for m in store.list_members(access.hid)]}
     if access.role == "owner":
         out["id"] = access.hid
@@ -528,14 +529,33 @@ def _photo_access(mid: str, access: Access = Depends(household_access)) -> Acces
 async def set_member_photo(mid: str, file: UploadFile = File(...), access: Access = Depends(_photo_access),
                            store: Store = Depends(get_store)) -> Response:
     """A small face photo beside the name, so a senior can tell people apart at a glance."""
+    if not store.set_member_photo(access.hid, mid, await _clean_face(file)):
+        raise HTTPException(404, "Not in this family.")
+    return Response(status_code=204)
+
+
+async def _clean_face(file: UploadFile) -> str:
+    """The uploaded face as stored: a JPEG with its hidden details (place, time) removed, base64."""
     data = await file.read(photos.MAX_BYTES + 1)
     if len(data) > photos.MAX_BYTES:
         raise HTTPException(413, "Photo is too large.")
     clean = photos.clean_jpeg(data)
     if clean is None:
         raise HTTPException(415, "Send the photo as a JPEG.")
-    if not store.set_member_photo(access.hid, mid, base64.b64encode(clean).decode()):
-        raise HTTPException(404, "Not in this family.")
+    return base64.b64encode(clean).decode()
+
+
+@app.put("/api/households/{hid}/photo", status_code=204)
+async def set_senior_photo(file: UploadFile = File(...), access: Access = Depends(owner_access),
+                           store: Store = Depends(get_store)) -> Response:
+    """The senior's own face, set from her Settings; only her own link can change it."""
+    store.set_senior_photo(access.hid, await _clean_face(file))
+    return Response(status_code=204)
+
+
+@app.delete("/api/households/{hid}/photo", status_code=204)
+def remove_senior_photo(access: Access = Depends(owner_access), store: Store = Depends(get_store)) -> Response:
+    store.set_senior_photo(access.hid, None)
     return Response(status_code=204)
 
 

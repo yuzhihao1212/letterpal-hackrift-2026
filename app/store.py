@@ -246,6 +246,13 @@ class MemoryStore:
         with self._lock:
             self.households[hid]["senior_name"] = name
 
+    def set_senior_photo(self, hid: str, photo: str | None) -> None:
+        with self._lock:
+            if photo:
+                self.households[hid]["senior_photo"] = photo
+            else:
+                self.households[hid].pop("senior_photo", None)
+
     def add_push(self, hid: str, pid: str, sub: dict) -> None:
         """A phone of the senior's that wants reminders; the oldest goes past MAX_PUSH."""
         with self._lock:
@@ -400,6 +407,7 @@ class Store(Protocol):
     def set_task_status(self, tid: str, status: str, by: str | None = None) -> dict | None: ...
     def set_task_marks(self, tid: str, marks: dict) -> dict | None: ...
     def set_senior_name(self, hid: str, name: str) -> None: ...
+    def set_senior_photo(self, hid: str, photo: str | None) -> None: ...
     def add_push(self, hid: str, pid: str, sub: dict) -> None: ...
     def remove_push(self, hid: str, pid: str) -> None: ...
     def list_push(self, hid: str) -> dict: ...
@@ -744,6 +752,11 @@ class FirestoreStore:
     def set_senior_name(self, hid: str, name: str) -> None:
         self._write(hid, {"senior_name": name}, {})
 
+    def set_senior_photo(self, hid: str, photo: str | None) -> None:
+        from google.cloud.firestore import DELETE_FIELD
+
+        self._write(hid, {"senior_photo": photo if photo else DELETE_FIELD}, {})
+
     def add_push(self, hid: str, pid: str, sub: dict) -> None:
         from google.cloud.firestore import DELETE_FIELD
 
@@ -763,7 +776,7 @@ class FirestoreStore:
 
     def get_household(self, hid: str) -> dict | None:
         doc = self._doc(hid)
-        return {k: doc.get(k) for k in ("id", "caregiver_name", "senior_name", "created_at", "deleted_until")} if doc else None
+        return {k: doc.get(k) for k in ("id", "caregiver_name", "senior_name", "senior_photo", "created_at", "deleted_until")} if doc else None
 
     def has_household(self, hid: str) -> bool:
         return self._doc(hid) is not None

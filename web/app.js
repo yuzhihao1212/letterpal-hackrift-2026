@@ -192,6 +192,9 @@ const T = {
     photoChangeFor: (n) => `Change the photo of ${n}`,
     photoNew: "New photo",
     photoRemove: "Remove photo",
+    photoChange: "Change photo",
+    photoSaved: "Photo saved",
+    photoRemoved: "Photo removed",
     photoPromptTitle: "Add your photo",
     photoPromptBody: "So they know it's you.",
     photoFailed: "Couldn't use that photo. Try another.",
@@ -523,6 +526,9 @@ const T = {
     photoChangeFor: (n) => `更换 ${n} 的照片`,
     photoNew: "换一张",
     photoRemove: "删除照片",
+    photoChange: "更换照片",
+    photoSaved: "照片已保存",
+    photoRemoved: "照片已删除",
     photoPromptTitle: "添加您的照片",
     photoPromptBody: "这样他们一眼就认出是您。",
     photoFailed: "这张照片用不了，请换一张。",
@@ -854,6 +860,9 @@ const T = {
     photoChangeFor: (n) => `Tukar foto ${n}`,
     photoNew: "Foto baru",
     photoRemove: "Buang foto",
+    photoChange: "Tukar foto",
+    photoSaved: "Foto disimpan",
+    photoRemoved: "Foto dibuang",
     photoPromptTitle: "Tambah foto kamu",
     photoPromptBody: "Supaya mereka tahu ini kamu.",
     photoFailed: "Foto itu tidak boleh digunakan. Cuba yang lain.",
@@ -1185,6 +1194,9 @@ const T = {
     photoChangeFor: (n) => `${n} அவர்களின் புகைப்படத்தை மாற்று`,
     photoNew: "புதிய புகைப்படம்",
     photoRemove: "புகைப்படத்தை நீக்கு",
+    photoChange: "புகைப்படத்தை மாற்று",
+    photoSaved: "புகைப்படம் சேமிக்கப்பட்டது",
+    photoRemoved: "புகைப்படம் நீக்கப்பட்டது",
     photoPromptTitle: "உங்கள் புகைப்படத்தைச் சேருங்கள்",
     photoPromptBody: "அது நீங்கள்தான் என்று அவர்களுக்குத் தெரியும்.",
     photoFailed: "அந்தப் புகைப்படத்தைப் பயன்படுத்த முடியவில்லை. வேறொன்றை முயலுங்கள்.",
@@ -4672,7 +4684,7 @@ const LEGAL = {
   privacy: {
     title: "privacyTitle",
     heading: "Privacy notice",
-    meta: "Version 1.2 · Effective 9 December 2026", // 1.1: photos of people on the family list. 1.2: names Cloud Vision
+    meta: "Version 1.3 · Effective 9 December 2026", // 1.1: photos of people on the family list. 1.2: names Cloud Vision. 1.3: your own photo
     other: ["/terms", "termsTitle"],
     keyPoints: [["camera", "kpPhoto"], ["doc", "kpKeep"], ["users", "kpLink"], ["trash", "kpDelete"]],
     sections: [
@@ -4686,7 +4698,7 @@ const LEGAL = {
           "What's read from the letter: such as the sender, the type of letter, amounts, dates and reference numbers. Before we store it, we partly hide NRIC and FIN numbers and long account or card numbers. We also keep the plain-words explanation and your to-do list.",
           "Your questions and our answers. Typed questions are stored with their answers. A spoken question is sent to Gemini to be understood, then the recording is thrown away; we don't keep it.",
           "Family details: the names you give for yourself and your helpers, and when each helper's link was made and last opened.",
-          "Photos of people on your family list, if you or they add one. Each is a small square picture shown beside the person's name. Before we store it, we remove the hidden details a photo file can carry, such as where and when it was taken. These photos are never sent to Gemini. Only add a photo of someone else if they agree.",
+          "Your own photo and photos of people on your family list, if you or they add one. Each is a small square picture shown beside the person's name. Before we store it, we remove the hidden details a photo file can carry, such as where and when it was taken. These photos are never sent to Gemini. Only add a photo of someone else if they agree.",
           "Technical data: our hosting provider records standard request logs, such as IP address, time and the page asked for, to keep the service secure and working. Our own logs record steps and timings, not what's in your letters."],
         "Letters often contain other people's details, such as the sender's name. We handle them only to explain the letter to you, in the same way as your own."],
       ["device", "What stays on your phone",
@@ -4707,7 +4719,7 @@ const LEGAL = {
         "We share your personal data only with:",
         ["Google, which reads photos of letters and voice questions and writes explanations through the Gemini API, and reads the words on each photo a second time through Cloud Vision. We use Google's paid services. Google says it doesn't use what we send to either one to improve its products. Gemini keeps it only for a limited time to detect abuse and meet legal duties. Cloud Vision reads each photo in memory and doesn't keep it.",
           "Google Cloud, which hosts Letterpal and its database.",
-          "People who have your family link, who can see your letters, explanations and to-dos, and the names and photos on your family list.",
+          "People who have your family link, who can see your letters, explanations and to-dos, the names and photos on your family list, and your own photo if you add one.",
           "Authorities, when the law requires us to."],
         "No one else receives it."],
       ["overseas", "Data outside Singapore",
@@ -4724,7 +4736,7 @@ const LEGAL = {
         ["tell you what personal data we hold about you and how we've used it in the past year",
           "correct personal data that's wrong",
           "delete your data, or stop using it"],
-        `Most of what we hold, you can already see in Letterpal, and you can delete it all yourself. A photo of a person can be removed from the family list at any time: the household's own link can remove anyone's, and a helper can remove their own. For anything else, email ${mail}. We may ask you to show you hold the household's link. We'll reply within 30 days, or tell you if we need longer and why.`],
+        `Most of what we hold, you can already see in Letterpal, and you can delete it all yourself. A photo of a person can be removed at any time: the household's own link can remove anyone's (its own from Settings), and a helper can remove their own. For anything else, email ${mail}. We may ask you to show you hold the household's link. We'll reply within 30 days, or tell you if we need longer and why.`],
       ["breach", "If something goes wrong",
         "If a data breach could cause you significant harm, we'll tell you and the Personal Data Protection Commission as the PDPA requires."],
       ["age", "Age",
@@ -5022,6 +5034,13 @@ async function squarePhoto(file) {
 // The phone's picker, then the photo saved for that person. Resolves true once saved, false if
 // nothing was picked; rejects with a message to show.
 function pickFacePhoto(hid, mid) {
+  return pickPhotoTo(`/api/households/${encodeURIComponent(hid)}/members/${encodeURIComponent(mid)}/photo`);
+}
+// The senior's own face has its own place: she isn't on the list of people she let in.
+const seniorPhotoUrl = (hid) => `/api/households/${encodeURIComponent(hid)}/photo`;
+// The senior as a person to draw (name and face), or null while she has no name.
+const seniorPerson = (household) => (household.senior_name ? { name: household.senior_name, photo: household.senior_photo } : null);
+function pickPhotoTo(url) {
   return new Promise((resolve, reject) => {
     const input = el("input", { type: "file", accept: "image/*", class: "sr-only", tabindex: "-1", "aria-hidden": "true" });
     input.addEventListener("cancel", () => { input.remove(); resolve(false); });
@@ -5032,7 +5051,7 @@ function pickFacePhoto(hid, mid) {
       try {
         const body = new FormData();
         body.append("file", await squarePhoto(file).catch(() => { throw new Error(t("photoFailed")); }), "face.jpg");
-        await api(`/api/households/${encodeURIComponent(hid)}/members/${encodeURIComponent(mid)}/photo`, { method: "PUT", body });
+        await api(url, { method: "PUT", body });
         resolve(true);
       } catch (e) { reject(e); }
     });
@@ -5534,7 +5553,8 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
       svg,
       el("div", { class: "hub-people", "aria-hidden": "true" },
         place(el("div", { class: "hub-node hub-centre" },
-          el("span", { class: "hub-face is-centre" }, centre || icon("user"))), CX, CY),
+          el("span", { class: "hub-face is-centre" + (household.senior_photo ? " has-photo" : "") },
+            household.senior_photo ? el("img", { src: household.senior_photo, alt: "" }) : centre || icon("user"))), CX, CY),
         ...nodes),
       add || "");
     hubSlot.replaceChildren(box);
@@ -7071,7 +7091,7 @@ async function familyView(hid, myToken) {
     // below asks instead, so the row stays empty (replaceChildren(null) would print "null").
     // On a helper's phone the senior comes first: these are her letters, and the row isn't just "me".
     const people = [
-      ...(!isOwner(household) && household.senior_name ? [{ name: household.senior_name }] : []),
+      ...(!isOwner(household) && household.senior_name ? [seniorPerson(household)] : []),
       ...familyPeople(household),
     ];
     const open = (opts) => familySheet(hid, household, familyChanged, opts);
@@ -7412,7 +7432,7 @@ async function familyView(hid, myToken) {
   const myId = () => (isOwner(household) ? "owner" : household.me);
   // Someone named on a step ("owner" is the senior): their name and face, or null once they've left.
   const personOn = (id) => id === "owner"
-    ? (household.senior_name ? { name: household.senior_name } : null)
+    ? seniorPerson(household)
     : (household.members || []).find((m) => m.id === id) || null;
   const markLine = (person, text, kind = "") =>
     el("span", { class: "task-ticked" + kind }, person ? faceAvatar(person, "is-mini") : icon("bell"), el("span", {}, text));
@@ -8458,6 +8478,7 @@ async function settingsView(hid, myToken) {
     topChrome.replaceChildren(tabHeader(topTabSlot, setLang, (fn) => headerCleanups.push(fn), household));
 
     const names = familyNames(household);
+    const profile = profileRow();
     const people = row({
       "aria-haspopup": "dialog",
       "data-key": "people",
@@ -8529,6 +8550,7 @@ async function settingsView(hid, myToken) {
     scroll.replaceChildren(
       el("h1", { class: "sr-only" }, t("navSettings")),
       el("div", { class: "settings" },
+        profile,
         el("h2", { class: "settings-group-label" }, t("navFamily")),
         el("div", { class: "group-box settings-group" }, people, share),
         el("h2", { class: "settings-group-label" }, t("onThisPhone")),
@@ -8537,6 +8559,48 @@ async function settingsView(hid, myToken) {
       ),
     );
     tabs();
+  }
+
+  // Your own face and name, at the top as in most apps (Yu's pick, 9 Dec): the senior's on her own
+  // link, a helper's own on theirs. A tap opens the phone's picker; Remove sits beside it once
+  // there's a photo. A helper's photo is the one on the family list, so it changes there too.
+  let photoErr = "", photoBusy = false;
+  function profileRow() {
+    const me = owner ? null : (household.members || []).find((m) => m.id === household.me);
+    if (!owner && !me) return null;
+    const url = owner ? seniorPhotoUrl(hid)
+      : `/api/households/${encodeURIComponent(hid)}/members/${encodeURIComponent(me.id)}/photo`;
+    const person = owner ? { name: household.senior_name || t("you"), photo: household.senior_photo } : me;
+    const after = async (msg) => {
+      const fresh = await api(`/api/households/${encodeURIComponent(hid)}`);
+      Object.assign(household, { senior_photo: fresh.senior_photo, members: fresh.members, caregiver_name: fresh.caregiver_name });
+      announce(msg);
+    };
+    const done = (key) => { photoBusy = false; render(); app.querySelector(`[data-key="${key}"]`)?.focus(); };
+    const fail = (e) => { photoErr = (e && e.message) || t("photoFailed"); announce(photoErr); };
+    const face = el("span", { class: "profile-face" }, faceAvatar(person),
+      el("span", { class: "photo-badge", "aria-hidden": "true" }, icon("camera")));
+    const main = el("button", {
+      type: "button", class: "settings-row profile-row", "data-key": "my-photo",
+      onclick: async () => {
+        if (photoBusy) return;
+        photoBusy = true; photoErr = "";
+        try { if (await pickPhotoTo(url)) await after(t("photoSaved")); } catch (e) { fail(e); }
+        done("my-photo");
+      },
+    }, face, el("span", { class: "settings-text" },
+      el("span", { class: "settings-label profile-name" }, person.name),
+      el("span", { class: "settings-sub" + (photoErr ? " is-error" : "") }, photoErr || t(person.photo ? "photoChange" : "photoPromptTitle"))));
+    const remove = person.photo ? el("button", {
+      type: "button", class: "btn compact profile-remove", "data-key": "remove-photo", "aria-label": t("photoRemove"),
+      onclick: async () => {
+        if (photoBusy) return;
+        photoBusy = true; photoErr = "";
+        try { await api(url, { method: "DELETE" }); await after(t("photoRemoved")); } catch (e) { fail(e); }
+        done("my-photo");
+      },
+    }, icon("trash")) : null;
+    return el("div", { class: "group-box settings-group" }, remove ? el("div", { class: "settings-row-split is-profile" }, main, remove) : main);
   }
 
   // The voice guide (see voiceOn): the knob moves at once, the row is redrawn once it has landed.

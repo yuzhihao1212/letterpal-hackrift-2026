@@ -104,3 +104,33 @@ def test_firestore_never_makes_half_a_member_for_a_photo():
     assert store.list_members(hid)[0]["photo"] == "abc"
     assert store.set_member_photo(hid, m2["id"], None) is True
     assert "photo" not in store.list_members(hid)[0]
+
+
+def test_the_senior_sets_her_own_photo_and_helpers_see_it(client):
+    hid, priya, _ = family(client)
+    client.patch(f"/api/households/{hid}", json={"senior_name": "Ah Ma"})
+    assert client.get(f"/api/households/{hid}").json()["senior_photo"] is None
+    assert client.put(f"/api/households/{hid}/photo", files={"file": ("me.jpg", JPEG, "image/jpeg")}).status_code == 204
+    photo = client.get(f"/api/households/{hid}").json()["senior_photo"]
+    assert photo.startswith("data:image/jpeg;base64,")
+    assert b"GPS" not in __import__("base64").b64decode(photo.split(",", 1)[1])
+    assert client.put(f"/api/households/{hid}/photo", files={"file": ("x.png", b"\x89PNG\r\n\x1a\n", "image/png")}).status_code == 415
+    as_key(client, priya["code"])
+    assert client.get(f"/api/households/{priya['code']}").json()["senior_photo"] == photo
+    # Only her own link changes it: a helper can't put up or take down the senior's face.
+    assert client.put(f"/api/households/{priya['code']}/photo", files={"file": ("me.jpg", JPEG, "image/jpeg")}).status_code == 403
+    assert client.delete(f"/api/households/{priya['code']}/photo").status_code == 403
+    as_key(client, hid)
+    assert client.delete(f"/api/households/{hid}/photo").status_code == 204
+    assert client.get(f"/api/households/{hid}").json()["senior_photo"] is None
+
+
+def test_firestore_keeps_and_drops_the_senior_photo():
+    store = FirestoreStore(FakeFirestore())
+    hid = store.create_household()
+    store.set_senior_photo(hid, "abc")
+    store._forget(hid)
+    assert store.get_household(hid)["senior_photo"] == "abc"
+    store.set_senior_photo(hid, None)
+    store._forget(hid)
+    assert "senior_photo" not in store._doc(hid)
