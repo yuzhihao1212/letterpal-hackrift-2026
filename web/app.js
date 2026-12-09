@@ -5221,7 +5221,8 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
 
   // What the family calls the senior, asked here because this is when it matters: helpers then
   // see "Ah Ma's letters". "Save name" (or Return, or leaving the field) locks it in, so the
-  // senior sees it took. Built once, so redrawing the code keeps what's being typed.
+  // senior sees it took. Save sits beside the field from the start, so nothing jumps when she
+  // types (Yu, 9 Dec). Built once, so redrawing the code keeps what's being typed.
   const nameField = owner ? (() => {
     const box = el("div", { class: "senior-name" });
     const saved = () => household.senior_name || "";
@@ -5230,10 +5231,10 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
     const input = el("input", { class: "field-input", id: "senior-name", maxlength: "40", autocomplete: "off", enterkeyhint: "done", "aria-describedby": "senior-name-err" });
     const err = el("p", { class: "error", id: "senior-name-err", role: "alert" });
     const saveBtn = el("button", { type: "submit", class: "btn primary" }, t("saveName"));
-    const showSave = () => { saveBtn.hidden = !input.value.trim() && !saved(); };
-    input.addEventListener("input", () => { err.textContent = ""; showSave(); });
+    input.addEventListener("input", () => { err.textContent = ""; });
     const form = el("form", { novalidate: true, onsubmit: (e) => { e.preventDefault(); save(true); } },
-      el("label", { class: "form-label", for: "senior-name" }, t("seniorNameLabel")), input, err, saveBtn);
+      el("label", { class: "form-label", for: "senior-name" }, t("seniorNameLabel")),
+      el("div", { class: "senior-name-row" }, input, saveBtn), err);
     // Not on the way to the Save button, only when focus leaves the field and button for good.
     form.addEventListener("focusout", (e) => { if (editing && !form.contains(e.relatedTarget)) save(false); });
 
@@ -5242,6 +5243,7 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
     async function save(byHand) {
       if (saving) return;
       const v = input.value.trim();
+      if (!v && !saved()) { if (byHand) input.focus(); return; } // Save on an empty field: back to the field
       if (v === saved()) { if (v) lock(byHand); return; }
       saving = true;
       err.textContent = "";
@@ -5252,7 +5254,6 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
         });
         household.senior_name = out.senior_name;
         changed();
-        showSave();
         // Typing again since (or back in the field): leave it open.
         if (saved() && input.value.trim() === v && (byHand || document.activeElement !== input)) {
           lock(byHand);
@@ -5279,7 +5280,6 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
       editing = true;
       input.value = saved();
       err.textContent = "";
-      showSave();
       box.replaceChildren(form);
     }
     function edit() { open(); input.focus(); }
@@ -5309,8 +5309,9 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
 
   function renderCode() {
     const expired = joinCode && joinCode.until && Date.now() > joinCode.until;
+    // The fallback, so last and quiet: under a line at the bottom (Yu's pick, 9 Dec).
     const toLink = el("button", {
-      type: "button", class: "btn ghost",
+      type: "button", class: "join-send-link",
       onclick: () => { mode = "link"; renderAdd(); addSlot.querySelector("input").focus(); },
     }, icon("send"), el("span", {}, t("joinSendLink")));
     let middle;
@@ -5343,13 +5344,14 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
         step(2, t("joinStepTap", el("span", { class: "join-step-pill" }, t("joinWithCode")))),
         step(3, t("joinStepType"))),
     );
-    // The name is optional, so it comes last. It stays put while the code redraws: taking it out
-    // and putting it back would drop the keyboard and save a half-typed name.
-    if (nameField && addSlot.lastChild === nameField) {
-      while (nameField.previousSibling) nameField.previousSibling.remove();
-      nameField.before(panel, toLink);
+    // The name first (helpers see it as soon as they join), then the code, then the link. The
+    // name stays put while the code redraws: taking it out and putting it back would drop the
+    // keyboard and save a half-typed name.
+    if (nameField && addSlot.firstChild === nameField) {
+      while (nameField.nextSibling) nameField.nextSibling.remove();
+      nameField.after(panel, toLink);
     } else {
-      addSlot.replaceChildren(...[panel, toLink, nameField].filter(Boolean));
+      addSlot.replaceChildren(...[nameField, panel, toLink].filter(Boolean));
     }
   }
 

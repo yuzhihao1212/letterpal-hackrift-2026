@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Add someone: name first with Save beside it, "Send a link instead" at the bottom
+- **From → to:** the sheet showed the code, then "Send a link instead" (bold, with an icon), then the senior's name field, whose "Save name" button appeared only once she typed → the name comes first, with Save beside the field from the start; then the code and its three steps; then "Send a link instead" at the bottom under a thin line, in grey with its icon. Empty slots above (no faces or requests yet) no longer add gaps. Save on an empty field puts the cursor back in it.
+- **Why:** Yu wanted the sheet to fit without scrolling, disliked Save popping up late, and asked for the link to be less eye-catching since it isn't the preferred way (chat, 9 Dec); picked "A: name on top" and "2: under a line" from mockups.
+- **Problem it solves:** typing a name made Save appear and pushed the sheet past the screen; the link read as the next step right under the code.
+- **Why this way:** B (the name as its own first step) fits best at large text but adds a tap and needs name editing in Settings; C (folding the steps into a sentence) loses the numbered steps seniors point along. A plain grey link with no icon (option 1) was quieter but harder to find for helpers far away.
+- **Trade-offs:** at 375×812 the sheet is 593 px in 593 px of room at default text (was 689 px, plus about 60 px once Save appeared); one size up it's 787 px in 690 px, so a short scroll remains; at the largest text it still scrolls. The link is found less often down there. Field beside the button is narrower; at large text Save drops under it.
+- **Risks to watch:** seniors saving the name before showing the code may now feel the name is required; it isn't. If helpers far away can't find the link, raise it.
+- **Verified:** fake mode at 375 px (default and next text size) and 320 px Tamil at the largest text, measured as above. New `tests/test_add_sheet.py`: order name, code, link; Save visible before typing; nothing jumps on typing; fits at 375×812; empty Save goes back to the field. Full suite: 594 passed, 34 skipped. Not checked on a real phone or with a screen reader.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · The reading photo drifts and pulses instead of a gliding frame
 - **From → to:** while a letter was read, an ink frame glided over the photo to where the sender and the amount usually sit, dimming the rest → the whole photo drifts slowly, a light sheen passes over it, and it flashes highlighter yellow as each step starts. Nothing points at a spot.
 - **Why:** Yu said the frame "may not be accurate" and asked for a crossfade, then for it to "look more alive", and picked "C: drift and pulse" over a plain yellow wash (A) and a scanner light sweeping down the page (B) (chat, 9 Dec).

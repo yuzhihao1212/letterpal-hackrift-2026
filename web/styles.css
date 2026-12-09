@@ -994,6 +994,8 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
 .family-sub { color: var(--muted); font-size: 0.9375rem; }
 .family-send { width: 44px; padding: 0; justify-content: center; }
 .family-add { display: flex; flex-direction: column; gap: var(--sp-2); }
+/* The sheet's empty slots (no faces, requests or list yet) take no room, so their gaps don't add up. */
+.helper-sheet > :is(.family-hub-slot, .join-requests, .family-list, .error):empty { display: none; }
 .family-add-form { display: flex; flex-direction: column; gap: var(--sp-3); }
 .family-add-form .error:empty { display: none; }
 
@@ -1094,7 +1096,14 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
 .join-step-text { padding-top: 0.15em; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 .join-step-pill { display: inline-block; padding: 0 0.5em; border: 1.5px solid var(--text); border-radius: 0.6em; font-weight: 700; } /* not a full pill: wrapped onto two lines it would turn oval */
 .join-where { color: var(--muted); font-size: 0.875rem; overflow-wrap: anywhere; }
-.family-add > .btn.ghost { align-self: center; }
+/* "Send a link instead": the fallback, at the bottom under a thin line, in grey. */
+.join-send-link {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px;
+  margin-top: var(--sp-1); padding: var(--sp-2) 0 0; border: 0; border-top: 1px solid var(--line); background: none;
+  color: var(--muted); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer;
+}
+.join-send-link .icon { width: 1em; height: 1em; }
+@media (hover: hover) { .join-send-link:hover { color: var(--text); } }
 
 .join-requests { display: flex; flex-direction: column; gap: var(--sp-3); }
 .join-requests:not(:empty) { margin-bottom: var(--sp-4); }
@@ -5891,11 +5900,11 @@ details.is-gliding { overflow: hidden; }
 
 /* The senior's name, asked when they add someone. */
 .senior-name { margin-bottom: var(--sp-4); }
-/* Under the code: the optional name, set apart by a line. */
-.join-panel ~ .senior-name { margin: var(--sp-2) 0 0; padding-top: var(--sp-4); border-top: 1px solid var(--line); }
 .senior-name .form-label { display: block; margin-bottom: var(--sp-1); }
-.senior-name .btn.primary { margin-top: var(--sp-2); }
-.senior-name .btn[hidden] { display: none; }
+/* The field with Save beside it; at large text Save drops under the field rather than squeezing it. */
+.senior-name-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.senior-name-row .field-input { flex: 1 1 6em; min-width: 0; }
+.senior-name-row .btn.primary { flex: none; width: auto; }
 /* Saved: the name locked in, with a tick. Wraps rather than cuts at large text. */
 .senior-name-saved {
   display: flex;
@@ -6475,4 +6484,4 @@ details.is-gliding { overflow: hidden; }
 .letter-card.is-row-open .letter-details summary > span { text-decoration: underline; text-underline-offset: 3px; }
 .letter-card.is-row-open .letter-details summary .chev { color: var(--muted); }
 
-:is(.next-tick, .next-see, .next-undo-btn, .scam-strip, .letter-row, .all-done-scan):focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; box-shadow: 0 0 0 6px var(--text); }
+:is(.next-tick, .next-see, .next-undo-btn, .scam-strip, .letter-row, .all-done-scan, .join-send-link):focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; box-shadow: 0 0 0 6px var(--text); }
