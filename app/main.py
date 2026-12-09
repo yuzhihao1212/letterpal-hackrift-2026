@@ -74,8 +74,14 @@ class PublicJSON(JSONResponse):
         return super().render(_public(content))
 
 
-app = FastAPI(title="Letterpal (Letter-to-Action)", default_response_class=PublicJSON)
 _cfg = get_settings()
+# No /docs, /redoc or /openapi.json unless API_DOCS is on (local work only): the routes all need a
+# key, but a public map of them helps nobody except someone probing the app.
+def docs_options(cfg: Settings) -> dict:
+    return {} if cfg.api_docs else {"docs_url": None, "redoc_url": None, "openapi_url": None}
+
+
+app = FastAPI(title="Letterpal (Letter-to-Action)", default_response_class=PublicJSON, **docs_options(_cfg))
 _store: Store = make_store(_cfg.store, project=_cfg.project, database=_cfg.firestore_database,
                            retention_days=_cfg.store_retention_days)
 AUDIO_KEEP = 60  # about 2 MB per explanation; the instance has 512 MB

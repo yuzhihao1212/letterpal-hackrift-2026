@@ -38,6 +38,9 @@ class Settings:
     # true, with FAKE_GEMINI: fake answers take about as long as live ones (read 5.8 s, explain 4.7 s,
     # one live read on 7 Dec 2026), so previews show the loading screen. Off: they return at once.
     fake_slow: bool = field(default_factory=lambda: _env("FAKE_SLOW", "false").lower() in ("1", "true", "yes"))
+    # true = serve FastAPI's /docs and /openapi.json. Off by default, so the live app doesn't hand
+    # anyone a map of every route; turn it on locally to explore the API.
+    api_docs: bool = field(default_factory=lambda: _env("API_DOCS", "false").lower() in ("1", "true", "yes"))
     # vision: a second reading by Google Cloud Vision, to check Gemini's quotes against the letter
     # and mark them on the photo from Vision's word boxes. off: Gemini's reading only (as before).
     # Under FAKE_GEMINI, OCR answers come from samples/cache only, never from Vision.

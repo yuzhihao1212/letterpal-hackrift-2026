@@ -2,6 +2,17 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · API explorer off in production; dependency audit clean
+- **From → to:** the live app served FastAPI's /docs (Swagger UI) and /openapi.json to anyone → /docs, /redoc and /openapi.json answer 404 unless API_DOCS=true (local only; off by default and in .env.example).
+- **Why:** Yu asked what a security specialist would do (chat, 9 Dec); Claude checked the code and the live site, found this one gap, and Yu said fix it and run a dependency audit.
+- **Problem it solves:** a public map of every API route. Every route still needs a key, so it wasn't a breach, but it helps anyone probing the app, and a judge could find it.
+- **Why this way:** a setting rather than deleting the docs, so local work can still use the explorer. Bigger changes (accounts or passkeys instead of link keys; keeping keys out of URLs and request logs) were left for after the pilot: too much to change the night before.
+- **Trade-offs:** no in-browser API explorer on the live site. Nothing else changes.
+- **Audit:** pip-audit 2.10.1 on 9 Dec: requirements.txt resolved fresh (as the image build does) and the local .venv: no known vulnerabilities. Only the top-level packages are pinned, so a later image build can pull newer sub-dependencies; pin them with hashes if that matters for the pilot.
+- **Already in place (read in code or seen live):** strict CSP, no-referrer, nosniff, permissions policy; 96-bit household keys; join codes rate-limited and needing the senior's Allow; push addresses limited to known push services, no redirects; upload and spending caps.
+- **Verified:** tests/test_api_docs.py (off in the app, on with API_DOCS=true); full suite 566 passed, 34 skipped. The live site still serves /docs until the next deploy.
+- **Status:** built, not committed or deployed.
+
 ## 2026-12-09 · No AWS add-on (Lambda, S3) before the submission
 - **From → to:** proposed: add a small AWS piece (a Lambda or an S3 bucket) because an AWS account manager is on the judging panel → not built; Letterpal stays on Google Cloud in Singapore.
 - **Why:** Yu asked; Claude advised against it and Yu agreed: "Skip AWS" (chat, 9 Dec, the night before the 11:00 am deadline).
