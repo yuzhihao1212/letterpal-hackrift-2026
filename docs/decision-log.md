@@ -60,7 +60,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** the sheet is taller at the largest text, so the name box needs a scroll; with the name further down, fewer seniors may fill it in (the hub then says "You"). The address is gone, so a relative without Letterpal needs "Send a link instead". 4 new strings in 4 languages (Claude's translations, not checked by a native reader); the old one-sentence string is removed.
 - **Risks to watch:** relatives not knowing where to open Letterpal without the address; if that happens, add the short address back under step 1.
 - **Verified:** fake mode at 375 px in English (normal and largest), Chinese (largest), Malay (larger) and Tamil (largest): all four tiles fit, no sideways scroll, screen readers get the code digit by digit from a hidden line. No page errors. Not checked on a real phone.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `c3011db` and pushed; not deployed.
 
 ## 2026-12-09 · Family's To do shows one step to do next, letters as short rows
 - **From → to:** To do showed "What to do first" (the top three letters) and then every letter again as a card, so each letter appeared twice → a stamped "Do this next" card with the first open step of the most urgent letter and one big yellow Done; scam letters folded behind one red strip; Ask about all the letters; then "Your letters (n)" as short rows (date, name, amount, steps left) that open into the full card, with "Show less" folding back. Done moves on at once and leaves "Done: … Undo" for 8 seconds. The Done tab is unchanged.
@@ -70,7 +70,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** a helper sees one step and a list of rows instead of every step at once; reaching a letter's other steps or details takes a tap. The next step follows due dates, so after the first step of a letter with an undated second step, the card moves to another letter. About 150 lines of JS, 60 of CSS, 7 new strings in 4 languages (Claude's translations, not checked by a native reader). The three question chips under Ask still show.
 - **Risks to watch:** testers not finding a letter's other steps behind its row, or tapping Done by mistake (Undo is there for 8 s). Rollback is the previous revision on Cloud Run.
 - **Verified:** fake mode at 375 px: Done moved from HDB to the hospital bill with the Undo line; the scam strip opened its card; a row opened into its card and Show less folded it back; Chinese and Tamil at the largest text size with no sideways scroll. Tests: test_card_fold rewritten (Done/Undo, row open/close, focus), test_first_calendar, test_filter_slide and test_translate_card updated. Not checked on a real phone.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `2b2a05a` and pushed; not deployed.
 
 ## 2026-12-09 · Letter result folds its details and questions; "Saved to Family" moves up
 - **From → to:** after a scan, every block was open (What to do, About this letter, support schemes, three question chips, Ask by voice, then a "Saved to Family / Done" card at the foot), about 2.5 phone screens → "Saved to Family" is a green line under the sender, About this letter (with the schemes inside) and Ask about this letter are closed rows, and the Done card is gone, since "‹ Scan" does the same. Closed, the page fits on one screen. The English button "On the letter" becomes "Show me on the letter".
@@ -100,7 +100,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** CSS only. The badge stays a fixed 22 px, so at the largest text size the count doesn't grow with the words (its digits cap at 15 px).
 - **Risks to watch:** none expected; if the yellow feels too close to the selected Scan state, drop the shadow.
 - **Verified:** rendered at 375 px (English at Normal and Largest, Tamil at Largest, Malay at Large, Chinese at Larger) and 1100 px header tabs: badge 22 px, inside the Family tab, count readable. Join badge, brand, layout and tab tests: 39 passed. Not checked on a real phone.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `3d1bdd3` and pushed; not deployed.
 
 ## 2026-12-09 · "Photos are never saved" replaces "read once, never saved"
 - **From → to:** under the camera, on the reading screen and in the intro tour, "Photos are read once, never saved" (4 languages) → "Photos are never saved". The tour's line and trust chip change the same way; so do two docs that quoted it.
@@ -110,7 +110,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** none beyond the translations being Claude's (zh 照片绝不保存, ms Gambar tidak pernah disimpan, ta படங்கள்/புகைப்படங்கள் ஒருபோதும் சேமிக்கப்படாது), not checked by a native reader.
 - **Risks to watch:** if Letterpal ever starts keeping letter photos, this line must change with the privacy notice.
 - **Verified:** no "read once" left in web/, tests or docs (grep). Full suite: 576 passed, 34 skipped. Not looked at on screen.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `b627ed0` and pushed; not deployed.
 
 ## 2026-12-09 · Changing language shows a short shimmer before the new words
 - **From → to:** picking a language in the header menu or Settings swapped every word instantly → the words turn into soft bars in their own ink colour, one slow highlight sweeps across (1.2 s), then the new language lands. Taps wait it out; with "reduce motion" on, the switch stays instant.
@@ -120,7 +120,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** every switch now takes 1.2 s, during which the page ignores taps (seniors who switch back and forth to compare pay it each time). About 30 lines of JS and 20 of CSS. The logo and counts shimmer too, though they don't change.
 - **Risks to watch:** a tester reading the pause as "it's broken" or tapping during it. If so, shorten `LANG_SHIMMER_MS` or switch to the crossfade.
 - **Verified:** in fake mode at 375 px, Family (header menu, English → Chinese): 34 bars, sweep, Chinese after 1.2 s, none left; Settings dropdown → Malay, focus back on the dropdown. New `tests/test_lang_shimmer.py` (bars during, none after, aria-busy cleared, reduced motion instant). Full suite before the new test: 574 passed, 34 skipped. Not checked on a real phone.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `b627ed0` and pushed; not deployed.
 
 ## 2026-12-09 · Letter cards on Family show only the next to-do until opened
 - **From → to:** every letter card showed all its to-dos, the "If needed" steps and a "Details from the letter" row, so two letters filled the screen → a closed card shows the first step not yet done, then one row saying what's folded away ("2 more to-dos", "1 done", or "Details from the letter"). Tapping it opens everything as before, with "Show less" at the bottom. A step ticked on this visit stays where it was, so the next one appears below it, never under the finger.
@@ -225,7 +225,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** retrying the permission again was the other option; dropping it also removes the only typing in the Form and the only personal data it collected.
 - **Trade-offs:** seniors get nothing to keep from the test; if they ask, say what their letter asks on the spot (table in `google-form.md`). In exchange: fully anonymous responses, no emails to delete afterwards, no script permissions beyond managing forms.
 - **Verified:** `rebuildForm` ran to "Execution completed" in Apps Script. The live fill-in page lists 13 questions (I agree … photo permission) and has no text or email box. The script passes `node --check`.
-- **Status:** built and published in Google; repo changes not committed.
+- **Status:** built and published in Google; repo changes committed `fcc20c2`.
 
 ## 2026-12-09 · User test becomes a one-page, all-tap impression survey
 - **From → to:** a before-and-after quiz per letter (5 branching sections, each with "what does this letter ask?" and trap options) → one page of general impressions: six 5-point agree-to-disagree statements (helped me understand, easy to use, read-aloud helped, I trust it, I'd use it for my own letters, I'd like family to see my to-dos), two tick-any questions (most useful feature; who usually helps with letters), age, reading language, photo permission and the optional email. No typing except the email. The 5 printed letters stay, so they try the app on something real.
@@ -235,7 +235,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** loses the before-and-after evidence that seniors got the answer right; this now measures how they felt, not what they understood. Accuracy rests on the eval runs instead. Self-reported agreement leans positive when the builder is standing next to them.
 - **Risks to watch:** read results as first impressions from a few people, not proof. If most answers are "Strongly agree", say so plainly and don't inflate it.
 - **Verified:** the Form editor in Chrome shows the new description and the 14 questions on one page, and the old letter sections are gone. The Form is published, accepting responses from anyone with the link (no sign-in), and the fill-in page shows the agree scales as tap options. The email-copy trigger is **not** attached: three runs of `rebuildForm` failed on `ScriptApp.getProjectTriggers` (permission "manage triggers" not granted), so `sendCopy` hasn't run in Google.
-- **Status:** built and published in Google; the email question was then dropped (entry above). Repo changes not committed.
+- **Status:** built and published in Google; the email question was then dropped (entry above). Repo changes committed `fcc20c2`.
 
 ## 2026-12-09 · The whole user test runs in the Form; only the letters are printed
 - **From → to:** a printed info sheet with a tear-off photo strip, a printed interviewer card, and the Form → the Form holds everything: the intro, the scam-safety line ("never asks for money, bank details, OTPs or your IC… 1799") and the contact in its description, an "I agree" tick, the letter questions, their view, a photo permission question (no photo / hands only / face may show), and an optional email for a copy of their answers. The printed kit is just the 5 letters (5 pages). The interviewer's lines and the answer key move into `docs/user-test/google-form.md`. A new `send-copy.gs`, attached to the Form with an "On form submit" trigger, emails a copy with the right answer for their letter, only when an email was typed.
@@ -244,7 +244,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** nothing on paper for the senior to keep; the email copy partly covers that. Anyone who types an email is no longer anonymous, and the address sits in the Form's responses until deleted. Copies come from the Google account that owns the Form, so that address is shown as the sender. The script needs Yu to grant "send email as you". About 3 minutes of setup.
 - **Risks to watch:** delete emails after the copies go out (the Sheet column, then all Form responses once exported). If the trigger isn't set, nobody gets a copy: test it with your own email first. The Chinese lines are Claude's.
 - **Verified:** `send-copy.gs` passes a syntax check and a dry run with fake Form objects and a fake MailApp: a blank email sends nothing; with an email, the copy lists their answers and the right answer for letter B. Not run in Google. The PDF renders to the 5 letters, one per page. The `--contact` print option was removed with the info sheet; `.gitignore` still ignores the old local print copy.
-- **Status:** built, not committed.
+- **Status:** committed `fcc20c2`.
 
 ## 2026-12-09 · User test: the senior picks 1 of 5 letters and fills in the Form
 - **From → to:** Yu filled in a Google Form about each person (two set letters, counterbalanced, plus the scam SMS), built by `make-google-form.gs` → the senior fills it in. They pick the letter that worries them most from 5 (A housing bill, B hospital bill, C GST Voucher, D CPF matching scheme in Chinese, E scam SMS), answer one multiple-choice question about it before Letterpal and again after, then give 3 Yes / Not sure / No views, their age band and their reading language. Each question's options include the letter's own traps (the $3,420 total, the bill date, "Pay $1,300", "Must apply"). The Form contents are in `docs/user-test/google-form.md` for Yu to type in; the script is removed. The printed kit is 7 pages: the info sheet, a new interviewer card with the answer key, and the 5 letters with large A–E labels.
@@ -331,7 +331,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** clearer to this panel; the payer line is our proposal (the slide still says no organisation has agreed), and a judge may ask whether centres have budget for it.
 - **Risks to watch:** if asked, answer that the centre's cost is about US$0.12 per senior a month (expected, from the US$120 per 1,000 figure), and that no centre has agreed yet.
 - **Verified:** re-exported the themed pptx and PDF (export_pdf.sh); compared the new PDF with the committed one page by page at 40 dpi: only slides 5 and 13 changed, and both render with no overlap or bad wraps.
-- **Status:** built, not committed.
+- **Status:** committed `f4a54fa`.
 
 ## 2026-12-09 · Setup step 1 opens with a startup chime and its own warm hello
 - **From → to:** step 1 replayed the clip she may have just heard from a language row ("Welcome to Letterpal.") → a short startup chime (a soft pop, four rising plucked notes on D major, a warm chord), then a new line over its tail, worded the way people here talk to their elders: "Hello! So happy to see you. Come, let's read your letters together." / 你好！很高兴见到你。来，我们一起看信。 / Hai! Seronok jumpa anda. Jom, kita baca surat sama-sama. / spoken Tamil "வணக்கம்! … வாங்க, சேர்ந்து கடிதங்களைப் படிக்கலாம்." Still only when the voice guide is on; Agree stops it.
