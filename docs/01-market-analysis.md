@@ -76,7 +76,7 @@ Official notices are also moving off paper. Since May 2025 the CDCs no longer po
 1. **From understanding to done.** Each letter becomes dated tasks, shared with the family member who helps. This is the follow-up step LetterKey's AAC partner called the most time-consuming.
 2. **Every fact is checked against the letter.** An independent OCR read (Cloud Vision) has to contain each amount, date and reference the model reports; anything that can't be traced is marked "check".
 3. **Scam signs are checked in code, not only by the model.** Links, numbers and requests in the letter's text can overrule a calm model, and a scam gets one instruction: call ScamShield on 1799.
-4. **Nothing to install, nothing kept.** It opens in the phone's browser with no account, and photos are read once and never saved.
+4. **Nothing to install, nothing kept.** It opens in the phone's browser with no account, and photos are never saved.
 
 **Not ours to claim:** being the first letter reader for Singapore seniors (LetterKey piloted one in 2025), dialects (LetterKey has Hokkien and Cantonese; Letterpal has English, Chinese, Malay and Tamil), or filling in forms (not built).
 

@@ -6200,3 +6200,21 @@ details.is-gliding { overflow: hidden; }
 .hub-add:active .hub-face { transform: translate(1px, 1px); }
 /* The app's focus ring, on the circle rather than the whole column. */
 .hub-add:focus-visible .hub-face { outline: 3px solid var(--hl); outline-offset: 0; box-shadow: 0 0 0 6px var(--text); }
+
+/* Changing language: each run of words becomes a bar in its own ink colour, and one slow
+   highlight sweeps across before the new language lands (langShimmer in app.js). */
+.lang-skel {
+  -webkit-text-fill-color: transparent;
+  background: var(--line); /* for browsers without color-mix */
+  background: linear-gradient(90deg,
+    color-mix(in srgb, currentColor 12%, transparent) 30%,
+    color-mix(in srgb, currentColor 32%, transparent) 50%,
+    color-mix(in srgb, currentColor 12%, transparent) 70%);
+  background-size: 300% 100%;
+  border-radius: 0.3em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: lang-skel 1.2s ease-in-out both;
+}
+@keyframes lang-skel { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.is-lang-loading { pointer-events: none; }

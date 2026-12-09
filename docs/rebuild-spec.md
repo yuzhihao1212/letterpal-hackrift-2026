@@ -169,6 +169,6 @@ All letters are synthetic, and each letter's expected result is written from the
   - Redraw it as SVG with one stroke width and the same proportions in every pose.
   - The done tick is green `#16704a`. In the scam pose only the message bubble is red `#b3261e`, with a white "!".
 - **App-style entry:** welcome, then "Agree and continue", then one question per screen (language, text size, "Is this your own phone?"). Then "Read a letter" opens Scan.
-- **Copy:** "Photos are read once, never saved" sits under the camera. Sample letters fold behind "Try a sample letter".
+- **Copy:** "Photos are never saved" sits under the camera. Sample letters fold behind "Try a sample letter".
 - **Not wanted:** glossy 3D "AI" icons, a lock button or privacy strip, a name screen before the first letter.
 - **Accessibility:** AAA text contrast (7:1), 44 px targets, nothing under 14 px, text that follows the browser's size up to 200%, reduced motion respected, and the page language follows the reader's choice.

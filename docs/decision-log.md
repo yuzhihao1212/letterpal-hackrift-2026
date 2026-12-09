@@ -2,6 +2,26 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · "Photos are never saved" replaces "read once, never saved"
+- **From → to:** under the camera, on the reading screen and in the intro tour, "Photos are read once, never saved" (4 languages) → "Photos are never saved". The tour's line and trust chip change the same way; so do two docs that quoted it.
+- **Why:** Yu found the line redundant (chat, 9 Dec) and suggested removing it; Claude pointed out "read once" is no longer true and the promise still earns its place; Yu picked the shorter line.
+- **Problem it solves:** since privacy notice 1.2, Gemini reads the photo and Cloud Vision reads it a second time, so "read once" contradicted the notice, which a governance-minded judge could catch.
+- **Why this way:** removing it entirely would leave the "never saved" promise only on the agree screen and in the notice; a senior sees those once but the camera every time, and fear of a photo of a bill being kept is a common reason to hesitate.
+- **Trade-offs:** none beyond the translations being Claude's (zh 照片绝不保存, ms Gambar tidak pernah disimpan, ta படங்கள்/புகைப்படங்கள் ஒருபோதும் சேமிக்கப்படாது), not checked by a native reader.
+- **Risks to watch:** if Letterpal ever starts keeping letter photos, this line must change with the privacy notice.
+- **Verified:** no "read once" left in web/, tests or docs (grep). Full suite: 576 passed, 34 skipped. Not looked at on screen.
+- **Status:** built, not committed, not deployed.
+
+## 2026-12-09 · Changing language shows a short shimmer before the new words
+- **From → to:** picking a language in the header menu or Settings swapped every word instantly → the words turn into soft bars in their own ink colour, one slow highlight sweeps across (1.2 s), then the new language lands. Taps wait it out; with "reduce motion" on, the switch stays instant.
+- **Why:** Yu asked for a loading-style transition (chat, 9 Dec), picked "C: short fake loading" from three mocked options (crossfade, highlighter sweep, shimmer) and asked for a slower sweep than the 0.8 s in the mockup.
+- **Problem it solves:** the instant swap gave no sign that anything had happened beyond every word changing at once.
+- **Why this way:** Claude recommended the 0.55 s highlighter sweep, since the shimmer is a wait with nothing behind it; Yu chose the shimmer. Bars are spans wrapped round each run of text and removed before the redraw, so no screen needed its own skeleton.
+- **Trade-offs:** every switch now takes 1.2 s, during which the page ignores taps (seniors who switch back and forth to compare pay it each time). About 30 lines of JS and 20 of CSS. The logo and counts shimmer too, though they don't change.
+- **Risks to watch:** a tester reading the pause as "it's broken" or tapping during it. If so, shorten `LANG_SHIMMER_MS` or switch to the crossfade.
+- **Verified:** in fake mode at 375 px, Family (header menu, English → Chinese): 34 bars, sweep, Chinese after 1.2 s, none left; Settings dropdown → Malay, focus back on the dropdown. New `tests/test_lang_shimmer.py` (bars during, none after, aria-busy cleared, reduced motion instant). Full suite before the new test: 574 passed, 34 skipped. Not checked on a real phone.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · Letter cards on Family show only the next to-do until opened
 - **From → to:** every letter card showed all its to-dos, the "If needed" steps and a "Details from the letter" row, so two letters filled the screen → a closed card shows the first step not yet done, then one row saying what's folded away ("2 more to-dos", "1 done", or "Details from the letter"). Tapping it opens everything as before, with "Show less" at the bottom. A step ticked on this visit stays where it was, so the next one appears below it, never under the finger.
 - **Why:** Yu found the Family list crowded (screenshot in chat, 9 Dec) and picked "next to-do only" over tapping into each letter's page and over cards that expand in place.

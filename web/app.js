@@ -77,7 +77,7 @@ const T = {
     helperInviteBody: "Family, a friend or a social worker can see what's due and remind you.",
     langBtn: "Language",
     chooseLanguage: "Choose language",
-    photoPromise: "Photos are read once, never saved",
+    photoPromise: "Photos are never saved",
     guide: "Guide",
     startTitle: "Letters, made easy.",
     agreeContinue: "Agree and continue",
@@ -395,7 +395,7 @@ const T = {
     helperInviteBody: "家人、朋友或社工能看到要办的事，也能提醒您。",
     langBtn: "语言 · 中文",
     chooseLanguage: "选择语言",
-    photoPromise: "照片只读取一次，绝不保存",
+    photoPromise: "照片绝不保存",
     guide: "指南",
     startTitle: "来信，说得明白",
     agreeContinue: "同意并继续",
@@ -713,7 +713,7 @@ const T = {
     helperInviteBody: "Keluarga, kawan atau pekerja sosial boleh nampak apa yang perlu dibuat dan ingatkan kamu.",
     langBtn: "Bahasa · MS",
     chooseLanguage: "Pilih bahasa",
-    photoPromise: "Gambar dibaca sekali sahaja, tidak disimpan",
+    photoPromise: "Gambar tidak pernah disimpan",
     guide: "Panduan",
     startTitle: "Surat, dijelaskan dengan mudah.",
     agreeContinue: "Setuju dan teruskan",
@@ -1031,7 +1031,7 @@ const T = {
     helperInviteBody: "குடும்பத்தினர், நண்பர் அல்லது சமூக சேவகர் செய்ய வேண்டியதைப் பார்த்து உங்களுக்கு நினைவூட்டலாம்.",
     langBtn: "மொழி · TA",
     chooseLanguage: "மொழியைத் தேர்ந்தெடுக்கவும்",
-    photoPromise: "புகைப்படங்கள் ஒருமுறை மட்டும் படிக்கப்படும், சேமிக்கப்படாது",
+    photoPromise: "புகைப்படங்கள் ஒருபோதும் சேமிக்கப்படாது",
     guide: "வழிகாட்டி",
     startTitle: "கடிதங்கள், எளிதாக.",
     agreeContinue: "ஒப்புக்கொண்டு தொடரவும்",
@@ -1922,11 +1922,42 @@ function brand(large = false, sub = null, home = false) {
   );
 }
 
+// Changing language: the page's words turn to shimmering bars for a moment, one slow sweep,
+// then the new language lands (Yu's pick, 9 Dec). Each text run is wrapped in a span for the
+// sweep and unwrapped before the redraw. Taps wait it out; with reduced motion it's instant.
+const LANG_SHIMMER_MS = 1200;
+let langShimmerTimer = null;
+function langShimmer(apply) {
+  if (motionReduced()) { apply(); return; }
+  clearTimeout(langShimmerTimer);
+  const skip = "script, style, noscript, select, option, textarea, svg, .sr-only, .lang-skel";
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.nodeValue.trim() && n.parentElement && !n.parentElement.closest(skip)
+      ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+  });
+  const runs = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) runs.push(n);
+  runs.forEach((n) => {
+    const span = document.createElement("span");
+    span.className = "lang-skel";
+    n.replaceWith(span);
+    span.append(n);
+  });
+  document.body.classList.add("is-lang-loading");
+  app.setAttribute("aria-busy", "true");
+  langShimmerTimer = setTimeout(() => {
+    document.querySelectorAll(".lang-skel").forEach((span) => span.replaceWith(...span.childNodes));
+    document.body.classList.remove("is-lang-loading");
+    app.removeAttribute("aria-busy");
+    apply();
+  }, LANG_SHIMMER_MS);
+}
+
 function langSelect(current, onChange) {
   const select = el("select", {
     class: "lang-select",
     "aria-label": t("languageLabel"),
-    onchange: () => onChange(select.value),
+    onchange: () => { const code = select.value; langShimmer(() => onChange(code)); },
   }, LANGS.map(([code, name]) => el("option", { value: code, selected: code === current }, name)));
   return el("div", { class: "lang-wrap" },
     icon("globe", "lang-globe"),
@@ -2037,7 +2068,7 @@ function langMenuButton(current, onChange, addCleanup) {
         "aria-selected": String(selected),
         onclick: () => {
           close();
-          if (code !== current) onChange(code);
+          if (code !== current) langShimmer(() => onChange(code));
         },
       },
         el("span", {}, LANG_MENU_LABELS[code] || LANG_FULL[code]),
@@ -2816,7 +2847,7 @@ const GUIDE = {
       { when: "When there's a date you mustn't miss", title: "Know what to do, and by when", body: "Each job shows its date. One press puts it in your phone's calendar with a reminder." },
       { when: "When family is busy or lives apart", title: "Your family sees it too", body: "Give your son, daughter or helper a 4-digit code. Once you press Allow, they see what's due and tick it off when it's done." },
       { when: "When an SMS asks you to pay or tap a link", title: "If it's a scam, Letterpal says so", body: "A scam message gets one clear button: call ScamShield on 1799 before you do anything else." },
-      { title: "Got a letter? Let's read it together.", body: "No sign-up, no password. Photos are read once and never saved." },
+      { title: "Got a letter? Let's read it together.", body: "No sign-up, no password. Photos are never saved." },
     ],
     whoTitle: "Made for the whole family",
     who: [
@@ -2824,7 +2855,7 @@ const GUIDE = {
       ["If you help them", "See what's due and when. Scam letters get a clear warning."],
       ["If you're family", "Join with a code to see each letter, and tick off what's done."],
     ],
-    trust: ["No sign-up or password", "Photos read once, never saved", "Clear scam warnings"],
+    trust: ["No sign-up or password", "Photos never saved", "Clear scam warnings"],
     foot: "Letterpal explains letters and lists what to do. It never pays, submits or calls anyone for you.",
   },
   zh: {
@@ -2862,7 +2893,7 @@ const GUIDE = {
       { when: "有不能错过的日期时", title: "知道要做什么、什么时候做", body: "每件事都写着日期。按一下就能加进手机日历，到时会提醒你。" },
       { when: "家人很忙或住得远时", title: "家人也看得到", body: "给你的儿女或帮手一个 4 位数代码。你按“允许”后，他们就能看到要做的事，做完了还能打勾。" },
       { when: "短信叫你付钱或点链接时", title: "如果是诈骗，Letterpal 会告诉你", body: "诈骗短信只会有一个清楚的按钮：先打 1799 给 ScamShield，再做别的事。" },
-      { title: "收到信了吗？我们一起来读。", body: "不用注册，不用密码。照片只读一次，绝不保存。" },
+      { title: "收到信了吗？我们一起来读。", body: "不用注册，不用密码。照片绝不保存。" },
     ],
     whoTitle: "为全家人而做",
     who: [
@@ -2870,7 +2901,7 @@ const GUIDE = {
       ["如果你在帮忙", "看到什么要付、什么时候付。诈骗信会有清楚的警告。"],
       ["如果你是家人", "用代码加入，就能看到每封信，做完的事可以打勾。"],
     ],
-    trust: ["不用注册或密码", "照片只读一次，绝不保存", "清楚的诈骗警告"],
+    trust: ["不用注册或密码", "照片绝不保存", "清楚的诈骗警告"],
     foot: "Letterpal 解释信件，列出要做的事。它绝不会替你付钱、提交或打电话。",
   },
   ms: {
@@ -2908,7 +2939,7 @@ const GUIDE = {
       { when: "Bila ada tarikh yang tak boleh terlepas", title: "Tahu apa perlu dibuat, dan bila", body: "Setiap tugas ada tarikhnya. Sekali tekan, ia masuk ke kalendar telefon dengan peringatan." },
       { when: "Bila keluarga sibuk atau tinggal jauh", title: "Keluarga anda pun nampak", body: "Beri anak atau pembantu anda kod 4 nombor. Selepas anda tekan Benarkan, mereka nampak apa yang perlu dibuat dan tandakan bila sudah siap." },
       { when: "Bila SMS minta anda bayar atau tekan pautan", title: "Jika ia penipuan, Letterpal beritahu", body: "Mesej penipuan dapat satu butang yang jelas: hubungi ScamShield di 1799 sebelum buat apa-apa." },
-      { title: "Ada surat? Mari baca bersama.", body: "Tiada pendaftaran, tiada kata laluan. Gambar dibaca sekali dan tidak disimpan." },
+      { title: "Ada surat? Mari baca bersama.", body: "Tiada pendaftaran, tiada kata laluan. Gambar tidak pernah disimpan." },
     ],
     whoTitle: "Dibuat untuk seluruh keluarga",
     who: [
@@ -2916,7 +2947,7 @@ const GUIDE = {
       ["Jika anda membantu mereka", "Lihat apa yang perlu dibayar dan bila. Surat penipuan dapat amaran yang jelas."],
       ["Jika anda keluarga", "Sertai dengan kod untuk lihat setiap surat, dan tandakan yang sudah siap."],
     ],
-    trust: ["Tiada pendaftaran atau kata laluan", "Gambar dibaca sekali, tidak disimpan", "Amaran penipuan yang jelas"],
+    trust: ["Tiada pendaftaran atau kata laluan", "Gambar tidak pernah disimpan", "Amaran penipuan yang jelas"],
     foot: "Letterpal menerangkan surat dan menyenaraikan apa perlu dibuat. Ia tidak pernah membayar, menghantar borang atau menelefon sesiapa bagi pihak anda.",
   },
   ta: {
@@ -2954,7 +2985,7 @@ const GUIDE = {
       { when: "தவறவிடக் கூடாத தேதி இருக்கும்போது", title: "என்ன செய்ய வேண்டும், எப்போது என்று தெரியும்", body: "ஒவ்வொரு வேலைக்கும் அதன் தேதி உண்டு. ஒரே அழுத்தத்தில் நினைவூட்டலுடன் போனின் நாட்காட்டியில் சேரும்." },
       { when: "குடும்பத்தினர் வேலையாக அல்லது தொலைவில் இருக்கும்போது", title: "உங்கள் குடும்பமும் பார்க்கும்", body: "உங்கள் மகன், மகள் அல்லது உதவியாளருக்கு 4 இலக்கக் குறியீட்டைக் கொடுங்கள். நீங்கள் அனுமதி என்பதை அழுத்தியதும், செய்ய வேண்டியதை அவர்கள் பார்த்து, முடிந்ததும் குறிக்கலாம்." },
       { when: "SMS பணம் கேட்கும்போது அல்லது இணைப்பைத் தொடச் சொல்லும்போது", title: "மோசடி என்றால், Letterpal சொல்லும்", body: "மோசடிச் செய்திக்கு ஒரே தெளிவான பொத்தான்: வேறு எதையும் செய்வதற்கு முன் ScamShield-ஐ 1799-இல் அழையுங்கள்." },
-      { title: "கடிதம் வந்ததா? சேர்ந்து படிப்போம்.", body: "பதிவு இல்லை, கடவுச்சொல் இல்லை. படங்கள் ஒருமுறை படிக்கப்படும், சேமிக்கப்படாது." },
+      { title: "கடிதம் வந்ததா? சேர்ந்து படிப்போம்.", body: "பதிவு இல்லை, கடவுச்சொல் இல்லை. படங்கள் ஒருபோதும் சேமிக்கப்படாது." },
     ],
     whoTitle: "முழுக் குடும்பத்துக்காகவும்",
     who: [
@@ -2962,7 +2993,7 @@ const GUIDE = {
       ["நீங்கள் உதவி செய்தால்", "எதை, எப்போதுக்குள் செலுத்த வேண்டும் என்று பாருங்கள். மோசடிக் கடிதங்களுக்குத் தெளிவான எச்சரிக்கை உண்டு."],
       ["நீங்கள் குடும்பத்தினர் என்றால்", "குறியீட்டுடன் சேர்ந்து ஒவ்வொரு கடிதத்தையும் பாருங்கள், முடிந்ததைக் குறியுங்கள்."],
     ],
-    trust: ["பதிவோ கடவுச்சொல்லோ தேவையில்லை", "படங்கள் ஒருமுறை படிக்கப்படும், சேமிக்கப்படாது", "தெளிவான மோசடி எச்சரிக்கைகள்"],
+    trust: ["பதிவோ கடவுச்சொல்லோ தேவையில்லை", "படங்கள் ஒருபோதும் சேமிக்கப்படாது", "தெளிவான மோசடி எச்சரிக்கைகள்"],
     foot: "Letterpal கடிதங்களை விளக்கி, செய்ய வேண்டியதைப் பட்டியலிடுகிறது. அது உங்களுக்காகப் பணம் செலுத்துவதோ, சமர்ப்பிப்பதோ, யாரையும் அழைப்பதோ இல்லை.",
   },
 };
