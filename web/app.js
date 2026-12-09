@@ -5590,6 +5590,9 @@ async function seniorView(hid, myToken) {
   let previewUrl = null;
   let activeRecCleanup = null;
   let activeScanCleanup = null;
+  // The letter result on screen, so a language change redraws it in place instead of dropping
+  // back to Scan (found 9 Dec: the result was lost).
+  let shownResult = null;
   let activeCamCleanup = null;
   let cameraBlocked = false; // after a refusal, Camera uses the phone's own camera instead
   let sideCleanup = null; // the desktop letters panel's polling
@@ -5761,7 +5764,9 @@ async function seniorView(hid, myToken) {
       ? langSelect(lang, (code) => {
           lang = code;
           localStorage.setItem("lang", lang);
-          seniorView(hid, myToken);
+          // On a letter's result, stay on it in the new language; anywhere else, start Scan again.
+          if (shownResult && shownResult.stack.isConnected) redrawResult();
+          else seniorView(hid, myToken);
         })
       : null;
 
@@ -6397,39 +6402,60 @@ async function seniorView(hid, myToken) {
     return row;
   }
 
-  async function plan(lid, resultStack, planSlot, side, readCached, r = {}, photo = null, startedAt = Date.now()) {
+  // The same result again in the new language. The plan is saved on the letter, so asking for it
+  // again makes no model call and brings back any steps ticked since; if that fails, the copy
+  // already on the phone is used.
+  async function redrawResult() {
+    const { lid, r, photo, readCached } = shownResult;
+    let p = shownResult.p;
+    try { p = await api(`/api/letters/${encodeURIComponent(lid)}/plan`, { method: "POST" }); } catch {}
+    if (myToken !== viewToken || !shownResult || shownResult.lid !== lid || !shownResult.stack.isConnected) return;
+    document.documentElement.lang = lang;
+    renderHeader({ showBack: true, showLangSelect: true });
+    updateTabs();
+    app.classList.add("is-wide");
+    const planSlot = el("div", { class: "stack-md" });
+    const side = el("div", { class: "result-side stack-md" }, photo);
+    const resultStack = el("div", { class: "stack-md result-grid" }, planSlot, side);
+    scroll.replaceChildren(resultStack);
+    plan(lid, resultStack, planSlot, side, readCached, r, photo, Date.now(), p);
+  }
+
+  async function plan(lid, resultStack, planSlot, side, readCached, r = {}, photo = null, startedAt = Date.now(), known = null) {
     const letterLang = letterLangOf(r.extraction);
-    const steps = progress(LETTER_STEPS, true);
-    planSlot.replaceChildren(el("div", { class: "group-box group-pad" }, steps.node));
-    steps.run(3, 4);
-    const aids = waitAids(steps.node, startedAt, () => dropLetter(lid));
-    const cleanup = () => { steps.stop(); aids.cancel(); };
-    activeScanCleanup = cleanup;
-    let p;
-    try {
-      p = await api(`/api/letters/${encodeURIComponent(lid)}/plan`, { method: "POST", signal: aids.signal });
-    } catch (e) {
+    let p = known; // a redraw (the language changed) already has the saved plan
+    if (!p) {
+      const steps = progress(LETTER_STEPS, true);
+      planSlot.replaceChildren(el("div", { class: "group-box group-pad" }, steps.node));
+      steps.run(3, 4);
+      const aids = waitAids(steps.node, startedAt, () => dropLetter(lid));
+      const cleanup = () => { steps.stop(); aids.cancel(); };
+      activeScanCleanup = cleanup;
+      try {
+        p = await api(`/api/letters/${encodeURIComponent(lid)}/plan`, { method: "POST", signal: aids.signal });
+      } catch (e) {
+        steps.stop();
+        if (myToken !== viewToken || aids.signal.aborted) return;
+        aids.done();
+        // Leaving from the error (Back, the tabs) still deletes the half-read letter; Try again replaces this.
+        if (activeScanCleanup === cleanup) activeScanCleanup = () => dropLetter(lid);
+        planSlot.replaceChildren(
+          el("div", { class: "group-box group-pad stack-sm" },
+            el("p", { class: "error", role: "alert" }, e.message),
+            el("button", {
+              type: "button",
+              class: "btn primary",
+              onclick: () => plan(lid, resultStack, planSlot, side, readCached, r, photo),
+            }, t("tryAgain")),
+          ),
+        );
+        return;
+      }
       steps.stop();
       if (myToken !== viewToken || aids.signal.aborted) return;
+      if (activeScanCleanup === cleanup) activeScanCleanup = null;
       aids.done();
-      // Leaving from the error (Back, the tabs) still deletes the half-read letter; Try again replaces this.
-      if (activeScanCleanup === cleanup) activeScanCleanup = () => dropLetter(lid);
-      planSlot.replaceChildren(
-        el("div", { class: "group-box group-pad stack-sm" },
-          el("p", { class: "error", role: "alert" }, e.message),
-          el("button", {
-            type: "button",
-            class: "btn primary",
-            onclick: () => plan(lid, resultStack, planSlot, side, readCached, r, photo),
-          }, t("tryAgain")),
-        ),
-      );
-      return;
     }
-    steps.stop();
-    if (myToken !== viewToken || aids.signal.aborted) return;
-    if (activeScanCleanup === cleanup) activeScanCleanup = null;
-    aids.done();
 
     refreshTaskBadge();
 
@@ -6468,6 +6494,7 @@ async function seniorView(hid, myToken) {
     // Done card at the foot. A scam, or a letter with nothing to do, keeps everything open.
     const fold = !scam && !!todo;
     const questions = p.plan.suggested_questions || [];
+    shownResult = { lid, r, p, photo, readCached, stack: resultStack };
     resultStack.replaceChildren(
       ...[
         // A scam's sender is whoever it pretends to be, so it gets no name badge: the warning leads.

@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Changing language on a letter's result keeps the letter on screen
+- **From → to:** picking a language in the result screen's header drew Scan again, so the letter's answer vanished and had to be found in Family → the same result is drawn again in the new language (header, labels, tabs); the letter's own explanation stays in the language it was read in, as before.
+- **Why:** found while checking the new language button (Claude, 9 Dec); Yu said fix it (chat, 9 Dec). Main had the same bug, so it wasn't caused by the header change.
+- **Problem it solves:** a senior or helper switching to Chinese to read along lost the letter they had just scanned.
+- **Why this way:** the plan is saved on the letter, so asking for it again is free (no model call) and brings back any steps ticked meanwhile; if that request fails, the copy on the phone is used. Re-reading the letter would cost a paid call.
+- **Trade-offs:** one extra small request per switch; the result's reveal animation plays again. The Listen button prefetches its audio again, which the server answers from its in-memory copy (a restarted server would make it again).
+- **Risks to watch:** switching language while the letter is still being read still starts Scan again (unchanged).
+- **Verified:** new `tests/test_result_language.py` (letter stays, header shows 中文, tab bar in Chinese, exactly two plan requests); `tests/test_lang_shimmer.py` and `tests/test_result_layout.py` still pass (14 passed together). Screenshot in fake mode at 375 px after switching to Chinese.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · Setup ends with a getting-ready checklist on letter paper
 - **From → to:** after "Is this your own phone?", Pal swallowed three choice chips, sealed itself and glided onto the Scan tab → a stamped white sheet titled "Getting Letterpal ready" with four lines (Language: English / the text size / Remembering this phone or Not remembered on this phone / Opening your letters). Each line waits on the yellow three-dot loader, then the highlighter swipes it and an ink tick stamps beside it. Pal pops up over the sheet's top edge and waves, "Letterpal is ready" fades in, and Home rises in as the cover fades.
 - **Why:** Yu asked for "several loading points using our consistent loading animation" (chat, 9 Dec evening), then for option A done more creatively, and picked "A1: Checklist on letter".
@@ -10,7 +20,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** about 2.9 s on a fast connection (3 × 0.5 s lines, the 1.4 s floor, Pal's wave), a little longer than before. Pal's glide onto the Scan slot is gone, along with `readyLanding()` and the sealed-Pal styles for this cover. 2 new strings in 4 languages (`readyRemember`, `readyOpening`; Claude's translations) and `readyKept` removed. Reduced motion: lines show ticked at once, no Pal movement.
 - **Risks to watch:** a slow start keeps the fourth loader spinning; if testers think it's stuck, add "Still working…" after a few seconds.
 - **Verified:** fake mode, Chrome via Playwright: 375 and 320 px, English and Tamil, both motion settings; Back while playing and the failure/Try again path covered by `tests/test_layout.py` (updated for the four lines). No page errors. Not checked on a real phone or with a screen reader (the sheet is hidden from them; they hear "Letterpal is ready", as before). Full suite on the working tree (with the Settings trim and result folds): 583 passed, 1 failed, 34 skipped; the failure ("Choose a photo" too wide at 320 px with the largest text) was fixed by letting the button's words wrap, and `tests/test_layout.py` then passed (28 passed, 16 skipped).
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `cc69c8f` and pushed; not deployed.
 
 ## 2026-12-09 · "Is this your own phone?" shows two equal cards
 - **From → to:** "Yes, it's mine" was a solid black button and "No, others use it" white, so the answer looked chosen already → two white stamped cards, each with its icon in a yellow tile (one person / a group), shorter words ("Yes, just me: Your letters open straight away next time." / "No, it's shared: This phone forgets you. You keep a link to come back."), and Pal waving above the question. In Settings' "This phone" sheet, the current answer is shaded yellow and ticked instead of black.
@@ -20,7 +30,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** one more look for a senior who would have tapped Yes anyway. Pal is left out at the two largest text sizes so both cards stay on screen. Changed wording in 4 languages (Claude's translations, not checked by a native reader).
 - **Risks to watch:** more seniors choosing "shared" and losing their letters on the next visit; the share-link step then matters more.
 - **Verified:** fake mode at 375 px in English (normal) and Tamil (largest); tests that tap `.setup-choice` still pass. Not checked on a real phone. Full suite on the working tree (with the Settings trim and result folds): 583 passed, 1 failed, 34 skipped; the failure ("Choose a photo" too wide at 320 px with the largest text) was fixed by letting the button's words wrap, and `tests/test_layout.py` then passed (28 passed, 16 skipped).
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `cc69c8f` and pushed; not deployed.
 
 ## 2026-12-09 · Scan home has one quiet photo button and a sample link
 - **From → to:** under the camera, stamped "Photos" and "Files" buttons (one "Photos or files" on iPhone) and a stamped "Try a sample letter" pill → one thin-outline "Choose a photo" button on every phone, and "Try a sample letter" as a plain underlined link that opens the same samples. The link hides on a phone that has scanned a real letter (camera or chosen photo), kept in `localStorage` as `lp_scanned`.
@@ -30,7 +40,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** on Android and desktop, a file is one step deeper (inside the picker). The sample link is less visible; judges who scan their own letter first lose it on that phone. `photos`, `files` and `photosOrFiles` strings removed; `choosePhoto` added in 4 languages (Tamil "புகைப்படம் தேர்வு" is Claude's, not checked by a native reader).
 - **Risks to watch:** a tester not finding a PDF or file they saved; the picker's "Browse" covers it, but watch at the user test.
 - **Verified:** fake mode at 375 px in English and Tamil (largest). No page errors. Not checked on a real Android or iPhone picker. Full suite on the working tree (with the Settings trim and result folds): 583 passed, 1 failed, 34 skipped; the failure ("Choose a photo" too wide at 320 px with the largest text) was fixed by letting the button's words wrap, and `tests/test_layout.py` then passed (28 passed, 16 skipped).
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `cc69c8f` and pushed; not deployed.
 
 ## 2026-12-09 · Header tools become quiet outlines and show the language
 - **From → to:** Guide (a book with an "i" badge) and the language globe were stamped like main buttons; on Home the globe showed no language → both have one light outline and no ink edge; Guide has a plain book; the language button shows globe + current language + chevron ("EN", "中文", "BM", "தமிழ்"). The result screen and Settings use the same look (their phone-native list still opens on tap). Under 375 px wide, Guide keeps only its book, with "Guide" as its spoken name.
@@ -40,7 +50,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** Guide is a little less eye-catching. The language button is wider (at 320 px "letterpal" collided with it until Guide went icon-only there). The native select now lies invisibly over the button instead of showing its own text.
 - **Risks to watch:** a narrow-phone tester not recognising the book alone as Guide.
 - **Verified:** fake mode: 320 px in all four languages (no overlap, measured), 375 px in English, Chinese and Tamil; the result screen's button shows "EN". Not checked on a real phone or with a screen reader. Full suite on the working tree (with the Settings trim and result folds): 583 passed, 1 failed, 34 skipped; the failure ("Choose a photo" too wide at 320 px with the largest text) was fixed by letting the button's words wrap, and `tests/test_layout.py` then passed (28 passed, 16 skipped).
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `cc69c8f` and pushed; not deployed.
 
 ## 2026-12-09 · Settings is trimmed to six rows that fit one screen
 - **From → to:** nine rows in two cards (ten for the senior, with Reminders), with Text size as a stacked block about 133 px tall, and the page scrolling at 375 px → six rows: Family has "Who can see the letters" and "Share my link"; On this phone has Text size (one row, level marks under the name, square − and + at the end), Language, Voice guide (no line under it), Reminders for the senior, This phone. Join another family, Terms of use and Privacy notice are links in a quiet footer under the cards.
@@ -50,7 +60,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** rows take 407 px instead of 666 px at 375 px wide (measured), and the page no longer scrolls there. Terms, Privacy and Join are less prominent as footer links (each still 44 px tall). − and + are 48 px squares instead of wide buttons with words; their spoken names stay "Smaller" and "Bigger". Voice guide no longer says "Says the welcome out loud"; the `voiceGuideSub` strings are left in place unused. No new strings.
 - **Risks to watch:** a helper not finding Join another family, or testers not seeing what Voice guide does. Either is a small change back.
 - **Verified:** fake mode, no paid calls. At 375 x 812: six rows, no scroll, no sideways scroll; + moved the text from 16 to 20.8 px and lit the second mark, − brought it back; footer links 44 px tall on two lines. At 320 px with the largest text, in English and with the Chinese, Malay and Tamil strings put in by hand: nothing cut off, no sideways scroll. `tests/test_settings_trim.py` (4 tests) and the six test files that open Settings: 30 passed on a clean copy of `c3011db` plus only this change. Full suite there: 584 passed, 34 skipped. Not checked: the senior's own view with Reminders on screen, a real phone, a screen reader, the wide layout.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `5fa7d05` and pushed; not deployed.
 
 ## 2026-12-09 · The join code sheet shows the code first, then three numbered steps
 - **From → to:** "Who can see the letters" opened on an empty "Your name, so they know it's you" box, then one sentence ("Ask them to open Letterpal, tap Join with a code, and type:"), the code, "Works for 10 minutes" and the web address → "Show this to your family", the code as four yellow stamped tiles, "Works for 10 minutes" with a clock, then three numbered steps (They open Letterpal / They tap [Join with a code] / They type these 4 numbers), "Send a link instead", and the optional name last, under a line.
@@ -80,7 +90,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** how to pay, the reference's Copy button and the question chips are one tap away. Schemes lose their own heading. A scam, or a letter with no What to do card, keeps today's open layout and the Done card. About 40 lines of JS and 50 of CSS.
 - **Risks to watch:** testers not opening "Ask about this letter" at all. If so, open it by default or show one chip outside the fold.
 - **Verified:** rendered in fake mode at 375 px: HDB sample in English (one screen closed; both folds open with readable chips) and Tamil at the largest size; scam sample unchanged with Done. Full suite on HEAD plus only this change: 575 passed, 1 failed (`.danger-row` focus rule already on main from 3d1bdd3, another session's). Not checked on a real phone.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `87bd6b3` and pushed; not deployed.
 
 ## 2026-12-09 · Clear and Delete become two rows in one card
 - **From → to:** two red text links at the foot of Family ("Clear all letters", "Delete all family data"), same weight, each about 44 px tall with ragged edges → one white card with two rows built like the Settings rows: an icon, the name, one line on what it costs ("Your family stays linked"; "You can undo this for 24 hours") and an arrow. Only Delete is red. Clear gets its own icon (a page with a cross). The confirm steps, including the typed phrase, are unchanged.
