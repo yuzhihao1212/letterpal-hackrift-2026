@@ -20,7 +20,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** a word can now split mid-word at 320 px, e.g. the To do pill reads "வேண்டிய / வை". English, Chinese and Malay are unchanged.
 - **Risks to watch:** a native Tamil reader may find mid-word breaks odd; if so, shorten the Tamil labels instead.
 - **Verified:** the five Tamil layout cases pass on Linux (Python 3.12, Chrome, Noto fonts, amd64 container); full suite on the Mac 566 passed, 34 skipped; Tamil screens at 320 px screenshotted on Linux. Not checked on a real Android phone.
-- **Status:** built, not committed.
+- **Status:** committed `51ac73c`; passes in CI. Not live: the live link stays on revision 00023.
 
 ## 2026-12-09 · Add "Clear all letters" and a typed confirm on "Delete all family data"
 - **From → to:** the foot of the Family page had one button, "Delete all family data" (one confirm, 24-hour undo) → two: "Clear all letters" (removes every letter with its to-dos and answers, keeps family members linked, one confirm, no undo) and "Delete all family data", which now also needs the senior to type a phrase before it runs. The phrase follows the screen's language ("Confirm Delete", 「确认删除」, "Sahkan Padam"; Tamil uses "Confirm Delete"), and "confirm delete" in English always works, case and spaces ignored. New endpoint `DELETE /api/households/{hid}/letters`, senior's own link only.
@@ -76,8 +76,8 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** CI runs in fake mode with no secrets, so it spends nothing and can't leak a key; the Noto fonts make the Chinese and Tamil layout checks measure real glyphs. Actions are pinned to major tags (v4, v5), not commit SHAs; pinning to SHAs is the stricter practice, left for later.
 - **Trade-offs:** about 5 to 8 minutes of runner time a push (free on a public repo). A flaky browser test would show a red X on the repo. The badge and the table only help once the repo is public.
 - **Risks to watch:** a red run the night before judging; if a browser test is flaky on Linux, fix it or move browser tests to their own job rather than hide the failure.
-- **Verified:** history scan of all 111 commits found no keys or secret files. The CI steps were run in an amd64 Linux container (Python 3.12, Chrome, Noto fonts): the first run found five real Tamil overflows (entry above), fixed; the full suite then passed in that container, 566 passed, 34 skipped. Not yet run on GitHub.
-- **Status:** built, not committed.
+- **Verified:** history scan of all 111 commits found no keys or secret files. The CI steps were run in an amd64 Linux container (Python 3.12, Chrome, Noto fonts): the first run found five real Tamil overflows (entry above), fixed; the full suite then passed in that container, 566 passed, 34 skipped. First GitHub run (9 Dec, commit `51ac73c`, run 48272222812): tests 572 passed, 34 skipped in 4 min 38 s; pip-audit found no known vulnerabilities.
+- **Status:** committed `51ac73c`; CI green.
 
 ## 2026-12-09 · User test answers go in a Google Form, not on paper
 - **From → to:** a paper record sheet (14 columns for 8 people) and paper survey halves → one Google Form on Yu's iPad, written out in `docs/user-test/google-form.md`. Yu taps 8 quick answers (agreed, age band, language, which letter without the app, what they got without and with it, photo or sample, scam SMS), hands the iPad over for the same 3 Yes / Not sure / No questions, then taps the photo type and anything they said. The kit is 5 pages: info sheet with the tear-off strip, interviewer card with the answer key, and the 3 letters.
