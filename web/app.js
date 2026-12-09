@@ -1316,6 +1316,15 @@ const LANG_CLIPS = {
   ms: "Selamat datang ke Letterpal.",
   ta: "Letterpal-க்கு வரவேற்கிறோம்.",
 };
+// Said once on setup step 1, after she picks her language: warmer than the row's "Welcome",
+// so she doesn't hear the same line twice, and worded the way people here talk to their
+// elders ("Come, let's…", "Jom", spoken Tamil). Recorded by scripts/setup_voice.py.
+const HELLO_CLIPS = {
+  en: "Hello! So happy to see you. Come, let's read your letters together.",
+  zh: "你好！很高兴见到你。来，我们一起看信。",
+  ms: "Hai! Seronok jumpa anda. Jom, kita baca surat sama-sama.",
+  ta: "வணக்கம்! உங்களைப் பார்த்ததுல ரொம்ப சந்தோஷம். வாங்க, சேர்ந்து கடிதங்களைப் படிக்கலாம்.",
+};
 const LOCALES = { zh: "zh-SG", en: "en-SG", ms: "ms-SG", ta: "ta-SG" };
 const MAX_SIDE = 1600;
 const SAMPLE_LETTERS = [
@@ -4379,7 +4388,7 @@ function setupView(step) {
       pal, greet, el("h1", {}, t("startTitle")));
     let hello = null;
     if (welcome && voiceOn()) {
-      hello = new Audio(`/setup/lang-${lang}.mp3`);
+      hello = new Audio(`/setup/hello-${lang}.mp3`);
       hello.play().catch(() => {});
       activeCleanup = () => hello.pause();
     }

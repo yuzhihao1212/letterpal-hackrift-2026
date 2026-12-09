@@ -49,7 +49,8 @@ def save_mp3(wav: bytes, out: Path, lead_ms: int = 0) -> None:
         tmp.flush()
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp.name, *pad,
                         "-ac", "1", "-b:a", "48k", str(out)], check=True)
-    print(f"{out.relative_to(ROOT)}  {out.stat().st_size // 1024} KB")
+    where = out.relative_to(ROOT) if out.is_relative_to(ROOT) else out  # takes may go outside the repo
+    print(f"{where}  {out.stat().st_size // 1024} KB")
 
 
 def main() -> None:

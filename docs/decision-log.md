@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Setup step 1 opens with a startup chime and its own warm hello
+- **From → to:** step 1 replayed the clip she may have just heard from a language row ("Welcome to Letterpal.") → a short startup chime (a soft pop, four rising plucked notes on D major, a warm chord), then a new line over its tail, worded the way people here talk to their elders: "Hello! So happy to see you. Come, let's read your letters together." / 你好！很高兴见到你。来，我们一起看信。 / Hai! Seronok jumpa anda. Jom, kita baca surat sama-sama. / spoken Tamil "வணக்கம்! … வாங்க, சேர்ந்து கடிதங்களைப் படிக்கலாம்." Still only when the voice guide is on; Agree stops it.
+- **Why:** Yu found the welcome repeated what testers had just heard and asked for something warmer (chat, 9 Dec); then asked for Singapore wording, an app start-up sound, and picked chime plus voice (sample A) over a music bed (B) and over the chime alone.
+- **Problem it solves:** the same sentence twice in a row, and a plain voice that didn't feel like an app starting.
+- **Why this way:** the voice confirms her language, shows the app talks, and tests her volume before she needs Listen; the chime alone would have been shorter but said none of that. B put music under every word, harder for older ears and hearing aids. A Singaporean accent was set aside (no such Gemini voice; asking for a style in the text got read aloud before). The chime reuses the demo intro's notes (docs/video/intro/sound.py), so app and video sound alike; made in code, so no music licence. Sulafat over Laomedeia: the voice in the samples Yu heard.
+- **Trade-offs:** the clip is 4.9 to 7.7 s (was about 1.6 to 2 s) and 38 to 60 KB per language (was 13 to 14 KB); a quick tap on Agree cuts it short. 8 paid TTS calls once (4 languages × 2 voices to choose from), none at run time. Changing the line now means re-recording and re-mixing (scripts/setup_voice.py hello, then python3 scripts/welcome_sound.py). The step-1 voice now differs in tone from the letters' voice (Aoede).
+- **Risks to watch:** the spoken Malay and Tamil lines haven't been heard by a native speaker. If testers find the clip long, cut the chime's chord tail or the second sentence.
+- **Verified:** levels measured with ffmpeg: chime −19 dB and voice −18 dB mean, silent for the first 0.2 s. Tests: every clip line present and different from the row's, served, silent start; step 1 requests hello-zh.mp3 only with the voice guide on. Full suite 564 passed, 34 skipped. Not checked by ear by Claude; Yu listened to the English and Chinese samples. Not checked on a real phone.
+- **Status:** built, not committed.
+
 ## 2026-12-09 · Not building a "Singapore-worded" speaking setting (for now)
 - **From → to:** proposed: a per-phone setting that makes Letterpal explain letters, answer questions and speak in everyday Singapore wording ("Come, let's…", "Jom", spoken Tamil) → dropped; the app keeps its one plain, neutral register.
 - **Why:** Yu raised it after asking whether the welcome voice should sound Singaporean, chose to build it, then called it off as too risky and costly (chat, 9 Dec).

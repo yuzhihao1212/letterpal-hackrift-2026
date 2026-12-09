@@ -1,7 +1,7 @@
 """The voice guide switch (language step and Settings) and the welcome on setup step 1.
 
 Picking a language opens step 1 with "Welcome" in that language; her language's recorded
-welcome plays only while the voice guide is on. Coming back to step 1 from step 2 shows no
+hello (startup chime, then a warm line) plays only while the voice guide is on. Coming back to step 1 from step 2 shows no
 welcome. The choice is kept for the tab during setup and moves to the phone with "my own phone".
 
 Headless Chrome; skips without Playwright and Chrome. No Gemini calls.
@@ -27,7 +27,7 @@ def test_the_welcome_speaks_only_with_the_voice_guide_on(browser, base_url, voic
     page = context.new_page()
     errors, clips = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.on("request", lambda r: clips.append(r.url) if "/setup/lang-" in r.url else None)
+    page.on("request", lambda r: clips.append(r.url) if "/setup/" in r.url else None)
     try:
         _fresh(page, base_url)
         switch = page.locator(".setup-voice")
@@ -41,7 +41,8 @@ def test_the_welcome_speaks_only_with_the_voice_guide_on(browser, base_url, voic
         assert page.locator(".setup-greet").text_content() == "欢迎"
         assert page.locator(".setup-greet").get_attribute("lang") == "zh"
         page.wait_for_timeout(300)
-        assert [u.rsplit("/", 1)[1] for u in clips] == (["lang-zh.mp3"] if voice == "on" else [])
+        # Her language's hello (with its startup chime), not the row's "Welcome" she may have just heard.
+        assert [u.rsplit("/", 1)[1] for u in clips] == (["hello-zh.mp3"] if voice == "on" else [])
     finally:
         context.close()
     assert not errors, f"script errors: {errors}"
