@@ -4,13 +4,13 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 
 ## 2026-12-09 · No AWS add-on (Lambda, S3) before the submission
 - **From → to:** proposed: add a small AWS piece (a Lambda or an S3 bucket) because an AWS account manager is on the judging panel → not built; Letterpal stays on Google Cloud in Singapore.
-- **Why:** Yu asked; Claude advised against it (chat, 9 Dec, the night before the 11:00 am deadline). Pending Yu's yes.
+- **Why:** Yu asked; Claude advised against it and Yu agreed: "Skip AWS" (chat, 9 Dec, the night before the 11:00 am deadline).
 - **Problem it would solve:** none in the product; only how the stack looks to one judge.
 - **Why not:** a second cloud adds a second account, keys and failure point the night before; letter data crossing to AWS would break the deck's "stays in one Singapore region, photos never stored" story; judges score fit, not cloud count, and a bolt-on with no job reads as box-ticking. Better: a ready answer on how it would port (the FastAPI container runs on App Runner or ECS; Firestore → DynamoDB is the real work).
 - **Trade-offs:** keeps the stack simple and the privacy story clean; gives up a talking point with the AWS judge.
 - **Risks to watch:** revisit only if a partner centre runs on AWS.
 - **Verified:** nothing built.
-- **Status:** dropped (recommended), awaiting Yu.
+- **Status:** dropped.
 
 ## 2026-12-09 · Deck frames LetterKey as a partner and says who pays
 - **From → to:** slide 5 only compared Letterpal with LetterKey → it adds "Built to work alongside LetterKey: it reads her letter aloud, Hokkien and Cantonese included. Letterpal can take it from there." Slide 13 listed possible hosts and the cost but not the payer → its heading now says "The centre hosts it and pays; it's free to Mdm Tan". Speaker notes for both say the same. Titles unchanged.
