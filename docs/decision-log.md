@@ -2,6 +2,46 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Setup ends with a getting-ready checklist on letter paper
+- **From → to:** after "Is this your own phone?", Pal swallowed three choice chips, sealed itself and glided onto the Scan tab → a stamped white sheet titled "Getting Letterpal ready" with four lines (Language: English / the text size / Remembering this phone or Not remembered on this phone / Opening your letters). Each line waits on the yellow three-dot loader, then the highlighter swipes it and an ink tick stamps beside it. Pal pops up over the sheet's top edge and waves, "Letterpal is ready" fades in, and Home rises in as the cover fades.
+- **Why:** Yu asked for "several loading points using our consistent loading animation" (chat, 9 Dec evening), then for option A done more creatively, and picked "A1: Checklist on letter".
+- **Problem it solves:** the old animation was charming but didn't say what had been set up, and it used a loader of its own instead of the app's.
+- **Why this way:** a plain step list (A) looked like a form; chips flying into Pal (the old one) hid the choices. The last line ticks only once Home is really drawn underneath, so the checklist is honest about the wait.
+- **Trade-offs:** about 2.9 s on a fast connection (3 × 0.5 s lines, the 1.4 s floor, Pal's wave), a little longer than before. Pal's glide onto the Scan slot is gone, along with `readyLanding()` and the sealed-Pal styles for this cover. 2 new strings in 4 languages (`readyRemember`, `readyOpening`; Claude's translations) and `readyKept` removed. Reduced motion: lines show ticked at once, no Pal movement.
+- **Risks to watch:** a slow start keeps the fourth loader spinning; if testers think it's stuck, add "Still working…" after a few seconds.
+- **Verified:** fake mode, Chrome via Playwright: 375 and 320 px, English and Tamil, both motion settings; Back while playing and the failure/Try again path covered by `tests/test_layout.py` (updated for the four lines). No page errors. Not checked on a real phone or with a screen reader (the sheet is hidden from them; they hear "Letterpal is ready", as before). Full suite on the working tree (with the Settings trim and result folds): 583 passed, 1 failed, 34 skipped; the failure ("Choose a photo" too wide at 320 px with the largest text) was fixed by letting the button's words wrap, and `tests/test_layout.py` then passed (28 passed, 16 skipped).
+- **Status:** built, not committed, not deployed.
+
+## 2026-12-09 · "Is this your own phone?" shows two equal cards
+- **From → to:** "Yes, it's mine" was a solid black button and "No, others use it" white, so the answer looked chosen already → two white stamped cards, each with its icon in a yellow tile (one person / a group), shorter words ("Yes, just me: Your letters open straight away next time." / "No, it's shared: This phone forgets you. You keep a link to come back."), and Pal waving above the question. In Settings' "This phone" sheet, the current answer is shaded yellow and ticked instead of black.
+- **Why:** Yu asked for a better design of this screen (chat, 9 Dec, screenshot) and picked option A.
+- **Problem it solves:** a senior tapping the black button by habit would keep letters on a shared phone without thinking about it.
+- **Why this way:** a "not sure" third answer adds a decision; keeping Yes black keeps the nudge we wanted to remove.
+- **Trade-offs:** one more look for a senior who would have tapped Yes anyway. Pal is left out at the two largest text sizes so both cards stay on screen. Changed wording in 4 languages (Claude's translations, not checked by a native reader).
+- **Risks to watch:** more seniors choosing "shared" and losing their letters on the next visit; the share-link step then matters more.
+- **Verified:** fake mode at 375 px in English (normal) and Tamil (largest); tests that tap `.setup-choice` still pass. Not checked on a real phone. Full suite on the working tree (with the Settings trim and result folds): 583 passed, 1 failed, 34 skipped; the failure ("Choose a photo" too wide at 320 px with the largest text) was fixed by letting the button's words wrap, and `tests/test_layout.py` then passed (28 passed, 16 skipped).
+- **Status:** built, not committed, not deployed.
+
+## 2026-12-09 · Scan home has one quiet photo button and a sample link
+- **From → to:** under the camera, stamped "Photos" and "Files" buttons (one "Photos or files" on iPhone) and a stamped "Try a sample letter" pill → one thin-outline "Choose a photo" button on every phone, and "Try a sample letter" as a plain underlined link that opens the same samples. The link hides on a phone that has scanned a real letter (camera or chosen photo), kept in `localStorage` as `lp_scanned`.
+- **Why:** Yu asked whether the main page could be improved (chat, 9 Dec, screenshot) and picked "A: one quiet button" over putting the choice inside the camera tile (B).
+- **Problem it solves:** three loud buttons competed with the camera, the one thing a senior should tap.
+- **Why this way:** B had two tap targets inside one tile, which a shaky finger aiming at Camera could miss. The phone's own picker already offers both photos and files, so a second button only repeated it.
+- **Trade-offs:** on Android and desktop, a file is one step deeper (inside the picker). The sample link is less visible; judges who scan their own letter first lose it on that phone. `photos`, `files` and `photosOrFiles` strings removed; `choosePhoto` added in 4 languages (Tamil "புகைப்படம் தேர்வு" is Claude's, not checked by a native reader).
+- **Risks to watch:** a tester not finding a PDF or file they saved; the picker's "Browse" covers it, but watch at the user test.
+- **Verified:** fake mode at 375 px in English and Tamil (largest). No page errors. Not checked on a real Android or iPhone picker. Full suite on the working tree (with the Settings trim and result folds): 583 passed, 1 failed, 34 skipped; the failure ("Choose a photo" too wide at 320 px with the largest text) was fixed by letting the button's words wrap, and `tests/test_layout.py` then passed (28 passed, 16 skipped).
+- **Status:** built, not committed, not deployed.
+
+## 2026-12-09 · Header tools become quiet outlines and show the language
+- **From → to:** Guide (a book with an "i" badge) and the language globe were stamped like main buttons; on Home the globe showed no language → both have one light outline and no ink edge; Guide has a plain book; the language button shows globe + current language + chevron ("EN", "中文", "BM", "தமிழ்"). The result screen and Settings use the same look (their phone-native list still opens on tap). Under 375 px wide, Guide keeps only its book, with "Guide" as its spoken name.
+- **Why:** Yu asked whether the header was good (chat, 9 Dec) and picked "A: thin outline" over borderless soft chips (B).
+- **Problem it solves:** the stamped tools competed with each screen's own action, and a bare globe didn't say what language was set.
+- **Why this way:** B's grey chips read as labels rather than buttons for seniors. One language look everywhere settles the review item "one language control everywhere".
+- **Trade-offs:** Guide is a little less eye-catching. The language button is wider (at 320 px "letterpal" collided with it until Guide went icon-only there). The native select now lies invisibly over the button instead of showing its own text.
+- **Risks to watch:** a narrow-phone tester not recognising the book alone as Guide.
+- **Verified:** fake mode: 320 px in all four languages (no overlap, measured), 375 px in English, Chinese and Tamil; the result screen's button shows "EN". Not checked on a real phone or with a screen reader. Full suite on the working tree (with the Settings trim and result folds): 583 passed, 1 failed, 34 skipped; the failure ("Choose a photo" too wide at 320 px with the largest text) was fixed by letting the button's words wrap, and `tests/test_layout.py` then passed (28 passed, 16 skipped).
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · Settings is trimmed to six rows that fit one screen
 - **From → to:** nine rows in two cards (ten for the senior, with Reminders), with Text size as a stacked block about 133 px tall, and the page scrolling at 375 px → six rows: Family has "Who can see the letters" and "Share my link"; On this phone has Text size (one row, level marks under the name, square − and + at the end), Language, Voice guide (no line under it), Reminders for the senior, This phone. Join another family, Terms of use and Privacy notice are links in a quiet footer under the cards.
 - **Why:** Yu asked whether Settings could be simpler (chat, 9 Dec evening) and picked option A from a mockup.

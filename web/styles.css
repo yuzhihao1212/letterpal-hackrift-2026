@@ -327,7 +327,7 @@ body.welcoming #app .brand { visibility: hidden; }
 /* The header is chrome, not reading: Letterpal's own text size (which scales the root font) leaves
    it alone, so the name, the family line and the Guide and language buttons never run into each
    other at 200%. Its sizes are in px; the phone's own zoom still scales them. */
-.app-header .lang-select,
+.app-header .lang-short,
 .app-header .guide-btn { font-size: 14px; }
 .app-header {
   display: flex;
@@ -487,38 +487,27 @@ body.welcoming #app .brand { visibility: hidden; }
   color: var(--text);
 }
 
-.lang-wrap .lang-globe {
-  position: absolute;
-  left: 10px;
-  width: 15px;
-  height: 15px;
-  color: var(--text);
-  pointer-events: none;
-}
+.lang-wrap { gap: 6px; padding: 0 12px 0 11px; }
+.lang-wrap .lang-globe { width: 15px; height: 15px; flex: none; color: var(--text); pointer-events: none; }
+.lang-wrap .lang-chev { width: 14px; height: 14px; flex: none; color: var(--muted); pointer-events: none; }
+.lang-short { font-family: var(--font-display); font-size: 0.875rem; font-weight: 700; white-space: nowrap; }
 
-.lang-wrap .lang-chev {
-  position: absolute;
-  right: 9px;
-  width: 14px;
-  height: 14px;
-  color: var(--muted);
-  pointer-events: none;
-}
-
+/* The real select, invisible over the button: a tap anywhere on it opens the phone's list. */
 .lang-select {
   appearance: none;
   -webkit-appearance: none;
-  min-height: 44px;
-  padding: 0 28px 0 30px;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
   border: 0;
   border-radius: var(--r-pill);
-  background: transparent;
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 0.875rem;
-  font-weight: 700;
+  opacity: 0;
+  font-size: 16px; /* 16 px or more, or iOS zooms the page when it opens */
   cursor: pointer;
 }
+.lang-wrap:has(.lang-select:focus-visible) { outline: 3px solid var(--hl); outline-offset: 0; box-shadow: 0 0 0 6px var(--text); }
 
 /* Explicit Language button + dropdown popover on the start screen */
 .lang-menu-wrap {
@@ -1170,16 +1159,8 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
 }
 
 
-/* On home the language menu is a globe icon; its aria-label still says "Language". */
-.header-tools .lang-menu-btn {
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
-  justify-content: center;
-}
-
-.header-tools .lang-menu-btn > span,
-.header-tools .lang-menu-btn .lang-menu-chev { display: none; }
+/* In the header the language button shows the globe, the current language and a chevron. */
+.header-tools .lang-menu-btn { min-height: 44px; padding: 0 12px 0 11px; }
 
 .header-icon-btn[aria-expanded="true"] { border-color: var(--text); background: var(--bg); }
 .header-icon-btn .icon { width: 18px; height: 18px; }
@@ -1349,14 +1330,15 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
 
 .home-sec-btn {
   flex: 1 1 0;
-  min-width: max-content; /* equal halves while both labels fit; a label that doesn't fit wraps the row */
+  min-width: 0; /* one button: at the largest text on a small phone its words wrap inside it */
   min-height: 56px;
+  padding: var(--sp-2) var(--sp-4);
+  text-align: center;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
   border-radius: var(--r-group);
-  border: 1.5px solid var(--muted);
   background: var(--card);
   color: var(--text);
   font-family: var(--font-display);
@@ -1364,10 +1346,6 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
   font-weight: 700;
   cursor: pointer;
 }
-
-/* Tamil in Android's Noto font: "Photos" alone is wider than a 320 px phone, so the button may
-   shrink below its text (which then breaks) instead of running off the screen. */
-.home-sec-btn:lang(ta) { flex-basis: auto; min-width: 0; }
 
 .home-sec-btn:active { transform: scale(0.97); }
 .home-sec-btn .icon { width: 1.3em; height: 1.3em; }
@@ -1382,22 +1360,25 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
   transition: opacity 0.2s ease;
 }
 
+.home-samples[hidden] { display: none; }
 .home-samples.is-away {
   opacity: 0;
   pointer-events: none;
 }
 
-/* Folded: one quiet pill. Open: the samples as rows in one card, under the pill. */
+/* Folded: a plain underlined link. Open: the samples as rows in one card, under it. */
 .home-samples-toggle {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding: 8px 14px;
+  padding: 8px 10px;
   border-radius: var(--r-pill);
-  border: 1.5px solid var(--muted);
-  background: var(--card);
+  background: none;
   color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
   font-family: var(--font-display);
   font-size: 0.875rem;
   font-weight: 700;
@@ -1405,7 +1386,7 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
   list-style: none;
 }
 .home-samples-toggle::-webkit-details-marker { display: none; }
-.home-samples-toggle:hover { border-color: var(--text); }
+.home-samples-toggle:hover { text-decoration-thickness: 2.5px; }
 .home-samples-toggle .icon { width: 1.15em; height: 1.15em; color: var(--muted); }
 .home-samples-toggle .chev { color: var(--text); transition: transform 0.18s ease; }
 .home-samples[open] .home-samples-toggle .chev { transform: rotate(180deg); }
@@ -5173,6 +5154,26 @@ body.is-landing {
   box-shadow: 0 0 0 var(--text);
 }
 
+/* The header's tools (Guide, language) are quiet: one light outline and no ink edge, so the
+   screen's own action leads (Yu's pick, 9 Dec). Pressing shrinks them a touch instead. */
+.guide-btn,
+.lang-menu-btn,
+.lang-wrap,
+.home-sec-btn { border: 1.5px solid color-mix(in srgb, var(--text) 28%, transparent); box-shadow: none; }
+.guide-btn:active,
+.lang-menu-btn:active,
+.lang-wrap:active,
+.home-sec-btn:active { transform: scale(0.97); box-shadow: none; }
+/* A narrow phone (under 375 px): the language button now shows its name, so Guide keeps only its
+   book, as a round 44 px button. The word stays as its spoken name. */
+@media (max-width: 374px) {
+  .app-header .guide-btn { width: 44px; padding: 0; justify-content: center; }
+  .app-header .guide-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Scan home: the sample is a link, with no edge at all. */
+.home-samples-toggle,
+.home-samples-toggle:active { border: 0; box-shadow: none; transform: none; }
+
 .is-stamped {
   border: 1.5px solid var(--text);
   box-shadow: var(--stamp) var(--stamp) 0 var(--text);
@@ -5340,7 +5341,6 @@ details.is-gliding { overflow: hidden; }
   padding: 6px 14px 6px 11px;
   border-radius: var(--r-pill);
   background: var(--card);
-  border: 1.5px solid var(--text);
   color: var(--text);
   font-family: var(--font-display);
   font-size: min(0.875rem, 17.5px);
@@ -5353,16 +5353,6 @@ details.is-gliding { overflow: hidden; }
 .guide-btn:hover { border-color: var(--text); background: var(--bg); }
 .guide-ico { position: relative; display: inline-flex; }
 .guide-ico .icon { width: 20px; height: 20px; }
-.guide-ico .guide-info {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  right: -5px;
-  top: -5px;
-  background: var(--card);
-  border-radius: 50%;
-}
-
 .setup-hero { gap: var(--sp-4); }
 .setup-mascot { width: 140px; height: auto; }
 .setup-hero h1 { font-size: 1.875rem; }
@@ -5448,19 +5438,11 @@ details.is-gliding { overflow: hidden; }
 .setup-hero.is-sealed .seal-face,
 .setup-hero.is-sealed .seal-spark,
 .setup-hero.is-sealed .seal-limbs,
-.setup-hero.is-sealed .seal-v,
-.ready-pal.is-sealed .seal-face,
-.ready-pal.is-sealed .seal-spark,
-.ready-pal.is-sealed .seal-limbs,
-.ready-pal.is-sealed .seal-v { opacity: 0; }
-.setup-hero.is-sealed .seal-flap,
-.ready-pal.is-sealed .seal-flap { transform: none; }
-.setup-hero.is-sealed .seal-wax,
-.ready-pal.is-sealed .seal-wax { opacity: 1; transform: scale(1.1); }
-.setup-hero.is-sealed .seal-emboss,
-.ready-pal.is-sealed .seal-emboss { opacity: 1; }
-.setup-hero.is-sealed .seal-tick,
-.ready-pal.is-sealed .seal-tick { stroke-dashoffset: 0; }
+.setup-hero.is-sealed .seal-v { opacity: 0; }
+.setup-hero.is-sealed .seal-flap { transform: none; }
+.setup-hero.is-sealed .seal-wax { opacity: 1; transform: scale(1.1); }
+.setup-hero.is-sealed .seal-emboss { opacity: 1; }
+.setup-hero.is-sealed .seal-tick { stroke-dashoffset: 0; }
 
 @keyframes seal-fade { to { opacity: 0; } }
 @keyframes seal-tuck { to { opacity: 0; transform: scale(0.55); } }
@@ -5545,7 +5527,12 @@ details.is-gliding { overflow: hidden; }
   padding: var(--sp-4) var(--sp-5);
   text-align: start;
 }
-.btn.setup-choice > .icon { width: 32px; height: 32px; flex: none; }
+/* The icon sits in a yellow tile, like a stamp on the card. */
+.setup-choice-ico { display: flex; align-items: center; justify-content: center; flex: none; width: 56px; height: 56px; border-radius: 14px; background: var(--hl); color: var(--text); }
+.setup-choice-ico .icon { width: 30px; height: 30px; }
+.btn.setup-choice.is-on { background: var(--hl-soft); }
+.setup-step-3 .setup-mascot { width: 112px; align-self: center; margin-top: auto; }
+.setup-step-3 .setup-choices { margin-bottom: auto; }
 /* A word longer than the card (Tamil's பயன்படுத்துகிறார்கள் on a 320 px phone) wraps rather than
    running past the border; shorter words never break. */
 .setup-choice-text { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; max-width: 100%; overflow-wrap: break-word; }
@@ -5715,9 +5702,9 @@ details.is-gliding { overflow: hidden; }
   .guide-btn { transition: none; }
 }
 
-/* ===== Pal packs your choices (readyPal in app.js) =====
-   A cover over the app after the last setup answer: Pal, "Getting Letterpal ready" and the three
-   choices as chips. Its paper background fades to show Home as Pal glides onto the Scan slot. */
+/* ===== Getting ready: a checklist on letter paper (readyPal in app.js) =====
+   A cover over the app after the last setup answer. Each line waits on the yellow loader, then the
+   highlighter swipes it and an ink tick stamps beside it; Pal pops over the top edge and waves. */
 .ready { position: fixed; inset: 0; z-index: 1050; display: grid; place-items: center; }
 .ready-bg { position: absolute; inset: 0; background: var(--bg); }
 .ready-stage {
@@ -5726,27 +5713,34 @@ details.is-gliding { overflow: hidden; }
   flex-direction: column;
   align-items: center;
   gap: var(--sp-4);
-  width: min(100%, 480px);
+  width: min(100%, 440px);
   padding: var(--sp-5);
   text-align: center;
 }
-.ready-pal { width: 140px; transform-origin: 50% 45.5%; } /* the envelope's middle */
-.ready-title { margin: 0; font-family: var(--font-display); font-size: min(1.5rem, 34px); font-weight: 700; line-height: 1.25; }
-.ready-chips { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
-.ready-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  max-width: 100%;
-  padding: 8px 18px 8px 14px;
-  border: 1.5px solid var(--text);
-  border-radius: var(--r-pill);
+.ready-sheet {
+  position: relative;
+  width: 100%;
+  margin-top: 72px; /* room for Pal above the top edge */
+  padding: var(--sp-5) var(--sp-5) var(--sp-4);
   background: var(--card);
-  font-size: min(1.0625rem, 26px);
-  font-weight: 600;
-  line-height: 1.3;
+  border: 1.5px solid var(--text);
+  border-radius: 18px;
+  box-shadow: var(--stamp) var(--stamp) 0 var(--text);
+  text-align: start;
 }
-.ready-chip .icon { width: 20px; height: 20px; flex: none; }
+.ready-sheet[hidden] { display: none; }
+.ready-pal { position: absolute; left: 50%; top: -78px; width: 112px; transform: translateX(-50%); transform-origin: 50% 90%; opacity: 0; }
+.ready-pal.is-up { opacity: 1; }
+.ready-title { margin: 0 0 var(--sp-3); font-family: var(--font-display); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.ready-lines { display: flex; flex-direction: column; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.ready-line { display: flex; align-items: center; gap: var(--sp-3); min-height: 40px; font-size: min(1.0625rem, 26px); font-weight: 600; line-height: 1.3; }
+.ready-mark { display: inline-flex; justify-content: center; flex: none; width: 46px; }
+.ready-tick { width: 26px; height: 26px; stroke-width: 3; color: var(--text); }
+.ready-text { position: relative; isolation: isolate; padding: 2px 6px; min-width: 0; overflow-wrap: break-word; }
+.ready-band { position: absolute; inset: 0; z-index: -1; border-radius: 4px; background: var(--hl); transform: scaleX(0); transform-origin: left center; }
+.ready-line.is-done .ready-band { transform: none; }
+.ready-done { margin: 0; font-family: var(--font-display); font-size: min(1.5rem, 34px); font-weight: 700; line-height: 1.25; opacity: 0; }
+.ready-done.is-shown { opacity: 1; }
 .ready-fail { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); width: 100%; }
 .ready-fail[hidden] { display: none; }
 .ready-fail-text { margin: 0; font-weight: 700; font-size: min(1.25rem, 30px); }

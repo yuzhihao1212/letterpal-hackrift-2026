@@ -230,9 +230,9 @@ def _at_last_setup_step(page, base_url):
 
 @pytest.mark.parametrize("motion", ["no-preference", "reduce"])
 @pytest.mark.parametrize("width,height", [(375, 812), (1280, 800)], ids=["phone", "laptop"])
-def test_setup_ends_with_pal_packing_the_choices(browser, base_url, motion, width, height):
-    """The last setup answer shows Pal with the three choices, then Home, with focus and one
-    announcement only once it has finished."""
+def test_setup_ends_with_a_ready_checklist(browser, base_url, motion, width, height):
+    """The last setup answer shows the getting-ready checklist (the choices, then "Opening your
+    letters"), then Home, with focus and one announcement only once it has finished."""
     context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion=motion)
     page = context.new_page()
     errors = []
@@ -241,7 +241,8 @@ def test_setup_ends_with_pal_packing_the_choices(browser, base_url, motion, widt
         _at_last_setup_step(page, base_url)
         page.click(".setup-choice")
         page.wait_for_selector(".ready")
-        assert page.locator(".ready-chip").all_inner_texts() == ["English", "Large text", "Opens your letters next time"]
+        assert page.locator(".ready-line").all_inner_texts() == [
+            "Language: English", "Large text", "Remembering this phone", "Opening your letters"]
         page.wait_for_function(SETTLED, timeout=8000)
         page.wait_for_function("() => document.querySelector('[role=\"status\"]').textContent !== ''")  # announce() waits 60 ms
         state = page.evaluate("""() => [/[?&]h=/.test(location.search), document.activeElement.tagName,

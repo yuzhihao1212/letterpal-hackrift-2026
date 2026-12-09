@@ -112,14 +112,15 @@ const T = {
     setupNext: "Next",
     setupBack: "Back",
     qOwnPhone: "Is this your own phone?",
-    ownPhoneYes: "Yes, it's mine",
-    ownPhoneYesLine: "Letterpal opens your letters next time.",
-    ownPhoneNo: "No, others use it",
-    ownPhoneNoLine: "Letterpal won't remember you here. Keep your link to come back.",
+    ownPhoneYes: "Yes, just me",
+    ownPhoneYesLine: "Your letters open straight away next time.",
+    ownPhoneNo: "No, it's shared",
+    ownPhoneNoLine: "This phone forgets you. You keep a link to come back.",
     readyTitle: "Getting Letterpal ready",
     readyDone: "Letterpal is ready",
     readyFail: "Couldn't get ready",
-    readyKept: "Opens your letters next time",
+    readyRemember: "Remembering this phone",
+    readyOpening: "Opening your letters",
     readyForget: "Not remembered on this phone",
     thisPhone: "This phone",
     phoneMine: "Mine",
@@ -289,9 +290,7 @@ const T = {
     scamShort: "Is it a scam?",
     scamLine: "ScamShield Helpline",
     camera: "Camera",
-    photos: "Photos",
-    files: "Files",
-    photosOrFiles: "Photos or files",
+    choosePhoto: "Choose a photo",
     closeCamera: "Close camera",
     shutter: "Take the photo",
     cameraBlocked: "Can't open the camera here. Tap Camera again to use your phone's camera, or use Photos.",
@@ -440,14 +439,15 @@ const T = {
     setupNext: "下一步",
     setupBack: "返回",
     qOwnPhone: "这是你自己的手机吗？",
-    ownPhoneYes: "是，这是我的",
+    ownPhoneYes: "是，只有我用",
     ownPhoneYesLine: "下次打开，直接看到您的信。",
-    ownPhoneNo: "不是，别人也用",
-    ownPhoneNoLine: "Letterpal 不会在这部手机上记住您。请保存您的链接，以便回来查看。",
+    ownPhoneNo: "不是，大家一起用",
+    ownPhoneNoLine: "这部手机不会记住您。保存链接就能回来。",
     readyTitle: "正在为您准备 Letterpal",
     readyDone: "Letterpal 准备好了",
     readyFail: "没能准备好",
-    readyKept: "下次直接打开",
+    readyRemember: "记住这部手机",
+    readyOpening: "正在打开您的信",
     readyForget: "不会记住这部手机",
     thisPhone: "这部手机",
     phoneMine: "我的",
@@ -617,9 +617,7 @@ const T = {
     scamShort: "是诈骗吗？",
     scamLine: "ScamShield 援助热线",
     camera: "相机",
-    photos: "相册",
-    files: "文件",
-    photosOrFiles: "相册或文件",
+    choosePhoto: "选择照片",
     closeCamera: "关闭相机",
     shutter: "拍照",
     cameraBlocked: "这里无法打开相机。再点一次“相机”使用手机相机，或用相册。",
@@ -768,14 +766,15 @@ const T = {
     setupNext: "Seterusnya",
     setupBack: "Kembali",
     qOwnPhone: "Adakah ini telefon anda sendiri?",
-    ownPhoneYes: "Ya, ini milik saya",
-    ownPhoneYesLine: "Letterpal buka surat anda terus lain kali.",
-    ownPhoneNo: "Tidak, orang lain juga guna",
-    ownPhoneNoLine: "Letterpal tidak akan ingat anda di sini. Simpan pautan anda untuk kembali.",
+    ownPhoneYes: "Ya, saya sahaja",
+    ownPhoneYesLine: "Surat anda terus dibuka lain kali.",
+    ownPhoneNo: "Tidak, dikongsi",
+    ownPhoneNoLine: "Telefon ini tidak ingat anda. Simpan pautan untuk kembali.",
     readyTitle: "Menyediakan Letterpal",
     readyDone: "Letterpal sudah sedia",
     readyFail: "Tidak dapat bersedia",
-    readyKept: "Dibuka terus lain kali",
+    readyRemember: "Mengingati telefon ini",
+    readyOpening: "Membuka surat anda",
     readyForget: "Tidak diingati di telefon ini",
     thisPhone: "Telefon ini",
     phoneMine: "Milik saya",
@@ -945,9 +944,7 @@ const T = {
     scamShort: "Penipuan?",
     scamLine: "Talian Bantuan ScamShield",
     camera: "Kamera",
-    photos: "Foto",
-    files: "Fail",
-    photosOrFiles: "Foto atau fail",
+    choosePhoto: "Pilih foto",
     closeCamera: "Tutup kamera",
     shutter: "Ambil gambar",
     cameraBlocked: "Kamera tidak dapat dibuka di sini. Tekan Kamera sekali lagi untuk kamera telefon, atau guna Foto.",
@@ -1096,14 +1093,15 @@ const T = {
     setupNext: "அடுத்து",
     setupBack: "பின்செல்",
     qOwnPhone: "இது உங்கள் சொந்த ஃபோனா?",
-    ownPhoneYes: "ஆம், இது என்னுடையது",
-    ownPhoneYesLine: "அடுத்த முறை Letterpal உங்கள் கடிதங்களை நேரடியாகத் திறக்கும்.",
-    ownPhoneNo: "இல்லை, மற்றவர்களும் பயன்படுத்துகிறார்கள்",
-    ownPhoneNoLine: "Letterpal இங்கே உங்களை நினைவில் வைக்காது. திரும்ப வர உங்கள் இணைப்பை வைத்துக்கொள்ளுங்கள்.",
+    ownPhoneYes: "ஆம், நான் மட்டும்",
+    ownPhoneYesLine: "அடுத்த முறை உங்கள் கடிதங்கள் நேரடியாகத் திறக்கும்.",
+    ownPhoneNo: "இல்லை, பகிரப்பட்டது",
+    ownPhoneNoLine: "இந்த ஃபோன் உங்களை நினைவில் வைக்காது. திரும்ப வர இணைப்பை வைத்துக்கொள்ளுங்கள்.",
     readyTitle: "Letterpal-ஐத் தயார் செய்கிறோம்",
     readyDone: "Letterpal தயார்",
     readyFail: "தயார் செய்ய முடியவில்லை",
-    readyKept: "அடுத்த முறை நேரடியாகத் திறக்கும்",
+    readyRemember: "இந்த ஃபோனை நினைவில் வைக்கிறது",
+    readyOpening: "உங்கள் கடிதங்களைத் திறக்கிறது",
     readyForget: "இந்த ஃபோனில் நினைவில் இருக்காது",
     thisPhone: "இந்த ஃபோன்",
     phoneMine: "என்னுடையது",
@@ -1263,9 +1261,7 @@ const T = {
     scamShort: "மோசடியா?",
     scamLine: "ScamShield உதவி\u00a0எண்", // no-break space keeps "helpline" on one line
     camera: "கேமரா",
-    photos: "புகைப்படங்கள்",
-    files: "கோப்புகள்",
-    photosOrFiles: "புகைப்படம் அல்லது கோப்பு",
+    choosePhoto: "புகைப்படம் தேர்வு",
     closeCamera: "கேமராவை மூடு",
     shutter: "படம் எடு",
     cameraBlocked: "இங்கே கேமராவைத் திறக்க முடியவில்லை. தொலைபேசி கேமராவுக்கு மீண்டும் கேமராவைத் தட்டவும், அல்லது புகைப்படங்களைப் பயன்படுத்தவும்.",
@@ -1391,6 +1387,9 @@ const LANG_MENU_LABELS = {
   ms: "Bahasa Melayu",
   ta: "தமிழ் (Tamil)",
 };
+// What the language button shows: short enough for the header, in each language's own script.
+const LANG_SHORT = { en: "EN", zh: "中文", ms: "BM", ta: "தமிழ்" };
+
 const LANG_FULL = {
   en: "English",
   zh: "中文",
@@ -2000,10 +1999,13 @@ function langSelect(current, onChange) {
     "aria-label": t("languageLabel"),
     onchange: () => { const code = select.value; langShimmer(() => onChange(code)); },
   }, LANGS.map(([code, name]) => el("option", { value: code, selected: code === current }, name)));
+  // Looks like the header's language button (globe, short name, chevron); the real select lies
+  // invisibly over it, so a tap still opens the phone's own list.
   return el("div", { class: "lang-wrap" },
     icon("globe", "lang-globe"),
-    select,
+    el("span", { class: "lang-short", "aria-hidden": "true" }, LANG_SHORT[current] || current),
     icon("chevronDown", "lang-chev"),
+    select,
   );
 }
 
@@ -2086,10 +2088,10 @@ function langMenuButton(current, onChange, addCleanup) {
     class: "lang-menu-btn",
     "aria-haspopup": "listbox",
     "aria-expanded": "false",
-    "aria-label": t("languageLabel"),
+    "aria-label": `${t("languageLabel")}: ${LANG_FULL[current] || current}`,
   },
     icon("globe"),
-    el("span", {}, t("langBtn")),
+    el("span", { class: "lang-short" }, LANG_SHORT[current] || current),
     icon("chevronDown", "lang-menu-chev"),
   );
 
@@ -2807,13 +2809,17 @@ function homeLink() {
 }
 
 // The Guide button: an open book with a small "i", and the word. Opens the tour at /guide.
+// Whether this phone has scanned a real letter (not a sample): the sample link then hides.
+function hasScanned() { try { return localStorage.getItem("lp_scanned") === "1"; } catch { return false; } }
+function markScanned() { try { localStorage.setItem("lp_scanned", "1"); } catch {} }
+
 function guideButton() {
   return el("a", { class: "guide-btn", href: "/guide", onclick: (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     wipeTo("/guide", true);
   } },
-    el("span", { class: "guide-ico" }, icon("book"), icon("info", "guide-info")),
+    el("span", { class: "guide-ico" }, icon("book")),
     el("span", { class: "guide-label" }, t("guide")),
   );
 }
@@ -3896,17 +3902,19 @@ function setDevice(own) {
 function phoneChoices(onPick, current = null) {
   const card = (own) => {
     const [title, line] = own ? ["ownPhoneYes", "ownPhoneYesLine"] : ["ownPhoneNo", "ownPhoneNoLine"];
-    const on = current === null ? own : current === own;
+    // Setup: two equal white cards, so neither answer looks chosen already (Yu's pick, 9 Dec).
+    // Settings: the current answer is shaded and ticked.
+    const on = current !== null && current === own;
     return el("button", {
       type: "button",
-      class: `btn setup-choice${on ? " primary" : ""}`,
+      class: `btn setup-choice${on ? " is-on" : ""}`,
       "aria-label": `${t(title)}. ${t(line)}`,
       ...(current === null ? {} : { "aria-pressed": String(on) }),
       onclick: (e) => onPick(own, e.currentTarget),
-    }, icon(own ? "smartphone" : "users"), el("span", { class: "setup-choice-text" },
+    }, el("span", { class: "setup-choice-ico" }, icon(own ? "user" : "users")), el("span", { class: "setup-choice-text" },
       el("span", { class: "setup-choice-title" }, t(title)),
       el("span", { class: "setup-choice-line" }, t(line))),
-      current !== null && on ? icon("check", "setup-choice-check") : null);
+      on ? icon("check", "setup-choice-check") : null);
   };
   return el("div", { class: "setup-choices" }, card(true), card(false));
 }
@@ -4086,18 +4094,6 @@ function homeReady() {
   });
 }
 
-// Where Pal lands: the letter in the bottom bar's Scan slot, or the Scan tab's icon when the tabs
-// sit in the header (900 px and up).
-function readyLanding() {
-  const shown = (n) => n && n.getClientRects().length > 0 && n.getBoundingClientRect().width > 0;
-  const tab = [...app.querySelectorAll(".tab-scan")].find(shown);
-  if (!tab) return null;
-  const letter = tab.querySelector(".scan-letter");
-  if (shown(letter)) return { box: letter, bounce: tab.querySelector(".scan-slot") };
-  const mark = tab.querySelector("svg.icon");
-  return shown(mark) ? { box: mark, bounce: mark } : null;
-}
-
 async function readyPal(own, card) {
   const reduced = motionReduced();
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -4109,17 +4105,41 @@ async function readyPal(own, card) {
   };
   document.querySelector(".welcome")?.click(); // the first-visit intro, if it is somehow still up
 
+  // A checklist on a sheet of letter paper (Yu's pick, 9 Dec): each line waits on the yellow
+  // loader, then the highlighter swipes it and an ink tick stamps beside it. The last line,
+  // "Opening your letters", ticks only once Home is really drawn underneath.
   const size = TEXT_SIZES.find(([v]) => v === (pref("lp_text") || "1")) || TEXT_SIZES[0];
-  const chips = [LANG_FULL[lang], t(size[1]), t(own ? "readyKept" : "readyForget")]
-    .map((label) => el("li", { class: "ready-chip" }, icon("check"), el("span", {}, label)));
-  const pal = el("div", { class: "mascot seal-pal ready-pal" + (reduced ? " is-sealed" : "") });
-  pal.innerHTML = SEAL_PAL;
-  const title = el("p", { class: "ready-title", "aria-hidden": "true" }, t("readyTitle"));
-  const list = el("ul", { class: "ready-chips", "aria-hidden": "true" }, ...chips);
+  const labels = [
+    `${t("languageLabel")}: ${LANG_FULL[lang]}`,
+    t(size[1]), // "Large text" says it already
+    t(own ? "readyRemember" : "readyForget"),
+    t("readyOpening"),
+  ];
+  const lines = labels.map((label) => {
+    const mark = el("span", { class: "ready-mark" });
+    const band = el("span", { class: "ready-band" });
+    const li = el("li", { class: "ready-line" }, mark, el("span", { class: "ready-text" }, band, el("span", {}, label)));
+    return { li, mark, band };
+  });
+  const pal = mascot("wave", "ready-pal");
+  const title = el("p", { class: "ready-title" }, t("readyTitle"));
+  const list = el("ul", { class: "ready-lines" }, ...lines.map((l) => l.li));
+  const sheet = el("div", { class: "ready-sheet", "aria-hidden": "true" }, pal, title, list);
+  const done = el("p", { class: "ready-done", "aria-hidden": "true" }, t("readyDone"));
   const retry = el("button", { type: "button", class: "btn primary" }, t("tryAgain"));
   const fail = el("div", { class: "ready-fail", hidden: true }, el("p", { class: "ready-fail-text" }, t("readyFail")), retry);
   const bg = el("div", { class: "ready-bg" });
-  const cover = el("div", { class: "ready" }, bg, el("div", { class: "ready-stage" }, pal, title, list, fail));
+  const cover = el("div", { class: "ready" }, bg, el("div", { class: "ready-stage" }, sheet, done, fail));
+
+  const tick = (l) => {
+    l.li.classList.add("is-done");
+    l.mark.replaceChildren(icon("check", "ready-tick"));
+    if (reduced) return Promise.resolve();
+    play(l.band, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 260, easing: READY.ease });
+    return play(l.mark.firstChild, [{ opacity: 0, transform: "scale(1.8) rotate(-12deg)" }, { opacity: 1, transform: "scale(.9)", offset: 0.7 }, { opacity: 1, transform: "none" }],
+      { duration: 240, delay: 120, easing: READY.ease });
+  };
+  const waiting = (l) => { l.li.classList.remove("is-done"); l.mark.replaceChildren(loader()); };
 
   // A browser Back while it plays drops the cover, so the page under it is usable.
   let gone = false;
@@ -4145,6 +4165,8 @@ async function readyPal(own, card) {
   }
 
   // The real work starts under the cover: Home is drawn behind it, kept out of reach until the end.
+  if (reduced) lines.slice(0, 3).forEach(tick);
+  waiting(lines[3]);
   document.body.append(cover);
   app.inert = true;
   const started = performance.now();
@@ -4152,90 +4174,57 @@ async function readyPal(own, card) {
   let ok = homeReady();
 
   if (!reduced) {
-    // 2 and 3. Pal pops in, the title rises, the three choices tick in.
-    play(pal, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: READY.spring });
-    play(title, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: 120, easing: READY.ease });
-    chips.forEach((c, i) => play(c, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }],
-      { duration: 300, delay: 200 + i * 110, easing: READY.spring }));
-    await wait(600); // the first chip flies while the last is still settling
-    if (gone) return;
-
-    // 4. Each choice flies into Pal's mouth, and Pal squashes as it catches it.
-    const pr = pal.getBoundingClientRect();
-    const mx = pr.left + pr.width * (70 / 140), my = pr.top + pr.height * (70 / 112);
-    const caught = Promise.all(chips.map((c, i) => {
-      const r = c.getBoundingClientRect();
-      const to = `translate(${mx - (r.left + r.width / 2)}px, ${my - (r.top + r.height / 2)}px) scale(.25)`;
-      return play(c, [{ opacity: 1, transform: "none" }, { opacity: 1, offset: 0.6 }, { opacity: 0, transform: to }],
-        { duration: 340, delay: i * 150, easing: READY.ease })
-        .then(() => { play(pal, [{ transform: "none" }, { transform: "scale(1.07, .94)" }, { transform: "none" }], { duration: 180, easing: "ease-out", fill: "none" }); });
-    }));
-
-    // 5. As the last choice goes in, the title fades and Pal's face and arms go; once it's caught,
-    // the flap folds down with a spark.
-    const part = (name) => pal.querySelector(`.seal-${name}`);
-    const late = { delay: 2 * 150 + 200 };
-    play(title, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease-in", ...late });
-    play(part("face"), [{ opacity: 1 }, { opacity: 0 }], { duration: 180, ...late });
-    play(part("limbs"), [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.55)" }], { duration: 240, easing: "cubic-bezier(.5,0,.8,.4)", ...late });
-    play(part("v"), [{ opacity: 1 }, { opacity: 0 }], { duration: 150, delay: late.delay + 60 });
-    await caught;
-    if (gone) return;
-    await play(part("flap"), [{ transform: "scaleY(0)" }, { transform: "scaleY(1.08)", offset: 0.75 }, { transform: "scaleY(1)" }],
-      { duration: 260, easing: READY.ease });
-    play(part("spark"), [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "scale(1.15)", offset: 0.4 }, { opacity: 0, transform: "none" }], { duration: 360 });
+    // 2. The sheet rises; 3. the first three lines tick in turn, about half a second each.
+    play(sheet, [{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: READY.ease });
+    for (const l of lines.slice(0, 3)) {
+      waiting(l);
+      await wait(l === lines[0] ? 380 : 420);
+      if (gone) return;
+      await tick(l);
+      if (gone) return;
+    }
+    await wait(300);
     if (gone) return;
   }
 
-  // Wait for the real work and the shortest stay. Slower work: Pal bobs gently. Failure: Try again.
-  let bob = null;
-  const bobbing = () => {
-    if (reduced || bob) return;
-    bob = pal.animate([{ translate: "0 0" }, { translate: "0 -5px" }, { translate: "0 0" }], { id: "ready-pal", duration: 1100, iterations: Infinity, easing: "ease-in-out" });
-    anims.push(bob);
-  };
-  let settled = false;
-  ok.then(() => { settled = true; });
-  await wait(0);
-  if (!settled) bobbing();
+  // 4. "Opening your letters" waits for Home. Failure: Try again.
   while (!(await ok)) {
     if (gone) return;
-    if (bob) { bob.cancel(); bob = null; }
+    sheet.hidden = true; // the message and Try again take the sheet's place
     fail.hidden = false;
-    title.hidden = list.hidden = true; // keep Pal and the message together
     softBusy = false;
     announce(t("readyFail"));
     retry.focus();
     await new Promise((r) => { retry.onclick = r; });
     if (gone) return;
     fail.hidden = true;
+    sheet.hidden = false;
     softBusy = true;
-    bobbing();
     route();
     ok = homeReady();
   }
   await wait(READY.minMs - (performance.now() - started));
   if (gone) return;
-  if (bob) { bob.cancel(); bob = null; }
+  await tick(lines[3]);
+  if (gone) return;
 
-  // 6. Pal glides onto the Scan slot and becomes its letter while Home fades in around it.
-  const land = reduced ? null : readyLanding();
-  if (land) {
-    const pr = pal.getBoundingClientRect();
-    const tr = land.box.getBoundingClientRect();
-    const scale = tr.width / (pr.width * (100 / 140)); // Pal's envelope is 100 of its 140 units
-    const ex = pr.left + pr.width * (70 / 140), ey = pr.top + pr.height * (51 / 112);
-    const to = `translate(${tr.left + tr.width / 2 - ex}px, ${tr.top + tr.height / 2 - ey}px) scale(${scale})`;
-    const scroll = app.querySelector(".app-scroll");
-    if (scroll) play(scroll, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 480, delay: 80, easing: READY.ease, fill: "backwards" });
-    play(bg, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: 60, easing: "ease-out" });
-    await play(pal, [{ transform: "none", opacity: 1 }, { transform: to, opacity: 1, offset: 0.88 }, { transform: to, opacity: 0 }],
-      { duration: 560, easing: READY.ease });
+  // 5. Pal pops up over the sheet's top edge and waves; "Letterpal is ready" fades in.
+  pal.classList.add("is-up");
+  done.classList.add("is-shown");
+  if (!reduced) {
+    play(done, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: 160, easing: READY.ease });
+    await play(pal, [{ opacity: 0, transform: "translate(-50%, 36px) scale(.7)" }, { opacity: 1, transform: "translate(-50%, 0) scale(1.06)", offset: 0.7 }, { opacity: 1, transform: "translate(-50%, 0)" }],
+      { duration: 380, easing: READY.spring });
     if (gone) return;
-    // The slot's bounce outlives the cover, so it isn't cancelled with the rest.
-    if (land.bounce) land.bounce.animate([{ transform: "none" }, { transform: "scale(1.12)" }, { transform: "none" }], { id: "ready-pal", duration: 260, easing: READY.spring });
+    await play(pal, [{ rotate: "0deg" }, { rotate: "-9deg" }, { rotate: "8deg" }, { rotate: "-6deg" }, { rotate: "0deg" }], { duration: 560, easing: "ease-in-out", fill: "none" });
+    if (gone) return;
+
+    // 6. The paper lifts away and Home rises in under it.
+    const scroll = app.querySelector(".app-scroll");
+    if (scroll) play(scroll, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 60, easing: READY.ease, fill: "backwards" });
+    await play(cover, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-out" });
   } else {
-    await play(cover, [{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: "ease-out" });
+    await wait(400);
   }
   if (gone) return;
   end();
@@ -4573,7 +4562,9 @@ function setupView(step) {
   } else {
     // Two big cards, like the language rows: each says what happens to the letters, and one tap
     // finishes setup. The button's name reads both lines.
-    body = [question("qOwnPhone"), phoneChoices(finishSetup)];
+    // Pal fills the empty top; at the two largest text sizes the cards need the room instead.
+    const roomy = parseFloat(pref("lp_text") || "1") < 1.6;
+    body = [roomy ? mascot("wave", "setup-mascot") : null, question("qOwnPhone"), phoneChoices(finishSetup)].filter(Boolean);
     dock = [];
   }
 
@@ -5877,13 +5868,12 @@ async function seniorView(hid, myToken) {
 
     const pick = (attrs) => {
       const input = el("input", { type: "file", class: "sr-only", tabindex: "-1", "aria-hidden": "true", ...attrs });
-      input.addEventListener("change", () => input.files[0] && read(input.files[0]));
+      input.addEventListener("change", () => { if (input.files[0]) { markScanned(); read(input.files[0]); } });
       return input;
     };
-    // Photos: the phone's gallery picker. Files: an extension list makes Android open its file chooser.
-    // Camera fallback: the phone's own camera app. On iPhone and iPad one button opens the system menu.
+    // Choose a photo: the phone's own picker, which offers the gallery and files (jpg, png, webp,
+    // heic are all image/*). Camera fallback: the phone's own camera app.
     const photoInput = pick({ accept: "image/*" });
-    const fileInput = pick({ accept: ".jpg,.jpeg,.png,.webp,.heic,.heif" });
     const nativeCam = pick({ accept: "image/*", capture: "environment" });
 
     const video = el("video", { class: "home-video", playsinline: "", muted: "", autoplay: "", "aria-hidden": "true" });
@@ -5905,13 +5895,9 @@ async function seniorView(hid, myToken) {
       ),
     );
 
+    // One quiet button under the camera: the camera stays the only loud thing (Yu's pick, 9 Dec).
     const secondary = el("div", { class: "home-secondary" },
-      ...(isIOS()
-        ? [el("button", { type: "button", class: "home-sec-btn", onclick: () => photoInput.click() }, icon("image"), el("span", {}, t("photosOrFiles")))]
-        : [
-            el("button", { type: "button", class: "home-sec-btn", onclick: () => photoInput.click() }, icon("image"), el("span", {}, t("photos"))),
-            el("button", { type: "button", class: "home-sec-btn", onclick: () => fileInput.click() }, icon("folder"), el("span", {}, t("files"))),
-          ]),
+      el("button", { type: "button", class: "home-sec-btn", onclick: () => photoInput.click() }, icon("image"), el("span", {}, t("choosePhoto"))),
     );
 
     const errLine = el("p", { class: "error", role: "alert" }, errorText || "");
@@ -5946,7 +5932,8 @@ async function seniorView(hid, myToken) {
 
     // The samples are for a first look (judges, a demo), not for a senior's own letters, so they
     // fold behind one quiet button. <details> gives the keyboard and screen-reader behaviour.
-    const samplesBox = stampDetails(el("details", { class: "home-samples" },
+    // Once this phone has scanned a real letter, the samples have done their job and go.
+    const samplesBox = stampDetails(el("details", { class: "home-samples", hidden: hasScanned() },
       el("summary", { class: "home-samples-toggle" },
         icon("mailOpen"),
         el("span", {}, t("trySample")),
@@ -6004,7 +5991,7 @@ async function seniorView(hid, myToken) {
       c.getContext("2d").drawImage(video, 0, 0);
       c.toBlob((blob) => {
         closeLive();
-        if (blob) read(new File([blob], "camera.jpg", { type: "image/jpeg" }));
+        if (blob) { markScanned(); read(new File([blob], "camera.jpg", { type: "image/jpeg" })); }
       }, "image/jpeg", 0.9);
     }
 
@@ -6026,7 +6013,6 @@ async function seniorView(hid, myToken) {
       el("div", { class: "home-stage" },
         el("h1", { class: "sr-only" }, t("scanTitle")),
         photoInput,
-        fileInput,
         nativeCam,
         target,
         photoPromise(),
