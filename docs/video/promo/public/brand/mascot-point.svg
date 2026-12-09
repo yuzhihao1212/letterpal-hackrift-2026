@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 112" aria-hidden="true">
+  <!-- The mascot pointing at the highlighted line of a letter. Drawn from the HackRift mascot sheet (6 Dec 2026); colours are the brand tokens (docs/brand.md). -->
+  <ellipse cx="70" cy="105" rx="44" ry="5" fill="#15150f"/>
+  <rect x="48" y="84" width="13" height="15" rx="5" fill="#fff" stroke="#15150f" stroke-width="4"/>
+  <rect x="79" y="84" width="13" height="15" rx="5" fill="#fff" stroke="#15150f" stroke-width="4"/>
+  <rect x="20" y="16" width="100" height="70" rx="10" fill="#fff" stroke="#15150f" stroke-width="5"/>
+  <path d="M23 20 L70 54 L117 20" fill="none" stroke="#15150f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="55" cy="48" r="13" fill="#fff" stroke="#15150f" stroke-width="4"/>
+  <circle cx="85" cy="48" r="13" fill="#fff" stroke="#15150f" stroke-width="4"/>
+  <path d="M68 47 Q70 45 72 47" fill="none" stroke="#15150f" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="58" cy="48" r="3.4" fill="#15150f"/>
+  <circle cx="88" cy="48" r="3.4" fill="#15150f"/>
+  <path d="M65 67 Q70 72 75 67" fill="none" stroke="#15150f" stroke-width="3.5" stroke-linecap="round"/>
+  <g transform="rotate(6 118 50)">
+    <rect x="100" y="22" width="36" height="52" rx="3" fill="#fff" stroke="#15150f" stroke-width="4"/>
+    <path d="M107 33 H129 M107 41 H127 M107 62 H129" stroke="#15150f" stroke-width="3" stroke-linecap="round"/>
+    <rect x="105" y="47" width="26" height="8" rx="2" fill="#ffd60a"/>
+  </g>
+  <circle cx="106" cy="54" r="6.5" fill="#fff" stroke="#15150f" stroke-width="4"/>
+</svg>

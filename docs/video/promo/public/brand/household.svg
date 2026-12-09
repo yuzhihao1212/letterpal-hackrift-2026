@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 240" role="img" aria-label="Three Letterpal envelopes holding hands: a senior with a cane, a caregiver and a child">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M36 222 L404 222" stroke="#ffd60a" stroke-width="14"/>
+    <g stroke="#15150f" stroke-width="7">
+      <path d="M80 183 L77 208 L66 208"/>
+      <path d="M120 183 L123 208 L134 208"/>
+      <path d="M224 183 L222 208 L212 208"/>
+      <path d="M256 183 L258 208 L268 208"/>
+      <path d="M352 183 L351 206 L343 206"/>
+      <path d="M376 183 L377 206 L385 206"/>
+      <path d="M40 150 Q27 158 24 172"/>
+      <path d="M24 162 L24 210 M24 162 Q24 152 33 154"/>
+      <path d="M160 150 Q176 166 192 154"/>
+      <path d="M288 158 Q308 174 328 162"/>
+      <path d="M400 156 Q414 146 418 128"/>
+    </g>
+  </g>
+  <path d="M176 88 C168 81 160 75 165 68 C169 63 175 65 176 70 C177 65 183 63 187 68 C192 75 184 81 176 88 Z" fill="#15150f"/>
+  <rect x="40" y="100" width="120" height="83" rx="20" fill="#ffd60a" stroke="#15150f" stroke-width="7"/>
+  <path d="M63 123 Q100 163 137 123" fill="none" stroke="#15150f" stroke-width="7" stroke-linecap="round"/>
+  <rect x="192" y="117" width="96" height="66" rx="16" fill="#ffffff" stroke="#15150f" stroke-width="7"/>
+  <path d="M210 135 Q240 167 270 135" fill="none" stroke="#15150f" stroke-width="7" stroke-linecap="round"/>
+  <rect x="328" y="133" width="72" height="50" rx="12" fill="#fff1a6" stroke="#15150f" stroke-width="7"/>
+  <path d="M342 147 Q364 171 386 147" fill="none" stroke="#15150f" stroke-width="7" stroke-linecap="round"/>
+</svg>

@@ -2,6 +2,26 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · Demo film rebuilt in Remotion, with a Sulafat voice version
+- **From → to:** the demo video was the Python-composed cut in `docs/video/demo/` (small phone frames, deck slides as pictures, built around Yu's own voice) → a 2:45 film built in Remotion in `docs/video/promo/` with the `video-shotcraft` plugin: real app screens with camera moves, every feature as its own beat, all data redrawn as motion graphics, cuts on the music's beat. Two versions: music only, and music plus a voice (Gemini TTS, voice Sulafat) reading `docs/video/narration-script.md`. The old cut stays as the fallback.
+- **Why:** Yu said the old video's design was "quite bad" and asked for a professional, warm, energetic film built by Fable 5.2 on high effort; then asked that every feature get a highlight, that charts be newly designed, and for one version with a Sulafat voice (chat, 10 Dec, 4:15–4:45 am). He listened to two voice samples and approved them.
+- **Problem it solves:** the old cut showed app text too small to read at 1080p, reused slide images for data, and needed Yu to record a voice before anything could be judged.
+- **Why this way:** screen-recording the live app lost (paid calls, slow answers mid-take). Reusing deck slides for the numbers lost (Yu asked for new graphics). The voice was recorded before the scenes were timed, so the picture fits the words; Sulafat is the voice already used for the app's hello clip.
+- **Trade-offs:** a second video toolchain to keep (Node/Remotion, about 39 MB of screens and audio in `public/`) beside the Python one; phone screens replay saved answers (fake mode), which a judge may ask about; an AI voice may land colder than Yu's own; the music-only version shares the voiced timing, so a few holds run long; the "Check" state is a diagram using the app's label, not a captured screen. Cost: one long Fable run, and 10 live TTS calls (expected a few cents, not measured).
+- **Risks to watch:** nobody has listened to the full mix: voice-to-picture sync comes from silence detection and the four music edits were made blind. A re-recorded voice needs `VO` in `src/timeline.ts` updated. README still says Malay and Tamil weren't eval-tested, while the film and `docs/07-submission.md` show 40 of 40.
+- **Verified:** all three renders probed (2:45.5, 1920x1080, 30 fps, under the 3:00 cap); 83 frames checked by eye, one every 2 seconds, with no clipped text, placeholder or blank hold; every on-screen number checked against `README.md`, `docs/07-submission.md` and `docs/01-market-analysis.md`; no silence over 0.8 s; peaks at -2.6 and -1.4 dBFS. App screens captured from committed `HEAD` in fake mode. Not verified: how it sounds.
+- **Status:** built, not committed. Cue sheet and feature checklist: `docs/video/promo/CUES.md`.
+
+## 2026-12-10 · Demo video: voice first, app footage cut to fit
+- **From → to:** no demo video (only the 5-second intro) → a narrated 3-minute video built in `docs/video/demo/`: Yu records the script (`docs/video/narration-script.md`) as one voice file; `compose.py` splits it at the pauses, times each sentence, and cuts app takes recorded in fake mode (`record.py`), deck slides and a photo of the printed HDB letter to fit, under music made in code (`music.py`).
+- **Why:** Devpost requires a video of 3 minutes or less; Yu asked for the OpsisAI style (numbered sections, captions, real app footage, music under the voice) and to record the voice first (chat, 10 Dec, about 4 am). He also asked for the script to read naturally (no abbreviations, numbers in words) and for soft upbeat music.
+- **Problem it solves:** the video was the one missing required item, and the old script in `docs/06-demo-video.md` was written for the 5 Dec UI.
+- **Why this way:** screen-recording the phone live would cost paid calls and risk a slow answer mid-take; fake mode replays saved answers for free. Voice first means no reading against a moving video. A parallel session tries the `video-shotcraft` plugin (Remotion) as an alternative cut.
+- **Trade-offs:** the footage replays saved Gemini answers (fake mode), which a judge may ask about; screen frames are 390 px wide, so app text is small at 1080p and can't be zoomed; the family scene plays up to about 2x speed to keep up with the voice. The earlier untracked `docs/video/narration-script.md` was overwritten by the new script before its contents were checked; it couldn't be recovered.
+- **Risks to watch:** the voice matching picks sections by length; if a retake is a different length, check the `--plan` table before rendering.
+- **Verified:** takes checked frame by frame; a full test render with a stand-in `say` voice (fake stumble dropped correctly; 2:50, 1920x1080, renders in 1.5 min; sound levels checked, not listened to); stills checked by eye. Not yet built with Yu's voice.
+- **Status:** built, not committed.
+
 ## 2026-12-10 · Slide 5 shows the repeat-letter card; slides 13 and 14 catch up
 - **From → to:** slide 5 showed only dated steps, her circle and ticked after "Understand it", and the repeat-letter feature (`app/history.py`) was in no slide or Devpost text → slide 5 adds the app's own "2nd letter about this" card ($827.00 → $1,240.50, up $413.50), captured in fake mode by a new `repeat()` in `scripts/pitch_screens.py` (November's HDB notice, then December's, same reference). Devpost's "What's different" adds it. Slide 14's Done reads "built · tested in 4 languages and on photos · 5 testers · on Cloud Run" (Done 4); notes on slides 5, 13 and 14 match.
 - **Why:** Yu asked for the slide 5 change and to bring the slides up to date (chat, 10 Dec, ~4:30 am), after the rubric review named Innovation as the weakest score.
@@ -73,7 +93,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** one run each, so no repeat-run consistency, unlike the 3-run English and Chinese eval; the letters are synthetic and written by Yu. The 8 Dec en+zh run rescores unchanged (60/60 each) under the new scorer.
 - **Risks to watch:** reporting Tamil as fully working. No native reader has checked either language.
 - **Verified:** ran it live (about 100 calls); read the HDB and scam answers in both languages and counted English steps and fallback lines by script. Scorer tests pass (13).
-- **Status:** committed `cc50ea8`. Tamil gaps fixed in the next entry.
+- **Status:** built, not committed. Tamil gaps fixed in the next entry.
 
 ## 2026-12-10 · Green text on the result reaches AAA: a darker `--ok-ink`
 - **From → to:** "No scam signs found" and "Saved to family circle" used `--ok` (#16704a) as text, at 5.1–5.4:1 → they use a new token, `--ok-ink` (#0d5537), at 7.5–8.9:1. The shield and tick icons keep `--ok`.
@@ -83,7 +103,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** the two lines look a little less bright green. One more colour token to maintain. Needs a redeploy to reach live.
 - **Risks to watch:** new green text written with `--ok` instead of `--ok-ink`; the brand test only checks token pairs, not which token a rule uses.
 - **Verified:** fake mode, no paid calls. axe-core 4.13 now finds 0 AA and 0 AAA-contrast issues on all 11 screens; the brand, result layout, sender icon and layout tests pass (43 passed, 16 skipped); before-and-after screenshots of the result header checked by eye. Full suite not rerun for this change.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `b142218`, not deployed.
 
 ## 2026-12-10 · An observer sheet for the senior user test
 - **From → to:** the user test collected only the senior's own ratings (Google Form) → Yu also tallies four observed tasks per senior (photo, "what and by when", scam, Listen) on `docs/user-test/observer-sheet.md`, which also holds the reporting rules and a fill-in paragraph for Devpost.
@@ -105,16 +125,6 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Verified:** fake mode, no paid calls. All 14 slides rendered from the PDF and checked by eye. `validate.py` passes on the PPTX. The PDF uses Arial, PingFang SC and Tamil Sangam MN. Not checked: opening the PPTX in PowerPoint itself.
 - **Status:** built, not committed.
 
-## 2026-12-10 · Pitch deck refreshed: "family circle" and screens from today's app
-- **From → to:** the deck (built 16:12, 9 Dec) said "Trusted Circle" 8 times and showed screenshots from 00:37, 9 Dec (a "Family" tab, Photos and Files, "On the letter", "What to do first") → it says "family circle", matching the app since `eb8d37c`, and every screen is recaptured from `de50707` in fake mode. Slide 6's notes say "Show me on the letter". The PPTX and PDF are rebuilt.
-- **Why:** Yu asked for a full refresh after the final review (chat, 10 Dec, just after midnight), so the deck matches what judges see on the live link.
-- **Problem it solves:** a judge opening the app would meet a different name and different screens from the slides.
-- **Why this way:** a wording-only fix lost, because the screenshots would still say "Family". The screen script had broken after the result and Family tab changes (it waited for a Done button a scam result never shows, clicked the "Do this next" card instead of the letter row, and left the "Keep your letters" card on top). It now waits for the result, opens the letter row, closes that card and scrolls the open letter up under the To do / Done bar. To make room for that scroll, it adds blank space after the card, in the screenshot only.
-- **Trade-offs:** slides 4, 6 and 8 cut pieces from the screens by fixed pixel boxes. Each box was re-measured (slide 6 from element positions) and will break again when those screens change. The screenshots show the capture time ("today 12:14 am") and "9 days left", so they date themselves. The intro video and `docs/07-submission.md` still say the old words; they're not changed here.
-- **Risks to watch:** a crop that slips after the next UI change. Rerun `scripts.pitch_screens`, then check slides 4, 6 and 8 by eye.
-- **Verified:** fake mode, no paid calls. All 14 slides rendered from the PDF and checked by eye. `validate.py` passes on the PPTX. The PDF uses Arial, PingFang SC and Tamil Sangam MN. Not checked: opening the PPTX in PowerPoint itself.
-- **Status:** built, not committed.
-
 ## 2026-12-09 · Tamil "Send to family circle" wraps inside its button
 - **From → to:** on a letter's page, the dock's Send button was as wide as its whole label and couldn't shrink → it's never wider than the dock, so a label longer than the screen wraps onto two lines inside the button.
 - **Why:** Yu asked to fix it (chat, 9 Dec) after CI failed on every push since `eb8d37c`, the "family circle" rename.
@@ -122,7 +132,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** a shorter Tamil label would change the wording the rename chose and still break at the next text size. Hiding the label behind an icon removes the word seniors need. Wrapping changes nothing in any other language or size, where the label already fits.
 - **Trade-offs:** in that one case the button is two lines tall (about 80 px instead of 56). No downside elsewhere.
 - **Verified:** in the local Linux CI image the 2 tests fail on the committed stylesheet and pass with the fix; a Linux screenshot shows the label on two lines inside the button. On the Mac: `tests/test_result_layout.py` and `tests/test_layout.py` 30 passed, 16 skipped. Not checked: a real Android phone.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `b142218`, not deployed.
 
 ## 2026-12-09 · Fit your face in the circle before a face photo saves
 - **From → to:** picking a face photo (yours in Settings, anyone's in "Who can see the letters") saved the middle square at once → a sheet, "Fit your face in the circle", shows the photo with a circle cut out of a paper veil. Drag moves it, two fingers zoom, and three labelled buttons do it with one tap each: Smaller, Bigger, Turn. "Use this photo" saves the circle's square (160 px JPEG, under 16 KB as before); "Choose another" reopens the picker; the X or Escape saves nothing. A tall photo starts on its top half, where a face usually is.
@@ -134,6 +144,26 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Verified:** fake mode, no paid calls. 375 px: drag, Bigger and Turn frame the face; the saved 160 px image matches the circle (2.5 KB). 375 px, all four languages: three buttons in one row, every word on one line, no scroll. 320 px Tamil at the largest text: photo full size, buttons one per row, words whole. New `tests/test_frame_photo.py` (close saves nothing, top-first start, drag then zoom then turn saves the right part, Choose another reopens the picker); `tests/test_profile_photo.py` now taps Use this photo. Full suite: 595 passed, 34 skipped. Not checked: a real phone's picker and two-finger zoom, a screen reader.
 - **Status:** committed `997d4dd` and pushed; its CI run passed the new photo tests (593 passed) and failed only on the two Tamil dock tests fixed in the entry above. Not deployed.
 
+## 2026-12-09 · The reading photo drifts and pulses instead of a gliding frame
+- **From → to:** while a letter was read, an ink frame glided over the photo to where the sender and the amount usually sit, dimming the rest → the whole photo drifts slowly, a light sheen passes over it, and it flashes highlighter yellow as each step starts. Nothing points at a spot.
+- **Why:** Yu said the frame "may not be accurate" and asked for a crossfade, then for it to "look more alive", and picked "C: drift and pulse" over a plain yellow wash (A) and a scanner light sweeping down the page (B) (chat, 9 Dec).
+- **Problem it solves:** the model only answers at the end, so the frame's stops were guesses; on a tilted or unusual letter it framed the wrong place, which looks like the app misread it.
+- **Why this way:** A felt stalled; B repeats without marking steps. C moves all the time and its pulse marks each new step.
+- **Trade-offs:** no longer shows which part is being read. Three motions at once is busier, and the slow zoom (up to 1.1×) crops the photo's edges. Removes the text-line finder (about 45 lines) that ran on every photo just to aim the frame. Reduced motion: photo still, no sheen or flash.
+- **Risks to watch:** if testers find it busy, drop the sheen and keep drift and pulse.
+- **Verified:** fake mode at 375 px with an HDB sample and the answer held back 8 s: drift and step flash seen in screenshots; reduced motion turns all three off. Full suite 593 passed, 34 skipped; one profile-photo test failed once and passed on rerun alone. Not checked on a real phone.
+- **Status:** committed `b142218`, not deployed.
+
+## 2026-12-09 · On Do this next, the tick leads and See the letter is a link
+- **From → to:** the card's heaviest control was "See the letter" (a 60 px pill with an ink outline, a hard shadow and the largest button text) under a tick row with a thin grey border; ticking filled that pill yellow and turned it into "Done" → the tick row has the 2 px ink border, and it is the tick row that fills yellow and says "Done". "See the letter" is a muted, underlined link under it, 44 px tall. The card is about 20 px shorter.
+- **Why:** Yu said the "See the letter" button was overpowering and picked option A from a mockup of four (chat, 9 Dec night).
+- **Problem it solves:** the card's job is the tick, but the eye landed on the side action first.
+- **Why this way:** option B (a small icon button beside the tick) had no word on it, which is harder for a senior to read. Option C (the step itself opens the letter) left only a small arrow to hint at the tap.
+- **Trade-offs:** the Done moment plays on a smaller surface than the old pill. The letter link is easier to miss for someone who wants the letter first; the letter's own row is just below. The demo video and deck shots of this card no longer match. No new strings.
+- **Risks to watch:** testers not finding the letter from this card. If so, give the link the outlined button style without the shadow.
+- **Verified:** fake mode, no paid calls. At 375 px: the tick has the ink border, the link has no border or shadow and is 44 px tall; the ticked look (yellow fill, "Done") was set in the page without sending a tick, since the preview's data is shared. At 320 px with the largest text: nothing cut off, no sideways scroll. `tests/test_card_fold.py` updated; it clicks the tick for real and checks the row says "Done" and the card moves on. Tests on a clean copy of `6c59424` plus only this change: 592 passed, 34 skipped. Not checked: a real phone, a screen reader, the other three languages.
+- **Status:** committed `b142218`, not deployed.
+
 ## 2026-12-09 · Add someone: name first with Save beside it, "Send a link instead" at the bottom
 - **From → to:** the sheet showed the code, then "Send a link instead" (bold, with an icon), then the senior's name field, whose "Save name" button appeared only once she typed → the name comes first, with Save beside the field from the start; then the code and its three steps; then "Send a link instead" at the bottom under a thin line, in grey with its icon. Empty slots above (no faces or requests yet) no longer add gaps. Save on an empty field puts the cursor back in it.
 - **Why:** Yu wanted the sheet to fit without scrolling, disliked Save popping up late, and asked for the link to be less eye-catching since it isn't the preferred way (chat, 9 Dec); picked "A: name on top" and "2: under a line" from mockups.
@@ -144,26 +174,6 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Verified:** fake mode at 375 px (default and next text size) and 320 px Tamil at the largest text, measured as above. New `tests/test_add_sheet.py`: order name, code, link; Save visible before typing; nothing jumps on typing; fits at 375×812; empty Save goes back to the field. Full suite: 594 passed, 34 skipped. Not checked on a real phone or with a screen reader.
 - **Status:** committed `587dba7` and pushed; not deployed.
 
-## 2026-12-09 · The reading photo drifts and pulses instead of a gliding frame
-- **From → to:** while a letter was read, an ink frame glided over the photo to where the sender and the amount usually sit, dimming the rest → the whole photo drifts slowly, a light sheen passes over it, and it flashes highlighter yellow as each step starts. Nothing points at a spot.
-- **Why:** Yu said the frame "may not be accurate" and asked for a crossfade, then for it to "look more alive", and picked "C: drift and pulse" over a plain yellow wash (A) and a scanner light sweeping down the page (B) (chat, 9 Dec).
-- **Problem it solves:** the model only answers at the end, so the frame's stops were guesses; on a tilted or unusual letter it framed the wrong place, which looks like the app misread it.
-- **Why this way:** A felt stalled; B repeats without marking steps. C moves all the time and its pulse marks each new step.
-- **Trade-offs:** no longer shows which part is being read. Three motions at once is busier, and the slow zoom (up to 1.1×) crops the photo's edges. Removes the text-line finder (about 45 lines) that ran on every photo just to aim the frame. Reduced motion: photo still, no sheen or flash.
-- **Risks to watch:** if testers find it busy, drop the sheen and keep drift and pulse.
-- **Verified:** fake mode at 375 px with an HDB sample and the answer held back 8 s: drift and step flash seen in screenshots; reduced motion turns all three off. Full suite 593 passed, 34 skipped; one profile-photo test failed once and passed on rerun alone. Not checked on a real phone.
-- **Status:** built, not committed, not deployed.
-
-## 2026-12-09 · On Do this next, the tick leads and See the letter is a link
-- **From → to:** the card's heaviest control was "See the letter" (a 60 px pill with an ink outline, a hard shadow and the largest button text) under a tick row with a thin grey border; ticking filled that pill yellow and turned it into "Done" → the tick row has the 2 px ink border, and it is the tick row that fills yellow and says "Done". "See the letter" is a muted, underlined link under it, 44 px tall. The card is about 20 px shorter.
-- **Why:** Yu said the "See the letter" button was overpowering and picked option A from a mockup of four (chat, 9 Dec night).
-- **Problem it solves:** the card's job is the tick, but the eye landed on the side action first.
-- **Why this way:** option B (a small icon button beside the tick) had no word on it, which is harder for a senior to read. Option C (the step itself opens the letter) left only a small arrow to hint at the tap.
-- **Trade-offs:** the Done moment plays on a smaller surface than the old pill. The letter link is easier to miss for someone who wants the letter first; the letter's own row is just below. The demo video and deck shots of this card no longer match. No new strings.
-- **Risks to watch:** testers not finding the letter from this card. If so, give the link the outlined button style without the shadow.
-- **Verified:** fake mode, no paid calls. At 375 px: the tick has the ink border, the link has no border or shadow and is 44 px tall; the ticked look (yellow fill, "Done") was set in the page without sending a tick, since the preview's data is shared. At 320 px with the largest text: nothing cut off, no sideways scroll. `tests/test_card_fold.py` updated; it clicks the tick for real and checks the row says "Done" and the card moves on. Tests on a clean copy of `6c59424` plus only this change: 592 passed, 34 skipped. Not checked: a real phone, a screen reader, the other three languages.
-- **Status:** built, not committed, not deployed.
-
 ## 2026-12-09 · Family circles sheet: your own circle apart from the circles you're in
 - **From → to:** the header's switcher sheet ("Whose letters") listed every circle the same way, an initial and "Your letters" / "Ah Ma's letters" → the sheet is "Family circles", with "My circle" (your face with the highlighter ring, the people you let in as small faces under it) and "Circles I'm in" (each senior's face, yours on its edge, and how many are in it), then Join another family circle as before. The header's circle name now ends in "…" before the Guide button.
 - **Why:** Yu asked how to show the user's own circle apart from the ones they're in, and picked "A: Two groups" from three mockups (chat, 9 Dec).
@@ -172,7 +182,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** each saved circle now keeps its senior's photo and, for your own circle, up to four faces, in the phone's storage (each photo about 5-10 KB, so tens of KB at most); a circle shows them only after it has been opened once since this change. Strings: `familyCircles`, `myCircle`, `circlesIn`, `peopleCount` in 4 languages (Claude's translations, not checked by a native reader); `whoseLetters` removed.
 - **Risks to watch:** photos kept in local storage stay there after a helper is removed until the circle is opened again or forgotten from the sheet.
 - **Verified:** fake mode, 375 px English and 320 px Tamil at the largest text: both groups, photos, your face on Ah Ma's edge, "3 people"; header label measured to end before the Guide button (153 px vs 155 px) after it had run under it (266 px). `tests/test_family_switch.py` updated for the groups, your face and the count; with strings and brand, 13 passed. Full suite: 592 passed, 34 skipped. Not checked on a real phone or with a screen reader.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `b142218`, not deployed.
 
 ## 2026-12-09 · The group is called a family circle everywhere
 - **From → to:** the app called the group three things: "family" on screen ("Join another family", "Send to family", the Family tab), "household" in the Terms and Privacy notice, and "family list" for the people in it → one name, "family circle", in all four languages (家庭圈, kumpulan keluarga, குடும்ப வட்டம்): the tab, the Settings heading, join, send, reminders, the delete and clear rows, the notification sent when reminders are turned on, the guide's title for sharing, and 22 phrases in the Terms and Privacy notice. Plain "family" stays where it means relatives ("ask a family member", "Made for the whole family", "If you're family").
@@ -232,7 +242,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** two tap targets share one line, so a tap meant for Copy could land on the row (both 44 px or taller; Copy has its own border). With long words or large text, Copy drops under the label. One new string in 4 languages ("Copy my link", the button's spoken name).
 - **Risks to watch:** if a browser blocks clipboard access, the tap does nothing visible; the share row is still there.
 - **Verified:** new `tests/test_link_copy.py` (clipboard holds the link, "Copied" then back to "Copy", fits the card). Screenshots in English at normal and largest text and Tamil at largest. Full suite: 587 passed, 34 skipped. Not checked on a real phone.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `b142218`, not deployed.
 
 ## 2026-12-09 · "Do this next" turns into Done only after the step is ticked; all done shows Pal
 - **From → to:** the card's biggest thing was a yellow "Done" button, above "See the letter" as a small link → the card has a tick box ("Tick when it's done") and "See the letter" as its button; ticking fills that button with the highlighter, it says "Done" with a tick, and a second later the card moves on (Undo line as before). With every step ticked, To do shows Pal's done drawing, "All done!", "No letters need you right now." and a "Scan a new letter" link, instead of a small Pal beside "All caught up. No pending tasks."
@@ -242,7 +252,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** still one tap to finish a step, plus about 1.1 s before the card moves on (0.5 s with reduced motion). A step ticked in an opened letter card below moves the card on at once, without the fill. 4 new strings in 4 languages (`nextTick`, `allDone`, `allDoneLine`, `scanNew`; Claude's translations, not checked by a native reader); `noTodoTasks` removed.
 - **Risks to watch:** seniors not seeing the tick box under a long step title at the largest text. The family routing mockup is the next step for the shadow pilot.
 - **Verified:** fake mode at 375 px: before the tick (See the letter), right after (box ticked, button yellow "Done"), and all done (Pal, "All done!", Scan a new letter). `tests/test_card_fold.py` rewritten for the tick (focus moves to the next card's tick, Undo still works) plus a new all-done test; with `test_strings` and `test_brand`, 13 passed. Full suite: 586 passed, 34 skipped. Not checked on a real phone or with a screen reader.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `b142218`, not deployed.
 
 ## 2026-12-09 · Changing language on a letter's result keeps the letter on screen
 - **From → to:** picking a language in the result screen's header drew Scan again, so the letter's answer vanished and had to be found in Family → the same result is drawn again in the new language (header, labels, tabs); the letter's own explanation stays in the language it was read in, as before.
