@@ -1138,10 +1138,10 @@ REMIND_PUSH = {
 }
 # Sent once when a phone turns reminders on, so she sees what one looks like straight away.
 TEST_PUSH = {
-    "en": "Reminders are working. Family can now remind you about a letter.",
-    "zh": "提醒已开启。家人现在可以提醒您看信了。",
-    "ms": "Peringatan berfungsi. Keluarga kini boleh mengingatkan anda tentang surat.",
-    "ta": "நினைவூட்டல்கள் வேலை செய்கின்றன. இனி குடும்பத்தினர் கடிதம் பற்றி உங்களுக்கு நினைவூட்டலாம்.",
+    "en": "Reminders are working. Your family circle can now remind you about a letter.",
+    "zh": "提醒已开启。家庭圈现在可以提醒您看信了。",
+    "ms": "Peringatan berfungsi. Kumpulan keluarga kini boleh mengingatkan anda tentang surat.",
+    "ta": "நினைவூட்டல்கள் வேலை செய்கின்றன. இனி குடும்ப வட்டத்தினர் கடிதம் பற்றி உங்களுக்கு நினைவூட்டலாம்.",
 }
 REMIND_AGAIN_S = 10 * 60  # one notification per step per 10 minutes, however often Remind is tapped
 

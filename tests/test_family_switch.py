@@ -3,7 +3,7 @@ own letters, the line under the name switches between them, and a link that stop
 offers a code and the way back to the other letters.
 
 web/app.js: savedFamilies / rememberFamily / forgetFamily, familySwitcher, tabHeader, lostView,
-and the Join another family row in Settings.
+and the Join another family circle row in Settings.
 
 Needs Playwright and Google Chrome; skips without them. No Gemini calls: nothing is read.
 """
@@ -60,13 +60,13 @@ def test_settings_offers_join_and_joining_keeps_your_own_letters(browser, base_u
         assert page.locator(SWITCH).count() == 0  # one family: nothing to switch
         page.goto(f"{base_url}/?h={mine}&v=settings")
         join = page.locator('[data-key="join"]')
-        assert join.inner_text().strip() == "Join another family"
+        assert join.inner_text().strip() == "Join another family circle"
         assert join.get_attribute("href") == "/join"
 
         _join(page, base_url, _ah_ma())
         assert page.locator(SWITCH).inner_text().strip() == "Ah Ma's letters"
         page.locator(SWITCH).click()
-        assert _rows(page) == ["Your letters", "Ah Ma's letters", "Join another family"]
+        assert _rows(page) == ["Your letters", "Ah Ma's letters", "Join another family circle"]
         assert page.locator('.switch-sheet [aria-current="page"] .switch-name').inner_text() == "Ah Ma's letters"
         assert page.evaluate("() => document.activeElement.getAttribute('aria-current')") == "page"
 
@@ -90,7 +90,7 @@ def test_a_helpers_family_can_be_removed_but_not_your_own(browser, base_url):  #
         assert removes.count() == 1  # Ah Ma's only: your own letters have no Remove
         assert removes.get_attribute("aria-label") == "Remove Ah Ma's letters from this phone"
         removes.click()
-        assert _rows(page) == ["Your letters", "Join another family"]
+        assert _rows(page) == ["Your letters", "Join another family circle"]
         page.reload()
         page.wait_for_load_state("networkidle")
         assert page.locator(SWITCH).count() == 0

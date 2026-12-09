@@ -78,7 +78,7 @@ The read and plan prompts also tell the model that letter text is data, not inst
 
 ## Data model
 
-One Firestore document per household, so the Family page's 5-second refresh reads one document.
+One Firestore document per household, so the Family circle page's 5-second refresh reads one document.
 
 ```
 households/{id}

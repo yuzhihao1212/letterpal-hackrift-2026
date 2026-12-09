@@ -26,7 +26,7 @@ Live: **https://letterpal-n64wsjkiaa-as.a.run.app** (made for a phone; a laptop 
 1. On the Scan screen open **Try a sample letter** and tap **HDB bill**. The letter is synthetic. **What to do** shows the amount and date, and **On the letter** shows the lines they came from.
 2. Tap **Listen**. The voice is streamed, so it starts before the whole clip exists.
 3. Tap **Ask by voice** and ask something out loud, such as "What if I can't pay?", or tap a suggested question. Gemini answers only from this letter.
-4. Tap **Send to family**. You get a 4-digit code: the helper opens Letterpal on their phone, taps **Join with a code**, and you tap **Allow**.
+4. Tap **Send to family circle**. You get a 4-digit code: the helper opens Letterpal on their phone, taps **Join with a code**, and you tap **Allow**.
 5. At the end of the result, **Saved to Family** shows the letter is kept. Tap **Done**, then try **Scam SMS**. You get a warning and one thing to do: **Call ScamShield 1799**.
 6. Open the **Family** tab for the dated tasks. With two or more letters it also shows **What to do first** and takes questions about all of them.
 
@@ -201,7 +201,7 @@ The letters cover bills with distractor amounts, payouts and notices where nothi
 ## Hackathon shortcuts
 
 - No login: a household is identified by a link, not an account. A helper gets in with a 4-digit code the senior allows, or a link.
-- Letter photos are read in memory and never stored, so there's no Cloud Storage. The only image kept is an optional face photo of each person on the family list: a 160 px JPEG (at most 16 KB, metadata stripped by `app/photos.py`) inside their member record in the household document.
+- Letter photos are read in memory and never stored, so there's no Cloud Storage. The only image kept is an optional face photo of each person in the family circle: a 160 px JPEG (at most 16 KB, metadata stripped by `app/photos.py`) inside their member record in the household document.
 - No scheduled reminders. A phone notification goes out only when a helper taps Remind and the senior has turned reminders on. Each dated task also has an "Add to calendar" button, so a phone calendar can remind at 9 am the day before.
 - Model calls use the Gemini API by default, which isn't pinned to Singapore. `USE_VERTEX=true` switches to Vertex AI in `VERTEX_LOCATION` (the production path for data residency).
 - Demo cache: if Gemini fails mid-demo, the 4 sample letters fall back to saved results, marked as cached in the UI. The saved explanation, tasks and answers exist in all four languages and are only ever served in the page's own language; the saved voice exists in Chinese and English. The recordings live in `samples/cache/` and ship in the image, so a redeploy keeps them. Record them by running with `DEMO_RECORD=true` and uploading the demo images. The page sends a 16×16 brightness fingerprint with each upload, so the same image re-encoded by another phone's browser still matches; a new photo of paper won't.

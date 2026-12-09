@@ -1,4 +1,4 @@
-"""Clear all letters and Delete all family data are two rows in one card at the foot of Family.
+"""Clear all letters and Delete all family circle data are two rows in one card at the foot of Family.
 
 Each row says what it costs, only the bigger action is red, and both still open their confirm
 step. At the largest text size on a small phone the words drop below the icon; nothing is cut
@@ -37,8 +37,8 @@ def test_two_rows_say_what_each_costs_and_only_delete_is_red(browser, base_url):
     context, page, errors = _family(browser, base_url)
     try:
         clear, delete = page.evaluate(ROWS)
-        assert (clear["label"], clear["note"]) == ("Clear all letters", "Your family stays linked")
-        assert (delete["label"], delete["note"]) == ("Delete all family data", "You can undo this for 24 hours")
+        assert (clear["label"], clear["note"]) == ("Clear all letters", "Your family circle stays linked")
+        assert (delete["label"], delete["note"]) == ("Delete all family circle data", "You can undo this for 24 hours")
         assert clear["left"] == delete["left"]
         assert min(clear["height"], delete["height"]) >= 44
         assert (clear["red"], delete["red"]) == (False, True)

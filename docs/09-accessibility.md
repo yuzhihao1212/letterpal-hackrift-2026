@@ -22,7 +22,7 @@ How it was checked:
 | 1.4.11 Non-text Contrast | AA | Tick boxes 5.4:1, the focus ring's ink edge 16.2:1 | Test | Met for the pairs tested |
 | 2.4.7 Focus Visible | AA | A 3 px yellow ring inside a 6 px ink ring on every button, tab and chip; the ink ring keeps it visible on paper-coloured backgrounds | Test, and tabbed through the Scan screen live | Met |
 | 2.5.8 Target Size (Minimum) | AA | No control smaller than 24 × 24 px on the four screens measured | Measured | Met |
-| 2.5.5 Target Size (Enhanced) | AAA | Every button, tab and chip is set to at least 44 × 44 px, including the header's Language and privacy buttons and the Family page's To do / Done tabs (40 and 36 px before 6 Dec) | Measured 6 Dec on the Scan and Family screens (Chinese, Tamil, English); result screen not re-measured | Met where measured |
+| 2.5.5 Target Size (Enhanced) | AAA | Every button, tab and chip is set to at least 44 × 44 px, including the header's Language and privacy buttons and the Family circle page's To do / Done tabs (40 and 36 px before 6 Dec) | Measured 6 Dec on the Scan and Family screens (Chinese, Tamil, English); result screen not re-measured | Met where measured |
 | 1.4.10 Reflow | AA | No sideways scrolling at 320 px wide, in English and Chinese | Measured on the Scan screen only | Met where checked |
 | 1.4.4 Resize Text | AA | The page doesn't block pinch zoom (`index.html` sets no `maximum-scale` or `user-scalable=no`) | Code | Not tested at 200% |
 | 2.3.3 Animation from Interactions | AAA | With "reduce motion" on, the highlighter, the result reveal, page transitions and the landing animations are skipped (3 CSS blocks, 6 checks in `app.js`) | Code | Met by design, not run |
@@ -49,7 +49,7 @@ We used Jakob Nielsen's [10 usability heuristics](https://www.nngroup.com/articl
 | User control and freedom | Letterpal never pays, submits or calls anyone. The family ticks tasks off and can untick them, and one button deletes all of a household's data |
 | Error prevention | Code drops any value that isn't in its quoted line, scheme links come only from a hand-checked list, and a scam message gets one action: call ScamShield 1799 |
 | Recognition rather than recall | Three likely questions appear as buttons to tap, sample letters are one tap away, and each task carries its due date |
-| Aesthetic and minimalist design | One card per letter on the Family page, with the quotes and schemes folded under "Details from the letter" |
+| Aesthetic and minimalist design | One card per letter on the Family circle page, with the quotes and schemes folded under "Details from the letter" |
 | Help users recognize, diagnose, and recover from errors | Errors say what to do next: "Can't use the microphone. Tap a question above." |
 
 ## Designing for older readers

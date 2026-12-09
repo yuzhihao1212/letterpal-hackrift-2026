@@ -27,7 +27,7 @@ STATE = """() => ({
 WATCH = """() => { window.__ghost = false;
   new MutationObserver(() => { if (document.querySelector('.tab-ghost')) window.__ghost = true; })
     .observe(document.body, {childList: true, subtree: true}); }"""
-LABEL = {"family": "Family", "scan": "Scan", "settings": "Settings"}
+LABEL = {"family": "Family circle", "scan": "Scan", "settings": "Settings"}
 PAIRS = [("scan", "family"), ("family", "settings"), ("settings", "scan"),
          ("scan", "settings"), ("settings", "family"), ("family", "scan")]
 

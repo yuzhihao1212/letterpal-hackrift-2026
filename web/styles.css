@@ -1972,7 +1972,7 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--sp-2);
-  align-items: end;
+  align-items: start; /* a label on two lines ("Family circle" at large text) keeps the icons level */
   padding: 14px var(--sp-4) max(6px, env(safe-area-inset-bottom));
 }
 

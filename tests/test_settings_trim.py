@@ -64,7 +64,7 @@ def test_join_terms_and_privacy_are_links_under_the_cards(browser, base_url):  #
     try:
         links = page.evaluate("""() => [...document.querySelectorAll('.settings-foot a')].map((a) =>
           [a.textContent, a.getAttribute('href'), a.getBoundingClientRect().height >= 44])""")
-        assert links == [["Join another family", "/join", True], ["Terms of use", "/terms", True],
+        assert links == [["Join another family circle", "/join", True], ["Terms of use", "/terms", True],
                          ["Privacy notice", "/privacy", True]]
         assert errors == []
     finally:

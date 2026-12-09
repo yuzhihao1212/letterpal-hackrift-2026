@@ -57,7 +57,7 @@ def test_the_badge_appears_on_scan_without_a_reload(browser, base_url):  # noqa:
         assert page.locator(BADGE).count() == 0
         _someone_waits(_hid(page))
         page.wait_for_selector(BADGE, timeout=POLL_MS + 3000)
-        assert _family_tab_says(page) == "Family, Priya wants to see your letters"
+        assert _family_tab_says(page) == "Family circle, Priya wants to see your letters"
     finally:
         context.close()
     assert not errors, f"script errors: {errors}"
@@ -75,7 +75,7 @@ def test_settings_shows_it_beside_the_count(browser, base_url, text):  # noqa: F
         page.goto(f"{base_url}/?h={hid}&v=settings")
         page.wait_for_selector(COUNT)
         page.wait_for_selector(BADGE)  # at once: Settings has the household from its first load
-        assert _family_tab_says(page) == "Family, 1 To do, 2 people want to see your letters"
+        assert _family_tab_says(page) == "Family circle, 1 To do, 2 people want to see your letters"
         assert not _overlap(page), f"the two badges overlap at text size {text}"
         badge, count = page.locator(BADGE).bounding_box(), page.locator(COUNT).bounding_box()
         assert badge["x"] < count["x"], "the person should sit left of the count"
