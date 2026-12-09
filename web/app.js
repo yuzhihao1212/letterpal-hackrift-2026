@@ -8354,8 +8354,6 @@ async function settingsView(hid, myToken) {
       onclick: () => familySheet(hid, household, render),
     }, "users", t("familyWho"), names.length ? names.join(", ") : null);
 
-    // Someone helping more than one family joins the next one here; this one stays on the phone.
-    const join = row({ ...linkTo("/join"), "data-key": "join" }, "plus", t("joinAnother"), null);
 
     const linkUrl = `${location.origin}/?h=${encodeURIComponent(hid)}${owner ? "" : "&v=family"}`;
     const share = row({
@@ -8376,9 +8374,13 @@ async function settingsView(hid, myToken) {
         else sessionStorage.setItem("lp_text", v);
       } catch {}
     });
-    const textSize = el("div", { class: "settings-row is-static is-stacked", role: "group", "aria-labelledby": "set-size" },
-      el("span", { class: "settings-label", id: "set-size" }, t("textSizeLabel")),
-      size.bar, size.buttons,
+    // One row: the level under the name, and - and + at the end. The buttons keep their words
+    // ("Smaller", "Bigger") as their spoken names.
+    size.buttons.querySelectorAll(".size-step > span").forEach((s) => s.classList.add("sr-only"));
+    const textSize = el("div", { class: "settings-row is-static settings-size", role: "group", "aria-labelledby": "set-size" },
+      el("span", { class: "settings-icon" }, icon("type")),
+      el("span", { class: "settings-text" }, el("span", { class: "settings-label", id: "set-size" }, t("textSizeLabel")), size.bar),
+      size.buttons,
     );
 
     const device = row({ "data-key": "device", onclick: () => deviceSheet(render) },
@@ -8387,16 +8389,23 @@ async function settingsView(hid, myToken) {
     const reminders = remindersRow();
     const voice = voiceRow();
 
-    const terms = row({ ...linkTo("/terms") }, "doc", t("termsTitle"), null);
-    const privacy = row({ ...linkTo("/privacy") }, "lock", t("privacyTitle"), null);
+    // The rarely used links sit in one quiet line under the cards. Someone helping more than one
+    // family joins the next one here; this one stays on the phone.
+    const foot = el("div", { class: "settings-foot" },
+      el("a", { ...linkTo("/join"), "data-key": "join" }, t("joinAnother")),
+      el("span", { class: "settings-foot-break", "aria-hidden": "true" }), // the two notices share the next line
+      el("a", { ...linkTo("/terms") }, t("termsTitle")),
+      el("a", { ...linkTo("/privacy") }, t("privacyTitle")),
+    );
 
     scroll.replaceChildren(
       el("h1", { class: "sr-only" }, t("navSettings")),
       el("div", { class: "settings" },
         el("h2", { class: "settings-group-label" }, t("navFamily")),
-        el("div", { class: "group-box settings-group" }, people, share, join),
+        el("div", { class: "group-box settings-group" }, people, share),
         el("h2", { class: "settings-group-label" }, t("onThisPhone")),
-        el("div", { class: "group-box settings-group" }, device, reminders, voice, language, textSize, terms, privacy),
+        el("div", { class: "group-box settings-group" }, textSize, language, voice, reminders, device),
+        foot,
       ),
     );
     tabs();
@@ -8416,7 +8425,7 @@ async function settingsView(hid, myToken) {
         render();
         app.querySelector('[data-key="voice"]')?.focus();
       },
-    }, on ? "volume" : "volumeX", t("voiceGuide"), t("voiceGuideSub"), knob);
+    }, on ? "volume" : "volumeX", t("voiceGuide"), null, knob);
     r.classList.add("has-switch");
     return r;
   }

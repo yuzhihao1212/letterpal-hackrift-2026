@@ -5568,6 +5568,15 @@ details.is-gliding { overflow: hidden; }
 .btn.size-step[aria-disabled="true"] { opacity: 0.45; cursor: default; }
 .btn.size-step[aria-disabled="true"]:active { transform: none; }
 .settings-row .size-level { justify-content: flex-start; }
+/* Settings' text size is one row: short level marks under the name, and square - and + at the end. */
+.settings-size .size-level { gap: 6px; margin-top: 4px; }
+.settings-size .size-level span { width: 18px; height: 6px; }
+.settings-size .size-steps { flex: none; flex-wrap: nowrap; margin-left: auto; }
+.settings-size .btn.size-step { flex: none; width: 48px; min-width: 48px; height: 48px; min-height: 48px; padding: 0; }
+/* Join another family, Terms and Privacy: one quiet line of links under the cards. */
+.settings-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--sp-4); margin-top: var(--sp-3); }
+.settings-foot-break { flex-basis: 100%; height: 0; }
+.settings-foot a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-1); color: var(--muted); font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 3px; }
 .setup-dock .size-level { padding-block: var(--sp-1); }
 
 /* Terms of use (/terms) and Privacy notice (/privacy): key points in the reader's language,
