@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Live site moves from the pinned 8 Dec build to 9 Dec HEAD
+- **From → to:** 100% of traffic on `letterpal-00023-xxq` (8 Dec, pinned on purpose so judges saw the tested build) → 100% on `letterpal-00026-krq`, built from `51ac73c` with `scripts/deploy.sh` (local Docker build, image tag `51ac73c-173616`). Reverses the "keep 00023 live" decision below.
+- **Why:** Yu, in chat (9 Dec): deploy so "Clear all letters" can be used in tomorrow's user test, and move all traffic rather than use a separate test URL.
+- **Problem it solves:** between seniors, the only way to reset the demo household without unlinking the iPad's family view was removing letters one by one.
+- **Why this way:** a tagged test URL would have left judges on 00023 but meant opening the household on a second address. Yu chose one link for everyone.
+- **Trade-offs:** judges now see every change made on 9 Dec, not just this one: Clear all letters and the typed delete, the Tamil layout fixes, API docs off unless `API_DOCS` is on, and the CI work. These passed the full test suite (572 passed, 34 skipped) but haven't been clicked through live end to end.
+- **Risks to watch:** anything broken on the live site before 11:00 tomorrow. Way back, one command: `gcloud run services update-traffic letterpal --project gen-lang-client-0696154981 --region asia-southeast1 --to-revisions letterpal-00023-xxq=100`.
+- **Verified:** traffic shows 100% on 00026; `/health` says live Gemini, Firestore, Vision OCR, `fake_gemini: false`; the live `app.js` contains the new strings; `DELETE /api/households/<unknown>/letters` answers "Household not found." (the new route). No letter was read live by me.
+- **Status:** live.
+
 ## 2026-12-09 · Long Tamil words break instead of running off small Android screens
 - **From → to:** in Android's Tamil font (Noto Sans Tamil, wider than the iPhone's Tamil Sangam MN), five places ran off or touched the edge of a 320 px screen: setup step 1's heading, the home Photos button, the To do pill, "Ask by voice" and the scam alert title (the last two at 200% text), plus the family invite text → headings, paragraphs and buttons in Tamil may break inside a word (`overflow-wrap: anywhere`), and the home buttons may shrink below their label in Tamil.
 - **Why:** found while setting up CI (entry above): the layout tests run on Linux with Noto fonts, the same Tamil font Android phones use, and failed there though they pass on the Mac.
@@ -20,7 +30,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** typing is slow for seniors, especially in Tamil, so the English phrase is accepted everywhere. "Clear all letters" has no undo. Family-wide answers (asked across all letters) aren't tied to a letter and stay, as with single-letter removal. Adds about 150 lines of front end, an endpoint and 3 tests. The Malay and Tamil strings are Claude's and unchecked by a speaker.
 - **Risks to watch:** not live: the live site stays on `letterpal-00023-xxq` until traffic moves. If seniors struggle with the typed step, drop it back to one confirm; the undo already covers mistakes.
 - **Verified:** 3 new tests in `tests/test_access.py` on both stores (owner clears, family link survives; a helper gets 403; an empty family is fine); full suite 572 passed, 34 skipped. In the browser, fake mode, in-memory store, no Gemini key: cleared 2 letters and 4 to-dos with Mei still linked; "delete" was refused with the error shown; "confirm delete" deleted and showed the undo screen. Only English was checked on screen.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `79307f3`; live in `letterpal-00026-krq` since 9 Dec, 17:40 SGT (entry above).
 
 ## 2026-12-09 · Drop the optional email copy from the user test Form
 - **From → to:** an optional "Want a copy of your answers? Your email" question, plus a `sendCopy` script on an "On form submit" trigger that emailed the copy → no email question, no trigger and no email code. The Form has 13 questions, all taps, and collects no contact details at all. Reverses the email part of "The whole user test runs in the Form" (below).
