@@ -345,13 +345,13 @@ async function main() {
     const p3w = phone(s, S.helperHdb, p3x, py, ph);
     await chip(p3x + p3w - 1.15, 3.5, "Priya is on it", "LuHand");
     await caption(p3x + p3w / 2 - 0.07, 3, "Priya takes it on", "Same steps, on her own phone.");
-    s.addNotes("Three steps. Snap: Mdm Tan photographs the HDB letter, or picks a photo, a file or an SMS; the photo is never saved. Hear: the answer comes back in Chinese, what to do, how much and by when, and Listen reads it out. She can ask out loud, like \"Can I pay in parts?\", and it answers only from her letter. Share: her Trusted Circle sees it, so the same task appears on Priya's phone, and Priya taps I'll do it so Mdm Tan sees she's on it. That third step is what a scanning or translate app doesn't do.");
+    s.addNotes("Three steps. Snap: Mdm Tan photographs the HDB letter, or picks a photo, a file or an SMS; the photo is never saved. Hear: the answer comes back in Chinese, what to do, how much and by when, and Listen reads it out. She can ask out loud, like \"Can I pay in parts?\", and it answers only from her letter. Share: her family circle sees it, so the same task appears on Priya's phone, and Priya taps I'll do it so Mdm Tan sees she's on it. That third step is what a scanning or translate app doesn't do.");
   }
 
   // ---- 4. Family -----------------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
-    s.addText("Her Trusted Circle, from Letter to Paid", { placeholder: "title" });
+    s.addText("Her Family Circle, from Letter to Paid", { placeholder: "title" });
     // One HDB bill along a timeline. Each step carries a real piece of the app, cut from the
     // fake-mode screens (scripts/pitch_screens.py).
     // All pieces at one scale (265 px per inch), so the app's text is the same size in each.
@@ -367,15 +367,15 @@ async function main() {
     };
     const steps = [
       ["LuMail", "The letter arrives", "Mdm Tan snaps it. Her circle sees it too.",
-        [await cut("en-senior-reminded.png", [64, 630, 626, 715])]],
+        [await cut("en-senior-reminded.png", [50, 321, 620, 448])]],
       ["LuKeyRound", "She lets Priya in", "Priya enters a 4-digit code. Mdm Tan taps Allow.",
         [await cut("en-helper.png", [40, 300, 340, 455])]],
       ["LuHand", "\"I'll do it\"", "Priya takes the payment. Her name shows on it.",
-        [await cut("en-senior-reminded.png", [140, 918, 380, 975])]],
+        [await cut("en-senior-reminded.png", [140, 592, 400, 650])]],
       ["LuBellRing", "A gentle reminder", "On the step. On her lock screen, if she allows.",
-        [await cut("en-senior-reminded.png", [140, 968, 458, 1040], [55, 36, 80, 36])]],
+        [await cut("en-senior-reminded.png", [140, 648, 640, 730])]],
       ["LuCircleCheck", "Paid, and ticked", "Everyone sees who ticked it, and when. Before 19 Dec.",
-        [await cut("en-senior-done.png", [55, 885, 605, 945]), await cut("en-senior-done.png", [160, 995, 490, 1050])]],
+        [await cut("en-senior-done.png", [40, 484, 640, 546]), await cut("en-senior-done.png", [140, 594, 560, 648])]],
     ];
     const cw = 2.3, cg = (W - 2 * M - 5 * cw) / 4, ly = 1.95, d = 0.62;
     s.addShape(pres.shapes.LINE, { x: M + cw / 2, y: ly, w: 4 * (cw + cg), h: 0, line: { color: C.text1, width: 2.5 },
@@ -402,16 +402,16 @@ async function main() {
         yy += c.h + 0.06;
       });
     }
-    // What the Trusted Circle is, in one band.
+    // What the family circle is, in one band.
     const by = 5.5, bh = 0.95;
-    card(s, M, by, W - 2 * M, bh, { name: "Trusted Circle", stamp: false, fill: C.accent5 });
+    card(s, M, by, W - 2 * M, bh, { name: "Family circle", stamp: false, fill: C.accent5 });
     s.addImage({ data: await icon("LuUsers", INK), x: M + 0.3, y: by + 0.27, w: 0.42, h: 0.42, objectName: "Circle icon" });
     s.addText([
-      { text: "Trusted Circle: ", options: { bold: true } },
+      { text: "Family circle: ", options: { bold: true } },
       { text: "the people she lets in. Family, a friend or an Active Ageing Centre social worker. She can remove anyone, and their link stops working at once." },
     ], { x: M + 0.95, y: by, w: W - 2 * M - 1.2, h: bh, fontSize: 14, color: C.text1, valign: "middle", margin: 0,
-      isTextBox: true, objectName: "Trusted Circle text" });
-    s.addNotes("This is what a scanning app doesn't do: it brings in her Trusted Circle. The letter arrives and Mdm Tan snaps it. Priya joins with a four-digit code, but only after Mdm Tan taps Allow. Priya taps I'll do it on the HDB payment, so Mdm Tan sees she's on it. Remind puts a note on her step and, if she turned reminders on, a notification on her phone. When Priya pays and ticks it, everyone sees who did it and when, well before the 19 December deadline. The circle can be family, a friend, or a social worker at an Active Ageing Centre, and Mdm Tan can remove anyone at any time.");
+      isTextBox: true, objectName: "Family circle text" });
+    s.addNotes("This is what a scanning app doesn't do: it brings in her family circle. The letter arrives and Mdm Tan snaps it. Priya joins with a four-digit code, but only after Mdm Tan taps Allow. Priya taps I'll do it on the HDB payment, so Mdm Tan sees she's on it. Remind puts a note on her step and, if she turned reminders on, a notification on her phone. When Priya pays and ticks it, everyone sees who did it and when, well before the 19 December deadline. The circle can be family, a friend, or a social worker at an Active Ageing Centre, and Mdm Tan can remove anyone at any time.");
   }
 
   // ---- 5. What's different -------------------------------------------------------------------
@@ -467,7 +467,7 @@ async function main() {
       { text: "LetterKey's Active Ageing Centre partner (build.gov.sg, Build for Good 2025, read 8 Dec 2026)", options: { color: C.text2 } },
     ], { x: M, y: 6.4, w: W - 2 * M, h: 0.4, fontSize: 14, margin: 0, valign: "middle", isTextBox: true,
       objectName: "LetterKey quote" });
-    s.addNotes("Reading letters for seniors isn't new. Translate apps turn the text into another language. LetterKey, from GovTech's Build for Good 2025, reads a letter aloud in six languages, including Hokkien and Cantonese, which we don't do, and it reached 150 users. But its own Active Ageing Centre partner said follow-up actions are the slowest part of helping with letters. That's where Letterpal keeps going: the letter becomes dated steps, someone in her Trusted Circle takes one on, and it's ticked when it's done. So we see it as working alongside LetterKey, not against it: LetterKey reads the letter, in her dialect if she likes, and Letterpal can pick up from there. Dutiful, in the US, also files letters for each family member, but it has no Singapore agencies or schemes.");
+    s.addNotes("Reading letters for seniors isn't new. Translate apps turn the text into another language. LetterKey, from GovTech's Build for Good 2025, reads a letter aloud in six languages, including Hokkien and Cantonese, which we don't do, and it reached 150 users. But its own Active Ageing Centre partner said follow-up actions are the slowest part of helping with letters. That's where Letterpal keeps going: the letter becomes dated steps, someone in her family circle takes one on, and it's ticked when it's done. So we see it as working alongside LetterKey, not against it: LetterKey reads the letter, in her dialect if she likes, and Letterpal can pick up from there. Dutiful, in the US, also files letters for each family member, but it has no Singapore agencies or schemes.");
   }
 
   // ---- 6. Shows its source -------------------------------------------------------------------
@@ -477,7 +477,7 @@ async function main() {
     s.addText("Every Amount and Date Points Back to Its Line", { placeholder: "title" });
     // Her answer (a crop of the real screen) on the left, the letter's photo with its marked lines on the
     // right, and a dotted line from each value to the line it came from.
-    const A = [50, 380, 720, 832]; // en-hdb.png: "What to do", the amount, the date, Remind me, On the letter
+    const A = [50, 439, 720, 891]; // en-hdb.png: "What to do", the amount, the date, Remind me, On the letter
     const abuf = await sharp(path.join(SCREENS, "en-hdb.png"))
       .extract({ left: A[0], top: A[1], width: A[2] - A[0], height: A[3] - A[1] }).png().toBuffer();
     const aw = 4.2, as = aw / (A[2] - A[0]), ah = (A[3] - A[1]) * as;
@@ -489,7 +489,7 @@ async function main() {
       margin: 0, isTextBox: true, objectName: "Letter label" });
     card(s, ax - 0.25, ay - 0.25, aw + 0.5, ah + 0.4, { name: "Answer card" });
     s.addImage({ data: "image/png;base64," + abuf.toString("base64"), x: ax, y: ay, w: aw, h: ah,
-      objectName: "Her answer", altText: "What to do: Pay $1,240.50 by 19 Dec 2026, 11 days left" });
+      objectName: "Her answer", altText: "What to do: Pay $1,240.50 by 19 Dec 2026, 9 days left" });
     card(s, lx - 0.15, ly - 0.15, lw + 0.3, lh + 0.3, { name: "Letter card" });
     s.addImage({ data: S.letter.data, x: lx, y: ly, w: lw, h: lh, objectName: "Letter lines marked",
       altText: "The HDB letter's photo with the amount line and the deadline line marked in yellow" });
@@ -497,13 +497,13 @@ async function main() {
     // (screen pixels measured on en-hdb.png; letter crop rows 98 and 132 of 300).
     const under = (x0, x1, y, name) => s.addShape(pres.shapes.RECTANGLE, { x: ax + (x0 - A[0]) * as, y: ay + (y - A[1]) * as,
       w: (x1 - x0) * as, h: 0.06, fill: { color: C.accent1 }, line: { color: C.accent1, width: 0 }, objectName: name });
-    under(187, 437, 512, "Amount underline");
-    under(171, 383, 572, "Date underline");
+    under(187, 437, 567, "Amount underline");
+    under(168, 383, 618, "Date underline");
     const link = (x1, y1, x2, y2, name) => s.addShape(pres.shapes.LINE, { x: x1, y: Math.min(y1, y2), w: x2 - x1,
       h: Math.abs(y2 - y1), flipV: y2 < y1, line: { color: C.text1, width: 2.5, dashType: "sysDot",
         beginArrowType: "oval", endArrowType: "triangle" }, objectName: name });
-    link(ax + (450 - A[0]) * as, ay + (476 - A[1]) * as, lx - 0.2, ly + 98 * ls, "Amount link");
-    link(ax + (624 - A[0]) * as, ay + (547 - A[1]) * as, lx - 0.2, ly + 132 * ls, "Date link");
+    link(ax + (452 - A[0]) * as, ay + (533 - A[1]) * as, lx - 0.2, ly + 98 * ls, "Amount link");
+    link(ax + (610 - A[0]) * as, ay + (603 - A[1]) * as, lx - 0.2, ly + 132 * ls, "Date link");
 
     // The check, as a sum: quote + second reading = shown; otherwise Check.
     const parts = [
@@ -534,7 +534,7 @@ async function main() {
       }
       x += w + 0.1;
     }
-    s.addNotes("What if the AI is wrong? Every amount and date on her phone points back to the line it came from on the letter, and she can tap On the letter to see it marked. Gemini quotes the line; Google Cloud Vision reads the photo a second time on its own, and code checks the value is in the quote and the quote is on the photo. Only then is it shown. Anything it can't trace is marked Check, in yellow, so a person looks at it.");
+    s.addNotes("What if the AI is wrong? Every amount and date on her phone points back to the line it came from on the letter, and she can tap Show me on the letter to see it marked. Gemini quotes the line; Google Cloud Vision reads the photo a second time on its own, and code checks the value is in the quote and the quote is on the photo. Only then is it shown. Anything it can't trace is marked Check, in yellow, so a person looks at it.");
   }
 
   // ---- 7. Scams ------------------------------------------------------------------------------
@@ -610,8 +610,8 @@ async function main() {
       data: "image/png;base64," + (await sharp(path.join(SCREENS, file))
         .extract({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 }).png().toBuffer()).toString("base64"),
       aspect: (x1 - x0) / (y1 - y0) });
-    const zhAnswer = await crop("zh-hdb-largest.png", [50, 680, 730, 1056]); // 支付 $1,240.50, the date, at double size
-    const zhListen = await crop("zh-hdb-largest.png", [26, 1382, 472, 1500]); // 听语音
+    const zhAnswer = await crop("zh-hdb-largest.png", [50, 690, 730, 1050]); // 支付 $1,240.50, the date, at double size
+    const zhListen = await crop("zh-hdb-largest.png", [26, 1382, 440, 1506]); // 听语音
     const call = await crop("en-scam.png", [28, 1392, 625, 1515]); // Call ScamShield 1799
     const gap = 0.35, cw = (W - 2 * M - 2 * gap) / 3, top = 1.55, ch = 4.2;
     const cols = [

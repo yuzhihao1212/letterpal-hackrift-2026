@@ -55,7 +55,8 @@ def fresh(page, base: str, lang: str, text: str = "1") -> str:
 def open_sample(page, which: str) -> None:
     page.click(".home-samples-toggle")
     page.locator(".home-sample-btn").nth(SAMPLES[which]).click()
-    page.wait_for_selector(".result-done", timeout=20000)
+    # A genuine letter ends on Done (or "saved" once the family is linked); a scam on its red alert.
+    page.wait_for_selector(".result-done, .sender-saved, .scam-alert", timeout=30000)
     page.wait_for_load_state("networkidle")
     page.wait_for_timeout(800)
 
@@ -124,6 +125,7 @@ def family(browser, base: str) -> None:
     page.goto(home + "&v=family")
     page.wait_for_load_state("networkidle")
     page.wait_for_timeout(1200)
+    close_keep(page)
     open_letter(page, "Housing & Development Board")
     shot(page, "en-senior-reminded")
 
@@ -132,16 +134,37 @@ def family(browser, base: str) -> None:
     page.goto(home + "&v=family")
     page.wait_for_load_state("networkidle")
     page.wait_for_timeout(1000)
+    close_keep(page)
     open_letter(page, "Housing & Development Board")
     shot(page, "en-senior-done")
     ctx.close()
 
 
+def close_keep(page) -> None:
+    """Close the "Keep your letters" card the senior's Family circle tab shows first."""
+    close = page.locator(".keep-card .photo-prompt-close")
+    if close.count():
+        close.first.click()
+        page.wait_for_timeout(600)
+
+
 def open_letter(page, sender: str) -> None:
-    """Open a letter from the Family tab's "What to do first" list and scroll to its steps."""
-    page.get_by_text(sender).first.click()
+    """Open a letter from its row on the Family circle tab (not the "Do this next" card)."""
+    row = page.locator(".letter-row", has_text=sender).first
+    row.click()
     page.wait_for_load_state("networkidle")
     page.wait_for_timeout(1000)
+    # It opens in place at the bottom of the list: bring it up under the To do / Done bar. The page
+    # ends just below it, so add only the blank room that needs, after the card (the screenshot only).
+    # The row is redrawn as an open card (.letter-card.is-row-open).
+    page.locator(".letter-card.is-row-open", has_text=sender).first.evaluate("""e => {
+        let box = e.parentElement;
+        while (box && !/(auto|scroll)/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+        box = box || document.scrollingElement;
+        const want = e.getBoundingClientRect().top - 150, room = box.scrollHeight - box.clientHeight - box.scrollTop;
+        if (want > room) { const pad = document.createElement('div'); pad.style.height = `${want - room}px`; e.after(pad); }
+        box.scrollTop += want; }""")
+    page.wait_for_timeout(600)
 
 
 def main() -> None:

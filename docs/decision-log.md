@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · Pitch deck refreshed: "family circle" and screens from today's app
+- **From → to:** the deck (built 16:12, 9 Dec) said "Trusted Circle" 8 times and showed screenshots from 00:37, 9 Dec (a "Family" tab, Photos and Files, "On the letter", "What to do first") → it says "family circle", matching the app since `eb8d37c`, and every screen is recaptured from `de50707` in fake mode. Slide 6's notes say "Show me on the letter". The PPTX and PDF are rebuilt.
+- **Why:** Yu asked for a full refresh after the final review (chat, 10 Dec, just after midnight), so the deck matches what judges see on the live link.
+- **Problem it solves:** a judge opening the app would meet a different name and different screens from the slides.
+- **Why this way:** a wording-only fix lost, because the screenshots would still say "Family". The screen script had broken after the result and Family tab changes (it waited for a Done button a scam result never shows, clicked the "Do this next" card instead of the letter row, and left the "Keep your letters" card on top). It now waits for the result, opens the letter row, closes that card and scrolls the open letter up under the To do / Done bar. To make room for that scroll, it adds blank space after the card, in the screenshot only.
+- **Trade-offs:** slides 4, 6 and 8 cut pieces from the screens by fixed pixel boxes. Each box was re-measured (slide 6 from element positions) and will break again when those screens change. The screenshots show the capture time ("today 12:14 am") and "9 days left", so they date themselves. The intro video and `docs/07-submission.md` still say the old words; they're not changed here.
+- **Risks to watch:** a crop that slips after the next UI change. Rerun `scripts.pitch_screens`, then check slides 4, 6 and 8 by eye.
+- **Verified:** fake mode, no paid calls. All 14 slides rendered from the PDF and checked by eye. `validate.py` passes on the PPTX. The PDF uses Arial, PingFang SC and Tamil Sangam MN. Not checked: opening the PPTX in PowerPoint itself.
+- **Status:** built, not committed.
+
 ## 2026-12-09 · Tamil "Send to family circle" wraps inside its button
 - **From → to:** on a letter's page, the dock's Send button was as wide as its whole label and couldn't shrink → it's never wider than the dock, so a label longer than the screen wraps onto two lines inside the button.
 - **Why:** Yu asked to fix it (chat, 9 Dec) after CI failed on every push since `eb8d37c`, the "family circle" rename.
