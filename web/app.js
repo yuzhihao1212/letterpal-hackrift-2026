@@ -53,6 +53,7 @@ const ICONS = {
   volumeX: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
   maximize: '<path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/>',
   rotateCcw: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  rotateCw: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
@@ -201,6 +202,12 @@ const T = {
     photoPromptTitle: "Add your photo",
     photoPromptBody: "So they know it's you.",
     photoFailed: "Couldn't use that photo. Try another.",
+    frameTitle: "Fit your face in the circle",
+    frameArea: "Your photo. Drag it, or use the arrow keys, to move it.",
+    frameDrag: "Drag",
+    turn: "Turn",
+    usePhoto: "Use this photo",
+    chooseAnother: "Choose another",
     keepTitle: "Keep your letters",
     dueOn: (date) => `Due ${date}`,
     forPerson: (n) => `For ${n}`,
@@ -538,6 +545,12 @@ const T = {
     photoPromptTitle: "添加您的照片",
     photoPromptBody: "这样他们一眼就认出是您。",
     photoFailed: "这张照片用不了，请换一张。",
+    frameTitle: "把脸放进圆圈里",
+    frameArea: "你的照片。拖动它，或用方向键移动。",
+    frameDrag: "拖动",
+    turn: "转一下",
+    usePhoto: "用这张照片",
+    chooseAnother: "换一张",
     keepTitle: "保存好您的信",
     dueOn: (date) => `${date}截止`,
     forPerson: (n) => `由${n}处理`,
@@ -875,6 +888,12 @@ const T = {
     photoPromptTitle: "Tambah foto kamu",
     photoPromptBody: "Supaya mereka tahu ini kamu.",
     photoFailed: "Foto itu tidak boleh digunakan. Cuba yang lain.",
+    frameTitle: "Letakkan wajah anda dalam bulatan",
+    frameArea: "Foto anda. Seret, atau guna kekunci anak panah, untuk mengalihkannya.",
+    frameDrag: "Seret",
+    turn: "Putar",
+    usePhoto: "Guna foto ini",
+    chooseAnother: "Pilih yang lain",
     keepTitle: "Simpan surat kamu",
     dueOn: (date) => `Tarikh akhir ${date}`,
     forPerson: (n) => `Untuk ${n}`,
@@ -1212,6 +1231,12 @@ const T = {
     photoPromptTitle: "உங்கள் புகைப்படத்தைச் சேருங்கள்",
     photoPromptBody: "அது நீங்கள்தான் என்று அவர்களுக்குத் தெரியும்.",
     photoFailed: "அந்தப் புகைப்படத்தைப் பயன்படுத்த முடியவில்லை. வேறொன்றை முயலுங்கள்.",
+    frameTitle: "உங்கள் முகத்தை வட்டத்துக்குள் வையுங்கள்",
+    frameArea: "உங்கள் படம். நகர்த்த, இழுக்கவும் அல்லது அம்புக்குறி விசைகளைப் பயன்படுத்தவும்.",
+    frameDrag: "இழுக்கவும்",
+    turn: "திருப்பு",
+    usePhoto: "இந்தப் படத்தைப் பயன்படுத்து",
+    chooseAnother: "வேறொன்றைத் தேர்வுசெய்",
     keepTitle: "உங்கள் கடிதங்களைப் பாதுகாத்திடுங்கள்",
     dueOn: (date) => `கடைசி நாள் ${date}`,
     forPerson: (n) => `${n} செய்ய வேண்டியது`,
@@ -4983,19 +5008,155 @@ function faceAvatar(person, extra = "") {
     person.photo ? el("img", { src: person.photo, alt: "" }) : (person.name || "?").trim().charAt(0).toUpperCase());
 }
 
-// The middle of a picked photo as a 160 px square JPEG: a few KB, under the server's 16 KB.
-// The canvas copy carries no EXIF (place, time); the server strips it again anyway.
-async function squarePhoto(file) {
+// A picked face photo, framed by hand before it's saved: "Fit your face in the circle" (decision
+// log, 9 Dec). Drag (or two fingers) moves and zooms it; Smaller, Bigger and Turn do the same with
+// one tap each, so no pinch or slider is needed. Resolves the 160 px square JPEG (a few KB, under
+// the server's 16 KB), null if she closes it, or "another" once `another` has reopened the picker
+// (called inside the tap, which a file picker needs). The canvas copy carries no EXIF (place, time);
+// the server strips it again anyway.
+const FACE_OUT = 160;
+async function frameFacePhoto(file, another) {
   const bmp = await createImageBitmap(file); // turned upright from the photo's own orientation
-  const side = Math.min(bmp.width, bmp.height);
-  const canvas = el("canvas", { width: "160", height: "160" });
-  canvas.getContext("2d").drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 160, 160);
-  if (bmp.close) bmp.close();
-  for (const quality of [0.82, 0.6, 0.4]) {
-    const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", quality));
-    if (blob && blob.size <= 16 * 1024) return blob;
+  // A phone photo is 12 MP: one smaller copy keeps every redraw quick while dragging.
+  const big = Math.max(bmp.width, bmp.height);
+  let src = bmp;
+  if (big > 1600) {
+    const k = 1600 / big;
+    src = el("canvas", { width: String(Math.round(bmp.width * k)), height: String(Math.round(bmp.height * k)) });
+    src.getContext("2d").drawImage(bmp, 0, 0, src.width, src.height);
+    if (bmp.close) bmp.close();
   }
-  throw new Error(t("photoFailed"));
+  const W = src.width, H = src.height;
+  let turns = 0, zoom = 1, ox = 0, oy = 0, D = 1; // D: the circle's width on screen, in CSS px
+  const ZOOM_MAX = 4, ZOOM_STEP = 1.25, NUDGE = 12;
+  const dims = () => (turns % 2 ? [H, W] : [W, H]);
+  const scale = () => { const [w, h] = dims(); return Math.max(D / w, D / h) * zoom; }; // zoom 1 covers the circle
+  function clamp() {
+    const [w, h] = dims(), k = scale();
+    const mx = Math.max(0, (w * k - D) / 2), my = Math.max(0, (h * k - D) / 2);
+    ox = Math.min(mx, Math.max(-mx, ox));
+    oy = Math.min(my, Math.max(-my, oy));
+  }
+  function paint(canvas, size, f) {
+    const g = canvas.getContext("2d");
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    const k = scale() * f;
+    g.translate(size / 2 + ox * f, size / 2 + oy * f);
+    g.rotate((turns * Math.PI) / 2);
+    g.imageSmoothingQuality = "high";
+    g.drawImage(src, (-W * k) / 2, (-H * k) / 2, W * k, H * k);
+  }
+
+  const view = el("canvas", { class: "frame-canvas", "aria-hidden": "true" });
+  const stage = el("div", {
+    class: "frame-stage", tabindex: "0", role: "img", "aria-label": t("frameArea"),
+  }, view, el("span", { class: "frame-ring", "aria-hidden": "true" }),
+    el("span", { class: "frame-hint", "aria-hidden": "true" }, icon("hand"), el("span", {}, t("frameDrag"))));
+  let S = 0, queued = false;
+  function draw() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      if (view.width !== Math.round(S * dpr)) { view.width = Math.round(S * dpr); view.height = view.width; }
+      paint(view, view.width, dpr);
+    });
+  }
+  function fit() {
+    S = stage.clientWidth;
+    D = S * 0.84; // the ring's width in CSS (.frame-ring)
+    clamp();
+    draw();
+  }
+  const zoomBy = (m) => { zoom = Math.min(ZOOM_MAX, Math.max(1, zoom * m)); clamp(); draw(); };
+
+  // Drag with one finger, zoom with two; arrow keys nudge.
+  const pts = new Map();
+  let pinch = 0;
+  stage.addEventListener("pointerdown", (e) => {
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add("was-moved");
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    stage.classList.add("is-moving");
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  });
+  stage.addEventListener("pointermove", (e) => {
+    const was = pts.get(e.pointerId);
+    if (!was) return;
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) { ox += e.clientX - was[0]; oy += e.clientY - was[1]; clamp(); draw(); return; }
+    const [a, b] = [...pts.values()];
+    const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) zoomBy(d / pinch);
+    pinch = d;
+  });
+  const lift = (e) => { pts.delete(e.pointerId); pinch = 0; if (!pts.size) stage.classList.remove("is-moving"); };
+  stage.addEventListener("pointerup", lift);
+  stage.addEventListener("pointercancel", lift);
+  stage.addEventListener("keydown", (e) => {
+    const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (move) { e.preventDefault(); stage.classList.add("was-moved"); ox += move[0] * NUDGE; oy += move[1] * NUDGE; clamp(); draw(); }
+    else if (e.key === "+" || e.key === "=") zoomBy(ZOOM_STEP);
+    else if (e.key === "-") zoomBy(1 / ZOOM_STEP);
+  });
+
+  // A portrait photo usually has the face in its top half: start there, not on the chest.
+  const startHigh = () => { if (H > W * 1.15) { const [, h] = dims(); oy = (h * scale() - D) / 2 * 0.6; clamp(); } };
+
+  return new Promise((resolve) => {
+    const before = document.activeElement;
+    const others = [...document.querySelectorAll(".helper-backdrop")].map((n) => [n, n.inert]);
+    const appWasInert = app.inert;
+    let done = false;
+    function close(result) {
+      if (done) return;
+      done = true;
+      document.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("resize", fit);
+      backdrop.inert = true;
+      others.forEach(([n, was]) => { n.inert = was; });
+      app.inert = appWasInert;
+      playClose(backdrop, () => backdrop.remove());
+      if (result !== "another" && before && before.isConnected && before.focus) before.focus();
+      resolve(result);
+    }
+    async function use() {
+      const out = el("canvas", { width: String(FACE_OUT), height: String(FACE_OUT) });
+      paint(out, FACE_OUT, FACE_OUT / D);
+      for (const quality of [0.82, 0.6, 0.4]) {
+        const blob = await new Promise((r) => out.toBlob(r, "image/jpeg", quality));
+        if (blob && blob.size <= 16 * 1024) return close(blob);
+      }
+      err.textContent = t("photoFailed");
+    }
+    const step = (cls, ic, label, fn) => el("button", { type: "button", class: `btn frame-step ${cls}`, onclick: fn }, icon(ic), el("span", {}, label));
+    const err = el("p", { class: "error", role: "alert" });
+    const closeBtn = el("button", { type: "button", class: "family-sheet-close", "aria-label": t("close"), onclick: () => close(null) }, icon("x"));
+    const sheet = el("section", { class: "helper-sheet frame-sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "frame-q" },
+      el("div", { class: "family-sheet-head" }, el("h2", { id: "frame-q" }, t("frameTitle")), closeBtn),
+      stage,
+      el("div", { class: "frame-steps" },
+        step("is-smaller", "minus", t("smaller"), () => zoomBy(1 / ZOOM_STEP)),
+        step("is-bigger", "plus", t("bigger"), () => zoomBy(ZOOM_STEP)),
+        step("is-turn", "rotateCw", t("turn"), () => { turns = (turns + 1) % 4; [ox, oy] = [-oy, ox]; clamp(); draw(); })),
+      err,
+      el("button", { type: "button", class: "btn primary frame-use", onclick: use }, t("usePhoto")),
+      el("button", { type: "button", class: "frame-another", onclick: () => { close("another"); another(); } }, t("chooseAnother")));
+    const backdrop = el("div", { class: "helper-backdrop frame-backdrop", onclick: (e) => { if (e.target === backdrop) close(null); } }, sheet);
+    // Capture, so Escape closes only this sheet and not one it opened over (Who can see the letters).
+    const onKey = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); close(null); } };
+    document.addEventListener("keydown", onKey, true);
+    window.addEventListener("resize", fit);
+    others.forEach(([n]) => { n.inert = true; });
+    document.body.append(backdrop);
+    app.inert = true;
+    fit();
+    startHigh();
+    draw();
+    stage.focus();
+  });
 }
 
 // The phone's picker, then the photo saved for that person. Resolves true once saved, false if
@@ -5009,21 +5170,28 @@ const seniorPhotoUrl = (hid) => `/api/households/${encodeURIComponent(hid)}/phot
 const seniorPerson = (household) => (household.senior_name ? { name: household.senior_name, photo: household.senior_photo } : null);
 function pickPhotoTo(url) {
   return new Promise((resolve, reject) => {
-    const input = el("input", { type: "file", accept: "image/*", class: "sr-only", tabindex: "-1", "aria-hidden": "true" });
-    input.addEventListener("cancel", () => { input.remove(); resolve(false); });
-    input.addEventListener("change", async () => {
-      const file = input.files && input.files[0];
-      input.remove();
-      if (!file) return resolve(false);
-      try {
-        const body = new FormData();
-        body.append("file", await squarePhoto(file).catch(() => { throw new Error(t("photoFailed")); }), "face.jpg");
-        await api(url, { method: "PUT", body });
-        resolve(true);
-      } catch (e) { reject(e); }
-    });
-    document.body.append(input);
-    input.click();
+    // Opened again by "Choose another" on the framing sheet, inside that tap.
+    function open() {
+      const input = el("input", { type: "file", accept: "image/*", class: "sr-only", tabindex: "-1", "aria-hidden": "true" });
+      input.addEventListener("cancel", () => { input.remove(); resolve(false); });
+      input.addEventListener("change", async () => {
+        const file = input.files && input.files[0];
+        input.remove();
+        if (!file) return resolve(false);
+        try {
+          const framed = await frameFacePhoto(file, open).catch(() => { throw new Error(t("photoFailed")); });
+          if (framed === "another") return;
+          if (!framed) return resolve(false);
+          const body = new FormData();
+          body.append("file", framed, "face.jpg");
+          await api(url, { method: "PUT", body });
+          resolve(true);
+        } catch (e) { reject(e); }
+      });
+      document.body.append(input);
+      input.click();
+    }
+    open();
   });
 }
 

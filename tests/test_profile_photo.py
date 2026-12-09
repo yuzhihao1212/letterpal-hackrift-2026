@@ -27,6 +27,7 @@ def test_the_senior_adds_and_removes_her_own_photo(browser, base_url, tmp_path):
         with page.expect_file_chooser() as chooser:
             page.click(".profile-row")
         chooser.value.set_files(str(jpg))
+        page.click(".frame-use")  # the framing sheet (tests/test_frame_photo.py), as it opened
         page.wait_for_selector(".profile-remove")
         assert page.inner_text(".profile-row .settings-sub") == "Change photo"
         assert page.evaluate("() => document.activeElement.dataset.key") == "my-photo"

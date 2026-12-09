@@ -6485,3 +6485,73 @@ details.is-gliding { overflow: hidden; }
 .letter-card.is-row-open .letter-details summary .chev { color: var(--muted); }
 
 :is(.next-tick, .next-see, .next-undo-btn, .scam-strip, .letter-row, .all-done-scan, .join-send-link):focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; box-shadow: 0 0 0 6px var(--text); }
+
+/* Framing a face photo before it's saved (frameFacePhoto in app.js): the photo in a square with a
+   circle cut out of a paper veil, then Smaller, Bigger and Turn, then Use this photo. The ring's
+   inset (8%) must match D in app.js: the circle is 84% of the square. */
+.frame-sheet { max-height: 100dvh; overflow-y: auto; }
+.frame-sheet > * { flex-shrink: 0; } /* large text scrolls the sheet; the photo never squeezes to nothing */
+.frame-stage {
+  position: relative;
+  width: min(100%, 320px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: var(--r-group);
+  overflow: hidden;
+  background: var(--bg); /* beside a tall or wide photo: the same paper as the veil */
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.frame-stage.is-moving { cursor: grabbing; }
+.frame-stage:focus-visible { outline: 3px solid var(--hl); outline-offset: 3px; box-shadow: 0 0 0 6px var(--text); }
+.frame-canvas { display: block; width: 100%; height: 100%; }
+.frame-ring {
+  position: absolute;
+  inset: 8%;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--bg) 72%, transparent);
+  pointer-events: none;
+}
+.frame-hint {
+  position: absolute;
+  left: 50%;
+  bottom: var(--sp-2);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 700;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.frame-hint .icon { width: 16px; height: 16px; }
+.frame-stage.was-moved .frame-hint { opacity: 0; }
+/* Three in a row while the words fit (5.5em each); with large text they wrap and fill the width. */
+.frame-steps { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.btn.frame-step { flex: 1 1 5.5em; width: auto; }
+/* Icon over the word, so "Smaller" and "Kecilkan" keep the button's whole width. */
+.btn.frame-step { flex-direction: column; gap: 2px; padding: var(--sp-2) var(--sp-1); }
+.btn.frame-step > span { min-width: 0; }
+.frame-another {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.frame-another:focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; box-shadow: 0 0 0 6px var(--text); }
+@media (prefers-reduced-motion: reduce) { .frame-hint { transition: none; } }
