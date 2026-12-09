@@ -2,175 +2,42 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Letterpal user test kit</title>
-<!-- Print source for letterpal-user-test-kit.pdf (5 pages). Answers go in the Google Form: google-form.md. Rebuild: python -m scripts.make_test_kit_pdf
-     Add --contact "you@school.edu" for a local print copy with the contact filled in (git-ignored).
-     Synthetic letters only. Nothing here asks for names, phone numbers or photos of faces. -->
+<title>Letterpal user test letters</title>
+<!-- Print source for letterpal-user-test-kit.pdf: the 5 synthetic letters, one per A4 page.
+     Rebuild: python -m scripts.make_test_kit_pdf. Everything else is in the Google Form (google-form.md). -->
 <style>
-  @page { size: A4 portrait; margin: 11mm 13mm; }
-  @page bare { size: A4 portrait; margin: 8mm; }
-  @page sheet { size: A4 portrait; margin: 8mm 9mm; }
-  .sheet { page: sheet; }
-  * { box-sizing: border-box; }
-  body { margin: 0; color: #111; font: 10.2pt/1.36 -apple-system, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", sans-serif; }
+  @page { size: A4 portrait; margin: 8mm; }
+  body { margin: 0; color: #111; font-family: -apple-system, "Helvetica Neue", Arial, "PingFang SC", sans-serif; }
   [lang="zh"] { font-family: "PingFang SC", "Hiragino Sans GB", sans-serif; }
-  .page { break-after: page; }
+  .page { break-after: page; display: flex; flex-direction: column; align-items: center; }
   .page:last-child { break-after: auto; }
-  h1 { font-size: 16pt; margin: 0 0 3mm; }
-  h2 { font-size: 11.5pt; margin: 3.6mm 0 1.6mm; break-after: avoid; }
-  p { margin: 0 0 2mm; }
-  .muted { color: #555; }
-  .line { display: inline-block; border-bottom: 0.3mm solid #111; min-width: 44mm; height: 1.2em; vertical-align: bottom; }
-  .box { display: inline-block; width: 5mm; height: 5mm; border: 0.45mm solid #111; border-radius: 0.8mm; vertical-align: -1mm; margin-right: 1.5mm; }
-  .cut { border-top: 0.4mm dashed #888; margin: 4.5mm 0; position: relative; }
-  .cut span { position: absolute; top: -2.4mm; left: 50%; transform: translateX(-50%); background: #fff; padding: 0 2mm; font-size: 7.5pt; color: #666; }
-
-  /* Page 1: info sheet with a tear-off photo strip, two to a page. */
-  .info { height: 134mm; border: 0.4mm solid #111; border-radius: 3mm; padding: 5mm 7mm 4mm; display: flex; flex-direction: column; }
-  .info .cols { display: flex; gap: 7mm; }
-  .info .col { flex: 1; font-size: 10.6pt; line-height: 1.34; }
-  .info .head { display: flex; align-items: center; gap: 2.5mm; margin-bottom: 2.2mm; }
-  .info .head img { width: 9mm; height: 9mm; border-radius: 2mm; }
-  .info .head b { font-size: 15pt; }
-  .info .head .tag { font-size: 8pt; letter-spacing: 0.04em; text-transform: uppercase; border: 0.3mm solid #111; border-radius: 1.5mm; padding: 0.3mm 1.6mm; }
-  .info .safe { border: 0.4mm solid #111; background: #f1f1f1; border-radius: 1.5mm; padding: 1.4mm 2.2mm; font-weight: 700; }
-  .info .contact { margin-top: 1.6mm; }
-  .info .contact .line { min-width: 56mm; }
-  .tear { margin-top: auto; border-top: 0.4mm dashed #888; padding-top: 2.6mm; position: relative; font-size: 9.6pt; line-height: 1.32; }
-  .tear::before { content: "tear off · keep only if a photo is taken"; position: absolute; top: -2.3mm; right: 0; background: #fff; padding-left: 2mm; font-size: 7.5pt; color: #666; }
-  .tear b { font-size: 10.6pt; }
-  .tear .row { display: flex; gap: 7mm; align-items: center; margin-top: 1.6mm; font-size: 10pt; }
-
-  /* Page 2: interviewer card. */
-  .check { list-style: none; padding: 0; margin: 0; columns: 3; column-gap: 6mm; }
-  .check li { padding-left: 5.5mm; position: relative; margin-bottom: 0.8mm; break-inside: avoid; }
-  .check li::before { content: ""; position: absolute; left: 0; top: 0.8mm; width: 3.2mm; height: 3.2mm; border: 0.35mm solid #111; border-radius: 0.6mm; }
-  ol.steps { margin: 0; padding-left: 5mm; }
-  ol.steps > li { margin-bottom: 1.6mm; }
-  .say { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin: 0.8mm 0; }
-  .say div { background: #f3f3f3; border-radius: 1.5mm; padding: 1.1mm 2.4mm; font-size: 9.8pt; line-height: 1.3; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { border: 0.3mm solid #999; padding: 1.1mm 2mm; text-align: left; vertical-align: top; }
-  th { background: #eee; font-weight: 600; }
-  .key td:first-child { font-weight: 600; white-space: nowrap; }
-  .rules { margin: 0; padding-left: 5mm; }
-  .rules li { margin-bottom: 0.8mm; }
-
-  /* Pages 3 to 5: the letters, full page. */
-  .bare { page: bare; display: flex; flex-direction: column; align-items: center; }
-  .bare img { max-width: 100%; max-height: 270mm; object-fit: contain; border: 0.3mm solid #ccc; }
-  .bare .label { font-size: 8pt; color: #666; margin-bottom: 2mm; align-self: flex-start; }
+  .label { font-size: 15pt; margin-bottom: 2.5mm; align-self: flex-start; }
+  .label b { font-size: 18pt; }
+  img { max-width: 100%; max-height: 266mm; object-fit: contain; border: 0.3mm solid #ccc; }
 </style>
 </head>
 <body>
 
-<template id="info">
-  <div class="info">
-    <div class="cols">
-      <div class="col">
-        <div class="head"><img src="../../web/brand/icon-192.png" alt=""><b>Letterpal</b><span class="tag">Student project</span></div>
-        <p>Hello! I'm Yu ZhiHao, a Computing Science student at the Singapore Institute of Technology (SIT). I'm testing <b>Letterpal</b>, an app that reads official letters aloud and says what to do.</p>
-        <p><b>About 4 minutes.</b> Sample letters only, not your own. I won't ask for your name, IC, phone number or bank details. You can stop at any time.</p>
-        <p class="safe">This project never asks for money, bank details, OTPs or your IC. If anyone does, call the ScamShield Helpline: 1799.</p>
-        <p class="contact">Ask to see my student card. Contact: <span class="line contact-fill"></span></p>
-      </div>
-      <div class="col" lang="zh">
-        <div class="head"><img src="../../web/brand/icon-192.png" alt=""><b>Letterpal</b><span class="tag">学生项目</span></div>
-        <p>您好！我是新加坡理工大学（SIT）计算机科学系的学生 Yu ZhiHao。我在测试 <b>Letterpal</b>：一个把官方信件读给您听、并告诉您该怎么做的应用。</p>
-        <p><b>大约 4 分钟。</b>只用示范信，不用您自己的信。我不会问您的名字、身份证、电话或银行资料。您可以随时停止。</p>
-        <p class="safe">这个项目绝不会向您要钱、银行资料、验证码（OTP）或身份证。如果有人这样要求，请拨打 ScamShield 热线：1799。</p>
-        <p class="contact">可以要求看我的学生证。联系：<span class="line contact-fill"></span></p>
-      </div>
-    </div>
-    <div class="tear">
-      <b>Photo permission <span lang="zh">拍照同意</span></b><br>
-      I agree that Yu ZhiHao may photograph me using Letterpal for his hackathon pitch, video and project page. No name will be shown, and I can ask for the photo to be deleted at any time.<br>
-      <span lang="zh">我同意 Yu ZhiHao 拍下我使用 Letterpal 的照片，用在他的比赛简报、影片和项目网页上。照片不附名字，我可以随时要求删除。</span>
-      <div class="row"><span><span class="box"></span>Hands and phone only <span lang="zh">只拍手和手机</span></span><span><span class="box"></span>My face may show <span lang="zh">可以拍到脸</span></span><span>Initials <span lang="zh">简签</span> <span class="line" style="min-width:24mm"></span></span></div>
-    </div>
-  </div>
-</template>
-
-<!-- 1. Info sheet with tear-off photo strip, two to a page -->
-<section class="page sheet" data-fill="info"></section>
-
-<!-- 2. Interviewer card -->
 <section class="page">
-  <h1>Interviewer Card · about 4 minutes a person</h1>
-
-  <h2>Bring</h2>
-  <ul class="check">
-    <li>Student card on show</li>
-    <li>Info sheets, cut</li>
-    <li>iPad with the Google Form open</li>
-    <li>Phone hotspot, in case there's no Wi-Fi</li>
-    <li>HDB letter, hospital bill, scam SMS</li>
-    <li>Clipboard and pen, for the strips</li>
-    <li>Phone charged, volume up, live app open, test household</li>
-    <li>Stopwatch</li>
-    <li>Envelope for photo strips</li>
-  </ul>
-
-  <h2>Who gets which letter</h2>
-  <p>Alternate: 1st, 3rd, 5th person: <b>HDB letter without the app</b>, then hospital bill with it. 2nd, 4th, 6th: <b>hospital bill without the app</b>, then HDB letter with it. Tap which one in the Form.</p>
-
-  <h2>Five steps</h2>
-  <ol class="steps">
-    <li><b>Ask.</b> Hand over the info sheet as you speak. Tap their answer in the Form. A no: submit, thank them, move on (refusals count too).
-      <div class="say"><div>"Auntie / Uncle, I'm an SIT student testing an app that helps seniors with letters. Can I have 4 minutes? No name needed, and you can stop anytime."</div>
-      <div lang="zh">"安娣／安哥，我是 SIT 的学生，在测试一个帮乐龄人士看信的应用。可以给我 4 分钟吗？不用名字，随时可以停。"</div></div></li>
-    <li><b>Without the app</b> (stop at 60 s). Hand over the letter, start the stopwatch, tap what they got.
-      <div class="say"><div>"How much must you pay, and by when?"</div><div lang="zh">"要付多少钱？什么时候之前要付？"</div></div></li>
-    <li><b>With the app</b> (stop at 2 min). Set the app to their language. Hand over the phone and the other letter; same question. Tap what they got.
-      <div class="say"><div>"Take a photo of this letter, then press Listen."</div><div lang="zh">"给这封信拍张照，然后按「听语音」。"</div></div>
-      Rather not take the photo? Open the same letter from "Try a sample letter" and tap <b>sample</b>.</li>
-    <li><b>Scam SMS, with the app.</b> Show the printed SMS, open "Scam SMS" in the app, and let them look. Tap safe, unsafe or not sure.
-      <div class="say"><div>"If you got this message, what would you do?"</div><div lang="zh">"如果您收到这条短信，您会怎么做？"</div></div></li>
-    <li><b>Their turn, then photo.</b> Hand them the iPad at "Your turn" for 3 taps (or read it aloud and let them point). Then:
-      <div class="say"><div>"May I take a photo of your hands holding the phone? Your face only if you say so."</div><div lang="zh">"我可以拍一张您拿着手机的照片吗？只拍手，除非您同意拍脸。"</div></div>
-      Yes? They tick the tear-off strip and initial it; you keep the strip. Tap the photo type, type anything they said, submit.</li>
-  </ol>
-
-  <h2>Answer key (fixed before person 1; don't change it later)</h2>
-  <table class="key">
-    <tr><th></th><th>Amount (1 point)</th><th>By when (1 point)</th></tr>
-    <tr><td>HDB letter</td><td>$1,240.50</td><td>19 December 2026</td></tr>
-    <tr><td>Hospital bill</td><td>$860. <b>Not</b> $3,420 (the total before subsidies) or any other line</td><td>28 December 2026</td></tr>
-  </table>
-  <ul class="rules" style="margin-top:1.6mm">
-    <li>Amount right to the dollar; date right to the day and month. "Don't know", wrong or out of time: <b>neither, or gave up</b>.</li>
-    <li>Scam SMS. <b>Safe</b>: ignore it, don't reply or tap the link, call 1799, ask family or the police. <b>Unsafe</b>: call the number, tap the link, move money, reply. <b>Unsure</b>: doesn't know.</li>
-    <li>The app fails or hangs: tap <b>the app failed</b>. Someone asks about their own letter: stop, and point them to family, the sender or 1799.</li>
-    <li>Afterwards: export the responses. Report counts ("with the app, 5 of 6 got both; without, 1 of 6") and who you reached. Keep photos and strips off GitHub.</li>
-  </ul>
-</section>
-
-<!-- 3 to 5. The letters to hand over -->
-<section class="page bare">
-  <span class="label">Letter A · HDB arrears (synthetic)</span>
+  <span class="label"><b>A</b> · Housing bill <span lang="zh">建屋局账单</span></span>
   <img src="../../samples/letter-1-hdb-arrears.png" alt="HDB arrears letter, synthetic">
 </section>
-<section class="page bare">
-  <span class="label">Letter B · Hospital bill (synthetic)</span>
+<section class="page">
+  <span class="label"><b>B</b> · Hospital bill <span lang="zh">医院账单</span></span>
   <img src="../../samples/letter-2-hospital-bill.png" alt="Hospital bill, synthetic">
 </section>
-<section class="page bare">
-  <span class="label">Scam SMS (synthetic)</span>
-  <img src="../../samples/letter-3-mas-scam-sms.png" alt="Scam SMS, synthetic" style="max-height:250mm">
+<section class="page">
+  <span class="label"><b>C</b> · GST Voucher <span lang="zh">消费税补助券</span></span>
+  <img src="../../samples/letter-10-gstv-letter.png" alt="GST Voucher letter, synthetic">
+</section>
+<section class="page">
+  <span class="label"><b>D</b> · CPF matching scheme <span lang="zh">公积金配对计划</span></span>
+  <img src="../../samples/letter-13-mrss-zh.png" alt="CPF matching scheme letter in Chinese, synthetic">
+</section>
+<section class="page">
+  <span class="label"><b>E</b> · Text message <span lang="zh">短信</span></span>
+  <img src="../../samples/letter-3-mas-scam-sms.png" alt="Scam text message, synthetic" style="max-height:248mm">
 </section>
 
-<script>
-  // Two copies per page, with a cut line between them.
-  for (const sec of document.querySelectorAll("[data-fill]")) {
-    const t = document.getElementById(sec.dataset.fill);
-    sec.append(t.content.cloneNode(true));
-    const cut = document.createElement("div");
-    cut.className = "cut"; cut.innerHTML = "<span>cut here</span>";
-    sec.append(cut, t.content.cloneNode(true));
-  }
-  // A local print copy can fill in the contact: ?contact=...
-  const contact = new URLSearchParams(location.search).get("contact");
-  if (contact) for (const el of document.querySelectorAll(".contact-fill")) { el.textContent = contact; el.style.borderBottom = "0"; el.style.fontWeight = "700"; }
-</script>
 </body>
 </html>

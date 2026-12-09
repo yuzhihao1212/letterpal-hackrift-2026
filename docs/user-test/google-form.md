@@ -1,63 +1,70 @@
-# User test: Google Form
+# User test: Google Form (filled in by the senior)
 
-**Quickest way to build it:** run [`make-google-form.gs`](make-google-form.gs) once at [script.google.com](https://script.google.com) (steps at the top of the file). It makes the whole Form below, with the branching and settings, and logs the link to open on the iPad. Then do one test submission.
+One short page of general impressions, filled in on the iPad after the senior tries Letterpal on one of the 5 printed sample letters (`letterpal-user-test-kit.pdf`). Everything is a tap: agree-to-disagree scales, pick-one and tick-any questions, no typing and no email. About 2 to 3 minutes. Read any line aloud if they'd like.
 
-One response per person, filled in on the iPad. You tap section 1 and section 3; the senior taps section 2. About 30 seconds of tapping per person. It replaces the paper record sheet and survey. The printed kit (`letterpal-user-test-kit.pdf`) still has the info sheet, the interviewer card with the answer key, and the letters.
+[`make-google-form.gs`](make-google-form.gs) builds it in your Google account (paste it into script.google.com and run `makeForm`; the steps are at the top of the file). The Form is a normal Form in your Drive, so edit it freely afterwards. Replace `[your SIT email]` in the description with your address. It lives only in the Form, not in this repo.
 
-## Settings (set these before person 1)
+## Settings (the script sets these)
 
-- **Settings → Responses → Collect email addresses:** Do not collect.
-- **Limit to 1 response:** off (it forces a Google sign-in).
-- **Presentation → Show link to submit another response:** on, so you can start the next person straight away.
-- **No file upload questions.** Photos stay on the iPad, never in the Form.
-- The Form needs internet. Turn on your phone's hotspot if the place has no Wi-Fi.
-- Google records a timestamp for each response. That's fine, since no names are collected, but don't write anything in "Anything they said" that identifies a person.
+- **Collect email addresses:** off, so responses stay anonymous.
+- **Limit to 1 response:** off (on forces a Google sign-in).
+- **Show link to submit another response:** on.
+- **Confirmation message:** `Thank you! 谢谢您！`
 
-## Form
+## Questions (one page, in order)
 
-**Title:** Letterpal Quick Feedback · Letterpal 快速反馈
-**Description:** No name needed. 不用写名字。
+The description holds the intro, "About 3 minutes, all taps, no typing", the scam-safety line ("This project never asks for money, bank details, OTPs or your IC… 1799") and the contact, in English and Chinese.
 
-### Section 1 · Interviewer
+| # | Question | Type | Options |
+|---|---|---|---|
+| 1 | I agree to take part. 我同意参加。 | Tick (required) | I agree 我同意 |
+| 2 | Which letter did you try? 您试了哪封信？ | Pick one | A · Housing bill / B · Hospital bill / C · GST Voucher / D · CPF matching scheme / E · Text message |
+| 3 | Letterpal helped me understand the letter. | 5-point agree scale | Strongly agree 非常同意 / Agree 同意 / Neutral 一般 / Disagree 不同意 / Strongly disagree 非常不同意 |
+| 4 | It was easy to use. | 5-point agree scale | same |
+| 5 | Hearing it read aloud helped me. | 5-point agree scale | same |
+| 6 | I trust what it told me. | 5-point agree scale | same |
+| 7 | I would use it for my own letters. | 5-point agree scale | same |
+| 8 | I'd like my family to see my to-dos on their phones. | 5-point agree scale | same |
+| 9 | What was most useful? Tick any. | Tick any | Reading it aloud / Explaining it in my language / Telling me what to do and by when / Warning me about scams / My family can see my to-dos |
+| 10 | Who usually helps you with letters? Tick any. | Tick any | No one / Family / Friend or neighbour / Centre staff / Other |
+| 11 | Your age | Pick one | 60–69 / 70–79 / 80+ / Prefer not to say |
+| 12 | The language you read best | Pick one | 中文 / English / Malay / Tamil / Other |
+| 13 | May Yu take a photo of you using the app? | Pick one | No photo / Hands and phone only / My face may show |
 
-1. **Did they agree to take part?** (multiple choice, required)
-   - Yes → continue to the next question
-   - No → *Submit form* (use "Go to section based on answer", so refusals are counted too)
-2. **Age band** (multiple choice): 60–69 · 70–79 · 80+ · Didn't say
-3. **Language they read best** (multiple choice): 中文 · English · Malay · Tamil · Other
-4. **Letter WITHOUT the app** (multiple choice): HDB · Hospital
-   (Alternate: odd-numbered people get HDB, even-numbered get Hospital. The response count is on the Responses tab.)
-5. **Without the app, they got** (multiple choice): Amount and date · Amount only · Date only · Neither, or gave up
-6. **With the app, they got** (multiple choice): Amount and date · Amount only · Date only · Neither, or gave up · The app failed
-7. **With the app, the letter came in by** (multiple choice): A photo they took · The sample button
-8. **Scam SMS, with the app, they would** (multiple choice):
-   - Stay safe (ignore it, call 1799, ask family or the police)
-   - Act unsafely (call the number, tap the link, pay, reply)
-   - Not sure
+Every question has its Chinese alongside in the Form; see the script for the exact wording. Only question 1 is required, so anyone can skip what they don't want to answer.
 
-*New section →* **Section 2 · 请您回答 · Your turn** (hand the iPad over; read aloud if they'd like)
+## What each letter asks (for you, if they ask afterwards)
 
-9. **It was easy to use. 它很容易用。** Yes 是 · Not sure 不确定 · No 不是
-10. **I would use it for my own letters. 我会用它看自己的信。** Yes 会 · Not sure 不确定 · No 不会
-11. **I'd like my family to see my to-dos on their phones. 我希望家人能在手机上看到我要办的事。** Yes 是 · Not sure 不确定 · No 不是
+| Letter | What it asks |
+|---|---|
+| A · Housing bill (`letter-1-hdb-arrears.png`) | Pay $1,240.50 by 19 Dec 2026 |
+| B · Hospital bill (`letter-2-hospital-bill.png`) | Pay $860 by 28 Dec 2026 ($3,420 is the total before subsidies) |
+| C · GST Voucher (`letter-10-gstv-letter.png`) | Nothing; the money comes by itself |
+| D · CPF matching scheme (`letter-13-mrss-zh.png`) | If family tops up by 31 Dec 2026, the government matches, up to $2,000; no need to apply |
+| E · Text message (`letter-3-mas-scam-sms.png`) | It's a scam: don't reply or tap; call 1799 or ask family |
 
-*New section →* **Section 3 · Interviewer**
+## What to say (not printed)
 
-12. **Photo** (multiple choice): None · Hands only · Face (strip kept)
-13. **Anything they said, word for word** (paragraph, optional)
+- **Ask:** "Auntie / Uncle, I'm an SIT student testing an app that helps seniors with letters. Can I have 3 minutes? No name needed." / 「安娣／安哥，我是 SIT 的学生，在测试一个帮乐龄人士看信的应用。可以给我 3 分钟吗？不用名字。」
+- **Choose:** lay out the 5 letters. "Pick one you'd find hard to read." / 「挑一封您觉得难看懂的信。」
+- **With Letterpal:** set the app to their language and hand over the phone. A, B and E also have sample buttons ("HDB bill", "Hospital bill", "Scam SMS") if they'd rather not take a photo; C and D need a photo.
+- **Photo:** follow their answer in the Form. Faces only if they chose "My face may show".
+- **If someone asks about their own letter:** stop, and point them to family, the sender or 1799. Don't read their real letter.
 
-## Answer key (also on the printed card)
+## Bring
 
-| Letter | Amount | By when |
-|---|---|---|
-| HDB letter | $1,240.50 | 19 December 2026 |
-| Hospital bill | $860, not $3,420 (the total before subsidies) or any other line | 28 December 2026 |
+iPad with the Form open, phone hotspot, the 5 printed letters, a phone charged with the live app open in a test household, and your student card.
 
-Amount right to the dollar; date right to the day and month.
+## Before person 1
+
+- Do one test submission on the iPad, check it shows under Responses, then delete it (Responses → ⋮ → Delete all responses).
+- Delete or rename the earlier Form that the script made on 9 Dec.
 
 ## After the session
 
 - **Export:** Responses → Link to Sheets, or download the CSV.
-- **What to report:** counts, not percentages, e.g. "Without the app, 1 of 6 got the amount and date; with it, 5 of 6." Also say who you reached: approached (all responses), agreed (question 1 = Yes), age bands and languages.
-- **Call it** feedback from a small group, not proof.
-- **Privacy:** keep photos and tear-off strips off GitHub.
+- **Privacy:**
+  - Keep photos off GitHub, and delete any photo someone asks you to.
+- **Reporting:**
+  - Give counts, e.g. "6 of 7 agreed or strongly agreed Letterpal helped them understand the letter." With a handful of people, counts read better than percentages or averages.
+  - Call it first impressions from a small group of seniors on sample letters, not proof that it works. The accuracy claim rests on the eval runs, not on this.
