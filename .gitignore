@@ -8,3 +8,6 @@ testkit/
 
 # Pitch deck build tools (npm install in docs/pitch/deck)
 node_modules/
+
+# Local print copy of the user test kit, with a personal contact
+docs/user-test/letterpal-user-test-kit-print.pdf
