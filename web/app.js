@@ -175,8 +175,11 @@ const T = {
     joinDeclined: "They said no",
     joinExpired: "This code ran out",
     joinAskNew: "Ask for a new code, then try again.",
-    joinShowTitle: "Ask them to open Letterpal, tap Join with a code, and type:",
     joinCodeFor: "Works for 10 minutes",
+    joinShowHeading: "Show this to your family",
+    joinStepOpen: "They open Letterpal",
+    joinStepTap: (b) => ["They tap ", b],
+    joinStepType: "They type these 4 numbers",
     joinNewCode: "New code",
     joinSendLink: "Send a link instead",
     joinWants: (n) => `${n} wants to see your letters`,
@@ -500,8 +503,11 @@ const T = {
     joinDeclined: "对方没有同意",
     joinExpired: "这个代码已过期",
     joinAskNew: "请对方给一个新代码，然后再试。",
-    joinShowTitle: "请对方打开 Letterpal，点「用代码加入」，然后输入：",
     joinCodeFor: "10分钟内有效",
+    joinShowHeading: "把这个给家人看",
+    joinStepOpen: "对方打开 Letterpal",
+    joinStepTap: (b) => ["点 ", b],
+    joinStepType: "输入这 4 个数字",
     joinNewCode: "换一个代码",
     joinSendLink: "改为发送链接",
     joinWants: (n) => `${n} 想查看您的信`,
@@ -825,8 +831,11 @@ const T = {
     joinDeclined: "Mereka kata tidak",
     joinExpired: "Kod ini sudah tamat",
     joinAskNew: "Minta kod baharu, kemudian cuba lagi.",
-    joinShowTitle: "Minta mereka buka Letterpal, tekan Sertai dengan kod, dan taip:",
     joinCodeFor: "Sah selama 10 minit",
+    joinShowHeading: "Tunjukkan ini kepada keluarga anda",
+    joinStepOpen: "Mereka buka Letterpal",
+    joinStepTap: (b) => ["Mereka tekan ", b],
+    joinStepType: "Mereka taip 4 nombor ini",
     joinNewCode: "Kod baharu",
     joinSendLink: "Hantar pautan sahaja",
     joinWants: (n) => `${n} mahu lihat surat kamu`,
@@ -1150,8 +1159,11 @@ const T = {
     joinDeclined: "அவர்கள் மறுத்துவிட்டனர்",
     joinExpired: "இந்தக் குறியீடு காலாவதியானது",
     joinAskNew: "புதிய குறியீட்டைக் கேட்டு, மீண்டும் முயலவும்.",
-    joinShowTitle: "Letterpal-ஐத் திறந்து, குறியீட்டுடன் சேர் என்பதைத் தட்டி, இதை உள்ளிடச் சொல்லுங்கள்:",
     joinCodeFor: "10 நிமிடங்களுக்குச் செல்லும்",
+    joinShowHeading: "இதை உங்கள் குடும்பத்தினருக்குக் காட்டுங்கள்",
+    joinStepOpen: "அவர்கள் Letterpal-ஐத் திறக்கிறார்கள்",
+    joinStepTap: (b) => [b, " என்பதைத் தட்டுகிறார்கள்"],
+    joinStepType: "இந்த 4 எண்களை உள்ளிடுகிறார்கள்",
     joinNewCode: "புதிய குறியீடு",
     joinSendLink: "பதிலாக இணைப்பை அனுப்பு",
     joinWants: (n) => `${n} உங்கள் கடிதங்களைப் பார்க்க விரும்புகிறார்`,
@@ -5311,22 +5323,33 @@ function familySheet(hid, household, onChange, { add = false, send = false } = {
       middle = [el("p", { class: "join-code-note" }, t("joinExpired")),
         el("button", { type: "button", class: "btn", "data-new-code": "", onclick: fetchCode }, t("joinNewCode"))];
     } else {
-      // Read out digit by digit, not as "four thousand eight hundred…".
-      middle = [el("p", { class: "join-code", "aria-label": joinCode.code.split("").join(" ") }, joinCode.code),
-        el("p", { class: "join-code-note" }, t("joinCodeFor"))];
+      // One stamped tile per digit. Read out digit by digit, not as "four thousand eight hundred…".
+      middle = [el("p", { class: "join-code" },
+        el("span", { class: "sr-only" }, joinCode.code.split("").join(" ")),
+        ...joinCode.code.split("").map((d) => el("span", { class: "join-digit", "aria-hidden": "true" }, d))),
+      el("p", { class: "join-code-note" }, icon("clock"), el("span", {}, t("joinCodeFor")))];
     }
+    // Code first, then the family's three steps, numbered so the senior can point along
+    // (Yu's pick "A: code first, steps", 9 Dec). No web address: family without Letterpal get
+    // "Send a link instead".
+    const step = (n, ...text) => el("li", {},
+      el("span", { class: "join-step-n", "aria-hidden": "true" }, String(n)),
+      el("span", { class: "join-step-text" }, ...text));
     const panel = el("section", { class: "join-panel", "aria-labelledby": "join-panel-q" },
-      el("p", { class: "join-panel-q", id: "join-panel-q", tabindex: "-1" }, t("joinShowTitle")),
+      el("p", { class: "join-panel-q", id: "join-panel-q", tabindex: "-1" }, t("joinShowHeading")),
       ...middle,
-      el("p", { class: "join-where" }, `${location.host}/join`),
+      el("ol", { class: "join-steps" },
+        step(1, t("joinStepOpen")),
+        step(2, t("joinStepTap", el("span", { class: "join-step-pill" }, t("joinWithCode")))),
+        step(3, t("joinStepType"))),
     );
-    // The name field stays where it is: taking it out and putting it back would drop the keyboard
-    // and save a half-typed name.
-    if (addSlot.firstChild === nameField) {
-      while (nameField.nextSibling) nameField.nextSibling.remove();
-      addSlot.append(panel, toLink);
+    // The name is optional, so it comes last. It stays put while the code redraws: taking it out
+    // and putting it back would drop the keyboard and save a half-typed name.
+    if (nameField && addSlot.lastChild === nameField) {
+      while (nameField.previousSibling) nameField.previousSibling.remove();
+      nameField.before(panel, toLink);
     } else {
-      addSlot.replaceChildren(nameField, panel, toLink);
+      addSlot.replaceChildren(...[panel, toLink, nameField].filter(Boolean));
     }
   }
 

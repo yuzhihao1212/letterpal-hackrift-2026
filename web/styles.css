@@ -1069,17 +1069,41 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
   background: var(--card);
   text-align: center;
 }
-.join-panel-q { font-size: 1.0625rem; line-height: 1.4; }
+.join-panel-q { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+/* The code as four stamped tiles, capped so all four fit a small phone at the largest text. */
 .join-code {
+  display: flex;
+  margin: var(--sp-1) 0;
+  justify-content: center;
+  gap: var(--sp-2);
   font-family: var(--font-display);
-  font-size: 3rem;
+  font-size: min(2.5rem, 46px);
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: 0.3em;
-  padding-left: 0.3em; /* the spacing after the last digit, put back on the left so it stays centred */
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.join-code-note { color: var(--muted); font-size: 0.9375rem; }
+.join-digit {
+  display: grid;
+  place-items: center;
+  min-width: 1.4em;
+  height: 1.6em;
+  border: 2px solid var(--text);
+  border-radius: 12px;
+  background: var(--hl);
+  color: var(--text);
+  box-shadow: var(--stamp) var(--stamp) 0 var(--text);
+}
+.join-code-note { margin-top: var(--sp-1); color: var(--muted); font-size: 0.9375rem; }
+.join-code-note .icon { width: 1.1em; height: 1.1em; margin-right: 6px; vertical-align: -0.2em; } /* stays beside the words when they wrap */
+/* The family's three steps, numbered in ink circles. */
+.join-steps { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: var(--sp-3); width: 100%; text-align: left; }
+.join-steps li { display: flex; align-items: flex-start; gap: var(--sp-3); }
+.join-step-n {
+  flex: none; display: grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 50%;
+  background: var(--text); color: var(--on-primary); font-family: var(--font-display); font-size: 0.9375rem; font-weight: 700;
+}
+.join-step-text { padding-top: 0.15em; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.join-step-pill { display: inline-block; padding: 0 0.5em; border: 1.5px solid var(--text); border-radius: 0.6em; font-weight: 700; } /* not a full pill: wrapped onto two lines it would turn oval */
 .join-where { color: var(--muted); font-size: 0.875rem; overflow-wrap: anywhere; }
 .family-add > .btn.ghost { align-self: center; }
 
@@ -5754,6 +5778,8 @@ details.is-gliding { overflow: hidden; }
 
 /* The senior's name, asked when they add someone. */
 .senior-name { margin-bottom: var(--sp-4); }
+/* Under the code: the optional name, set apart by a line. */
+.join-panel ~ .senior-name { margin: var(--sp-2) 0 0; padding-top: var(--sp-4); border-top: 1px solid var(--line); }
 .senior-name .form-label { display: block; margin-bottom: var(--sp-1); }
 .senior-name .btn.primary { margin-top: var(--sp-2); }
 .senior-name .btn[hidden] { display: none; }

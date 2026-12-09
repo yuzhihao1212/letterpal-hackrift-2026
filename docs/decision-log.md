@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · The join code sheet shows the code first, then three numbered steps
+- **From → to:** "Who can see the letters" opened on an empty "Your name, so they know it's you" box, then one sentence ("Ask them to open Letterpal, tap Join with a code, and type:"), the code, "Works for 10 minutes" and the web address → "Show this to your family", the code as four yellow stamped tiles, "Works for 10 minutes" with a clock, then three numbered steps (They open Letterpal / They tap [Join with a code] / They type these 4 numbers), "Send a link instead", and the optional name last, under a line.
+- **Why:** Yu asked to make the sheet visually easier for seniors (chat, 9 Dec, screenshot at large text) and picked "A: code first, numbered steps" over a choose-first screen (B) and code-plus-read-aloud (C).
+- **Problem it solves:** the empty name box read like a required first step though the code works without it; the instructions were one long sentence; the address (e.g. localhost:8140/join) meant nothing to a senior.
+- **Why this way:** numbered steps let the senior point along while a relative follows; B costs a tap on every share; C hides the steps a first-time relative needs and needs spoken digits in 4 languages.
+- **Trade-offs:** the sheet is taller at the largest text, so the name box needs a scroll; with the name further down, fewer seniors may fill it in (the hub then says "You"). The address is gone, so a relative without Letterpal needs "Send a link instead". 4 new strings in 4 languages (Claude's translations, not checked by a native reader); the old one-sentence string is removed.
+- **Risks to watch:** relatives not knowing where to open Letterpal without the address; if that happens, add the short address back under step 1.
+- **Verified:** fake mode at 375 px in English (normal and largest), Chinese (largest), Malay (larger) and Tamil (largest): all four tiles fit, no sideways scroll, screen readers get the code digit by digit from a hidden line. No page errors. Not checked on a real phone.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · Family's To do shows one step to do next, letters as short rows
 - **From → to:** To do showed "What to do first" (the top three letters) and then every letter again as a card, so each letter appeared twice → a stamped "Do this next" card with the first open step of the most urgent letter and one big yellow Done; scam letters folded behind one red strip; Ask about all the letters; then "Your letters (n)" as short rows (date, name, amount, steps left) that open into the full card, with "Show less" folding back. Done moves on at once and leaves "Done: … Undo" for 8 seconds. The Done tab is unchanged.
 - **Why:** Yu found the Family tab crowded and hard for seniors to follow without explanation (chat, 9 Dec evening) and picked "B: one thing at a time" over one sorted list (A) and numbered sections (C).
