@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · The reading photo drifts and pulses instead of a gliding frame
+- **From → to:** while a letter was read, an ink frame glided over the photo to where the sender and the amount usually sit, dimming the rest → the whole photo drifts slowly, a light sheen passes over it, and it flashes highlighter yellow as each step starts. Nothing points at a spot.
+- **Why:** Yu said the frame "may not be accurate" and asked for a crossfade, then for it to "look more alive", and picked "C: drift and pulse" over a plain yellow wash (A) and a scanner light sweeping down the page (B) (chat, 9 Dec).
+- **Problem it solves:** the model only answers at the end, so the frame's stops were guesses; on a tilted or unusual letter it framed the wrong place, which looks like the app misread it.
+- **Why this way:** A felt stalled; B repeats without marking steps. C moves all the time and its pulse marks each new step.
+- **Trade-offs:** no longer shows which part is being read. Three motions at once is busier, and the slow zoom (up to 1.1×) crops the photo's edges. Removes the text-line finder (about 45 lines) that ran on every photo just to aim the frame. Reduced motion: photo still, no sheen or flash.
+- **Risks to watch:** if testers find it busy, drop the sheen and keep drift and pulse.
+- **Verified:** fake mode at 375 px with an HDB sample and the answer held back 8 s: drift and step flash seen in screenshots; reduced motion turns all three off. Full suite 593 passed, 34 skipped; one profile-photo test failed once and passed on rerun alone. Not checked on a real phone.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · On Do this next, the tick leads and See the letter is a link
 - **From → to:** the card's heaviest control was "See the letter" (a 60 px pill with an ink outline, a hard shadow and the largest button text) under a tick row with a thin grey border; ticking filled that pill yellow and turned it into "Done" → the tick row has the 2 px ink border, and it is the tick row that fills yellow and says "Done". "See the letter" is a muted, underlined link under it, 44 px tall. The card is about 20 px shorter.
 - **Why:** Yu said the "See the letter" button was overpowering and picked option A from a mockup of four (chat, 9 Dec night).

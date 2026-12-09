@@ -1780,7 +1780,7 @@ const LETTER_STEPS = ["got", "sender", "sums", "safe", "plain"];
 // step of each call stays open until its answer arrives.
 // With oneLine (the letter screens), the current step shows in large words beside the thinker,
 // over a bar. The bar runs on a curve: quick at first, then ever slower, so it never fills before
-// the answer comes; the step follows the bar, and onStep(i) hears each change (the photo's lens).
+// the answer comes; the step follows the bar, and onStep(i) hears each change (the photo's pulse).
 // Without it, the full checklist (answers to questions).
 function progress(keys, oneLine = false, onStep = null) {
   const live = el("span", { class: "sr-only", role: "status" });
@@ -1882,107 +1882,39 @@ function fingerprint(bmp) {
   return Array.from(sum, (v, i) => Math.round(v / n[i]).toString(16).padStart(2, "0")).join("");
 }
 
-// Where the lines of text sit in the part of the photo the reading screen shows (a 4:3 window,
-// cut from the top like .scan-stage-img), so the highlighter strokes land on real lines. It only
-// looks at how much the brightness changes along each row: text changes a lot, blank paper barely.
-// Returns up to four { y, left, right } as fractions of the window, top to bottom, or [] if the
-// photo has no clear lines.
-function textLines(bmp) {
-  const W = 96, H = 72, BAND = 6, MAX = 4;
-  const sw = Math.min(bmp.width, (bmp.height * 4) / 3), sh = Math.min(bmp.height, bmp.width * 0.75);
-  const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
-  const g = c.getContext("2d");
-  g.imageSmoothingQuality = "high";
-  g.drawImage(bmp, (bmp.width - sw) / 2, 0, sw, sh, 0, 0, W, H);
-  const d = g.getImageData(0, 0, W, H).data;
-  const edge = new Float32Array(W * H), row = new Float32Array(H);
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W - 1; x++) {
-      const i = (y * W + x) * 4;
-      const v = Math.abs((d[i] + d[i + 1] + d[i + 2]) - (d[i + 4] + d[i + 5] + d[i + 6])) / 3;
-      edge[y * W + x] = v;
-      row[y] += v;
-    }
-  }
-  const score = (y) => (row[y - 1] || 0) + row[y] + (row[y + 1] || 0);
-  let top = 0;
-  for (let y = 3; y < H - 3; y++) top = Math.max(top, score(y));
-  if (top < W * 9) return []; // nothing that looks like print
-  const taken = new Uint8Array(H), lines = [];
-  while (lines.length < MAX) {
-    let best = -1;
-    for (let y = 3; y < H - 3; y++) if (!taken[y] && (best < 0 || score(y) > score(best))) best = y;
-    if (best < 0 || score(best) < top * 0.4) break;
-    for (let y = Math.max(0, best - BAND); y <= Math.min(H - 1, best + BAND); y++) taken[y] = 1;
-    // How far the print runs along this line.
-    const col = new Float32Array(W);
-    let colTop = 0;
-    for (let x = 0; x < W; x++) {
-      for (let y = best - 1; y <= best + 1; y++) col[x] += edge[y * W + x];
-      colTop = Math.max(colTop, col[x]);
-    }
-    let left = 0, right = W - 1;
-    while (left < W && col[left] < colTop * 0.2) left++;
-    while (right > left && col[right] < colTop * 0.2) right--;
-    if (right - left < W * 0.2) { left = Math.round(W * 0.08); right = Math.round(W * 0.88); }
-    lines.push({ y: (best + 0.5) / H, left: Math.max(0, left - 2) / W, right: Math.min(W, right + 3) / W });
-  }
-  return lines.sort((a, b) => a.y - b.y);
-}
-
-// The lens on the reading screen: it dims the photo around it and glides to where each step
-// usually looks (the letterhead for the sender, a middle line of text for the amount and date),
-// with a highlighter swipe when it lands. The model only answers at the end, so these are typical
-// places, not findings; for the other steps the lens opens to the whole page and the dimming lifts.
-function scanLens(stage) {
-  const lens = el("span", { class: "scan-lens", "aria-hidden": "true" });
-  stage.append(lens);
-  let mid = { y: 0.55, left: 0.06, right: 0.8 };
-  const clamp = (v) => Math.min(1, Math.max(0, v));
-  function put([x, y, w, h], focus) {
-    lens.style.left = `${(x * 100).toFixed(1)}%`;
-    lens.style.top = `${(y * 100).toFixed(1)}%`;
-    lens.style.width = `${(w * 100).toFixed(1)}%`;
-    lens.style.height = `${(h * 100).toFixed(1)}%`;
-    lens.classList.toggle("is-dim", focus);
-    lens.classList.remove("is-mark");
-    if (focus) { void lens.offsetWidth; lens.classList.add("is-mark"); } // restart the swipe
-  }
+// The reading screen's photo stays alive while the model works: it drifts slowly, a light sheen
+// passes over it, and it flashes highlighter yellow as each step starts. Nothing points at a spot,
+// since the model only answers at the end (Yu's pick "C: drift and pulse", 9 Dec; it replaced a
+// frame that glided to where the sender and amount usually sit and often framed the wrong place).
+function scanGlow(stage) {
+  stage.classList.add("is-reading");
+  const pulse = el("span", { class: "scan-pulse", "aria-hidden": "true" });
+  stage.append(el("span", { class: "scan-sheen", "aria-hidden": "true" }), pulse);
   return {
-    // textLines() of the photo: aim the amount-and-date stop at the line nearest the middle.
-    lines(found) {
-      if (found && found.length) mid = found.reduce((a, b) => (Math.abs(b.y - 0.55) < Math.abs(a.y - 0.55) ? b : a));
-    },
     show(i) {
-      if (i === 1) put([0.02, 0.025, 0.96, 0.17], true);
-      else if (i === 2) {
-        const x = clamp(mid.left - 0.03), y = clamp(mid.y - 0.075);
-        put([x, Math.min(y, 0.83), Math.min(1 - x - 0.02, mid.right - mid.left + 0.06), 0.15], true);
-      } else put([0.012, 0.016, 0.976, 0.968], false);
+      if (i === 0) return;
+      pulse.classList.remove("is-on");
+      void pulse.offsetWidth; // restart the flash
+      pulse.classList.add("is-on");
     },
   };
 }
 
-// Shrink big photos before upload (faster on a phone connection), fingerprint them, and find
-// their text lines for the reading screen.
+// Shrink big photos before upload (faster on a phone connection) and fingerprint them.
 async function prepare(file) {
   try {
     const bmp = await createImageBitmap(file);
     const fp = fingerprint(bmp);
-    let lines = [];
-    try { lines = textLines(bmp); } catch {}
     const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
-    if (scale === 1 && file.size < 2_000_000) return { file, fp, lines };
+    if (scale === 1 && file.size < 2_000_000) return { file, fp };
     const c = document.createElement("canvas");
     c.width = Math.round(bmp.width * scale);
     c.height = Math.round(bmp.height * scale);
     c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
     const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
-    return { file: blob ? new File([blob], "letter.jpg", { type: "image/jpeg" }) : file, fp, lines };
+    return { file: blob ? new File([blob], "letter.jpg", { type: "image/jpeg" }) : file, fp };
   } catch {
-    return { file, fp: "", lines: [] };
+    return { file, fp: "" };
   }
 }
 
@@ -6328,8 +6260,8 @@ async function seniorView(hid, myToken) {
       ? el("div", { class: "scan-stage" },
           el("img", { class: "scan-stage-img", src: previewUrl, alt: "", onerror: () => stage.remove() }))
       : null;
-    const lens = stage ? scanLens(stage) : null;
-    const steps = progress(LETTER_STEPS, true, (i) => { if (lens) lens.show(i); });
+    const glow = stage ? scanGlow(stage) : null;
+    const steps = progress(LETTER_STEPS, true, (i) => { if (glow) glow.show(i); });
     steps.go(0);
 
     const wrap = el("div", { class: "scan-wrap" }, stage, steps.node, photoPromise());
@@ -6341,9 +6273,8 @@ async function seniorView(hid, myToken) {
     activeScanCleanup = cleanup;
     const gone = () => myToken !== viewToken || aids.signal.aborted;
 
-    const { file: upload, fp, lines } = await prepare(file);
+    const { file: upload, fp } = await prepare(file);
     if (gone()) return;
-    if (lens) lens.lines(lines);
     steps.run(1, 2);
     const sendLetter = () => {
       const form = new FormData();
