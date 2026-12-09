@@ -1626,7 +1626,7 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
   .top-tabs .tab-item.active { border-bottom-color: var(--text); }
   .top-tabs .tab-icon-wrap { display: contents; }
   .top-tabs .tab-label { order: 1; }
-  .top-tabs .tab-badge { position: static; order: 2; border: 0; }
+  .top-tabs .tab-badge { position: static; order: 2; }
   .top-tabs .tab-join-badge { position: static; order: 2; border: 0; }
 
   .app-chrome-bottom .tab-bar { display: none; }
@@ -2032,24 +2032,28 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
 
 /* Pinned to the icon's top-right corner and growing outward, so "10" or "99+" covers no more
    of the icon than "9" does. */
+/* A yellow stamp, like the hub's faces: ink outline and offset shadow, lifted clear of the
+   envelope's corner so the count doesn't read as part of the icon. */
 .tab-badge {
   position: absolute;
-  top: -3px;
-  left: calc(50% + 4px);
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
+  top: -9px;
+  left: calc(50% + 5px);
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
   border-radius: var(--r-pill);
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--hl);
+  color: var(--text);
   font-family: var(--font-display);
-  font-size: min(0.875rem, 17.5px);
-  font-weight: 700;
+  font-size: min(0.8125rem, 15px);
+  font-weight: 800;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--card);
+  border: 1.5px solid var(--text);
+  box-shadow: 2px 2px 0 var(--text);
 }
 /* Someone used the senior's join code and waits for a yes: a person on the icon's left corner,
    so the to-do count keeps the right one. */
@@ -6085,13 +6089,18 @@ details.is-gliding { overflow: hidden; }
   .think-check .run { transform: translateY(-20px); }
 }
 
-/* "Clear all letters" and "Delete all family data", stacked at the foot of Family. */
-.danger-links {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sp-2);
-}
+/* "Clear all letters" and "Delete all family data": two Settings-style rows in one card at the
+   foot of Family. Only the bigger action is red. The note under each may wrap; it never cuts off. */
+.danger-links { overflow: hidden; }
+/* At the larger text sizes the words drop below the icon and take the full width; the arrow is
+   pinned to the right so it never takes a line of its own. */
+.danger-row { position: relative; flex-wrap: wrap; padding-inline-end: calc(var(--sp-4) + 17px + var(--sp-2)); }
+.danger-row .settings-text { flex: 1 1 9em; }
+.danger-row .row-chev { position: absolute; inset-inline-end: var(--sp-4); top: 50%; transform: translateY(-50%); }
+.danger-row .settings-sub { white-space: normal; overflow: visible; }
+.danger-row.is-delete .settings-label { color: var(--danger-text); }
+.danger-row.is-delete .settings-icon { background: var(--danger-bg); color: var(--danger-text); }
+.danger-row:focus-visible { outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--text); }
 .delete-phrase-label {
   font-size: 1rem;
   font-weight: 600;

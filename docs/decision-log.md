@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Family tab's to-do count becomes a yellow stamp
+- **From → to:** an 18 px black badge with a white ring, pressed onto the envelope's corner → a 22 px yellow (`--hl`) badge with an ink outline and 2 px offset shadow, lifted a little clear of the envelope. The wide-screen header tabs get the same stamp beside "Family".
+- **Why:** Yu asked to improve the badge (screenshot in chat, 9 Dec) and picked "A: Yellow stamp" over a count beside the label and a highlighted tab.
+- **Problem it solves:** the black badge was the same ink as the icon, so the count read as part of the envelope and didn't call out.
+- **Why this way:** keeps the place people expect a count and matches the stamped hub and buttons; the count beside the label widens "Keluarga" and the Tamil label next to Scan; the highlighted tab looks like the selected tab.
+- **Trade-offs:** CSS only. The badge stays a fixed 22 px, so at the largest text size the count doesn't grow with the words (its digits cap at 15 px).
+- **Risks to watch:** none expected; if the yellow feels too close to the selected Scan state, drop the shadow.
+- **Verified:** rendered at 375 px (English at Normal and Largest, Tamil at Largest, Malay at Large, Chinese at Larger) and 1100 px header tabs: badge 22 px, inside the Family tab, count readable. Join badge, brand, layout and tab tests: 39 passed. Not checked on a real phone.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · "Photos are never saved" replaces "read once, never saved"
 - **From → to:** under the camera, on the reading screen and in the intro tour, "Photos are read once, never saved" (4 languages) → "Photos are never saved". The tour's line and trust chip change the same way; so do two docs that quoted it.
 - **Why:** Yu found the line redundant (chat, 9 Dec) and suggested removing it; Claude pointed out "read once" is no longer true and the promise still earns its place; Yu picked the shorter line.
