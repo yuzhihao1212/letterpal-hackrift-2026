@@ -952,10 +952,12 @@ async function main() {
       isTextBox: true, objectName: "Speed" });
     s.addText([
       { text: "Malay 20/20, Tamil 20/20", options: { bold: true, color: C.text1 } },
-      { text: " (one run each, 10 Dec). Not yet: real photos.", options: { color: C.accent2 } },
+      { text: " · " },
+      { text: "phone photos 10/10", options: { bold: true, color: C.text1 } },
+      { text: " (one run each, 10 Dec)", options: { color: C.accent2 } },
     ], { x: sx, y: 6.42, w: W - M - sx, h: 0.35,
       fontSize: 13, color: C.accent2, valign: "middle", margin: 0, isTextBox: true, objectName: "Limits" });
-    s.addNotes("We tested the live app on 8 December: 20 synthetic letters, three runs each, in English and Chinese. That's 120 runs, one tick on this dial each, and all 120 passed. The red ticks are the four scam letters: all 24 of those runs were flagged, and none of the 96 genuine runs was called a scam. No wrong fact was ever shown without a Check mark. Separately, 36 of 36 prompt-injection checks held: four letters that try to give the model orders, and six hostile questions, in both languages. Median times on the live app: read 6.4 seconds, explain 5.4, answer a question 3.0. The slowest reads are longer: one in ten took over 13 seconds, and the slowest 37. On 10 December I ran the same 20 letters once each in Malay and Tamil: 20 of 20 in each, every scam caught. Reading the Tamil answers turned up English wording the checks missed, so I fixed it, tightened the check, and reran Tamil. The limits: the letters and attacks are synthetic and written by me, Malay and Tamil had one run each and no native reader yet, photographed letters aren't tested, and on these clean letters the model alone also passed, so the code checks earn their place on the letters that try to trick it.");
+    s.addNotes("We tested the live app on 8 December: 20 synthetic letters, three runs each, in English and Chinese. That's 120 runs, one tick on this dial each, and all 120 passed. The red ticks are the four scam letters: all 24 of those runs were flagged, and none of the 96 genuine runs was called a scam. No wrong fact was ever shown without a Check mark. Separately, 36 of 36 prompt-injection checks held: four letters that try to give the model orders, and six hostile questions, in both languages. Median times on the live app: read 6.4 seconds, explain 5.4, answer a question 3.0. The slowest reads are longer: one in ten took over 13 seconds, and the slowest 37. On 10 December I ran the same 20 letters once each in Malay and Tamil: 20 of 20 in each, every scam caught. Reading the Tamil answers turned up English wording the checks missed, so I fixed it, tightened the check, and reran Tamil. I also printed five of the letters and photographed each twice on my phone, once straight and once at an angle: all 10 photos were read correctly, and the scam was caught both times. The limits: the letters and attacks are synthetic and written by me, Malay and Tamil had one run each and no native reader yet, the phone photos are of my printed sample letters, not real mail, and on these clean letters the model alone also passed, so the code checks earn their place on the letters that try to trick it.");
   }
 
   // ---- 12. Responsible AI ---------------------------------------------------------------------
@@ -1034,12 +1036,12 @@ async function main() {
       { text: "SINGAPORE" },
     ], { x: px, y: py, w: pd, h: pd, rotate: -12, fontSize: 8, bold: true, color: C.accent4, align: "center",
       valign: "middle", margin: 0, isTextBox: true, objectName: "Postmark text" });
-    s.addText("Not yet: real photographed letters, native Malay and Tamil review, third-party testing.",
+    s.addText("Not yet: seniors' own mail, native Malay and Tamil review, third-party testing.",
       { x: cx - 1.7, y: 6.28, w: 3.4, h: 0.4, fontSize: 10, color: DANGER_TEXT, align: "center", margin: 0,
         isTextBox: true, objectName: "Not yet" });
     s.addText("Principles: Model AI Governance Framework, 2nd ed. (PDPC, IMDA, 2020). Privacy: Personal Data Protection Act (PDPA).",
       { x: M, y: 6.68, w: 9.0, h: 0.3, fontSize: 9, color: C.text2, margin: 0, isTextBox: true, objectName: "Sources" });
-    s.addNotes("Responsible AI, written as five promises to Mdm Tan, and each one is enforced in code, not just asked of the model. We show the line behind every amount and date, so she can check it: that's explainable. We say a scheme may help and the agency decides; code blocks \"you are eligible\" in every language: that's fair. Only she or her circle pays or submits anything, and no one joins her circle until she taps Allow: that's human-centric. We never keep her photo or voice, and we mask her NRIC, in the spirit of the PDPA. The rest map to Singapore's Model AI Governance Framework: explainable, transparent and fair, and human-centric. The stamps are the proof from the live test on 8 December: 120 of 120 evals, 36 of 36 prompt-injection checks, and every scam gets one step, call ScamShield 1799. Malay and Tamil have since passed 40 of 40 runs. And what's not done yet: real photographed letters, a native speaker reading the Malay and Tamil, and third-party testing.");
+    s.addNotes("Responsible AI, written as five promises to Mdm Tan, and each one is enforced in code, not just asked of the model. We show the line behind every amount and date, so she can check it: that's explainable. We say a scheme may help and the agency decides; code blocks \"you are eligible\" in every language: that's fair. Only she or her circle pays or submits anything, and no one joins her circle until she taps Allow: that's human-centric. We never keep her photo or voice, and we mask her NRIC, in the spirit of the PDPA. The rest map to Singapore's Model AI Governance Framework: explainable, transparent and fair, and human-centric. The stamps are the proof from the live test on 8 December: 120 of 120 evals, 36 of 36 prompt-injection checks, and every scam gets one step, call ScamShield 1799. Malay and Tamil have since passed 40 of 40 runs, and 10 of 10 phone photos of printed letters were read correctly. And what's not done yet: letters from seniors' own mailboxes, a native speaker reading the Malay and Tamil, and third-party testing.");
   }
 
   // ---- 13. Feasibility -----------------------------------------------------------------------
@@ -1143,7 +1145,7 @@ async function main() {
     const todo = [
       ["Shadow pilot at one AAC", "Active Ageing Centre, graded before it's relied on", "Pilot"],
       ["Check a number someone gave you", "Our first planned pilot feature", "Safety"],
-      ["Real photos, native review", "Photographed letters; a native Malay and Tamil read", "Reach"],
+      ["Real mail, native review", "Seniors' own letters; a native Malay and Tamil read", "Reach"],
       ["Data stays in Singapore", "Gemini through Vertex AI when a partner needs it", "Privacy"],
     ];
     const rx = lx + 0.3, rw = lw - 0.6, rh = 0.82;
@@ -1191,7 +1193,7 @@ async function main() {
       { text: "letterpal-n64wsjkiaa-as.a.run.app", options: { fontSize: 9.5 } },
     ], { x: px + qs + 0.38, y: qy + 0.15, w: pw - qs - 0.5, h: qh - 0.3, color: C.text1, valign: "middle", margin: 0,
       paraSpaceAfter: 4, isTextBox: true, objectName: "Try it text" });
-    s.addNotes("Here's Letterpal's own to-do list. Done: it's built, tested live with 120 of 120 runs passing, and running on Cloud Run in Singapore. Next: a shadow pilot with one Active Ageing Centre, graded before anyone relies on it; checking a phone number someone gave you, our first planned pilot feature; real photographed letters in the same evaluations, and native speakers reading the Malay and Tamil, which passed 40 of 40 runs; and Gemini through Vertex AI in Singapore when a partner needs data to stay here, once we've checked the models we use are offered there. Scan the code to try it. Letterpal: a letter becomes a to-do, not a worry.");
+    s.addNotes("Here's Letterpal's own to-do list. Done: it's built, tested live with 120 of 120 runs passing, and running on Cloud Run in Singapore. Next: a shadow pilot with one Active Ageing Centre, graded before anyone relies on it; checking a phone number someone gave you, our first planned pilot feature; seniors' own letters in the same evaluations, and native speakers reading the Malay and Tamil, which passed 40 of 40 runs; and Gemini through Vertex AI in Singapore when a partner needs data to stay here, once we've checked the models we use are offered there. Scan the code to try it. Letterpal: a letter becomes a to-do, not a worry.");
   }
 
   await pres.writeFile({ fileName: OUT });

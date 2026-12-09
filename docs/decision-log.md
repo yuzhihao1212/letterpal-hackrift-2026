@@ -2,6 +2,27 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · Phone photos of printed letters: 10 of 10 read correctly
+- **From → to:** slides 11, 12 and 14 and the Devpost draft said real photos weren't tested → Yu printed letters A–E (HDB, hospital, GST Voucher, CPF matching in Chinese, MAS scam SMS) and photographed each twice on a phone, straight and at an angle; all 10 scored with the eval's read, plan and scorer (`evals/runs/2026-12-09T193247Z-realphoto.json`). Slide 11 adds "phone photos 10/10"; slides 12 and 14 now name seniors' own mail as not done, not photos. The Devpost tech line adds both new results.
+- **Why:** Yu had tested real photos on the live app and asked to verify the results (chat, 10 Dec, ~4 am).
+- **Results:** 10/10 passed; every sender, amount, deadline and reference matched, none marked Check, no unmarked wrong facts; the scam was flagged on both photos, the other 8 weren't. Read median about 7.6 s (one at 14 s). Checked by hand against the printed letters too.
+- **How it was run:** photos shrunk as `web/app.js` does (JPEG, 1600 px, quality 85), Gemini 4 Hydrogen, English plan, no question step, no Vision (stricter than the live app, which cross-checks with Vision). About 20 live calls. The photos were the copies pasted into chat (2000 px), not the phone originals; they stay out of the repo, and the run file keeps only names and hashes.
+- **Why this way:** reading the live app's stored letters lost: it would scan every household, testers' included, and was blocked. Screenshots lost: checked by eye only.
+- **Trade-offs:** one phone, one room's lighting, flat printed sample letters, one run each. Not real mail: crumpled, handwritten or poorly printed letters aren't tested.
+- **Risks to watch:** a judge reading "photos" as real-world mail; the slide says "phone photos" and the notes say they're printed samples.
+- **Verified:** 10 photos scored live; PPTX validator passes; slides 11, 12 and 14 checked by eye in the PDF (LibreOffice render).
+- **Status:** built, not committed.
+
+## 2026-12-10 · Tester photo goes on Devpost only, not in the deck
+- **From → to:** no photo of a tester anywhere → one photo (hands and phone only, matching that tester's Form consent) goes in the Devpost image gallery, uploaded by Yu; it stays out of the repo, the deck and its PDF. A checklist line in `docs/07-submission.md` says so.
+- **Why:** Yu chose Devpost only over also adding it to a slide (chat, 10 Dec, ~4 am).
+- **Problem it solves:** the only evidence of someone using the live app on a real phone was a Form answer.
+- **Why this way:** the deck is committed to a repo that goes public, and consent covered a photo, not a permanent public copy. A separate out-of-repo deck lost: two decks to keep in step hours before the deadline.
+- **Trade-offs:** judges who read only the PDF won't see it. The photo is dim and the screen is small, so it shows real use, not detail.
+- **Risks to watch:** GPS in the photo's metadata (share with location off); take it down after judging if the tester asks.
+- **Verified:** checked the photo shows only hands and the phone, and that the phone clock (6:40 pm) and letter (GST Voucher) match the Form answer that gave hands-and-phone consent (18:41, 9 Dec).
+- **Status:** decided; upload is Yu's.
+
 ## 2026-12-10 · Five testers' survey answers in the deck and the Devpost draft
 - **From → to:** slide 8 said "Not yet tested with seniors or a screen reader", slide 11 listed "real seniors" as not yet, and the Devpost draft had no user testing → slide 8 says "Tried by 5 people aged 50–79: 5 of 5 found it easy" and "Self-reported. No screen-reader test yet."; slide 11 drops "real seniors"; `docs/07-submission.md` has a User testing paragraph. The draft's "Trusted Circle" is now "family circle", matching the app.
 - **Why:** Yu shared the 5 Form answers and asked to put them in (chat, 10 Dec, ~3:30 am).
@@ -11,7 +32,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** small, self-reported, and run by the builder, so likely to lean positive; no observed task success or timings were recorded. Saying "people aged 50–79" rather than "seniors" is weaker but true.
 - **Risks to watch:** a judge asking how testers were found and whether they used the app unaided; answer exactly.
 - **Verified:** counts tallied by script from the Form export; PPTX validator passes; slides 8 and 11 checked by eye in the PDF (LibreOffice render).
-- **Status:** built, not committed.
+- **Status:** committed `08ee180`.
 
 ## 2026-12-10 · Deck: Malay and Tamil results on slides 11, 12 and 14
 - **From → to:** slide 11 said "Not yet: Malay, Tamil, photographed letters, real seniors", slide 12 "Not yet: … Malay and Tamil evals …", and slide 14 had a to-do "Malay, Tamil and real photos" → slide 11 adds "Malay 20/20, Tamil 20/20 (one run each, 10 Dec)" and keeps photographed letters and real seniors as not yet; slide 12 and the slide 14 to-do now name a native Malay and Tamil review instead of the evals. Notes on all three match.

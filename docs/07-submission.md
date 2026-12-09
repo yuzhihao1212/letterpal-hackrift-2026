@@ -13,6 +13,7 @@ Submitted on Devpost. Opens 12:00 am SGT Wed 9 Dec 2026; **closes 11:00 am SGT T
 - [ ] **TODO:** demo video link, playable, **3 minutes max**. The organisers want: who it helps, why the problem matters, why it's worth using, the working prototype, what the AI does, the impact we expect.
 - [ ] **TODO (Yu):** GitHub repo link, opened by judges. The repo is private today.
 - [ ] Working link to the deployed app. Set min instances to 1 before judging so the first open isn't slow.
+- [ ] **TODO (Yu):** tester photo in the Devpost image gallery only, never in the repo or the deck. Share a copy with location off. Caption: "A tester aged 50–59 trying Letterpal on the live app, 9 Dec 2026 (hands and phone only, with consent)."
 
 ## Links
 
@@ -85,7 +86,7 @@ Counts only; the form answers stay out of the repo.
 ## Tech stack
 
 ```text
-Python, FastAPI, Gemini API (google-genai SDK), Google Cloud Vision, vanilla JavaScript with Web Audio and Web Push, Firestore, Secret Manager, Docker, Google Cloud Run (asia-southeast1). Eval on 20 synthetic letters, three runs each in English and Chinese (120 of 120 passed on 8 Dec 2026); prompt-injection test 36 of 36 on 8 Dec 2026; 538 automated tests passed on 8 Dec 2026.
+Python, FastAPI, Gemini API (google-genai SDK), Google Cloud Vision, vanilla JavaScript with Web Audio and Web Push, Firestore, Secret Manager, Docker, Google Cloud Run (asia-southeast1). Eval on 20 synthetic letters, three runs each in English and Chinese (120 of 120 passed on 8 Dec 2026); Malay and Tamil, one run each (40 of 40 on 10 Dec 2026); 10 phone photos of five printed sample letters, straight and at an angle (10 of 10 read correctly on 10 Dec 2026); prompt-injection test 36 of 36 on 8 Dec 2026; 538 automated tests passed on 8 Dec 2026.
 ```
 
 ## Team

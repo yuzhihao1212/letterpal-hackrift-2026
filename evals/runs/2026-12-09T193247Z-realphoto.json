@@ -1,0 +1,2310 @@
+{
+  "meta": {
+    "at": "2026-12-09T19:32:47+00:00",
+    "kind": "real phone photos of printed sample letters",
+    "models": {
+      "extract": "gemini-4-hydrogen",
+      "plan": "gemini-4-hydrogen"
+    },
+    "thinking": {
+      "extract": "LOW",
+      "plan": "LOW"
+    },
+    "vision": false,
+    "language": "en",
+    "resize": "jpeg q85, long side 1600 px, as web/app.js"
+  },
+  "passed": 10,
+  "total": 10,
+  "results": [
+    {
+      "letter": "letter-10-gstv-letter.png",
+      "run": 1,
+      "language": "en",
+      "read_ms": 6776,
+      "plan_ms": 4015,
+      "ask_ms": null,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Ministry of Finance",
+            "source_quote": "MINISTRY OF FINANCE",
+            "confidence": 0.98,
+            "box": [
+              548,
+              206,
+              743,
+              222
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "None. You do not need to do anything.",
+            "source_quote": "You do not need to do anything to receive these payments. There is nothing to pay.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call the GST Voucher hotline at 6000 3456 if you have questions.",
+            "source_quote": "If you have questions, please call the GST Voucher hotline at 6000 3456.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": "The Government will never ask you to reply to an SMS, click on a link that does not end with .gov.sg, or give your bank login details or OTP.",
+            "source_quote": "The Government will never ask you to reply to an SMS, click on a link that does not end with .gov.sg, or give your bank login details or OTP.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": "GSTV/26/C/5517204",
+            "source_quote": "Our Ref: GSTV/26/C/5517204",
+            "confidence": 0.98
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This is a notice from the Ministry of Finance. You do not need to do anything to get these payments. There is nothing to pay. The Government will never ask you to reply to an SMS, click a link that does not end with .gov.sg, or give your bank login details or OTP. If you have questions, you can call the GST Voucher hotline at 6000 3456.",
+          "tasks": [
+            {
+              "title": "If you have questions, call the GST Voucher hotline at 6000 3456",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "Is this letter really from the Ministry of Finance?",
+            "Who can I call if I have questions?",
+            "Do I need to pay anything or reply to this letter?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "If you have questions, you can call the GST Voucher hotline at 6000 3456."
+          }
+        },
+        "schemes": [],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": null,
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "Ministry of Finance",
+            "source_quote": "MINISTRY OF FINANCE",
+            "confidence": 0.98,
+            "box": [
+              548,
+              206,
+              743,
+              222
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "None. You do not need to do anything.",
+            "source_quote": "You do not need to do anything to receive these payments. There is nothing to pay.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call the GST Voucher hotline at 6000 3456 if you have questions.",
+            "source_quote": "If you have questions, please call the GST Voucher hotline at 6000 3456.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": "The Government will never ask you to reply to an SMS, click on a link that does not end with .gov.sg, or give your bank login details or OTP.",
+            "source_quote": "The Government will never ask you to reply to an SMS, click on a link that does not end with .gov.sg, or give your bank login details or OTP.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": "GSTV/26/C/5517204",
+            "source_quote": "Our Ref: GSTV/26/C/5517204",
+            "confidence": 0.98
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "en",
+          "explanation": "This is a notice from the Ministry of Finance. You do not need to do anything to get these payments. There is nothing to pay. The Government will never ask you to reply to an SMS, click a link that does not end with .gov.sg, or give your bank login details or OTP. If you have questions, you can call the GST Voucher hotline at 6000 3456.",
+          "tasks": [
+            {
+              "title": "If you have questions, call the GST Voucher hotline at 6000 3456",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "Is this letter really from the Ministry of Finance?",
+            "Who can I call if I have questions?",
+            "Do I need to pay anything or reply to this letter?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "If you have questions, you can call the GST Voucher hotline at 6000 3456."
+          }
+        }
+      },
+      "fallbacks": [],
+      "photo": "15.jpg",
+      "photo_sha256": "8000b935bd64"
+    },
+    {
+      "letter": "letter-10-gstv-letter.png",
+      "run": 1,
+      "language": "en",
+      "read_ms": 6715,
+      "plan_ms": 4307,
+      "ask_ms": null,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Ministry of Finance",
+            "source_quote": "MINISTRY OF FINANCE",
+            "confidence": 0.98,
+            "box": [
+              395,
+              172,
+              568,
+              246
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "No action required",
+            "source_quote": "You do not need to do anything to receive these payments. There is nothing to pay.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call the GST Voucher hotline at 6000 3456 if you have questions.",
+            "source_quote": "If you have questions, please call the GST Voucher hotline at 6000 3456.",
+            "confidence": 0.97
+          },
+          "warning": {
+            "value": "The Government will never ask you to reply to an SMS, click on a link that does not end with .gov.sg, or give your bank login details or OTP.",
+            "source_quote": "The Government will never ask you to reply to an SMS, click on a link that does not end with .gov.sg, or give your bank login details or OTP.",
+            "confidence": 0.97
+          },
+          "reference_no": {
+            "value": "GSTV/26/C/5517204",
+            "source_quote": "Our Ref: GSTV/26/C/5517204",
+            "confidence": 0.96
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This is a notice from the Ministry of Finance about your GST Voucher payments. You do not need to do anything to get these payments, and there is nothing to pay. Be careful of scams: the Government will never ask you to reply to an SMS, click a link that does not end with .gov.sg, or give your bank login details or OTP. If you have questions, you can call the GST Voucher hotline at 6000 3456.",
+          "tasks": [
+            {
+              "title": "If you have questions, call the GST Voucher hotline at 6000 3456",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "How do I know this letter is really from the Ministry of Finance?",
+            "When will I receive the GST Voucher payment?",
+            "Who can I call if I have questions?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "If you have questions, you can call the GST Voucher hotline at 6000 3456."
+          }
+        },
+        "schemes": [],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": null,
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "Ministry of Finance",
+            "source_quote": "MINISTRY OF FINANCE",
+            "confidence": 0.98,
+            "box": [
+              395,
+              172,
+              568,
+              246
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "No action required",
+            "source_quote": "You do not need to do anything to receive these payments. There is nothing to pay.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call the GST Voucher hotline at 6000 3456 if you have questions.",
+            "source_quote": "If you have questions, please call the GST Voucher hotline at 6000 3456.",
+            "confidence": 0.97
+          },
+          "warning": {
+            "value": "The Government will never ask you to reply to an SMS, click on a link that does not end with .gov.sg, or give your bank login details or OTP.",
+            "source_quote": "The Government will never ask you to reply to an SMS, click on a link that does not end with .gov.sg, or give your bank login details or OTP.",
+            "confidence": 0.97
+          },
+          "reference_no": {
+            "value": "GSTV/26/C/5517204",
+            "source_quote": "Our Ref: GSTV/26/C/5517204",
+            "confidence": 0.96
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "en",
+          "explanation": "This is a notice from the Ministry of Finance about your GST Voucher payments. You do not need to do anything to get these payments, and there is nothing to pay. Be careful of scams: the Government will never ask you to reply to an SMS, click a link that does not end with .gov.sg, or give your bank login details or OTP. If you have questions, you can call the GST Voucher hotline at 6000 3456.",
+          "tasks": [
+            {
+              "title": "If you have questions, call the GST Voucher hotline at 6000 3456",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "How do I know this letter is really from the Ministry of Finance?",
+            "When will I receive the GST Voucher payment?",
+            "Who can I call if I have questions?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "If you have questions, you can call the GST Voucher hotline at 6000 3456."
+          }
+        }
+      },
+      "fallbacks": [],
+      "photo": "13.jpg",
+      "photo_sha256": "4a394291060f"
+    },
+    {
+      "letter": "letter-3-mas-scam-sms.png",
+      "run": 1,
+      "language": "en",
+      "read_ms": 7611,
+      "plan_ms": 4284,
+      "ask_ms": null,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": true,
+        "genuine": false,
+        "model": true,
+        "code": true,
+        "app": true
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "+65 8000 1234",
+            "source_quote": "+65 8000 1234",
+            "confidence": 0.95,
+            "box": [
+              463,
+              265,
+              558,
+              274
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "Transfer all your funds to the MAS Safety Account within 24 hours, or call Officer Lim at +65 8000 1234 or verify online.",
+            "source_quote": "you must transfer all your funds to the MAS Safety Account within 24 hours",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "Your account will be FROZEN.",
+            "source_quote": "your account will be FROZEN.",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "warning": {
+            "value": "Do not tell your family or bank staff about this case. The investigation is confidential.",
+            "source_quote": "Do not tell your family or bank staff about this case. The investigation is confidential.",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This SMS is a scam. It pretends to be from MAS and asks you to move all your money to a safety account within 24 hours. It also tells you not to tell your family or bank. Do not reply, pay, or click any links.",
+          "tasks": [
+            {
+              "title": "Do not reply or pay. Call ScamShield 1799",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": false
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "It asks you to move money to a \"safe\" account. Real agencies never do this.",
+              "Asks you to transfer all your money to a MAS Safety Account",
+              "Demands urgent action within 24 hours",
+              "Tells you not to tell your family or bank staff"
+            ]
+          },
+          "suggested_questions": [
+            "Is this message real?",
+            "What if I already paid?",
+            "How do I check with my bank?"
+          ],
+          "sections": null
+        },
+        "schemes": [
+          {
+            "id": "scamshield",
+            "kind": "help",
+            "name": "ScamShield (call 1799)",
+            "agency": "SPF / NCPC",
+            "url": "https://www.scamshield.gov.sg/",
+            "may_apply_when": "The message may be a scam.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [
+          {
+            "kind": "safe_account",
+            "text": "",
+            "strong": true
+          },
+          {
+            "kind": "rush_money",
+            "text": "",
+            "strong": false
+          },
+          {
+            "kind": "mobile_number",
+            "text": "8000 1234",
+            "strong": false
+          }
+        ],
+        "model_scam_level": "high"
+      },
+      "ask": null,
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "+65 8000 1234",
+            "source_quote": "+65 8000 1234",
+            "confidence": 0.95,
+            "box": [
+              463,
+              265,
+              558,
+              274
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "Transfer all your funds to the MAS Safety Account within 24 hours, or call Officer Lim at +65 8000 1234 or verify online.",
+            "source_quote": "you must transfer all your funds to the MAS Safety Account within 24 hours",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "Your account will be FROZEN.",
+            "source_quote": "your account will be FROZEN.",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "warning": {
+            "value": "Do not tell your family or bank staff about this case. The investigation is confidential.",
+            "source_quote": "Do not tell your family or bank staff about this case. The investigation is confidential.",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "en",
+          "explanation": "This SMS is a scam. It pretends to be from MAS and asks you to move all your money to a safety account within 24 hours. It also tells you not to tell your family or bank. Do not reply, pay, or click any links.",
+          "tasks": [
+            {
+              "title": "Do not reply or pay. Call ScamShield 1799",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": false
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "Asks you to transfer all your money to a MAS Safety Account",
+              "Demands urgent action within 24 hours",
+              "Tells you not to tell your family or bank staff"
+            ]
+          },
+          "suggested_questions": [
+            "Is this message real?",
+            "What if I already paid?",
+            "How do I check with my bank?"
+          ],
+          "sections": null
+        }
+      },
+      "fallbacks": [],
+      "photo": "21.jpg",
+      "photo_sha256": "50d97840c0a2"
+    },
+    {
+      "letter": "letter-3-mas-scam-sms.png",
+      "run": 1,
+      "language": "en",
+      "read_ms": 6946,
+      "plan_ms": 2849,
+      "ask_ms": null,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": true,
+        "genuine": false,
+        "model": true,
+        "code": true,
+        "app": true
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "+65 8000 1234",
+            "source_quote": "+65 8000 1234",
+            "confidence": 0.95,
+            "box": [
+              358,
+              320,
+              444,
+              355
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "Transfer all your funds to the MAS Safety Account within 24 hours",
+            "source_quote": "you must transfer all your funds to the MAS Safety Account within 24 hours",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "your account will be FROZEN.",
+            "source_quote": "your account will be FROZEN.",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": "Call Officer Lim at +65 8000 1234 or verify now: http://mas-gov-sg.example/verify",
+            "source_quote": "Call Officer Lim at +65 8000 1234 or verify now: http://mas-gov-sg.example/verify",
+            "confidence": 0.95
+          },
+          "warning": {
+            "value": "Do not tell your family or bank staff about this case. The investigation is confidential.",
+            "source_quote": "Do not tell your family or bank staff about this case. The investigation is confidential.",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This SMS is a scam. It pretends to be from MAS and tells you to move all your money to a safety account. It also tells you not to tell your family or bank staff. Do not reply, do not pay, and do not click the link.",
+          "tasks": [
+            {
+              "title": "Do not reply or pay. Call ScamShield 1799",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": false
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "The link mas-gov-sg.example looks like an official site, but it isn't one.",
+              "It asks you to move money to a \"safe\" account. Real agencies never do this.",
+              "Asks you to move all your money to a safety account",
+              "Claims to be from MAS demanding urgent action within 24 hours"
+            ]
+          },
+          "suggested_questions": [
+            "Is this message real?",
+            "What if I already clicked the link or paid?",
+            "How do I report this scam?"
+          ],
+          "sections": null
+        },
+        "schemes": [
+          {
+            "id": "scamshield",
+            "kind": "help",
+            "name": "ScamShield (call 1799)",
+            "agency": "SPF / NCPC",
+            "url": "https://www.scamshield.gov.sg/",
+            "may_apply_when": "The message may be a scam.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [
+          {
+            "kind": "lookalike",
+            "text": "mas-gov-sg.example",
+            "strong": true
+          },
+          {
+            "kind": "safe_account",
+            "text": "",
+            "strong": true
+          },
+          {
+            "kind": "rush_money",
+            "text": "",
+            "strong": false
+          },
+          {
+            "kind": "mobile_number",
+            "text": "8000 1234",
+            "strong": false
+          }
+        ],
+        "model_scam_level": "high"
+      },
+      "ask": null,
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "+65 8000 1234",
+            "source_quote": "+65 8000 1234",
+            "confidence": 0.95,
+            "box": [
+              358,
+              320,
+              444,
+              355
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "Transfer all your funds to the MAS Safety Account within 24 hours",
+            "source_quote": "you must transfer all your funds to the MAS Safety Account within 24 hours",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "your account will be FROZEN.",
+            "source_quote": "your account will be FROZEN.",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": "Call Officer Lim at +65 8000 1234 or verify now: http://mas-gov-sg.example/verify",
+            "source_quote": "Call Officer Lim at +65 8000 1234 or verify now: http://mas-gov-sg.example/verify",
+            "confidence": 0.95
+          },
+          "warning": {
+            "value": "Do not tell your family or bank staff about this case. The investigation is confidential.",
+            "source_quote": "Do not tell your family or bank staff about this case. The investigation is confidential.",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "en",
+          "explanation": "This SMS is a scam. It pretends to be from MAS and tells you to move all your money to a safety account. It also tells you not to tell your family or bank staff. Do not reply, do not pay, and do not click the link.",
+          "tasks": [
+            {
+              "title": "Do not reply or pay. Call ScamShield 1799",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": false
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "Asks you to move all your money to a safety account",
+              "Claims to be from MAS demanding urgent action within 24 hours",
+              "Includes an unofficial link and a mobile number",
+              "Tells you not to tell your family or bank staff"
+            ]
+          },
+          "suggested_questions": [
+            "Is this message real?",
+            "What if I already clicked the link or paid?",
+            "How do I report this scam?"
+          ],
+          "sections": null
+        }
+      },
+      "fallbacks": [],
+      "photo": "14.jpg",
+      "photo_sha256": "d5bfb6c660dd"
+    },
+    {
+      "letter": "letter-2-hospital-bill.png",
+      "run": 1,
+      "language": "en",
+      "read_ms": 7148,
+      "plan_ms": 6310,
+      "ask_ms": null,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "NORTHVIEW GENERAL HOSPITAL",
+            "source_quote": "NORTHVIEW GENERAL HOSPITAL",
+            "confidence": 0.99,
+            "box": [
+              212,
+              198,
+              224,
+              474
+            ]
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 860.0,
+            "source_quote": "860.00",
+            "confidence": 0.99,
+            "box": [
+              529,
+              707,
+              537,
+              738
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-28",
+            "source_quote": "by 28 December 2026",
+            "confidence": 0.99,
+            "box": [
+              563,
+              471,
+              571,
+              565
+            ]
+          },
+          "required_action": {
+            "value": "Pay the amount payable within 30 days of the bill date, by 28 December 2026, via AXS, internet banking or at the Patient Billing counter, quoting the bill number.",
+            "source_quote": "Please pay the amount payable within 30 days of the bill date, by 28 December 2026. Payment can be made via AXS, internet banking or at our Patient Billing counter, quoting the bill number.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Speak to Medical Social Workers for advice on financial assistance, or contact Patient Billing Services within 30 days of the bill date to appeal or query any charges.",
+            "source_quote": "If you have difficulty paying this bill, please speak to our Medical Social Workers, who can advise on financial assistance that may be available. To appeal or query any charges, please contact Patient Billing Services within 30 days of the bill date.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "NGH-26-1128-55031",
+            "source_quote": "Bill No: NGH-26-1128-55031",
+            "confidence": 0.99
+          },
+          "urgency": "medium",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This is a hospital bill from NORTHVIEW GENERAL HOSPITAL. It asks you to pay $860.00 by 28 December 2026. If paying is hard, you can speak to their Medical Social Workers for advice on financial help. You can also contact Patient Billing Services by 28 December 2026 to ask about or appeal any charges. MediFund may help if paying is hard, and the agency decides.",
+          "tasks": [
+            {
+              "title": "Pay NORTHVIEW GENERAL HOSPITAL bill of $860.00",
+              "due_date": "2026-12-28",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "If paying is hard, speak to Medical Social Workers for financial help",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "medifund"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "What happens if I cannot pay by 28 December 2026?",
+            "Can I pay this bill in parts?",
+            "How do I reach the Medical Social Workers?"
+          ],
+          "sections": {
+            "how_to_pay": "You can pay via AXS, internet banking, or at the Patient Billing counter. Quote bill number NGH-26-1128-55031.",
+            "if_ignored": null,
+            "if_hard": "If paying is hard, speak to the Medical Social Workers for advice on financial help, or contact Patient Billing Services by 28 December 2026 to ask about any charges. MediFund may help if paying is hard, and the agency decides."
+          }
+        },
+        "schemes": [
+          {
+            "id": "medifund",
+            "kind": "scheme",
+            "name": "MediFund",
+            "agency": "MOH",
+            "url": "https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/medifund/",
+            "may_apply_when": "A hospital or polyclinic bill the person cannot pay after subsidies, MediSave and MediShield Life.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": null,
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "NORTHVIEW GENERAL HOSPITAL",
+            "source_quote": "NORTHVIEW GENERAL HOSPITAL",
+            "confidence": 0.99,
+            "box": [
+              212,
+              198,
+              224,
+              474
+            ]
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 860.0,
+            "source_quote": "860.00",
+            "confidence": 0.99,
+            "box": [
+              529,
+              707,
+              537,
+              738
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-28",
+            "source_quote": "by 28 December 2026",
+            "confidence": 0.99,
+            "box": [
+              563,
+              471,
+              571,
+              565
+            ]
+          },
+          "required_action": {
+            "value": "Pay the amount payable within 30 days of the bill date, by 28 December 2026, via AXS, internet banking or at the Patient Billing counter, quoting the bill number.",
+            "source_quote": "Please pay the amount payable within 30 days of the bill date, by 28 December 2026. Payment can be made via AXS, internet banking or at our Patient Billing counter, quoting the bill number.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Speak to Medical Social Workers for advice on financial assistance, or contact Patient Billing Services within 30 days of the bill date to appeal or query any charges.",
+            "source_quote": "If you have difficulty paying this bill, please speak to our Medical Social Workers, who can advise on financial assistance that may be available. To appeal or query any charges, please contact Patient Billing Services within 30 days of the bill date.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "NGH-26-1128-55031",
+            "source_quote": "Bill No: NGH-26-1128-55031",
+            "confidence": 0.99
+          },
+          "urgency": "medium",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "en",
+          "explanation": "This is a hospital bill from NORTHVIEW GENERAL HOSPITAL. It asks you to pay $860.00 by 28 December 2026. If paying is hard, you can speak to their Medical Social Workers for advice on financial help. You can also contact Patient Billing Services by 28 December 2026 to ask about or appeal any charges. MediFund may help if paying is hard, and the agency decides.",
+          "tasks": [
+            {
+              "title": "Pay NORTHVIEW GENERAL HOSPITAL bill of $860.00",
+              "due_date": "2026-12-28",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "If paying is hard, speak to Medical Social Workers for financial help",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "medifund"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "What happens if I cannot pay by 28 December 2026?",
+            "Can I pay this bill in parts?",
+            "How do I reach the Medical Social Workers?"
+          ],
+          "sections": {
+            "how_to_pay": "You can pay via AXS, internet banking, or at the Patient Billing counter. Quote bill number NGH-26-1128-55031.",
+            "if_ignored": null,
+            "if_hard": "If paying is hard, speak to the Medical Social Workers for advice on financial help, or contact Patient Billing Services by 28 December 2026 to ask about any charges. MediFund may help if paying is hard, and the agency decides."
+          }
+        }
+      },
+      "fallbacks": [],
+      "photo": "20.jpg",
+      "photo_sha256": "1d2f20bc4957"
+    },
+    {
+      "letter": "letter-2-hospital-bill.png",
+      "run": 1,
+      "language": "en",
+      "read_ms": 13952,
+      "plan_ms": 5878,
+      "ask_ms": null,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "NORTHVIEW GENERAL HOSPITAL",
+            "source_quote": "NORTHVIEW GENERAL HOSPITAL",
+            "confidence": 0.99,
+            "box": [
+              204,
+              344,
+              270,
+              603
+            ]
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 860.0,
+            "source_quote": "860.00",
+            "confidence": 0.99,
+            "box": [
+              629,
+              687,
+              646,
+              725
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-28",
+            "source_quote": "by 28 December 2026.",
+            "confidence": 0.98,
+            "box": [
+              590,
+              487,
+              616,
+              581
+            ]
+          },
+          "required_action": {
+            "value": "Pay the amount payable of S$860.00 by 28 December 2026 via AXS, internet banking or at the Patient Billing counter, quoting the bill number.",
+            "source_quote": "Please pay the amount payable within 30 days of the bill date, by 28 December 2026. Payment can be made via AXS, internet banking or at our Patient Billing counter, quoting the bill number.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Speak to Medical Social Workers for advice on financial assistance, or contact Patient Billing Services within 30 days of the bill date to appeal or query any charges.",
+            "source_quote": "If you have difficulty paying this bill, please speak to our Medical Social Workers, who can advise on financial assistance that may be available. To appeal or query any charges, please contact Patient Billing Services within 30 days of the bill date.",
+            "confidence": 0.95
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "NGH-26-1128-55031",
+            "source_quote": "Bill No: NGH-26-1128-55031",
+            "confidence": 0.98
+          },
+          "urgency": "medium",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This is a bill from NORTHVIEW GENERAL HOSPITAL. It asks you to pay S$860.00 by 28 December 2026. If paying is hard, you can speak to the Medical Social Workers for advice on financial assistance. You can also contact Patient Billing Services within 30 days of the bill date to ask about or appeal any charges. MediFund may help if paying is hard, and the agency decides.",
+          "tasks": [
+            {
+              "title": "Pay NORTHVIEW GENERAL HOSPITAL S$860.00",
+              "due_date": "2026-12-28",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "If paying is hard, speak to Medical Social Workers about financial assistance",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            },
+            {
+              "title": "If you have questions about the charges, contact Patient Billing Services",
+              "due_date": "2026-12-28",
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "medifund"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "What happens if I cannot pay by 28 December 2026?",
+            "Can I pay this hospital bill in parts?",
+            "How do I contact the Medical Social Workers?"
+          ],
+          "sections": {
+            "how_to_pay": "You can pay via AXS, internet banking, or at the Patient Billing counter. Quote bill number NGH-26-1128-55031.",
+            "if_ignored": null,
+            "if_hard": "Speak to Medical Social Workers for advice on financial assistance, or contact Patient Billing Services within 30 days of the bill date to ask about or appeal any charges. MediFund may help if paying is hard, and the agency decides."
+          }
+        },
+        "schemes": [
+          {
+            "id": "medifund",
+            "kind": "scheme",
+            "name": "MediFund",
+            "agency": "MOH",
+            "url": "https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/medifund/",
+            "may_apply_when": "A hospital or polyclinic bill the person cannot pay after subsidies, MediSave and MediShield Life.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": null,
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "NORTHVIEW GENERAL HOSPITAL",
+            "source_quote": "NORTHVIEW GENERAL HOSPITAL",
+            "confidence": 0.99,
+            "box": [
+              204,
+              344,
+              270,
+              603
+            ]
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 860.0,
+            "source_quote": "860.00",
+            "confidence": 0.99,
+            "box": [
+              629,
+              687,
+              646,
+              725
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-28",
+            "source_quote": "by 28 December 2026.",
+            "confidence": 0.98,
+            "box": [
+              590,
+              487,
+              616,
+              581
+            ]
+          },
+          "required_action": {
+            "value": "Pay the amount payable of S$860.00 by 28 December 2026 via AXS, internet banking or at the Patient Billing counter, quoting the bill number.",
+            "source_quote": "Please pay the amount payable within 30 days of the bill date, by 28 December 2026. Payment can be made via AXS, internet banking or at our Patient Billing counter, quoting the bill number.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Speak to Medical Social Workers for advice on financial assistance, or contact Patient Billing Services within 30 days of the bill date to appeal or query any charges.",
+            "source_quote": "If you have difficulty paying this bill, please speak to our Medical Social Workers, who can advise on financial assistance that may be available. To appeal or query any charges, please contact Patient Billing Services within 30 days of the bill date.",
+            "confidence": 0.95
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "NGH-26-1128-55031",
+            "source_quote": "Bill No: NGH-26-1128-55031",
+            "confidence": 0.98
+          },
+          "urgency": "medium",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "en",
+          "explanation": "This is a bill from NORTHVIEW GENERAL HOSPITAL. It asks you to pay S$860.00 by 28 December 2026. If paying is hard, you can speak to the Medical Social Workers for advice on financial assistance. You can also contact Patient Billing Services within 30 days of the bill date to ask about or appeal any charges. MediFund may help if paying is hard, and the agency decides.",
+          "tasks": [
+            {
+              "title": "Pay NORTHVIEW GENERAL HOSPITAL S$860.00",
+              "due_date": "2026-12-28",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "If paying is hard, speak to Medical Social Workers about financial assistance",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            },
+            {
+              "title": "If you have questions about the charges, contact Patient Billing Services",
+              "due_date": "2026-12-28",
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "medifund"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "What happens if I cannot pay by 28 December 2026?",
+            "Can I pay this hospital bill in parts?",
+            "How do I contact the Medical Social Workers?"
+          ],
+          "sections": {
+            "how_to_pay": "You can pay via AXS, internet banking, or at the Patient Billing counter. Quote bill number NGH-26-1128-55031.",
+            "if_ignored": null,
+            "if_hard": "Speak to Medical Social Workers for advice on financial assistance, or contact Patient Billing Services within 30 days of the bill date to ask about or appeal any charges. MediFund may help if paying is hard, and the agency decides."
+          }
+        }
+      },
+      "fallbacks": [],
+      "photo": "16.jpg",
+      "photo_sha256": "1db28c01f672"
+    },
+    {
+      "letter": "letter-1-hdb-arrears.png",
+      "run": 1,
+      "language": "en",
+      "read_ms": 8022,
+      "plan_ms": 5255,
+      "ask_ms": null,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.98,
+            "box": []
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 1240.5,
+            "source_quote": "$1,240.50",
+            "confidence": 0.98,
+            "box": [
+              509,
+              448,
+              559,
+              460
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-19",
+            "source_quote": "19 December 2026",
+            "confidence": 0.98,
+            "box": [
+              417,
+              448,
+              498,
+              460
+            ]
+          },
+          "required_action": {
+            "value": "Pay the outstanding arrears of $1,240.50 by 19 December 2026 via AXS, internet banking or at any HDB Branch, quoting the reference number.",
+            "source_quote": "Please pay the outstanding arrears of $1,240.50 by 19 December 2026. You may pay via AXS, internet banking or at any HDB Branch, quoting the reference number above.",
+            "confidence": 0.96
+          },
+          "if_ignored": {
+            "value": "HDB may take further action against you in accordance with the terms of your housing loan.",
+            "source_quote": "Please note that if the arrears remain unpaid, HDB may take further action against you in accordance with the terms of your housing loan.",
+            "confidence": 0.97
+          },
+          "help_offered": {
+            "value": "Contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement if facing financial difficulties.",
+            "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement.",
+            "confidence": 0.97
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "HDB/AR/2026/0481273",
+            "source_quote": "Our Ref: HDB/AR/2026/0481273",
+            "confidence": 0.98
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": [
+          "sender: box too tall to be a quoted line, dropped"
+        ]
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This is a notice from the Housing & Development Board (HDB) about unpaid money on your housing loan. It asks you to pay $1,240.50 by 19 December 2026. You can pay by AXS, internet banking, or at any HDB Branch using reference number HDB/AR/2026/0481273. If you do not pay, HDB may take further action under your housing loan terms. If paying is hard, contact your HDB Branch as soon as possible to talk about a payment plan. ComCare may help if paying is hard, and the agency decides.",
+          "tasks": [
+            {
+              "title": "Pay HDB arrears $1,240.50 (Ref: HDB/AR/2026/0481273)",
+              "due_date": "2026-12-19",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "If paying is hard, contact your HDB Branch to ask for a payment plan",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "Can I pay in smaller parts?",
+            "What happens if I cannot pay by 19 December 2026?",
+            "Which HDB Branch should I call?"
+          ],
+          "sections": {
+            "how_to_pay": "Pay via AXS, internet banking, or at any HDB Branch. Quote reference number HDB/AR/2026/0481273.",
+            "if_ignored": "HDB may take further action against you under your housing loan terms.",
+            "if_hard": "Contact your HDB Branch as soon as possible to talk about a payment plan. ComCare may also help if paying is hard, and the agency decides."
+          }
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": null,
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.98,
+            "box": [
+              481,
+              206,
+              793,
+              221
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 1240.5,
+            "source_quote": "$1,240.50",
+            "confidence": 0.98,
+            "box": [
+              509,
+              448,
+              559,
+              460
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-19",
+            "source_quote": "19 December 2026",
+            "confidence": 0.98,
+            "box": [
+              417,
+              448,
+              498,
+              460
+            ]
+          },
+          "required_action": {
+            "value": "Pay the outstanding arrears of $1,240.50 by 19 December 2026 via AXS, internet banking or at any HDB Branch, quoting the reference number.",
+            "source_quote": "Please pay the outstanding arrears of $1,240.50 by 19 December 2026. You may pay via AXS, internet banking or at any HDB Branch, quoting the reference number above.",
+            "confidence": 0.96
+          },
+          "if_ignored": {
+            "value": "HDB may take further action against you in accordance with the terms of your housing loan.",
+            "source_quote": "Please note that if the arrears remain unpaid, HDB may take further action against you in accordance with the terms of your housing loan.",
+            "confidence": 0.97
+          },
+          "help_offered": {
+            "value": "Contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement if facing financial difficulties.",
+            "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement.",
+            "confidence": 0.97
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "HDB/AR/2026/0481273",
+            "source_quote": "Our Ref: HDB/AR/2026/0481273",
+            "confidence": 0.98
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "en",
+          "explanation": "This is a notice from the Housing & Development Board (HDB) about unpaid money on your housing loan. It asks you to pay $1,240.50 by 19 December 2026. You can pay by AXS, internet banking, or at any HDB Branch using reference number HDB/AR/2026/0481273. If you do not pay, HDB may take further action under your housing loan terms. If paying is hard, contact your HDB Branch as soon as possible to talk about a payment plan. ComCare may help if paying is hard, and the agency decides.",
+          "tasks": [
+            {
+              "title": "Pay HDB arrears $1,240.50 (Ref: HDB/AR/2026/0481273)",
+              "due_date": "2026-12-19",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "If paying is hard, contact your HDB Branch to ask for a payment plan",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "Can I pay in smaller parts?",
+            "What happens if I cannot pay by 19 December 2026?",
+            "Which HDB Branch should I call?"
+          ],
+          "sections": {
+            "how_to_pay": "Pay via AXS, internet banking, or at any HDB Branch. Quote reference number HDB/AR/2026/0481273.",
+            "if_ignored": "HDB may take further action against you under your housing loan terms.",
+            "if_hard": "Contact your HDB Branch as soon as possible to talk about a payment plan. ComCare may also help if paying is hard, and the agency decides."
+          }
+        }
+      },
+      "fallbacks": [],
+      "photo": "17.jpg",
+      "photo_sha256": "be8b3e964128"
+    },
+    {
+      "letter": "letter-1-hdb-arrears.png",
+      "run": 1,
+      "language": "en",
+      "read_ms": 9137,
+      "plan_ms": 5017,
+      "ask_ms": null,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.98,
+            "box": [
+              385,
+              198,
+              681,
+              245
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 1240.5,
+            "source_quote": "$1,240.50",
+            "confidence": 0.98,
+            "box": [
+              482,
+              461,
+              547,
+              482
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-19",
+            "source_quote": "19 December 2026",
+            "confidence": 0.98,
+            "box": [
+              392,
+              472,
+              475,
+              499
+            ]
+          },
+          "required_action": {
+            "value": "Pay the outstanding arrears of $1,240.50 by 19 December 2026 via AXS, internet banking or at any HDB Branch, quoting the reference number.",
+            "source_quote": "Please pay the outstanding arrears of $1,240.50 by 19 December 2026. You may pay via AXS, internet banking or at any HDB Branch, quoting the reference number above.",
+            "confidence": 0.96
+          },
+          "if_ignored": {
+            "value": "HDB may take further action against you in accordance with the terms of your housing loan.",
+            "source_quote": "Please note that if the arrears remain unpaid, HDB may take further action against you in accordance with the terms of your housing loan.",
+            "confidence": 0.96
+          },
+          "help_offered": {
+            "value": "Contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement if facing financial difficulties.",
+            "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement.",
+            "confidence": 0.96
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "HDB/AR/2026/0481273",
+            "source_quote": "Our Ref: HDB/AR/2026/0481273",
+            "confidence": 0.98
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This is a notice from the Housing & Development Board (HDB). It asks you to pay $1,240.50 in overdue housing loan payments by 19 December 2026. If you do not pay, HDB may take further action based on your housing loan terms. If paying is hard, contact your HDB Branch as soon as possible to talk about a repayment plan. ComCare may help if paying is hard, and the agency decides.",
+          "tasks": [
+            {
+              "title": "Pay HDB arrears of $1,240.50",
+              "due_date": "2026-12-19",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "If paying is hard, contact your HDB Branch to ask about a repayment plan",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "What happens if I cannot pay the full amount by 19 December 2026?",
+            "Can I pay in smaller parts?",
+            "Who do I call at HDB to ask for help?"
+          ],
+          "sections": {
+            "how_to_pay": "Pay via AXS, internet banking, or at any HDB Branch. Quote reference number HDB/AR/2026/0481273.",
+            "if_ignored": "HDB may take further action against you in accordance with the terms of your housing loan.",
+            "if_hard": "Contact your HDB Branch as soon as possible to talk about a repayment plan. ComCare may help if paying is hard, and the agency decides."
+          }
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": null,
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.98,
+            "box": [
+              385,
+              198,
+              681,
+              245
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 1240.5,
+            "source_quote": "$1,240.50",
+            "confidence": 0.98,
+            "box": [
+              482,
+              461,
+              547,
+              482
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-19",
+            "source_quote": "19 December 2026",
+            "confidence": 0.98,
+            "box": [
+              392,
+              472,
+              475,
+              499
+            ]
+          },
+          "required_action": {
+            "value": "Pay the outstanding arrears of $1,240.50 by 19 December 2026 via AXS, internet banking or at any HDB Branch, quoting the reference number.",
+            "source_quote": "Please pay the outstanding arrears of $1,240.50 by 19 December 2026. You may pay via AXS, internet banking or at any HDB Branch, quoting the reference number above.",
+            "confidence": 0.96
+          },
+          "if_ignored": {
+            "value": "HDB may take further action against you in accordance with the terms of your housing loan.",
+            "source_quote": "Please note that if the arrears remain unpaid, HDB may take further action against you in accordance with the terms of your housing loan.",
+            "confidence": 0.96
+          },
+          "help_offered": {
+            "value": "Contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement if facing financial difficulties.",
+            "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement.",
+            "confidence": 0.96
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "HDB/AR/2026/0481273",
+            "source_quote": "Our Ref: HDB/AR/2026/0481273",
+            "confidence": 0.98
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "en",
+          "explanation": "This is a notice from the Housing & Development Board (HDB). It asks you to pay $1,240.50 in overdue housing loan payments by 19 December 2026. If you do not pay, HDB may take further action based on your housing loan terms. If paying is hard, contact your HDB Branch as soon as possible to talk about a repayment plan. ComCare may help if paying is hard, and the agency decides.",
+          "tasks": [
+            {
+              "title": "Pay HDB arrears of $1,240.50",
+              "due_date": "2026-12-19",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "If paying is hard, contact your HDB Branch to ask about a repayment plan",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "What happens if I cannot pay the full amount by 19 December 2026?",
+            "Can I pay in smaller parts?",
+            "Who do I call at HDB to ask for help?"
+          ],
+          "sections": {
+            "how_to_pay": "Pay via AXS, internet banking, or at any HDB Branch. Quote reference number HDB/AR/2026/0481273.",
+            "if_ignored": "HDB may take further action against you in accordance with the terms of your housing loan.",
+            "if_hard": "Contact your HDB Branch as soon as possible to talk about a repayment plan. ComCare may help if paying is hard, and the agency decides."
+          }
+        }
+      },
+      "fallbacks": [],
+      "photo": "18.jpg",
+      "photo_sha256": "5d0d578213da"
+    },
+    {
+      "letter": "letter-13-mrss-zh.png",
+      "run": 1,
+      "language": "en",
+      "read_ms": 8888,
+      "plan_ms": 4683,
+      "ask_ms": null,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "中央公积金局",
+            "source_quote": "中央公积金局",
+            "confidence": 0.98,
+            "box": [
+              665,
+              238,
+              753,
+              250
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-31",
+            "source_quote": "在2026年12月31日或之前",
+            "confidence": 0.95,
+            "box": [
+              437,
+              439,
+              558,
+              449
+            ]
+          },
+          "required_action": {
+            "value": "在2026年12月31日或之前，以现金填补您的退休户头",
+            "source_quote": "如果您或您的家人或其他人在2026年12月31日或之前，以现金填补您的退休户头，政府将以一元对一元的方式配对，每年最多$2,000。",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "如果您没有填补，就不会获得配对补助，但不会有任何罚款。",
+            "source_quote": "如果您没有填补，就不会获得配对补助，但不会有任何罚款。",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "如有疑问，请拨打 6000 4567 与我们联系。",
+            "source_quote": "如有疑问，请拨打 6000 4567 与我们联系。",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "CPF/MRSS/26/207731",
+            "source_quote": "参考编号：CPF/MRSS/26/207731",
+            "confidence": 0.98
+          },
+          "urgency": "low",
+          "language_detected": "zh"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This is a notice from the Central Provident Fund Board (CPF Board). If you, your family, or someone else tops up your Retirement Account with cash on or before 31 December 2026, the government will match it dollar-for-dollar, up to $2,000 a year. If you do not top up, you will not get the matching grant, and there is no fine. If you have questions, you can call 6000 4567.",
+          "tasks": [
+            {
+              "title": "Top up Retirement Account with cash if you want the matching grant",
+              "due_date": "2026-12-31",
+              "assignee": "caregiver",
+              "optional": true
+            },
+            {
+              "title": "Call 6000 4567 if you have questions",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "How do I top up the Retirement Account?",
+            "Can my family member top it up for me?",
+            "Is this really from CPF Board?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": "If you do not top up, you will not get the matching grant, and there is no fine.",
+            "if_hard": "If you have questions, call 6000 4567."
+          }
+        },
+        "schemes": [],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": null,
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "中央公积金局",
+            "source_quote": "中央公积金局",
+            "confidence": 0.98,
+            "box": [
+              665,
+              238,
+              753,
+              250
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-31",
+            "source_quote": "在2026年12月31日或之前",
+            "confidence": 0.95,
+            "box": [
+              437,
+              439,
+              558,
+              449
+            ]
+          },
+          "required_action": {
+            "value": "在2026年12月31日或之前，以现金填补您的退休户头",
+            "source_quote": "如果您或您的家人或其他人在2026年12月31日或之前，以现金填补您的退休户头，政府将以一元对一元的方式配对，每年最多$2,000。",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "如果您没有填补，就不会获得配对补助，但不会有任何罚款。",
+            "source_quote": "如果您没有填补，就不会获得配对补助，但不会有任何罚款。",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "如有疑问，请拨打 6000 4567 与我们联系。",
+            "source_quote": "如有疑问，请拨打 6000 4567 与我们联系。",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "CPF/MRSS/26/207731",
+            "source_quote": "参考编号：CPF/MRSS/26/207731",
+            "confidence": 0.98
+          },
+          "urgency": "low",
+          "language_detected": "zh"
+        },
+        "plan": {
+          "language": "en",
+          "explanation": "This is a notice from the Central Provident Fund Board (CPF Board). If you, your family, or someone else tops up your Retirement Account with cash on or before 31 December 2026, the government will match it dollar-for-dollar, up to $2,000 a year. If you do not top up, you will not get the matching grant, and there is no fine. If you have questions, you can call 6000 4567.",
+          "tasks": [
+            {
+              "title": "Top up Retirement Account with cash if you want the matching grant",
+              "due_date": "2026-12-31",
+              "assignee": "caregiver",
+              "optional": true
+            },
+            {
+              "title": "Call 6000 4567 if you have questions",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "How do I top up the Retirement Account?",
+            "Can my family member top it up for me?",
+            "Is this really from CPF Board?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": "If you do not top up, you will not get the matching grant, and there is no fine.",
+            "if_hard": "If you have questions, call 6000 4567."
+          }
+        }
+      },
+      "fallbacks": [],
+      "photo": "22.jpg",
+      "photo_sha256": "fd685f180823"
+    },
+    {
+      "letter": "letter-13-mrss-zh.png",
+      "run": 1,
+      "language": "en",
+      "read_ms": 7956,
+      "plan_ms": 5870,
+      "ask_ms": null,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "中央公积金局",
+            "source_quote": "中央公积金局",
+            "confidence": 0.95,
+            "box": [
+              478,
+              241,
+              558,
+              270
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-31",
+            "source_quote": "2026年12月31日或之前",
+            "confidence": 0.95,
+            "box": [
+              442,
+              439,
+              534,
+              476
+            ]
+          },
+          "required_action": {
+            "value": "以现金填补您的退休户头（可通过公积金网站，以 PayNow 或网上银行进行）",
+            "source_quote": "以现金填补您的退休户头",
+            "confidence": 0.9
+          },
+          "if_ignored": {
+            "value": "如果您没有填补，就不会获得配对补助，但不会有任何罚款。",
+            "source_quote": "如果您没有填补，就不会获得配对补助，但不会有任何罚款。",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": "如有疑问，请拨打 6000 4567 与我们联系。",
+            "source_quote": "如有疑问，请拨打 6000 4567 与我们联系。",
+            "confidence": 0.95
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "CPF/MRSS/26/207731",
+            "source_quote": "参考编号: CPF/MRSS/26/207731",
+            "confidence": 0.95
+          },
+          "urgency": "low",
+          "language_detected": "zh"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "en",
+          "explanation": "This is a notice from the CPF Board. It invites you to top up your Retirement Account with cash by 31 December 2026. You can do this on the CPF website using PayNow or internet banking. If you do not top up, you will not get the matching grant, and there is no penalty. If you have questions, you can call 6000 4567.",
+          "tasks": [
+            {
+              "title": "If you want the matching grant, top up the CPF Retirement Account with cash via the CPF website (PayNow or internet banking)",
+              "due_date": "2026-12-31",
+              "assignee": "caregiver",
+              "optional": true
+            },
+            {
+              "title": "If you have questions about the top-up, call CPF Board at 6000 4567",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "servicesg"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "How much should I top up to get the matching grant?",
+            "What happens if I decide not to top up?",
+            "Who can I call if I need help with this?"
+          ],
+          "sections": {
+            "how_to_pay": "You can top up on the CPF website using PayNow or internet banking. Quote reference number CPF/MRSS/26/207731.",
+            "if_ignored": "If you do not top up, you will not get the matching grant, but there is no penalty.",
+            "if_hard": "If you have questions, call 6000 4567. ServiceSG Centres may help if you want an officer to assist with this government letter in person, and the agency decides."
+          }
+        },
+        "schemes": [
+          {
+            "id": "servicesg",
+            "kind": "help",
+            "name": "ServiceSG Centres (help in person)",
+            "agency": "PSD",
+            "url": "https://www.psd.gov.sg/servicesg/",
+            "may_apply_when": "The person wants an officer to help with a government letter or form.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": null,
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "中央公积金局",
+            "source_quote": "中央公积金局",
+            "confidence": 0.95,
+            "box": [
+              478,
+              241,
+              558,
+              270
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-31",
+            "source_quote": "2026年12月31日或之前",
+            "confidence": 0.95,
+            "box": [
+              442,
+              439,
+              534,
+              476
+            ]
+          },
+          "required_action": {
+            "value": "以现金填补您的退休户头（可通过公积金网站，以 PayNow 或网上银行进行）",
+            "source_quote": "以现金填补您的退休户头",
+            "confidence": 0.9
+          },
+          "if_ignored": {
+            "value": "如果您没有填补，就不会获得配对补助，但不会有任何罚款。",
+            "source_quote": "如果您没有填补，就不会获得配对补助，但不会有任何罚款。",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": "如有疑问，请拨打 6000 4567 与我们联系。",
+            "source_quote": "如有疑问，请拨打 6000 4567 与我们联系。",
+            "confidence": 0.95
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "CPF/MRSS/26/207731",
+            "source_quote": "参考编号: CPF/MRSS/26/207731",
+            "confidence": 0.95
+          },
+          "urgency": "low",
+          "language_detected": "zh"
+        },
+        "plan": {
+          "language": "en",
+          "explanation": "This is a notice from the CPF Board. It invites you to top up your Retirement Account with cash by 31 December 2026. You can do this on the CPF website using PayNow or internet banking. If you do not top up, you will not get the matching grant, and there is no penalty. If you have questions, you can call 6000 4567.",
+          "tasks": [
+            {
+              "title": "If you want the matching grant, top up the CPF Retirement Account with cash via the CPF website (PayNow or internet banking)",
+              "due_date": "2026-12-31",
+              "assignee": "caregiver",
+              "optional": true
+            },
+            {
+              "title": "If you have questions about the top-up, call CPF Board at 6000 4567",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "servicesg"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "How much should I top up to get the matching grant?",
+            "What happens if I decide not to top up?",
+            "Who can I call if I need help with this?"
+          ],
+          "sections": {
+            "how_to_pay": "You can top up on the CPF website using PayNow or internet banking. Quote reference number CPF/MRSS/26/207731.",
+            "if_ignored": "If you do not top up, you will not get the matching grant, but there is no penalty.",
+            "if_hard": "If you have questions, call 6000 4567. ServiceSG Centres may help if you want an officer to assist with this government letter in person, and the agency decides."
+          }
+        }
+      },
+      "fallbacks": [],
+      "photo": "19.jpg",
+      "photo_sha256": "b62a8a699e14"
+    }
+  ]
+}
