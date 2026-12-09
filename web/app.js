@@ -7437,11 +7437,12 @@ async function familyView(hid, myToken) {
     return text ? markLine(isOwner(household) ? person : null, text, " is-remind") : null;
   }
 
-  // Whose step this is, from the plan: a helper sees "For Ah Ma" on hers; the senior sees only
-  // "For family" on the ones that aren't hers (every other step is hers anyway).
+  // A helper sees "For Ah Ma" on the steps only she can do (in person). The steps the plan marks
+  // for a helper carry no label: the plan gives family every payment, form and call, so "For family"
+  // sat on nearly every step and told the senior it wasn't hers. A helper taking one on shows as
+  // "… is on it" (claimLine); Send to family stays her way to ask.
   function ownerTag(task) {
-    const text = task.assignee === "caregiver" ? t("forFamily")
-      : isOwner(household) || !household.senior_name ? null
+    const text = task.assignee === "caregiver" || isOwner(household) || !household.senior_name ? null
       : t("forPerson", household.senior_name);
     return text ? el("span", { class: "task-owner" }, text) : null;
   }

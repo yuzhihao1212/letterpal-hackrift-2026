@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Steps no longer say "For family"
+- **From → to:** a step the plan marked for a helper carried a "For family" chip, on the letter card and on "Do this next", for the senior and helpers alike → no label on those steps. A helper still sees "For Ah Ma" on the steps only she can do in person, and "… is on it" still shows once a helper takes a step on.
+- **Why:** Yu found the chip confusing and worried it teaches the senior to hand every step to family, leaving her only the scanning (chat, 9 Dec night). Claude first recommended naming the helper instead ("Mei Ling can help with this") and withdrew that after reading the plan prompt.
+- **Problem it solves:** `app/prompts/plan.md` gives family "anything involving payment, forms or phone calls", so the chip sat on nearly every step (both steps of the HDB letter) and told the senior the step wasn't hers before she had tried. It also didn't say who, and showed even with no one linked.
+- **Why this way:** naming the helper on each step (option G) would have made the hand-over stronger and needed three new strings in four languages. Dropping the label keeps every step hers by default; help stays her choice (Send to family) or a helper's offer (take it on).
+- **Trade-offs:** a helper loses the at-a-glance hint of which steps the plan thought were theirs; they can still take on any step. The `forFamily` strings stay in the file unused. The plan's own rule is unchanged, so the server still marks those steps for a helper and the helper-only actions behave as before.
+- **Risks to watch:** a senior stuck on an online payment without seeing that family can help. If the user test shows that, add an "ask family" action on the step rather than bringing the label back. The plan rule itself deserves a second look after the submission; that is a prompt change and needs live calls and an eval run.
+- **Verified:** fake mode, no paid calls. In the app at 375 px: the open HDB card and "Do this next" show no chip. `tests/test_step_owner_tag.py` passes with the change and fails without it. Full suite: SUITE_RESULT. Not checked: a helper's view on screen (the "For Ah Ma" branch is unchanged code), a real phone. That the label encourages dependence is a design judgment, not something measured.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · Copy button beside "Share my link" in Settings
 - **From → to:** the "Share my link" row only opened the phone's share sheet, where "Copy" sits among the apps → the row still shares, and a stamped "Copy" button beside it copies the link in one tap, turning green with "Copied" for 2 seconds (screen readers hear "Link copied").
 - **Why:** Yu asked for a copy-to-clipboard button so the link can be copied straight away (chat, 9 Dec) and picked "A: Copy in the row" over two equal buttons (B) and showing the link (C).
