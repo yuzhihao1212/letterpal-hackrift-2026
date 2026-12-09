@@ -2,6 +2,15 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Tamil "Send to family circle" wraps inside its button
+- **From → to:** on a letter's page, the dock's Send button was as wide as its whole label and couldn't shrink → it's never wider than the dock, so a label longer than the screen wraps onto two lines inside the button.
+- **Why:** Yu asked to fix it (chat, 9 Dec) after CI failed on every push since `eb8d37c`, the "family circle" rename.
+- **Problem it solves:** in Tamil at the largest text on a 320 px Android-width phone, "குடும்ப வட்டத்திற்கு அனுப்பு" ran off the right edge (`tests/test_result_layout.py`, 2 tests, only on Linux, whose Noto Sans Tamil is wider than the Mac's Tamil font).
+- **Why this way:** a shorter Tamil label would change the wording the rename chose and still break at the next text size. Hiding the label behind an icon removes the word seniors need. Wrapping changes nothing in any other language or size, where the label already fits.
+- **Trade-offs:** in that one case the button is two lines tall (about 80 px instead of 56). No downside elsewhere.
+- **Verified:** in the local Linux CI image the 2 tests fail on the committed stylesheet and pass with the fix; a Linux screenshot shows the label on two lines inside the button. On the Mac: `tests/test_result_layout.py` and `tests/test_layout.py` 30 passed, 16 skipped. Not checked: a real Android phone.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · Fit your face in the circle before a face photo saves
 - **From → to:** picking a face photo (yours in Settings, anyone's in "Who can see the letters") saved the middle square at once → a sheet, "Fit your face in the circle", shows the photo with a circle cut out of a paper veil. Drag moves it, two fingers zoom, and three labelled buttons do it with one tap each: Smaller, Bigger, Turn. "Use this photo" saves the circle's square (160 px JPEG, under 16 KB as before); "Choose another" reopens the picker; the X or Escape saves nothing. A tall photo starts on its top half, where a face usually is.
 - **Why:** Yu asked for a mobile version of an editable profile photo, with LinkedIn's Edit image as the reference (chat, 9 Dec), and picked B (a sheet with big buttons) over A (full-screen, WhatsApp-style).
@@ -10,7 +19,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** one more screen before a photo saves. The circle must stay covered, so a photo can only move sideways after Bigger (the usual rule in these editors). With large text the three buttons wrap to two or three rows and the sheet scrolls. About 150 lines of JS, 70 of CSS; 6 strings in 4 languages (Chinese, Malay and Tamil written by Claude, not checked by a native speaker); a `rotateCw` icon.
 - **Risks to watch:** a senior not finding that she can drag (the "Drag" tag fades on first touch). If testers only tap the buttons and can't centre a face, add arrow buttons.
 - **Verified:** fake mode, no paid calls. 375 px: drag, Bigger and Turn frame the face; the saved 160 px image matches the circle (2.5 KB). 375 px, all four languages: three buttons in one row, every word on one line, no scroll. 320 px Tamil at the largest text: photo full size, buttons one per row, words whole. New `tests/test_frame_photo.py` (close saves nothing, top-first start, drag then zoom then turn saves the right part, Choose another reopens the picker); `tests/test_profile_photo.py` now taps Use this photo. Full suite: 595 passed, 34 skipped. Not checked: a real phone's picker and two-finger zoom, a screen reader.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `997d4dd` and pushed; its CI run passed the new photo tests (593 passed) and failed only on the two Tamil dock tests fixed in the entry above. Not deployed.
 
 ## 2026-12-09 · Add someone: name first with Save beside it, "Send a link instead" at the bottom
 - **From → to:** the sheet showed the code, then "Send a link instead" (bold, with an icon), then the senior's name field, whose "Save name" button appeared only once she typed → the name comes first, with Save beside the field from the start; then the code and its three steps; then "Send a link instead" at the bottom under a thin line, in grey with its icon. Empty slots above (no faces or requests yet) no longer add gaps. Save on an empty field puts the cursor back in it.

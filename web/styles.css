@@ -2292,7 +2292,10 @@ button.settings-row:active { background: var(--bg); }
    fit (Tamil at large text on a small phone), Send drops to its own full-width line, never cut off. */
 .app-dock:has(> .dock-send) { flex-wrap: wrap; }
 .app-dock:has(> .dock-send) > .dock-main { flex: 999 1 0%; }
-.btn.dock-send { flex: 1 0 auto; }
+/* Never wider than the dock: on its own line a label longer than the screen (Tamil "family circle"
+   at the largest text on a 320 px phone) wraps inside the button instead of running off it. */
+.btn.dock-send { flex: 1 0 auto; max-width: 100%; text-align: center; }
+.btn.dock-send > span { min-width: 0; }
 
 .btn.ghost {
   background: transparent;
