@@ -27,12 +27,12 @@ Letterpal · 来信好办
 
 ## Tagline
 
-A senior photographs a letter, bill or SMS; Letterpal explains it out loud in their language, checks the facts against the letter and turns it into dated tasks for their Trusted Circle.
+A senior photographs a letter, bill or SMS; Letterpal explains it out loud in their language, checks the facts against the letter and turns it into dated tasks for their family circle.
 
 ## Description (about 150 words)
 
 ```text
-About 87,000 seniors in Singapore live alone, with no one at home to read their mail. Letterpal (来信好办) lets them photograph a letter, bill or SMS. Gemini reads it and quotes the line behind every amount and date, and Google Cloud Vision reads the same photo again so code can check those quotes are really there. Letterpal then explains the letter in English, Chinese, Malay or Tamil, reads it aloud and answers spoken questions about it. Payments and calls become dated tasks that their Trusted Circle (family, a friend or a social worker they let in) can see, take on and remind them about. Scam signs such as look-alike links or a request for an OTP are checked in code as well as by the model, and a scam gets one instruction: call ScamShield 1799. It never says "you are eligible". It names schemes that may help, and the agency decides. No account, the letter's photo is never saved, and NRIC numbers are masked.
+About 87,000 seniors in Singapore live alone, with no one at home to read their mail. Letterpal (来信好办) lets them photograph a letter, bill or SMS. Gemini reads it and quotes the line behind every amount and date, and Google Cloud Vision reads the same photo again so code can check those quotes are really there. Letterpal then explains the letter in English, Chinese, Malay or Tamil, reads it aloud and answers spoken questions about it. Payments and calls become dated tasks that their family circle (family, a friend or a social worker they let in) can see, take on and remind them about. Scam signs such as look-alike links or a request for an OTP are checked in code as well as by the model, and a scam gets one instruction: call ScamShield 1799. It never says "you are eligible". It names schemes that may help, and the agency decides. No account, the letter's photo is never saved, and NRIC numbers are masked.
 ```
 
 ## Problem and impact
@@ -46,7 +46,7 @@ Sources are in `docs/01-market-analysis.md`.
 ## What's different
 
 ```text
-Reading a letter for a senior has been piloted in Singapore before (LetterKey, GovTech Build for Good 2025). Letterpal goes after the step that comes next. Each letter becomes dated tasks shared with the senior's Trusted Circle; every fact is checked against a second, independent reading of the photo; scam signs are checked in code; and there's nothing to install.
+Reading a letter for a senior has been piloted in Singapore before (LetterKey, GovTech Build for Good 2025). Letterpal goes after the step that comes next. Each letter becomes dated tasks shared with the senior's family circle; every fact is checked against a second, independent reading of the photo; scam signs are checked in code; and there's nothing to install.
 ```
 
 ## How we used AI
@@ -73,6 +73,14 @@ The plan is in `docs/10-pilot-and-scaling.md`.
 ```text
 A letter is untrusted input, so the model is never the last line of defence. Values must match their quoted line, quotes are checked against a second reading, code raises its own scam warning, scheme links come from a hand-checked list, NRICs are masked in code, and the letter's photo and voice recording are never stored. On 8 Dec 2026 the live app passed 36 of 36 prompt-injection checks in English and Chinese. It's a small test written by the builders, with typed questions only.
 ```
+
+## User testing
+
+```text
+On 9 and 10 Dec 2026, five people aged 50 to 79 (three in their 50s, one in their 60s, one in their 70s; reading English, Chinese or Malay best) each tried Letterpal on one sample letter and answered a short form. All five agreed or strongly agreed that it helped them understand the letter, was easy to use, that hearing it aloud helped, that they trust what it said, that they'd use it for their own letters, and that they'd like family to see their to-dos. All five picked "what to do and by when", scam warnings and family seeing their to-dos as most useful. It's a small, self-reported test run by the builder: none tried the scam letter, and we didn't time tasks. The pilot will watch people use it rather than ask.
+```
+
+Counts only; the form answers stay out of the repo.
 
 ## Tech stack
 

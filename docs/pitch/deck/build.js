@@ -675,10 +675,14 @@ async function main() {
         margin: 0, isTextBox: true, objectName: `${name} text` });
       cx += w + 0.2;
     });
-    s.addText("Not yet tested with seniors or a screen reader.", { x: cx + 0.1, y: cy, w: W - M - cx - 0.1,
-      h: chh, fontSize: 13, bold: true, color: DANGER_TEXT, align: "right", valign: "middle", margin: 0, isTextBox: true,
+    // Source: the 5 answers to the Google Form on 9 and 10 Dec (counts only; the answers stay out of the repo).
+    s.addText([
+      { text: "Tried by 5 people aged 50–79: 5 of 5 found it easy", options: { color: C.text1, breakLine: true } },
+      { text: "Self-reported. No screen-reader test yet.", options: { color: DANGER_TEXT } },
+    ], { x: cx + 0.1, y: cy - 0.08, w: W - M - cx - 0.1,
+      h: chh + 0.16, fontSize: 12, bold: true, align: "right", valign: "middle", margin: 0, isTextBox: true,
       objectName: "Limit" });
-    s.addNotes("Our users are 70 and 80, often with weaker eyesight, reading another language better than formal English, and wary of apps. Eyes: text goes up to double size; here's the HDB answer in Chinese at the largest size, with AAA contrast. Ears: every explanation plays aloud, and she can ask out loud, like \"Can I pay in parts?\". Hands: buttons are at least 44 pixels, and a scam gets one big button, call 1799. It works in English, Chinese, Malay and Tamil, with no account or password. We designed against WCAG 2.2 and Nielsen's heuristics; we haven't yet tested with seniors or a screen reader, and that's the first thing the pilot does.");
+    s.addNotes("Our users are 70 and 80, often with weaker eyesight, reading another language better than formal English, and wary of apps. Eyes: text goes up to double size; here's the HDB answer in Chinese at the largest size, with AAA contrast. Ears: every explanation plays aloud, and she can ask out loud, like \"Can I pay in parts?\". Hands: buttons are at least 44 pixels, and a scam gets one big button, call 1799. It works in English, Chinese, Malay and Tamil, with no account or password. We designed against WCAG 2.2 and Nielsen's heuristics. On 9 and 10 December, five people aged 50 to 79 tried it on a sample letter and filled in a short form: all five agreed it was easy to use, helped them understand the letter, and that they'd use it for their own letters. All five picked \"what to do and by when\" as most useful. It's small and self-reported: three of the five were in their fifties, and none tried the scam letter. We haven't tested with a screen reader yet; the pilot does that, and watches people use it rather than asking them.");
   }
 
   // ---- 9. Architecture ----------------------------------------------------------------------
@@ -948,7 +952,7 @@ async function main() {
       isTextBox: true, objectName: "Speed" });
     s.addText([
       { text: "Malay 20/20, Tamil 20/20", options: { bold: true, color: C.text1 } },
-      { text: " (one run each, 10 Dec). Not yet: photographed letters, real seniors.", options: { color: C.accent2 } },
+      { text: " (one run each, 10 Dec). Not yet: real photos.", options: { color: C.accent2 } },
     ], { x: sx, y: 6.42, w: W - M - sx, h: 0.35,
       fontSize: 13, color: C.accent2, valign: "middle", margin: 0, isTextBox: true, objectName: "Limits" });
     s.addNotes("We tested the live app on 8 December: 20 synthetic letters, three runs each, in English and Chinese. That's 120 runs, one tick on this dial each, and all 120 passed. The red ticks are the four scam letters: all 24 of those runs were flagged, and none of the 96 genuine runs was called a scam. No wrong fact was ever shown without a Check mark. Separately, 36 of 36 prompt-injection checks held: four letters that try to give the model orders, and six hostile questions, in both languages. Median times on the live app: read 6.4 seconds, explain 5.4, answer a question 3.0. The slowest reads are longer: one in ten took over 13 seconds, and the slowest 37. On 10 December I ran the same 20 letters once each in Malay and Tamil: 20 of 20 in each, every scam caught. Reading the Tamil answers turned up English wording the checks missed, so I fixed it, tightened the check, and reran Tamil. The limits: the letters and attacks are synthetic and written by me, Malay and Tamil had one run each and no native reader yet, photographed letters aren't tested, and on these clean letters the model alone also passed, so the code checks earn their place on the letters that try to trick it.");

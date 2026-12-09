@@ -2,6 +2,17 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · Five testers' survey answers in the deck and the Devpost draft
+- **From → to:** slide 8 said "Not yet tested with seniors or a screen reader", slide 11 listed "real seniors" as not yet, and the Devpost draft had no user testing → slide 8 says "Tried by 5 people aged 50–79: 5 of 5 found it easy" and "Self-reported. No screen-reader test yet."; slide 11 drops "real seniors"; `docs/07-submission.md` has a User testing paragraph. The draft's "Trusted Circle" is now "family circle", matching the app.
+- **Why:** Yu shared the 5 Form answers and asked to put them in (chat, 10 Dec, ~3:30 am).
+- **Problem it solves:** the deck said no one had tried it, which was no longer true.
+- **Results (counts only; the answers stay out of the repo):** all 5 agreed or strongly agreed with all six statements (strongly: understand 2, easy 1, aloud 3, trust 3, own letters 4, family sees 3). Most useful: what to do and by when 5, scam warnings 5, family sees 5, aloud 3, own language 3. Letters A 2, B 1, C 1, D 1, none tried E (the scam). Ages 50–59: 3, 60–69: 1, 70–79: 1. Read best: English 3, Chinese 1, Malay 1. Help with letters: family 3, no one 2, centre staff 1, other 1.
+- **Correction:** the observer-sheet entry below says the first five were aged 59–79; the Form says 50–79, with three in their 50s. Everything new says 50–79.
+- **Trade-offs:** small, self-reported, and run by the builder, so likely to lean positive; no observed task success or timings were recorded. Saying "people aged 50–79" rather than "seniors" is weaker but true.
+- **Risks to watch:** a judge asking how testers were found and whether they used the app unaided; answer exactly.
+- **Verified:** counts tallied by script from the Form export; PPTX validator passes; slides 8 and 11 checked by eye in the PDF (LibreOffice render).
+- **Status:** built, not committed.
+
 ## 2026-12-10 · Deck: Malay and Tamil results on slides 11, 12 and 14
 - **From → to:** slide 11 said "Not yet: Malay, Tamil, photographed letters, real seniors", slide 12 "Not yet: … Malay and Tamil evals …", and slide 14 had a to-do "Malay, Tamil and real photos" → slide 11 adds "Malay 20/20, Tamil 20/20 (one run each, 10 Dec)" and keeps photographed letters and real seniors as not yet; slide 12 and the slide 14 to-do now name a native Malay and Tamil review instead of the evals. Notes on all three match.
 - **Why:** Yu asked to update the deck after the Malay and Tamil runs (chat, 10 Dec, ~3 am).
@@ -10,7 +21,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** slide 11's limits line now wraps to two lines. Dates are SGT (the run files are named in UTC, 9 Dec).
 - **Risks to watch:** slide 8 still says "Not yet tested with seniors"; change it when the survey results go in.
 - **Verified:** PPTX validator passes; slides 11, 12 and 14 checked by eye in the PDF (LibreOffice render, not PowerPoint).
-- **Status:** built, not committed.
+- **Status:** committed `ad10105`.
 
 ## 2026-12-10 · Tamil gets its own "may help" line and steps written in Tamil
 - **From → to:** the fixed "may help" line had no Tamil, so Tamil explanations ended in English, and the plan prompt didn't say which language steps go in → `MAY_HELP` has a Tamil line (in the model's own wording from the first Tamil run, 10 Dec SGT), code recognises the model's Tamil "may help" so it isn't added twice, and the prompt asks for each step "in {language}". The Tamil scorer now fails English steps and the English fixed line.
