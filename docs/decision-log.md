@@ -12,6 +12,16 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Verified:** new `tests/test_link_copy.py` (clipboard holds the link, "Copied" then back to "Copy", fits the card). Screenshots in English at normal and largest text and Tamil at largest. Full suite: 587 passed, 34 skipped. Not checked on a real phone.
 - **Status:** built, not committed, not deployed.
 
+## 2026-12-09 · "Do this next" turns into Done only after the step is ticked; all done shows Pal
+- **From → to:** the card's biggest thing was a yellow "Done" button, above "See the letter" as a small link → the card has a tick box ("Tick when it's done") and "See the letter" as its button; ticking fills that button with the highlighter, it says "Done" with a tick, and a second later the card moves on (Undo line as before). With every step ticked, To do shows Pal's done drawing, "All done!", "No letters need you right now." and a "Scan a new letter" link, instead of a small Pal beside "All caught up. No pending tasks."
+- **Why:** Yu felt the big Done would draw seniors to tap it before doing the step (chat, 9 Dec, screenshot), asked for the button to animate into Done once ticked, and picked "A: Pal celebrates" for the all-done state.
+- **Problem it solves:** "Done" as the loudest control invited a tap meaning "I've seen it" rather than "I've paid", which ends the reminder; the old empty state was a one-line note easy to read past.
+- **Why this way:** a quiet "I've done this" button (B) still offered a shortcut; dropping the tick from the card (C) left seniors with collapsed letter rows and no tick in sight. The tick box matches the letter cards, so ticking means the same everywhere. The routing of family steps by who should do them (Ask family / I'll do it, faces) was mocked up and left out tonight for time; see Risks.
+- **Trade-offs:** still one tap to finish a step, plus about 1.1 s before the card moves on (0.5 s with reduced motion). A step ticked in an opened letter card below moves the card on at once, without the fill. 4 new strings in 4 languages (`nextTick`, `allDone`, `allDoneLine`, `scanNew`; Claude's translations, not checked by a native reader); `noTodoTasks` removed.
+- **Risks to watch:** seniors not seeing the tick box under a long step title at the largest text. The family routing mockup is the next step for the shadow pilot.
+- **Verified:** fake mode at 375 px: before the tick (See the letter), right after (box ticked, button yellow "Done"), and all done (Pal, "All done!", Scan a new letter). `tests/test_card_fold.py` rewritten for the tick (focus moves to the next card's tick, Undo still works) plus a new all-done test; with `test_strings` and `test_brand`, 13 passed. Full suite: 586 passed, 34 skipped. Not checked on a real phone or with a screen reader.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · Changing language on a letter's result keeps the letter on screen
 - **From → to:** picking a language in the result screen's header drew Scan again, so the letter's answer vanished and had to be found in Family → the same result is drawn again in the new language (header, labels, tabs); the letter's own explanation stays in the language it was read in, as before.
 - **Why:** found while checking the new language button (Claude, 9 Dec); Yu said fix it (chat, 9 Dec). Main had the same bug, so it wasn't caused by the header change.
@@ -20,7 +30,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** one extra small request per switch; the result's reveal animation plays again. The Listen button prefetches its audio again, which the server answers from its in-memory copy (a restarted server would make it again).
 - **Risks to watch:** switching language while the letter is still being read still starts Scan again (unchanged).
 - **Verified:** new `tests/test_result_language.py` (letter stays, header shows 中文, tab bar in Chinese, exactly two plan requests); `tests/test_lang_shimmer.py` and `tests/test_result_layout.py` still pass (14 passed together). Screenshot in fake mode at 375 px after switching to Chinese.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `72e61a0` and pushed; not deployed.
 
 ## 2026-12-09 · Setup ends with a getting-ready checklist on letter paper
 - **From → to:** after "Is this your own phone?", Pal swallowed three choice chips, sealed itself and glided onto the Scan tab → a stamped white sheet titled "Getting Letterpal ready" with four lines (Language: English / the text size / Remembering this phone or Not remembered on this phone / Opening your letters). Each line waits on the yellow three-dot loader, then the highlighter swipes it and an ink tick stamps beside it. Pal pops up over the sheet's top edge and waves, "Letterpal is ready" fades in, and Home rises in as the cover fades.

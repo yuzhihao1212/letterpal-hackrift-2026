@@ -317,6 +317,10 @@ const T = {
     nextTitle: "Do this next",
     nextDone: "Done",
     nextSee: "See the letter",
+    nextTick: "Tick when it's done",
+    allDone: "All done!",
+    allDoneLine: "No letters need you right now.",
+    scanNew: "Scan a new letter",
     nextJustDone: (title) => `Done: ${title}`,
     scamCount: (n) => (n === 1 ? "1 scam letter" : `${n} scam letters`),
     lettersCount: (n) => `Your letters (${n})`,
@@ -344,7 +348,6 @@ const T = {
     filterTodo: "To do",
     filterLetters: "Letters",
     filterDone: "Done",
-    noTodoTasks: "All caught up. No pending tasks.",
     noTasks: "No tasks yet. Tasks appear here when a letter is photographed.",
     noDoneTasks: "No completed tasks yet.",
     noLetters: "No letters yet. Tap Scan below to photograph a letter.",
@@ -645,6 +648,10 @@ const T = {
     nextTitle: "下一步做这个",
     nextDone: "做好了",
     nextSee: "看这封信",
+    nextTick: "做完后打勾",
+    allDone: "都做好了！",
+    allDoneLine: "现在没有信需要您处理。",
+    scanNew: "拍一封新信",
     nextJustDone: (title) => `已完成：${title}`,
     scamCount: (n) => `${n} 封诈骗信`,
     lettersCount: (n) => `你的信（${n}）`,
@@ -671,7 +678,6 @@ const T = {
     filterAll: "全部",
     filterTodo: "待处理",
     filterLetters: "信件",
-    noTodoTasks: "目前没有待处理事项。",
     filterDone: "已完成",
     noTasks: "还没有待办事项。拍下信件后，待办事项会显示在这里。",
     noDoneTasks: "还没有已完成的事项。",
@@ -973,6 +979,10 @@ const T = {
     nextTitle: "Buat ini seterusnya",
     nextDone: "Selesai",
     nextSee: "Lihat surat",
+    nextTick: "Tandakan bila sudah selesai",
+    allDone: "Semua selesai!",
+    allDoneLine: "Tiada surat perlukan anda sekarang.",
+    scanNew: "Imbas surat baharu",
     nextJustDone: (title) => `Selesai: ${title}`,
     scamCount: (n) => `${n} surat penipuan`,
     lettersCount: (n) => `Surat anda (${n})`,
@@ -998,7 +1008,6 @@ const T = {
     letters: "Surat",
     filterAll: "Semua",
     filterTodo: "Perlu Tindakan",
-    noTodoTasks: "Semua sudah selesai. Tiada tugasan tertunggak.",
     filterLetters: "Surat",
     filterDone: "Selesai",
     noTasks: "Belum ada tugasan. Tugasan akan muncul di sini selepas surat diimbas.",
@@ -1291,6 +1300,10 @@ const T = {
     nextTitle: "அடுத்து இதைச் செய்யுங்கள்",
     nextDone: "முடிந்தது",
     nextSee: "கடிதத்தைப் பார்க்க",
+    nextTick: "முடிந்ததும் டிக் செய்யவும்",
+    allDone: "எல்லாம் முடிந்தது!",
+    allDoneLine: "இப்போது எந்தக் கடிதமும் உங்களுக்காகக் காத்திருக்கவில்லை.",
+    scanNew: "புதிய கடிதத்தை ஸ்கேன் செய்யவும்",
     nextJustDone: (title) => `முடிந்தது: ${title}`,
     scamCount: (n) => `${n} மோசடி கடிதம்`,
     lettersCount: (n) => `உங்கள் கடிதங்கள் (${n})`,
@@ -1315,7 +1328,6 @@ const T = {
     tasks: "பணிகள்",
     letters: "கடிதங்கள்",
     filterAll: "அனைத்தும்",
-    noTodoTasks: "நிலுவையில் பணிகள் எதுவும் இல்லை.",
     filterTodo: "செய்ய வேண்டியவை",
     filterLetters: "கடிதங்கள்",
     filterDone: "முடிந்தது",
@@ -8022,18 +8034,35 @@ async function familyView(hid, myToken) {
     const due = nextDueOf(l);
     const d = due ? daysUntil(due) : null;
     const when = firstTag(l) || (due ? el("span", { class: "first-tag" }, `${t("dueOn", niceDate(due, lang))} · ${t("inDays", d)}`) : null);
+    const see = el("button", { type: "button", class: "next-see", "data-key": "next-see", onclick: () => goToLetter(l.id) },
+      el("span", { class: "next-fill", "aria-hidden": "true" }), icon("doc"), el("span", {}, t("nextSee")));
+    const tick = el("button", {
+      type: "button", class: "next-tick", role: "checkbox", "aria-checked": "false", "data-key": "next-tick",
+      "aria-describedby": "next-step-text", onclick: () => tickNext(tk, shown, tick, see),
+    }, el("span", { class: "next-box", "aria-hidden": "true" }, icon("check")), el("span", {}, t("nextTick")));
     return el("section", { class: "group-box next-card", "aria-labelledby": "next-title" },
       el("h2", { id: "next-title", class: "next-label" }, t("nextTitle")),
       when,
-      el("p", { class: "next-step", lang: shown.lang }, shortTitle(shown.text)),
+      el("p", { class: "next-step", id: "next-step-text", lang: shown.lang }, shortTitle(shown.text)),
       // The amount only when the step doesn't already say it ("Pay HDB arrears of $1,240.50").
       el("p", { class: "next-from" }, [senderOf(l), amount && !shown.text.includes(amount) ? amount : null].filter(Boolean).join(" · ")),
       ownerTag(tk),
-      el("button", { type: "button", class: "next-done", "data-key": "next-done", onclick: () => markNextDone(tk, shown) },
-        icon("check"), el("span", {}, t("nextDone"))),
-      el("button", { type: "button", class: "next-see", "data-key": "next-see", onclick: () => goToLetter(l.id) },
-        el("span", {}, t("nextSee")), icon("chevronRight")),
+      tick,
+      see,
     );
+  }
+
+  // Ticking the step turns "See the letter" into Done: the highlighter fills it, the word
+  // changes, and a moment later the card moves on (Yu's pick, 9 Dec). Nothing on the card says
+  // Done until the step is ticked, so nobody taps Done before doing it.
+  function tickNext(tk, shown, tickBtn, seeBtn) {
+    if (tickBtn.getAttribute("aria-checked") === "true") return;
+    tickBtn.setAttribute("aria-checked", "true"); // not disabled: focus stays on it, and moves to the next card's tick
+    seeBtn.classList.add("is-done");
+    seeBtn.replaceChildren(el("span", { class: "next-fill", "aria-hidden": "true" }), icon("check"), el("span", {}, t("nextDone")));
+    announce(t("nextJustDone", shortTitle(shown.text)));
+    const token = myToken;
+    setTimeout(() => { if (token === viewToken && tickBtn.isConnected) markNextDone(tk, shown); }, motionReduced() ? 500 : 1100);
   }
 
   // Done moves the card to the next step at once; the step stays a few seconds with Undo.
@@ -8227,13 +8256,27 @@ async function familyView(hid, myToken) {
     ));
 
     const list = activeFilter === "done" ? done : todo;
-    const emptyMsg = !latestLetters.length ? t("noLetters") : activeFilter === "done" ? t("noDoneTasks") : t("noTodoTasks");
-    // No letters: a hello. All caught up: done. Nothing ticked yet gets no mascot (a tick would be untrue).
-    const emptyPose = !latestLetters.length ? "wave" : activeFilter === "done" ? null : "done";
+    // No letters: a hello. Nothing ticked yet gets no mascot (a tick would be untrue). Everything
+    // ticked gets the all-done card below.
+    const emptyMsg = !latestLetters.length ? t("noLetters") : t("noDoneTasks");
+    const emptyPose = !latestLetters.length ? "wave" : null;
     // To do: scams sit under their strip at the top, the rest are short rows that open in place.
     const rows = activeFilter === "todo" ? list.filter((l) => !isScamLetter(l)) : null;
+    // Every step ticked: Pal's done drawing says it before the words, then the next thing to do.
+    const scanHref = `/?h=${encodeURIComponent(hid)}`;
+    const allDone = () => el("div", { class: "group-box all-done" },
+      mascot("done", "all-done-pal"),
+      el("h2", { class: "all-done-title" }, t("allDone")),
+      el("p", { class: "all-done-line" }, t("allDoneLine")),
+      el("a", { class: "all-done-scan", href: scanHref, onclick: (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        tabSwitch("family", "scan", scanHref);
+      } }, icon("camera"), el("span", {}, t("scanNew"))));
     contentBox.replaceChildren(
-      ...(!list.length
+      ...(!list.length && latestLetters.length && activeFilter === "todo"
+        ? [allDone()]
+        : !list.length
         ? [el("div", { class: "group-box family-empty empty-with-mascot" }, emptyPose ? mascot(emptyPose) : null, el("p", { class: "empty-state" }, emptyMsg))]
         : rows
           ? (rows.length ? [el("h2", { class: "letters-heading" }, t("lettersCount", rows.length)),

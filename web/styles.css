@@ -5314,6 +5314,13 @@ details.is-gliding { overflow: hidden; }
 .empty-with-mascot { display: flex; align-items: center; justify-content: center; gap: var(--sp-3); padding: var(--sp-5) var(--sp-4); }
 .empty-with-mascot .empty-state { padding: 0; text-align: left; }
 .empty-with-mascot .mascot { width: 64px; }
+/* To do with every step ticked: Pal pleased, the words, and the way to the next letter. */
+.all-done { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-5) var(--sp-4); text-align: center; }
+.all-done-pal { width: 128px; }
+.all-done-title { margin: 0; font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; }
+.all-done-line { margin: 0; color: var(--muted); font-size: 1.0625rem; }
+.all-done-scan { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 var(--sp-2); color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.all-done-scan .icon { width: 1.15em; height: 1.15em; }
 
 /* Landing: a wave before the opening line, and beside the scam and last steps' headings. */
 .land-kicker.has-mascot::before { display: none; }
@@ -6320,19 +6327,41 @@ details.is-gliding { overflow: hidden; }
 .next-step { margin: 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .next-from { margin: 0; color: var(--muted); font-size: 1rem; overflow-wrap: anywhere; }
 .first-tag:not(.is-late):not(.is-soon) { background: var(--bg); color: var(--text); }
-.next-done {
+/* The tick for this step: the same box as the letter cards, with words saying when to tick it. */
+.next-tick {
+  justify-self: stretch; display: flex; align-items: center; gap: var(--sp-3); min-height: 56px; margin-top: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3); border: 1.5px solid color-mix(in srgb, var(--text) 28%, transparent);
+  border-radius: var(--r-group); background: var(--card); color: var(--text);
+  font: inherit; font-size: 1.0625rem; font-weight: 700; text-align: start; cursor: pointer;
+}
+.next-box {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+  border: 2.5px solid var(--text); border-radius: 8px; background: var(--card); color: var(--card);
+}
+.next-box .icon { width: 20px; height: 20px; stroke-width: 3; opacity: 0; }
+.next-tick[aria-checked="true"] .next-box { background: var(--text); }
+.next-tick[aria-checked="true"] .next-box .icon { opacity: 1; }
+.next-tick:disabled { cursor: default; }
+/* "See the letter": the card's button, which the highlighter fills into Done once the step is ticked. */
+.next-see {
+  position: relative; overflow: hidden; isolation: isolate;
   justify-self: stretch; display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
-  min-height: 60px; margin-top: var(--sp-2); padding: 0 var(--sp-4);
-  border: 2px solid var(--text); border-radius: var(--r-pill); background: var(--hl); color: var(--text);
+  min-height: 60px; padding: 0 var(--sp-4);
+  border: 2px solid var(--text); border-radius: var(--r-pill); background: var(--card); color: var(--text);
   box-shadow: var(--stamp) var(--stamp) 0 var(--text);
-.next-see .icon { width: 1em; height: 1em; }
   font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; cursor: pointer;
 }
-.next-done .icon { width: 1.2em; height: 1.2em; stroke-width: 2.75; }
-.next-done:active { transform: translate(var(--stamp), var(--stamp)); box-shadow: none; }
-.next-see {
-  justify-self: center; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 var(--sp-2);
-  border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer;
+.next-see .icon { width: 1.15em; height: 1.15em; }
+.next-see:active { transform: translate(var(--stamp), var(--stamp)); box-shadow: none; }
+.next-fill { position: absolute; inset: 0; z-index: -1; background: var(--hl); transform: scaleX(0); transform-origin: left center; }
+.next-see.is-done { cursor: default; animation: next-pop 0.4s 0.3s cubic-bezier(.34, 1.56, .64, 1); }
+.next-see.is-done .icon { stroke-width: 2.75; }
+.next-see.is-done .next-fill { animation: next-fill 0.45s cubic-bezier(.2, .8, .2, 1) forwards; }
+@keyframes next-fill { to { transform: none; } }
+@keyframes next-pop { 50% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) {
+  .next-see.is-done { animation: none; }
+  .next-see.is-done .next-fill { animation: none; transform: none; }
 }
 .next-undo {
   display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
@@ -6364,4 +6393,4 @@ details.is-gliding { overflow: hidden; }
 .first-row.letter-row { padding: var(--sp-3) var(--sp-4); background: var(--card); border: 1px solid var(--line); }
 .row-steps { font-size: 0.875rem; }
 
-:is(.next-done, .next-see, .next-undo-btn, .scam-strip, .letter-row):focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; box-shadow: 0 0 0 6px var(--text); }
+:is(.next-tick, .next-see, .next-undo-btn, .scam-strip, .letter-row, .all-done-scan):focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; box-shadow: 0 0 0 6px var(--text); }

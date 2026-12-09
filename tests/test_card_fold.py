@@ -1,7 +1,8 @@
 """Family, To do: one step to do next, and each letter as a short row until it's opened.
 
-"Do this next" shows the first open step of the most urgent letter with one big Done. Done moves
-the card on to the next step at once and leaves a line with Undo. Each letter below is a row
+"Do this next" shows the first open step of the most urgent letter, a tick box and "See the letter".
+Ticking the step turns that button into Done; a moment later the card moves on to the next step
+and leaves a line with Undo. With every step ticked, Pal says "All done!". Each letter below is a row
 (date, name, amount, steps left); a tap opens its full card, and "Show less" turns it back into
 the row, with focus on it.
 """
@@ -36,19 +37,42 @@ def _next(page):
       undo: document.querySelector('.next-undo-text')?.textContent ?? null })""")
 
 
-def test_done_moves_on_to_the_next_step_and_undo_brings_it_back(browser, base_url):  # noqa: F811
+def test_ticking_turns_the_button_into_done_then_moves_on(browser, base_url):  # noqa: F811
     context, page, errors = _family(browser, base_url)
     try:
         assert _next(page) == {"step": "Pay HDB arrears of $1,240.50", "undo": None}
-        page.click(".next-done")
+        assert page.inner_text(".next-see").strip() == "See the letter", "no Done before the tick"
+        page.click(".next-tick")
+        assert page.evaluate("""() => [document.querySelector('.next-tick').getAttribute('aria-checked'),
+          document.querySelector('.next-see').classList.contains('is-done'),
+          document.querySelector('.next-see').textContent.trim()]""") == ["true", True, "Done"]
+        page.wait_for_function("() => document.querySelector('.next-step')?.textContent.startsWith('Contact')", timeout=4000)
         assert _next(page) == {"step": "Contact HDB Branch about a payment plan",
                                "undo": "Done: Pay HDB arrears of $1,240.50"}
-        assert page.evaluate("() => document.activeElement.classList.contains('next-done')"), "focus stays on Done"
+        assert page.evaluate("() => document.activeElement.classList.contains('next-tick')"), "focus moves to the next tick"
+        assert page.evaluate("() => document.querySelector('.next-tick').getAttribute('aria-checked')") == "false"
         page.wait_for_timeout(800)  # the tick reaches the server and the list refreshes
         assert _next(page)["step"] == "Contact HDB Branch about a payment plan"
         page.click(".next-undo-btn")
         page.wait_for_timeout(800)
         assert _next(page) == {"step": "Pay HDB arrears of $1,240.50", "undo": None}
+    finally:
+        context.close()
+    assert not errors, f"script errors: {errors}"
+
+
+def test_every_step_ticked_shows_pal_all_done(browser, base_url):  # noqa: F811
+    context, page, errors = _family(browser, base_url)
+    try:
+        for _ in range(3):
+            step = _next(page)["step"]
+            page.click(".next-tick")
+            page.wait_for_function("(s) => document.querySelector('.next-step')?.textContent !== s", arg=step, timeout=4000)
+        page.wait_for_selector(".all-done", timeout=4000)
+        assert page.evaluate("""() => [document.querySelector('.all-done-title').textContent,
+          !!document.querySelector('.all-done .mascot'), document.querySelector('.all-done-scan').getAttribute('href').startsWith('/?h=')]""") \
+            == ["All done!", True, True]
+        assert page.locator(".next-card").count() == 0
     finally:
         context.close()
     assert not errors, f"script errors: {errors}"
