@@ -10,7 +10,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** about 40 lines of JS and 25 of CSS, three new strings in 4 languages. Seeing the second step or the details now takes a tap. The open/closed state resets when the page reloads. The senior's latest question, the "what changed" line and the scam warning stay on the closed card.
 - **Risks to watch:** a helper missing a step that isn't first. If testers don't notice "more to-dos", make that row stand out more or open cards with only two steps.
 - **Verified:** new browser test (`tests/test_card_fold.py`): closed card shows 1 of 3 steps and "2 more to-dos", opening shows all 3, the details and "Show less" with focus kept, closing folds again, ticking keeps the step in place and shows the next with "1 more to-do". Screenshot of the closed card checked. Two translation tests now open the card first to reach "If needed". Full suite: 572 passed, 34 skipped before that fix; those 9 card tests pass after it. Not checked: a real phone, other languages on screen.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `7ecd508`; live in `letterpal-00028-pcd` since 9 Dec, 20:12 SGT.
 
 ## 2026-12-09 · "What to do first" tags a letter only when time is short
 - **From → to:** each row showed the date, amount and "in N days" or "overdue", nothing more → a small tag above the sender when time is short, set by the due date alone: red "Overdue by N days" once late, yellow "Due today" on the day, yellow "Within a week" for 1 to 7 days. Rows further out stay plain. Never on a scam. The line under the name drops "overdue" and "today", since the tag now says it.
@@ -19,7 +19,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** from the date alone, a tag is never a guess. High/Medium/Low would put "Low" on an $860 bill and tag every row; "Start here" repeats the card's title. "Within a week" instead of the mockup's "This week": due in 6 days can be next week.
 - **Trade-offs:** about 20 lines of JS and 8 of CSS, one new string in 4 languages. Today's sample letters (due 19 and 28 Dec) show no tag until 12 Dec, so the demo looks the same unless a letter due within a week is scanned.
 - **Verified:** browser tests seed letters 3 days late, due today, in 7, 8 and 10 days: tags and lines as above, none on the scam (`tests/test_first_calendar.py`, 6 passed). Fake mode at 375 px: three overdue rows with red tags. Not checked: Chinese, Malay, Tamil on screen.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `7ecd508`; live in `letterpal-00028-pcd` since 9 Dec, 20:12 SGT.
 
 ## 2026-12-09 · Home icons grow with the text size; ScamShield pill keeps 1799 inside
 - **From → to:** home-screen icons were fixed in px, so at the largest text size the words doubled and the shield, photo, folder and envelope icons didn't → icons sized in em, keeping their balance with the text at every size. The ScamShield pill: at Large text 1799 dropped to a second row and poked out past the pill's round end → corners of 32px (its 8px padding plus 1799's half-height), so 1799 always sits inside the curve; the words keep a 7em basis, so at Normal it's one line and from Large up 1799 moves down alone while the words stay beside the shield.
@@ -27,7 +27,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why this way:** an 8em basis left the shield alone on its own row at Largest; a 0 basis squeezed the words into one-word lines beside 1799 at Large.
 - **Trade-offs:** CSS only. At Large and up the pill is a rounded card, not a pill.
 - **Verified:** fake mode at 375 px, all four text sizes: pill 66 px tall on one line at Normal; at Large and Largest the words sit beside the shield, 1799 wraps below and stays inside the pill. Icons checked by eye at Normal and Largest. Brand tests pass.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `7ecd508`; live in `letterpal-00028-pcd` since 9 Dec, 20:12 SGT.
 
 ## 2026-12-09 · Privacy notice 1.2 names Cloud Vision
 - **From → to:** notice 1.1 said letter photos go to Google "through the Gemini API" and named only Gemini → 1.2 (effective 9 Dec 2026) says Gemini reads the letter and Cloud Vision reads the printed words a second time to check Gemini's answer. Three English lines change: "What we collect", "Who we share it with" and "Data outside Singapore". The key point on the agree screen and `TERMS_VERSION` stay as they are.
@@ -37,7 +37,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** the key point still says "Google's Gemini", which is incomplete, not wrong. No one is asked to agree again, since that follows `TERMS_VERSION`; this keeps the running user survey undisturbed, but it also means existing users aren't told about the new wording.
 - **Risks to watch:** the notice now repeats Google's own statements about two services. If Google changes its Vision or Gemini data terms, or the app moves to asynchronous Vision calls (which store the image for a few hours), the sentence must change.
 - **Verified:** Cloud Vision's Data Usage FAQ read on 9 Dec (page dated 5 Dec 2026): online requests are processed in memory and not saved to disk, and content isn't used to train or improve Vision. The app calls `images:annotate`, the online method (`app/ocr.py`). Gemini API terms (effective 23 Mar 2026) read the same day; billing is on for the project (`gcloud`). `/privacy` opened in fake mode: version line and all three new sentences show, the old sentence is gone, no console errors, no sideways scroll. `tests/test_health.py` and `tests/test_page_move.py`: 9 passed. Not checked: Google's Data Processing Addendum, a legal review, the full test suite.
-- **Status:** committed `14a6dba` and pushed; not deployed.
+- **Status:** committed `14a6dba`; live in `letterpal-00028-pcd` since 9 Dec, 20:12 SGT.
 
 ## 2026-12-09 · "Who can see the letters" shows a stamped hub of who's linked
 - **From → to:** the sheet opened with a plain list of people → a picture above the list: the senior in the middle (yellow "You", or the senior's name on a helper's phone), each person joined by an ink line with an envelope badge. Someone who hasn't opened their link gets a dashed line, a dashed face and a "Not opened yet" tag (senior's view only, as in the list). The senior sees an Add circle that opens the join code. The list keeps its actions (photo, send again, remove).
