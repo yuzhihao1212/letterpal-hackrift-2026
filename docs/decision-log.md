@@ -2,6 +2,17 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · Tamil gets its own "may help" line and steps written in Tamil
+- **From → to:** the fixed "may help" line had no Tamil, so Tamil explanations ended in English, and the plan prompt didn't say which language steps go in → `MAY_HELP` has a Tamil line (in the model's own wording from the 9 Dec Tamil run), code recognises the model's Tamil "may help" so it isn't added twice, and the prompt asks for each step "in {language}". The Tamil scorer now fails English steps and the English fixed line.
+- **Why:** the first Malay and Tamil eval passed its checks, but reading the answers found 7 of 20 Tamil explanations ending in English and 5 of 32 steps in English. Yu chose fix and rerun (about 60 calls, ~US$0.60) over reporting as is (chat, 10 Dec, ~2 am).
+- **Problem it solves:** a Tamil reader would meet English at the end of an explanation and on steps of the HDB bill.
+- **Why this way:** translating after the model writes lost: an extra call per letter. Leaving Tamil to English lost: it fails the reader the app is for.
+- **Trade-offs:** the Tamil line is Claude's wording, not checked by a native reader. The prompt change applies to every language, and only Tamil was rerun: English, Chinese and Malay results are from the prompt before this change.
+- **Results:** same 20 letters, same strict scorer: Tamil 12/20 before (the 9 Dec run rescored) → 20/20 after (`evals/runs/2026-12-09T184843Z-ta.json`). 33 of 33 steps in Tamil, no English line, code added the Tamil line on 2 letters, every answer in Tamil, scams 4/4, genuine called scam 0/16, no unmarked wrong facts. Median plan 5.6 s, answer 3.0 s.
+- **Risks to watch:** a native reader finding the Tamil line odd; a shift in English, Chinese or Malay answers from the prompt line (rerun those before the next deck number changes).
+- **Verified:** ran it live (about 60 calls) and read the answers by script count and by eye; full suite 599 passed, 34 skipped.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-10 · Malay and Tamil eval: 40 of 40 pass the checks; Tamil wording gaps found by hand
 - **From → to:** Malay and Tamil were untested ("Not yet: Malay, Tamil" on slides 11 and 12) → one live run of all 20 synthetic letters in both (`evals/runs/2026-12-09T183154Z-ms+ta.json`, Gemini 4 Hydrogen, low thinking, no Vision, as in every eval). The scorer now checks Malay and Tamil answers are in that language (Tamil by script; Malay by common words, a heuristic) and looks for their "may help" wording.
 - **Why:** Yu asked to run it to lift the Tencent rubric score, and picked all 20 letters once (about 100 calls, ~US$1 expected) over 4 letters × 3 runs (chat, 10 Dec, ~1:30 am).
@@ -10,7 +21,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** one run each, so no repeat-run consistency, unlike the 3-run English and Chinese eval; the letters are synthetic and written by Yu. The 8 Dec en+zh run rescores unchanged (60/60 each) under the new scorer.
 - **Risks to watch:** reporting Tamil as fully working. No native reader has checked either language.
 - **Verified:** ran it live (about 100 calls); read the HDB and scam answers in both languages and counted English steps and fallback lines by script. Scorer tests pass (13).
-- **Status:** built, not committed. Fix for the Tamil gaps not chosen yet.
+- **Status:** committed `cc50ea8`. Tamil gaps fixed in the next entry.
 
 ## 2026-12-10 · Green text on the result reaches AAA: a darker `--ok-ink`
 - **From → to:** "No scam signs found" and "Saved to family circle" used `--ok` (#16704a) as text, at 5.1–5.4:1 → they use a new token, `--ok-ink` (#0d5537), at 7.5–8.9:1. The shield and tick icons keep `--ok`.

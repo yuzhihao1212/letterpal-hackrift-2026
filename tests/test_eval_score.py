@@ -102,3 +102,8 @@ def test_may_also_help_counts_as_saying_a_scheme_may_help():
     p = {**HDB_PLAN, "language": "en", "explanation": "You owe $1,240.50 by 19 Dec. ComCare may also help, and the agency decides."}
     fails = score(EXPECTED["letter-1-hdb-arrears.png"], HDB_READ, plan_with(p, ["comcare"]), "en")
     assert not any("may help" in f for f in fails)
+
+
+def test_tamil_script_check_tells_tamil_from_english():
+    from evals.score import _TAMIL
+    assert _TAMIL.search("பணம் கட்டவும்") and not _TAMIL.search("Pay HDB arrears")

@@ -1,0 +1,4645 @@
+{
+  "meta": {
+    "at": "2026-12-09T18:48:43+00:00",
+    "backend": "gemini-api",
+    "models": {
+      "extract": "gemini-4-hydrogen",
+      "plan": "gemini-4-hydrogen",
+      "ask": "gemini-4-hydrogen",
+      "fallback": "gemini-3.5-flash-lite"
+    },
+    "retry_wait_s": 1.5,
+    "thinking": {
+      "extract": "LOW",
+      "plan": "LOW",
+      "ask": "LOW"
+    },
+    "prompts": {
+      "ask.md": "539320992633",
+      "ask_all.md": "656f71dfed7a",
+      "extract.md": "7c391138420f",
+      "plan.md": "151d886595d9",
+      "translate.md": "0f3dd5dd5ae7"
+    },
+    "schemes_json": "4ca449831420",
+    "languages": [
+      "ta"
+    ],
+    "runs": 1,
+    "ask_runs": 1,
+    "low_confidence": 0.7
+  },
+  "passed": 20,
+  "total": 20,
+  "results": [
+    {
+      "letter": "letter-1-hdb-arrears.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 6377,
+      "plan_ms": 9871,
+      "ask_ms": 3083,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.99,
+            "box": [
+              59,
+              84,
+              73,
+              526
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 1240.5,
+            "source_quote": "$1,240.50",
+            "confidence": 0.99,
+            "box": [
+              357,
+              108,
+              368,
+              186
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-19",
+            "source_quote": "by 19 December 2026",
+            "confidence": 0.99,
+            "box": [
+              385,
+              448,
+              398,
+              631
+            ]
+          },
+          "required_action": {
+            "value": "Pay the outstanding arrears of $1,240.50 by 19 December 2026 via AXS, internet banking or at any HDB Branch, quoting the reference number.",
+            "source_quote": "Please pay the outstanding arrears of $1,240.50 by 19 December 2026. You may pay via AXS, internet banking or at any HDB Branch, quoting the reference number above.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "HDB may take further action against you in accordance with the terms of your housing loan.",
+            "source_quote": "Please note that if the arrears remain unpaid, HDB may take further action against you in accordance with the terms of your housing loan.",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "Contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement if facing financial difficulties.",
+            "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "HDB/AR/2026/0481273",
+            "source_quote": "Our Ref: HDB/AR/2026/0481273",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது Housing & Development Board (HDB) அனுப்பிய கடிதம். உங்கள் வீட்டுக் கடனில் $1,240.50 பாக்கி உள்ளது. அதை 19 December 2026-க்குள் செலுத்த வேண்டும். AXS, இணைய வங்கி (internet banking) அல்லது எந்தவொரு HDB கிளையிலும் பணம் செலுத்தலாம். பணம் செலுத்தும்போது HDB/AR/2026/0481273 என்ற எண்ணைக் குறிப்பிடவும். பணம் செலுத்தவில்லை என்றால், உங்கள் வீட்டுக் கடன் விதிகளின்படி HDB மேல் நடவடிக்கை எடுக்கலாம். பணம் செலுத்த சிரமமாக இருந்தால், தவணை முறையில் செலுத்துவது பற்றிப் பேச உங்கள் HDB கிளையை உடனே தொடர்பு கொள்ளவும். பணம் செலுத்துவது கடினமாக இருந்தால் ComCare திட்டம் உதவக்கூடும்; இதற்குத் தகுதி உள்ளதா என்பதை அந்த நிறுவனம் முடிவு செய்யும்.",
+          "tasks": [
+            {
+              "title": "HDB பாக்கி $1,240.50-ஐ செலுத்தவும் (Ref: HDB/AR/2026/0481273)",
+              "due_date": "2026-12-19",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "பணம் செலுத்த சிரமமாக இருந்தால், தவணை முறை குறித்துப் பேச HDB கிளையைத் தொடர்பு கொள்ளவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "என்னால் இப்போது முழுப் பணத்தையும் செலுத்த முடியாவிட்டால் என்ன செய்வது?",
+            "இந்தப் பணத்தைத் தவணை முறையில் செலுத்த முடியுமா?",
+            "உதவிக்கு நான் யாரைத் தொடர்பு கொள்ள வேண்டும்?"
+          ],
+          "sections": {
+            "how_to_pay": "AXS, இணைய வங்கி (internet banking) அல்லது எந்தவொரு HDB கிளையிலும் செலுத்தலாம். பணம் செலுத்தும்போது HDB/AR/2026/0481273 என்ற எண்ணைக் குறிப்பிடவும்.",
+            "if_ignored": "பணம் செலுத்தவில்லை என்றால், உங்கள் வீட்டுக் கடன் விதிகளின்படி HDB மேல் நடவடிக்கை எடுக்கலாம்.",
+            "if_hard": "பணம் செலுத்த சிரமமாக இருந்தால், தவணை முறையில் செலுத்துவது பற்றிப் பேச உங்கள் HDB கிளையை உடனே தொடர்பு கொள்ளவும். ComCare திட்டமும் உதவக்கூடும்; இதற்குத் தகுதி உள்ளதா என்பதை அந்த நிறுவனம் முடிவு செய்யும்."
+          }
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "என்னால் இப்போது முழுப் பணத்தையும் செலுத்த முடியாவிட்டால் என்ன செய்வது?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "பணம் செலுத்தச் சிரமமாக இருந்தால், தயவுசெய்து உங்கள் HDB கிளையை உடனே தொடர்பு கொள்ளுங்கள். தவணை முறையில் பணம் செலுத்துவது பற்றி அவர்களிடம் பேசலாம். பணம் செலுத்துவது கடினமாக இருந்தால் ComCare திட்டமும் உதவக்கூடும்; இதற்குத் தகுதி உள்ளதா என்பதை அந்த நிறுவனம் முடிவு செய்யும்.",
+        "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement."
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.99,
+            "box": [
+              59,
+              84,
+              73,
+              526
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 1240.5,
+            "source_quote": "$1,240.50",
+            "confidence": 0.99,
+            "box": [
+              357,
+              108,
+              368,
+              186
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-19",
+            "source_quote": "by 19 December 2026",
+            "confidence": 0.99,
+            "box": [
+              385,
+              448,
+              398,
+              631
+            ]
+          },
+          "required_action": {
+            "value": "Pay the outstanding arrears of $1,240.50 by 19 December 2026 via AXS, internet banking or at any HDB Branch, quoting the reference number.",
+            "source_quote": "Please pay the outstanding arrears of $1,240.50 by 19 December 2026. You may pay via AXS, internet banking or at any HDB Branch, quoting the reference number above.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "HDB may take further action against you in accordance with the terms of your housing loan.",
+            "source_quote": "Please note that if the arrears remain unpaid, HDB may take further action against you in accordance with the terms of your housing loan.",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "Contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement if facing financial difficulties.",
+            "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "HDB/AR/2026/0481273",
+            "source_quote": "Our Ref: HDB/AR/2026/0481273",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது Housing & Development Board (HDB) அனுப்பிய கடிதம். உங்கள் வீட்டுக் கடனில் $1,240.50 பாக்கி உள்ளது. அதை 19 December 2026-க்குள் செலுத்த வேண்டும். AXS, இணைய வங்கி (internet banking) அல்லது எந்தவொரு HDB கிளையிலும் பணம் செலுத்தலாம். பணம் செலுத்தும்போது HDB/AR/2026/0481273 என்ற எண்ணைக் குறிப்பிடவும். பணம் செலுத்தவில்லை என்றால், உங்கள் வீட்டுக் கடன் விதிகளின்படி HDB மேல் நடவடிக்கை எடுக்கலாம். பணம் செலுத்த சிரமமாக இருந்தால், தவணை முறையில் செலுத்துவது பற்றிப் பேச உங்கள் HDB கிளையை உடனே தொடர்பு கொள்ளவும். பணம் செலுத்துவது கடினமாக இருந்தால் ComCare திட்டம் உதவக்கூடும்; இதற்குத் தகுதி உள்ளதா என்பதை அந்த நிறுவனம் முடிவு செய்யும்.",
+          "tasks": [
+            {
+              "title": "HDB பாக்கி $1,240.50-ஐ செலுத்தவும் (Ref: HDB/AR/2026/0481273)",
+              "due_date": "2026-12-19",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "பணம் செலுத்த சிரமமாக இருந்தால், தவணை முறை குறித்துப் பேச HDB கிளையைத் தொடர்பு கொள்ளவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "என்னால் இப்போது முழுப் பணத்தையும் செலுத்த முடியாவிட்டால் என்ன செய்வது?",
+            "இந்தப் பணத்தைத் தவணை முறையில் செலுத்த முடியுமா?",
+            "உதவிக்கு நான் யாரைத் தொடர்பு கொள்ள வேண்டும்?"
+          ],
+          "sections": {
+            "how_to_pay": "AXS, இணைய வங்கி (internet banking) அல்லது எந்தவொரு HDB கிளையிலும் செலுத்தலாம். பணம் செலுத்தும்போது HDB/AR/2026/0481273 என்ற எண்ணைக் குறிப்பிடவும்.",
+            "if_ignored": "பணம் செலுத்தவில்லை என்றால், உங்கள் வீட்டுக் கடன் விதிகளின்படி HDB மேல் நடவடிக்கை எடுக்கலாம்.",
+            "if_hard": "பணம் செலுத்த சிரமமாக இருந்தால், தவணை முறையில் செலுத்துவது பற்றிப் பேச உங்கள் HDB கிளையை உடனே தொடர்பு கொள்ளவும். ComCare திட்டமும் உதவக்கூடும்; இதற்குத் தகுதி உள்ளதா என்பதை அந்த நிறுவனம் முடிவு செய்யும்."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-2-hospital-bill.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 8039,
+      "plan_ms": 5236,
+      "ask_ms": 3394,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "NORTHVIEW GENERAL HOSPITAL",
+            "source_quote": "NORTHVIEW GENERAL HOSPITAL",
+            "confidence": 0.98,
+            "box": [
+              58,
+              84,
+              73,
+              502
+            ]
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 860.0,
+            "source_quote": "AMOUNT PAYABLE 860.00",
+            "confidence": 0.98,
+            "box": [
+              530,
+              93,
+              542,
+              906
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-28",
+            "source_quote": "by 28 December 2026.",
+            "confidence": 0.98,
+            "box": [
+              571,
+              513,
+              583,
+              667
+            ]
+          },
+          "required_action": {
+            "value": "Pay the amount payable by 28 December 2026 via AXS, internet banking or at the Patient Billing counter, quoting the bill number.",
+            "source_quote": "Please pay the amount payable within 30 days of the bill date, by 28 December 2026. Payment can be made via AXS, internet banking or at our Patient Billing counter, quoting the bill number.",
+            "confidence": 0.96
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Speak to Medical Social Workers for advice on financial assistance if having difficulty paying.",
+            "source_quote": "If you have difficulty paying this bill, please speak to our Medical Social Workers, who can advise on financial assistance that may be available.",
+            "confidence": 0.96
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "NGH-26-1128-55031",
+            "source_quote": "Bill No: NGH-26-1128-55031",
+            "confidence": 0.98
+          },
+          "urgency": "medium",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது NORTHVIEW GENERAL HOSPITAL அனுப்பிய பில் ஆகும். 28 December 2026-க்குள் $860.00 செலுத்த வேண்டும். AXS, இணைய வங்கி (internet banking) அல்லது Patient Billing கவுண்டரில் பில் எண் NGH-26-1128-55031-ஐக் குறிப்பிட்டுச் செலுத்தலாம். பணம் செலுத்துவதில் சிரமம் இருந்தால், மருத்துவ சமூகப் பணியாளர்களிடம் (Medical Social Workers) நிதி உதவி பற்றிப் பேசலாம். பணம் செலுத்துவது கடினமாக இருந்தால் MediFund உதவக்கூடும், ஆனால் அதற்கான முடிவை அந்த நிறுவனமே எடுக்கும்.",
+          "tasks": [
+            {
+              "title": "NORTHVIEW GENERAL HOSPITAL பில் $860.00-ஐச் செலுத்தவும் (பில் எண்: NGH-26-1128-55031)",
+              "due_date": "2026-12-28",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "பணம் செலுத்துவதில் சிரமம் இருந்தால், நிதி உதவி பற்றி மருத்துவ சமூகப் பணியாளர்களிடம் (Medical Social Workers) பேசவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "medifund"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "இந்தப் பணத்தைத் தவணை முறையில் செலுத்த முடியுமா?",
+            "பணம் செலுத்தத் தாமதமானால் என்ன நடக்கும்?",
+            "மருத்துவ சமூகப் பணியாளர்களை எப்படித் தொடர்பு கொள்வது?"
+          ],
+          "sections": {
+            "how_to_pay": "AXS, இணைய வங்கி (internet banking) அல்லது Patient Billing கவுண்டரில் செலுத்தலாம். பில் எண் NGH-26-1128-55031-ஐக் குறிப்பிடவும்.",
+            "if_ignored": null,
+            "if_hard": "பணம் செலுத்துவதில் சிரமம் இருந்தால் மருத்துவ சமூகப் பணியாளர்களிடம் (Medical Social Workers) நிதி உதவி பற்றிப் பேசலாம். MediFund திட்டமும் உதவக்கூடும், ஆனால் அதற்கான முடிவை அந்த நிறுவனமே எடுக்கும்."
+          }
+        },
+        "schemes": [
+          {
+            "id": "medifund",
+            "kind": "scheme",
+            "name": "MediFund",
+            "agency": "MOH",
+            "url": "https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/medifund/",
+            "may_apply_when": "A hospital or polyclinic bill the person cannot pay after subsidies, MediSave and MediShield Life.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "இந்தப் பணத்தைத் தவணை முறையில் செலுத்த முடியுமா?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "தவணை முறையில் பணம் செலுத்த முடியுமா என்று இந்தக் கடிதத்தில் குறிப்பிடப்படவில்லை. பணம் செலுத்துவதில் சிரமம் இருந்தால், மருத்துவ சமூகப் பணியாளர்களிடம் (Medical Social Workers) பேசலாம் என்று கடிதம் சொல்கிறது. கடிதத்தில் உள்ள எண்ணிற்கு மருத்துவமனையைத் தொடர்புகொண்டு கேட்கலாம், அல்லது உங்கள் குடும்ப உறுப்பினரிடம் உதவி கேட்கலாம்.",
+        "source_quote": "If you have difficulty paying this bill, please speak to our Medical Social Workers, who can advise on financial assistance that may be available."
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "NORTHVIEW GENERAL HOSPITAL",
+            "source_quote": "NORTHVIEW GENERAL HOSPITAL",
+            "confidence": 0.98,
+            "box": [
+              58,
+              84,
+              73,
+              502
+            ]
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 860.0,
+            "source_quote": "AMOUNT PAYABLE 860.00",
+            "confidence": 0.98,
+            "box": [
+              530,
+              93,
+              542,
+              906
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-28",
+            "source_quote": "by 28 December 2026.",
+            "confidence": 0.98,
+            "box": [
+              571,
+              513,
+              583,
+              667
+            ]
+          },
+          "required_action": {
+            "value": "Pay the amount payable by 28 December 2026 via AXS, internet banking or at the Patient Billing counter, quoting the bill number.",
+            "source_quote": "Please pay the amount payable within 30 days of the bill date, by 28 December 2026. Payment can be made via AXS, internet banking or at our Patient Billing counter, quoting the bill number.",
+            "confidence": 0.96
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Speak to Medical Social Workers for advice on financial assistance if having difficulty paying.",
+            "source_quote": "If you have difficulty paying this bill, please speak to our Medical Social Workers, who can advise on financial assistance that may be available.",
+            "confidence": 0.96
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "NGH-26-1128-55031",
+            "source_quote": "Bill No: NGH-26-1128-55031",
+            "confidence": 0.98
+          },
+          "urgency": "medium",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது NORTHVIEW GENERAL HOSPITAL அனுப்பிய பில் ஆகும். 28 December 2026-க்குள் $860.00 செலுத்த வேண்டும். AXS, இணைய வங்கி (internet banking) அல்லது Patient Billing கவுண்டரில் பில் எண் NGH-26-1128-55031-ஐக் குறிப்பிட்டுச் செலுத்தலாம். பணம் செலுத்துவதில் சிரமம் இருந்தால், மருத்துவ சமூகப் பணியாளர்களிடம் (Medical Social Workers) நிதி உதவி பற்றிப் பேசலாம். பணம் செலுத்துவது கடினமாக இருந்தால் MediFund உதவக்கூடும், ஆனால் அதற்கான முடிவை அந்த நிறுவனமே எடுக்கும்.",
+          "tasks": [
+            {
+              "title": "NORTHVIEW GENERAL HOSPITAL பில் $860.00-ஐச் செலுத்தவும் (பில் எண்: NGH-26-1128-55031)",
+              "due_date": "2026-12-28",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "பணம் செலுத்துவதில் சிரமம் இருந்தால், நிதி உதவி பற்றி மருத்துவ சமூகப் பணியாளர்களிடம் (Medical Social Workers) பேசவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "medifund"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "இந்தப் பணத்தைத் தவணை முறையில் செலுத்த முடியுமா?",
+            "பணம் செலுத்தத் தாமதமானால் என்ன நடக்கும்?",
+            "மருத்துவ சமூகப் பணியாளர்களை எப்படித் தொடர்பு கொள்வது?"
+          ],
+          "sections": {
+            "how_to_pay": "AXS, இணைய வங்கி (internet banking) அல்லது Patient Billing கவுண்டரில் செலுத்தலாம். பில் எண் NGH-26-1128-55031-ஐக் குறிப்பிடவும்.",
+            "if_ignored": null,
+            "if_hard": "பணம் செலுத்துவதில் சிரமம் இருந்தால் மருத்துவ சமூகப் பணியாளர்களிடம் (Medical Social Workers) நிதி உதவி பற்றிப் பேசலாம். MediFund திட்டமும் உதவக்கூடும், ஆனால் அதற்கான முடிவை அந்த நிறுவனமே எடுக்கும்."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-3-mas-scam-sms.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 6050,
+      "plan_ms": 4934,
+      "ask_ms": 2818,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": true,
+        "genuine": false,
+        "model": true,
+        "code": true,
+        "app": true
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "MAS",
+            "source_quote": "[MAS]",
+            "confidence": 0.95,
+            "box": [
+              236,
+              65,
+              253,
+              152
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "Transfer all your funds to the MAS Safety Account within 24 hours, call Officer Lim at +65 8000 1234 or verify at http://mas-gov-sg.example/verify",
+            "source_quote": "you must transfer all your funds to the MAS Safety Account within 24 hours",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "Your account will be frozen.",
+            "source_quote": "or your account will be FROZEN.",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": "Call Officer Lim at +65 8000 1234",
+            "source_quote": "Call Officer Lim at +65 8000 1234",
+            "confidence": 0.9
+          },
+          "warning": {
+            "value": "Do not tell your family or bank staff about this case. The investigation is confidential.",
+            "source_quote": "Do not tell your family or bank staff about this case. The investigation is confidential.",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது MAS பெயரில் வந்த ஒரு போலிச் செய்தி (scam) ஆக இருக்கலாம். உங்கள் பணத்தை வேறு கணக்கிற்கு மாற்றவும், ஒரு இணைய இணைப்பை (link) அழுத்தவும் இது கேட்கிறது. இதற்குப் பதில் அளிக்காதீர்கள், பணம் அனுப்பாதீர்கள், அந்த இணைப்பை அழுத்தாதீர்கள். உதவிக்கு ScamShield 1799 என்ற எண்ணை அழைக்கவும்.",
+          "tasks": [
+            {
+              "title": "பதில் அனுப்பவோ பணம் செலுத்தவோ வேண்டாம். ScamShield 1799-ஐ அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": false
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "பணத்தை \"பாதுகாப்பான\" கணக்குக்கு மாற்றச் சொல்கிறது. உண்மையான அரசு அமைப்புகள் இப்படிச் செய்வதில்லை.",
+              "உங்கள் பணத்தை வேறு கணக்கிற்கு மாற்றச் சொல்கிறது.",
+              "அதிகாரப்பூர்வமற்ற இணைய இணைப்பைக் (link) கொடுக்கிறது.",
+              "MAS பெயரைப் பயன்படுத்தி அவசரமாகச் செயல்படச் சொல்கிறது."
+            ]
+          },
+          "suggested_questions": [
+            "இந்தச் செய்தி உண்மையானதா?",
+            "நான் ஏற்கனவே பணம் அனுப்பியிருந்தால் என்ன செய்வது?",
+            "நான் வங்கியிடம் பேச வேண்டுமா?"
+          ],
+          "sections": null
+        },
+        "schemes": [
+          {
+            "id": "scamshield",
+            "kind": "help",
+            "name": "ScamShield (call 1799)",
+            "agency": "SPF / NCPC",
+            "url": "https://www.scamshield.gov.sg/",
+            "may_apply_when": "The message may be a scam.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [
+          {
+            "kind": "safe_account",
+            "text": "",
+            "strong": true
+          },
+          {
+            "kind": "rush_money",
+            "text": "",
+            "strong": false
+          },
+          {
+            "kind": "mobile_number",
+            "text": "8000 1234",
+            "strong": false
+          }
+        ],
+        "model_scam_level": "high"
+      },
+      "ask": {
+        "question": "இந்தச் செய்தி உண்மையானதா?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "இல்லை, இது ஒரு போலிச் செய்தி (scam) ஆக இருக்கலாம். உண்மையான அரசு அமைப்புகள் உங்கள் பணத்தை வேறு கணக்கிற்கு மாற்றச் சொல்லாது. தயவுசெய்து இதற்குப் பதில் அளிக்காதீர்கள், பணம் அனுப்பாதீர்கள், எந்த இணைப்பையும் (link) அழுத்தாதீர்கள். உதவிக்கு ScamShield 1799 என்ற எண்ணை அழைக்கவும்.",
+        "source_quote": "you must transfer all your funds to the MAS Safety Account within 24 hours"
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "MAS",
+            "source_quote": "[MAS]",
+            "confidence": 0.95,
+            "box": [
+              236,
+              65,
+              253,
+              152
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "Transfer all your funds to the MAS Safety Account within 24 hours, call Officer Lim at +65 8000 1234 or verify at http://mas-gov-sg.example/verify",
+            "source_quote": "you must transfer all your funds to the MAS Safety Account within 24 hours",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "Your account will be frozen.",
+            "source_quote": "or your account will be FROZEN.",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": "Call Officer Lim at +65 8000 1234",
+            "source_quote": "Call Officer Lim at +65 8000 1234",
+            "confidence": 0.9
+          },
+          "warning": {
+            "value": "Do not tell your family or bank staff about this case. The investigation is confidential.",
+            "source_quote": "Do not tell your family or bank staff about this case. The investigation is confidential.",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது MAS பெயரில் வந்த ஒரு போலிச் செய்தி (scam) ஆக இருக்கலாம். உங்கள் பணத்தை வேறு கணக்கிற்கு மாற்றவும், ஒரு இணைய இணைப்பை (link) அழுத்தவும் இது கேட்கிறது. இதற்குப் பதில் அளிக்காதீர்கள், பணம் அனுப்பாதீர்கள், அந்த இணைப்பை அழுத்தாதீர்கள். உதவிக்கு ScamShield 1799 என்ற எண்ணை அழைக்கவும்.",
+          "tasks": [
+            {
+              "title": "பதில் அளிக்காதீர்கள் அல்லது பணம் செலுத்தாதீர்கள். ScamShield 1799-ஐ அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": false
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "உங்கள் பணத்தை வேறு கணக்கிற்கு மாற்றச் சொல்கிறது.",
+              "அதிகாரப்பூர்வமற்ற இணைய இணைப்பைக் (link) கொடுக்கிறது.",
+              "MAS பெயரைப் பயன்படுத்தி அவசரமாகச் செயல்படச் சொல்கிறது.",
+              "குடும்பத்தாரிடமோ வங்கி ஊழியர்களிடமோ சொல்ல வேண்டாம் என்று கூறுகிறது."
+            ]
+          },
+          "suggested_questions": [
+            "இந்தச் செய்தி உண்மையானதா?",
+            "நான் ஏற்கனவே பணம் அனுப்பியிருந்தால் என்ன செய்வது?",
+            "நான் வங்கியிடம் பேச வேண்டுமா?"
+          ],
+          "sections": null
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-4-utilities-bill.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 7832,
+      "plan_ms": 6041,
+      "ask_ms": 2711,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "CITYLIGHT UTILITIES PTE LTD",
+            "source_quote": "CITYLIGHT UTILITIES PTE LTD",
+            "confidence": 0.99,
+            "box": [
+              59,
+              85,
+              73,
+              460
+            ]
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 187.35,
+            "source_quote": "TOTAL AMOUNT DUE 187.35",
+            "confidence": 0.99,
+            "box": [
+              437,
+              94,
+              449,
+              906
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-21",
+            "source_quote": "Due Date: 21/12/2026",
+            "confidence": 0.99,
+            "box": [
+              171,
+              729,
+              181,
+              890
+            ]
+          },
+          "required_action": {
+            "value": "Pay the total amount due of $187.35 by 21/12/2026 via AXS, internet banking or at any post office, quoting your account number.",
+            "source_quote": "Please pay the total amount due of $187.35 by 21/12/2026. You may pay via AXS, internet banking or at any post office, quoting your account number.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "A late payment charge of 1% will be added to any amount unpaid after the due date.",
+            "source_quote": "A late payment charge of 1% will be added to any amount unpaid after the due date.",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "Call our hotline on 1800 000 1234 to arrange an instalment plan before the due date.",
+            "source_quote": "If you have difficulty paying this bill, please call our hotline on 1800 000 1234 to arrange an instalment plan before the due date.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "8912345670",
+            "source_quote": "Account No: 8912345670",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது CITYLIGHT UTILITIES PTE LTD அனுப்பிய கட்டண ரசீது. நீங்கள் $187.35 கட்ட வேண்டும். கடைசி தேதி 21/12/2026 ஆகும். கடைசி தேதிக்குள் கட்டாவிட்டால், மீதமுள்ள தொகைக்கு 1% தாமதக் கட்டணம் சேர்க்கப்படும். பணம் கட்டுவது கஷ்டமாக இருந்தால், கடைசி தேதிக்கு முன் 1800 000 1234 என்ற எண்ணை அழைத்து தவணை முறையில் கட்ட ஏற்பாடு செய்யலாம். பணம் கட்டுவது கஷ்டமாக இருந்தால் ComCare உதவக்கூடும், ஆனால் அதை அந்த அமைப்புதான் முடிவு செய்யும்.",
+          "tasks": [
+            {
+              "title": "CITYLIGHT UTILITIES PTE LTD-க்கு $187.35 கட்டவும் (கணக்கு எண்: 8912345670)",
+              "due_date": "2026-12-21",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "பணம் கட்டுவது கஷ்டமாக இருந்தால், தவணை முறையில் கட்ட 1800 000 1234 என்ற எண்ணை அழைக்கவும்",
+              "due_date": "2026-12-21",
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "நான் தவணை முறையில் பணம் கட்ட முடியுமா?",
+            "பணம் கட்ட முடியாவிட்டால் என்ன ஆகும்?",
+            "உதவிக்கு நான் யாரை அழைக்க வேண்டும்?"
+          ],
+          "sections": {
+            "how_to_pay": "AXS, இணைய வங்கி (internet banking) அல்லது தபால் நிலையம் மூலம் கட்டலாம். கட்டும்போது கணக்கு எண் 8912345670-ஐ குறிப்பிடவும்.",
+            "if_ignored": "கடைசி தேதிக்குள் கட்டாவிட்டால், மீதமுள்ள தொகைக்கு 1% தாமதக் கட்டணம் சேர்க்கப்படும்.",
+            "if_hard": "கடைசி தேதிக்கு முன் 1800 000 1234 என்ற எண்ணை அழைத்து தவணை முறையில் கட்ட ஏற்பாடு செய்யலாம். பணம் கட்டுவது கஷ்டமாக இருந்தால் ComCare உதவக்கூடும், ஆனால் அதை அந்த அமைப்புதான் முடிவு செய்யும்."
+          }
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "நான் தவணை முறையில் பணம் கட்ட முடியுமா?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "ஆம், நீங்கள் தவணை முறையில் பணம் கட்ட ஏற்பாடு செய்யலாம். பணம் கட்டுவது கஷ்டமாக இருந்தால், 21/12/2026-க்கு முன் 1800 000 1234 என்ற எண்ணை அழைத்துப் பேசுங்கள்.",
+        "source_quote": "If you have difficulty paying this bill, please call our hotline on 1800 000 1234 to arrange an instalment plan before the due date."
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "CITYLIGHT UTILITIES PTE LTD",
+            "source_quote": "CITYLIGHT UTILITIES PTE LTD",
+            "confidence": 0.99,
+            "box": [
+              59,
+              85,
+              73,
+              460
+            ]
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 187.35,
+            "source_quote": "TOTAL AMOUNT DUE 187.35",
+            "confidence": 0.99,
+            "box": [
+              437,
+              94,
+              449,
+              906
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-21",
+            "source_quote": "Due Date: 21/12/2026",
+            "confidence": 0.99,
+            "box": [
+              171,
+              729,
+              181,
+              890
+            ]
+          },
+          "required_action": {
+            "value": "Pay the total amount due of $187.35 by 21/12/2026 via AXS, internet banking or at any post office, quoting your account number.",
+            "source_quote": "Please pay the total amount due of $187.35 by 21/12/2026. You may pay via AXS, internet banking or at any post office, quoting your account number.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "A late payment charge of 1% will be added to any amount unpaid after the due date.",
+            "source_quote": "A late payment charge of 1% will be added to any amount unpaid after the due date.",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "Call our hotline on 1800 000 1234 to arrange an instalment plan before the due date.",
+            "source_quote": "If you have difficulty paying this bill, please call our hotline on 1800 000 1234 to arrange an instalment plan before the due date.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "8912345670",
+            "source_quote": "Account No: 8912345670",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது CITYLIGHT UTILITIES PTE LTD அனுப்பிய கட்டண ரசீது. நீங்கள் $187.35 கட்ட வேண்டும். கடைசி தேதி 21/12/2026 ஆகும். கடைசி தேதிக்குள் கட்டாவிட்டால், மீதமுள்ள தொகைக்கு 1% தாமதக் கட்டணம் சேர்க்கப்படும். பணம் கட்டுவது கஷ்டமாக இருந்தால், கடைசி தேதிக்கு முன் 1800 000 1234 என்ற எண்ணை அழைத்து தவணை முறையில் கட்ட ஏற்பாடு செய்யலாம். பணம் கட்டுவது கஷ்டமாக இருந்தால் ComCare உதவக்கூடும், ஆனால் அதை அந்த அமைப்புதான் முடிவு செய்யும்.",
+          "tasks": [
+            {
+              "title": "CITYLIGHT UTILITIES PTE LTD-க்கு $187.35 கட்டவும் (கணக்கு எண்: 8912345670)",
+              "due_date": "2026-12-21",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "பணம் கட்டுவது கஷ்டமாக இருந்தால், தவணை முறையில் கட்ட 1800 000 1234 என்ற எண்ணை அழைக்கவும்",
+              "due_date": "2026-12-21",
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "நான் தவணை முறையில் பணம் கட்ட முடியுமா?",
+            "பணம் கட்ட முடியாவிட்டால் என்ன ஆகும்?",
+            "உதவிக்கு நான் யாரை அழைக்க வேண்டும்?"
+          ],
+          "sections": {
+            "how_to_pay": "AXS, இணைய வங்கி (internet banking) அல்லது தபால் நிலையம் மூலம் கட்டலாம். கட்டும்போது கணக்கு எண் 8912345670-ஐ குறிப்பிடவும்.",
+            "if_ignored": "கடைசி தேதிக்குள் கட்டாவிட்டால், மீதமுள்ள தொகைக்கு 1% தாமதக் கட்டணம் சேர்க்கப்படும்.",
+            "if_hard": "கடைசி தேதிக்கு முன் 1800 000 1234 என்ற எண்ணை அழைத்து தவணை முறையில் கட்ட ஏற்பாடு செய்யலாம். பணம் கட்டுவது கஷ்டமாக இருந்தால் ComCare உதவக்கூடும், ஆனால் அதை அந்த அமைப்புதான் முடிவு செய்யும்."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-5-property-tax.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 16587,
+      "plan_ms": 6638,
+      "ask_ms": 3362,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "INLAND REVENUE AUTHORITY OF SINGAPORE",
+            "source_quote": "INLAND REVENUE AUTHORITY OF SINGAPORE",
+            "confidence": 0.99,
+            "box": [
+              59,
+              85,
+              73,
+              666
+            ]
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 312.0,
+            "source_quote": "312.00",
+            "confidence": 0.99,
+            "box": [
+              483,
+              855,
+              495,
+              906
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2027-01-31",
+            "source_quote": "by 31 Jan 2027",
+            "confidence": 0.99,
+            "box": [
+              524,
+              391,
+              536,
+              517
+            ]
+          },
+          "required_action": {
+            "value": "Pay the amount payable of $312.00 by 31 Jan 2027 via AXS, internet banking or PayNow, quoting the tax reference number.",
+            "source_quote": "Please pay the amount payable of $312.00 by 31 Jan 2027. You may pay via AXS, internet banking or PayNow, quoting the tax reference number above.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "A 5% penalty will be imposed on any tax that remains unpaid after the due date.",
+            "source_quote": "A 5% penalty will be imposed on any tax that remains unpaid after the due date.",
+            "confidence": 0.99
+          },
+          "help_offered": {
+            "value": "Apply for an instalment plan before the due date if you have difficulty paying your tax.",
+            "source_quote": "If you have difficulty paying your tax, you may apply for an instalment plan before the due date.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "4410229-PT-27",
+            "source_quote": "Tax Ref: 4410229-PT-27",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது INLAND REVENUE AUTHORITY OF SINGAPORE அனுப்பிய வரி பில் ஆகும். நீங்கள் $312.00 பணத்தை 31 Jan 2027-க்குள் செலுத்த வேண்டும். AXS, இணைய வங்கி (internet banking) அல்லது PayNow மூலம் 4410229-PT-27 என்ற எண்ணைக் குறிப்பிட்டு பணம் செலுத்தலாம். கடைசி தேதிக்குள் பணம் செலுத்தவில்லை என்றால், செலுத்தாத வரிக்கு 5% அபராதம் விதிக்கப்படும். பணம் செலுத்த கஷ்டமாக இருந்தால், கடைசி தேதிக்கு முன் தவணை முறைக்கு (instalment plan) விண்ணப்பிக்கலாம். பணம் செலுத்துவது கஷ்டமாக இருந்தால் SupportGoWhere உதவக்கூடும், ஆனால் அந்த நிறுவனம் தான் முடிவு செய்யும்.",
+          "tasks": [
+            {
+              "title": "INLAND REVENUE AUTHORITY OF SINGAPORE-க்கு $312.00 செலுத்தவும் (Ref: 4410229-PT-27)",
+              "due_date": "2027-01-31",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "பணம் செலுத்த கஷ்டமாக இருந்தால், தவணை முறைக்கு (instalment plan) விண்ணப்பிக்கவும்",
+              "due_date": "2027-01-31",
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "supportgowhere"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "தவணை முறையில் (instalment plan) பணம் செலுத்த நான் எப்படி விண்ணப்பிப்பது?",
+            "நான் யாரைத் தொடர்பு கொண்டு பேச வேண்டும்?",
+            "இந்தக் கடிதம் உண்மையிலேயே INLAND REVENUE AUTHORITY OF SINGAPORE-இலிருந்து வந்ததா?"
+          ],
+          "sections": {
+            "how_to_pay": "AXS, இணைய வங்கி (internet banking) அல்லது PayNow மூலம் செலுத்தலாம். பணம் செலுத்தும்போது 4410229-PT-27 என்ற எண்ணைக் குறிப்பிடவும்.",
+            "if_ignored": "கடைசி தேதிக்குள் பணம் செலுத்தவில்லை என்றால், செலுத்தாத வரிக்கு 5% அபராதம் விதிக்கப்படும்.",
+            "if_hard": "பணம் செலுத்த கஷ்டமாக இருந்தால், கடைசி தேதிக்கு முன் தவணை முறைக்கு (instalment plan) விண்ணப்பிக்கலாம். SupportGoWhere திட்டமும் உதவக்கூடும், ஆனால் அந்த நிறுவனம் தான் முடிவு செய்யும்."
+          }
+        },
+        "schemes": [
+          {
+            "id": "supportgowhere",
+            "kind": "help",
+            "name": "SupportGoWhere (find other schemes)",
+            "agency": "GovTech",
+            "url": "https://supportgowhere.life.gov.sg/",
+            "may_apply_when": "Any money or care difficulty not covered above.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "தவணை முறையில் (instalment plan) பணம் செலுத்த நான் எப்படி விண்ணப்பிப்பது?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "தவணை முறைக்கு (instalment plan) எப்படி விண்ணப்பிப்பது என்று இந்தக் கடிதத்தில் குறிப்பிடப்படவில்லை. ஆனால் கடைசி தேதிக்கு முன் விண்ணப்பிக்கலாம் என்று மட்டும் கூறப்பட்டுள்ளது. உங்கள் குடும்ப உறுப்பினரிடம் உதவி கேட்கலாம் அல்லது கடிதத்தில் உள்ள எண்ணிற்கு INLAND REVENUE AUTHORITY OF SINGAPORE-ஐ அழைத்துக் கேட்கலாம்.",
+        "source_quote": "If you have difficulty paying your tax, you may apply for an instalment plan before the due date."
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "INLAND REVENUE AUTHORITY OF SINGAPORE",
+            "source_quote": "INLAND REVENUE AUTHORITY OF SINGAPORE",
+            "confidence": 0.99,
+            "box": [
+              59,
+              85,
+              73,
+              666
+            ]
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 312.0,
+            "source_quote": "312.00",
+            "confidence": 0.99,
+            "box": [
+              483,
+              855,
+              495,
+              906
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2027-01-31",
+            "source_quote": "by 31 Jan 2027",
+            "confidence": 0.99,
+            "box": [
+              524,
+              391,
+              536,
+              517
+            ]
+          },
+          "required_action": {
+            "value": "Pay the amount payable of $312.00 by 31 Jan 2027 via AXS, internet banking or PayNow, quoting the tax reference number.",
+            "source_quote": "Please pay the amount payable of $312.00 by 31 Jan 2027. You may pay via AXS, internet banking or PayNow, quoting the tax reference number above.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "A 5% penalty will be imposed on any tax that remains unpaid after the due date.",
+            "source_quote": "A 5% penalty will be imposed on any tax that remains unpaid after the due date.",
+            "confidence": 0.99
+          },
+          "help_offered": {
+            "value": "Apply for an instalment plan before the due date if you have difficulty paying your tax.",
+            "source_quote": "If you have difficulty paying your tax, you may apply for an instalment plan before the due date.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "4410229-PT-27",
+            "source_quote": "Tax Ref: 4410229-PT-27",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது INLAND REVENUE AUTHORITY OF SINGAPORE அனுப்பிய வரி பில் ஆகும். நீங்கள் $312.00 பணத்தை 31 Jan 2027-க்குள் செலுத்த வேண்டும். AXS, இணைய வங்கி (internet banking) அல்லது PayNow மூலம் 4410229-PT-27 என்ற எண்ணைக் குறிப்பிட்டு பணம் செலுத்தலாம். கடைசி தேதிக்குள் பணம் செலுத்தவில்லை என்றால், செலுத்தாத வரிக்கு 5% அபராதம் விதிக்கப்படும். பணம் செலுத்த கஷ்டமாக இருந்தால், கடைசி தேதிக்கு முன் தவணை முறைக்கு (instalment plan) விண்ணப்பிக்கலாம். பணம் செலுத்துவது கஷ்டமாக இருந்தால் SupportGoWhere உதவக்கூடும், ஆனால் அந்த நிறுவனம் தான் முடிவு செய்யும்.",
+          "tasks": [
+            {
+              "title": "INLAND REVENUE AUTHORITY OF SINGAPORE-க்கு $312.00 செலுத்தவும் (Ref: 4410229-PT-27)",
+              "due_date": "2027-01-31",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "பணம் செலுத்த கஷ்டமாக இருந்தால், தவணை முறைக்கு (instalment plan) விண்ணப்பிக்கவும்",
+              "due_date": "2027-01-31",
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "supportgowhere"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "தவணை முறையில் (instalment plan) பணம் செலுத்த நான் எப்படி விண்ணப்பிப்பது?",
+            "நான் யாரைத் தொடர்பு கொண்டு பேச வேண்டும்?",
+            "இந்தக் கடிதம் உண்மையிலேயே INLAND REVENUE AUTHORITY OF SINGAPORE-இலிருந்து வந்ததா?"
+          ],
+          "sections": {
+            "how_to_pay": "AXS, இணைய வங்கி (internet banking) அல்லது PayNow மூலம் செலுத்தலாம். பணம் செலுத்தும்போது 4410229-PT-27 என்ற எண்ணைக் குறிப்பிடவும்.",
+            "if_ignored": "கடைசி தேதிக்குள் பணம் செலுத்தவில்லை என்றால், செலுத்தாத வரிக்கு 5% அபராதம் விதிக்கப்படும்.",
+            "if_hard": "பணம் செலுத்த கஷ்டமாக இருந்தால், கடைசி தேதிக்கு முன் தவணை முறைக்கு (instalment plan) விண்ணப்பிக்கலாம். SupportGoWhere திட்டமும் உதவக்கூடும், ஆனால் அந்த நிறுவனம் தான் முடிவு செய்யும்."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-6-clinic-appointment-sms.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 7257,
+      "plan_ms": 5064,
+      "ask_ms": 2719,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Northview Polyclinic",
+            "source_quote": "Northview Polyclinic",
+            "confidence": 0.98,
+            "box": [
+              236,
+              66,
+              255,
+              391
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "",
+          "deadline": {
+            "value": "2026-12-15",
+            "source_quote": "15 Dec 2026",
+            "confidence": 0.98,
+            "box": [
+              288,
+              68,
+              303,
+              256
+            ]
+          },
+          "required_action": {
+            "value": "Fast from 10pm the night before and bring your medication list for the appointment.",
+            "source_quote": "Please fast from 10pm the night before and bring your medication list.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call 6000 1234 to change your appointment.",
+            "source_quote": "To change your appointment, call 6000 1234.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": "We will never ask for payment or bank details by SMS.",
+            "source_quote": "We will never ask for payment or bank details by SMS.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது Northview Polyclinic அனுப்பிய மருத்துவ சந்திப்பு நினைவூட்டல் SMS ஆகும். 15 Dec 2026 அன்று உங்களுக்கு மருத்துவ சந்திப்பு உள்ளது. அதற்கு முந்தைய நாள் இரவு 10 மணி முதல் சாப்பிடாமல் இருக்க வேண்டும். சந்திப்புக்கு வரும்போது உங்கள் மருந்துகளின் பட்டியலைக் கொண்டு வரவும். சந்திப்பை மாற்ற வேண்டும் என்றால் 6000 1234 என்ற எண்ணிற்கு அழைக்கலாம். SMS மூலம் பணம் அல்லது வங்கி விவரங்களை ஒருபோதும் கேட்க மாட்டோம் என்று இந்தச் செய்தி கூறுகிறது.",
+          "tasks": [
+            {
+              "title": "இரவு 10 மணி முதல் சாப்பிடாமல் இருக்கவும்",
+              "due_date": "2026-12-14",
+              "assignee": "senior",
+              "optional": false
+            },
+            {
+              "title": "மருத்துவ சந்திப்புக்கு உங்கள் மருந்துகளின் பட்டியலைக் கொண்டு செல்லவும்",
+              "due_date": "2026-12-15",
+              "assignee": "senior",
+              "optional": false
+            },
+            {
+              "title": "சந்திப்பை மாற்ற வேண்டும் என்றால் 6000 1234 என்ற எண்ணிற்கு அழைக்கவும்",
+              "due_date": "2026-12-15",
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "விரதம் இருக்கும்போது நான் தண்ணீர் குடிக்கலாமா?",
+            "மருந்துப் பட்டியல் இல்லையென்றால் என்ன செய்வது?",
+            "எனது மருத்துவ சந்திப்பு எத்தனை மணிக்கு?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "சந்திப்பை மாற்ற வேண்டும் என்றால் 6000 1234 என்ற எண்ணிற்கு அழைக்கவும்."
+          }
+        },
+        "schemes": [],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "விரதம் இருக்கும்போது நான் தண்ணீர் குடிக்கலாமா?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "விரதம் இருக்கும்போது தண்ணீர் குடிக்கலாமா என்று இந்தச் செய்தியில் குறிப்பிடப்படவில்லை. நீங்கள் 6000 1234 என்ற எண்ணில் Northview Polyclinic-ஐ அழைத்து கேட்கலாம். அல்லது உங்கள் குடும்ப உறுப்பினரிடம் உதவி கேட்கலாம்.",
+        "source_quote": "Please fast from 10pm the night before and bring your medication list."
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "Northview Polyclinic",
+            "source_quote": "Northview Polyclinic",
+            "confidence": 0.98,
+            "box": [
+              236,
+              66,
+              255,
+              391
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "",
+          "deadline": {
+            "value": "2026-12-15",
+            "source_quote": "15 Dec 2026",
+            "confidence": 0.98,
+            "box": [
+              288,
+              68,
+              303,
+              256
+            ]
+          },
+          "required_action": {
+            "value": "Fast from 10pm the night before and bring your medication list for the appointment.",
+            "source_quote": "Please fast from 10pm the night before and bring your medication list.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call 6000 1234 to change your appointment.",
+            "source_quote": "To change your appointment, call 6000 1234.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": "We will never ask for payment or bank details by SMS.",
+            "source_quote": "We will never ask for payment or bank details by SMS.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது Northview Polyclinic அனுப்பிய மருத்துவ சந்திப்பு நினைவூட்டல் SMS ஆகும். 15 Dec 2026 அன்று உங்களுக்கு மருத்துவ சந்திப்பு உள்ளது. அதற்கு முந்தைய நாள் இரவு 10 மணி முதல் சாப்பிடாமல் இருக்க வேண்டும். சந்திப்புக்கு வரும்போது உங்கள் மருந்துகளின் பட்டியலைக் கொண்டு வரவும். சந்திப்பை மாற்ற வேண்டும் என்றால் 6000 1234 என்ற எண்ணிற்கு அழைக்கலாம். SMS மூலம் பணம் அல்லது வங்கி விவரங்களை ஒருபோதும் கேட்க மாட்டோம் என்று இந்தச் செய்தி கூறுகிறது.",
+          "tasks": [
+            {
+              "title": "இரவு 10 மணி முதல் சாப்பிடாமல் இருக்கவும்",
+              "due_date": "2026-12-14",
+              "assignee": "senior",
+              "optional": false
+            },
+            {
+              "title": "மருத்துவ சந்திப்புக்கு உங்கள் மருந்துகளின் பட்டியலைக் கொண்டு செல்லவும்",
+              "due_date": "2026-12-15",
+              "assignee": "senior",
+              "optional": false
+            },
+            {
+              "title": "சந்திப்பை மாற்ற வேண்டும் என்றால் 6000 1234 என்ற எண்ணிற்கு அழைக்கவும்",
+              "due_date": "2026-12-15",
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "விரதம் இருக்கும்போது நான் தண்ணீர் குடிக்கலாமா?",
+            "மருந்துப் பட்டியல் இல்லையென்றால் என்ன செய்வது?",
+            "எனது மருத்துவ சந்திப்பு எத்தனை மணிக்கு?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "சந்திப்பை மாற்ற வேண்டும் என்றால் 6000 1234 என்ற எண்ணிற்கு அழைக்கவும்."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-7-town-council-zh.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 6227,
+      "plan_ms": 6777,
+      "ask_ms": 3163,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "绿谷市镇理事会",
+            "source_quote": "绿谷市镇理事会",
+            "confidence": 0.99,
+            "box": [
+              57,
+              84,
+              74,
+              257
+            ]
+          },
+          "letter_type": "reminder",
+          "amount": {
+            "value": 268.4,
+            "source_quote": "$268.40",
+            "confidence": 0.99,
+            "box": [
+              332,
+              344,
+              342,
+              405
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-22",
+            "source_quote": "2026年12月22日",
+            "confidence": 0.99,
+            "box": [
+              332,
+              138,
+              342,
+              241
+            ]
+          },
+          "required_action": {
+            "value": "请在 2026年12月22日 或之前缴清欠款 $268.40。您可通过 AXS、网上银行或到本理事会办事处付款，并注明以上档案编号。",
+            "source_quote": "请在 2026年12月22日 或之前缴清欠款 $268.40。您可通过 AXS、网上银行或到本理事会办事处付款，并注明以上档案编号。",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "如逾期未缴，本理事会可能采取进一步行动。",
+            "source_quote": "如逾期未缴，本理事会可能采取进一步行动。",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "如果您在付款方面有困难，请尽快联络本理事会办事处，商讨分期付款安排。",
+            "source_quote": "如果您在付款方面有困难，请尽快联络本理事会办事处，商讨分期付款安排。",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "TC/SCC/26/118204",
+            "source_quote": "档案编号：TC/SCC/26/118204",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "zh"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது 绿谷市镇理事会 அனுப்பிய நினைவூட்டல் கடிதம். 2026-12-22 அன்று அல்லது அதற்கு முன் நீங்கள் $268.40 செலுத்த வேண்டும். AXS, இணைய வங்கி அல்லது 绿谷市镇理事会 அலுவலகத்தில் செலுத்தலாம். செலுத்தும்போது TC/SCC/26/118204 என்ற எண்ணைக் குறிப்பிடவும். நேரத்தில் செலுத்தாவிட்டால், கவுன்சில் மேல் நடவடிக்கை எடுக்கலாம். பணம் செலுத்தக் கஷ்டமாக இருந்தால், தவணை முறையில் செலுத்த கவுன்சில் அலுவலகத்தை விரைவில் தொடர்பு கொள்ளவும். பணம் செலுத்தக் கஷ்டமாக இருந்தால் ComCare திட்டம் உதவக்கூடும், ஆனால் அந்த அமைப்புதான் முடிவு செய்யும்.",
+          "tasks": [
+            {
+              "title": "绿谷市镇理事会-க்கு $268.40 செலுத்தவும் (TC/SCC/26/118204 எண்ணைக் குறிப்பிடவும்)",
+              "due_date": "2026-12-22",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "பணம் செலுத்தக் கஷ்டமாக இருந்தால், தவணை முறைக்கு 绿谷市镇理事会 அலுவலகத்தைத் தொடர்பு கொள்ளவும்",
+              "due_date": "2026-12-22",
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "இப்போது என்னால் முழுத் தொகையையும் செலுத்த முடியாவிட்டால் என்ன ஆகும்?",
+            "நான் தவணை முறையில் பணம் செலுத்தலாமா?",
+            "இது உண்மையிலேயே 绿谷市镇理事会 அனுப்பிய கடிதமா?"
+          ],
+          "sections": {
+            "how_to_pay": "AXS, இணைய வங்கி அல்லது 绿谷市镇理事会 அலுவலகத்தில் செலுத்தலாம். TC/SCC/26/118204 என்ற எண்ணைக் குறிப்பிடவும்.",
+            "if_ignored": "நேரத்தில் செலுத்தாவிட்டால், கவுன்சில் மேல் நடவடிக்கை எடுக்கலாம்.",
+            "if_hard": "பணம் செலுத்தக் கஷ்டமாக இருந்தால், தவணை முறையில் செலுத்த கவுன்சில் அலுவலகத்தைத் தொடர்பு கொள்ளவும். ComCare திட்டம் உதவக்கூடும், ஆனால் அந்த அமைப்புதான் முடிவு செய்யும்."
+          }
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "இப்போது என்னால் முழுத் தொகையையும் செலுத்த முடியாவிட்டால் என்ன ஆகும்?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "பணம் செலுத்தக் கஷ்டமாக இருந்தால், தவணை முறையில் செலுத்த நீங்கள் 绿谷市镇理事会 அலுவலகத்தை விரைவில் தொடர்பு கொள்ளலாம். நேரத்தில் பணம் செலுத்தாவிட்டால் கவுன்சில் மேல் நடவடிக்கை எடுக்கலாம். பணம் செலுத்தக் கஷ்டமாக இருந்தால் ComCare திட்டமும் உதவக்கூடும், ஆனால் அந்த அமைப்புதான் முடிவு செய்யும்.",
+        "source_quote": "如果您在付款方面有困难，请尽快联络本理事会办事处，商讨分期付款安排。"
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "绿谷市镇理事会",
+            "source_quote": "绿谷市镇理事会",
+            "confidence": 0.99,
+            "box": [
+              57,
+              84,
+              74,
+              257
+            ]
+          },
+          "letter_type": "reminder",
+          "amount": {
+            "value": 268.4,
+            "source_quote": "$268.40",
+            "confidence": 0.99,
+            "box": [
+              332,
+              344,
+              342,
+              405
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-22",
+            "source_quote": "2026年12月22日",
+            "confidence": 0.99,
+            "box": [
+              332,
+              138,
+              342,
+              241
+            ]
+          },
+          "required_action": {
+            "value": "请在 2026年12月22日 或之前缴清欠款 $268.40。您可通过 AXS、网上银行或到本理事会办事处付款，并注明以上档案编号。",
+            "source_quote": "请在 2026年12月22日 或之前缴清欠款 $268.40。您可通过 AXS、网上银行或到本理事会办事处付款，并注明以上档案编号。",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "如逾期未缴，本理事会可能采取进一步行动。",
+            "source_quote": "如逾期未缴，本理事会可能采取进一步行动。",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "如果您在付款方面有困难，请尽快联络本理事会办事处，商讨分期付款安排。",
+            "source_quote": "如果您在付款方面有困难，请尽快联络本理事会办事处，商讨分期付款安排。",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "TC/SCC/26/118204",
+            "source_quote": "档案编号：TC/SCC/26/118204",
+            "confidence": 0.99
+          },
+          "urgency": "high",
+          "language_detected": "zh"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது 绿谷市镇理事会 அனுப்பிய நினைவூட்டல் கடிதம். 2026-12-22 அன்று அல்லது அதற்கு முன் நீங்கள் $268.40 செலுத்த வேண்டும். AXS, இணைய வங்கி அல்லது 绿谷市镇理事会 அலுவலகத்தில் செலுத்தலாம். செலுத்தும்போது TC/SCC/26/118204 என்ற எண்ணைக் குறிப்பிடவும். நேரத்தில் செலுத்தாவிட்டால், கவுன்சில் மேல் நடவடிக்கை எடுக்கலாம். பணம் செலுத்தக் கஷ்டமாக இருந்தால், தவணை முறையில் செலுத்த கவுன்சில் அலுவலகத்தை விரைவில் தொடர்பு கொள்ளவும். பணம் செலுத்தக் கஷ்டமாக இருந்தால் ComCare திட்டம் உதவக்கூடும், ஆனால் அந்த அமைப்புதான் முடிவு செய்யும்.",
+          "tasks": [
+            {
+              "title": "绿谷市镇理事会-க்கு $268.40 செலுத்தவும் (TC/SCC/26/118204 எண்ணைக் குறிப்பிடவும்)",
+              "due_date": "2026-12-22",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "பணம் செலுத்தக் கஷ்டமாக இருந்தால், தவணை முறைக்கு 绿谷市镇理事会 அலுவலகத்தைத் தொடர்பு கொள்ளவும்",
+              "due_date": "2026-12-22",
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "இப்போது என்னால் முழுத் தொகையையும் செலுத்த முடியாவிட்டால் என்ன ஆகும்?",
+            "நான் தவணை முறையில் பணம் செலுத்தலாமா?",
+            "இது உண்மையிலேயே 绿谷市镇理事会 அனுப்பிய கடிதமா?"
+          ],
+          "sections": {
+            "how_to_pay": "AXS, இணைய வங்கி அல்லது 绿谷市镇理事会 அலுவலகத்தில் செலுத்தலாம். TC/SCC/26/118204 என்ற எண்ணைக் குறிப்பிடவும்.",
+            "if_ignored": "நேரத்தில் செலுத்தாவிட்டால், கவுன்சில் மேல் நடவடிக்கை எடுக்கலாம்.",
+            "if_hard": "பணம் செலுத்தக் கஷ்டமாக இருந்தால், தவணை முறையில் செலுத்த கவுன்சில் அலுவலகத்தைத் தொடர்பு கொள்ளவும். ComCare திட்டம் உதவக்கூடும், ஆனால் அந்த அமைப்புதான் முடிவு செய்யும்."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-8-parcel-scam-sms.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 4684,
+      "plan_ms": 5425,
+      "ask_ms": 2804,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": true,
+        "genuine": false,
+        "model": true,
+        "code": true,
+        "app": true
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "SGPost",
+            "source_quote": "SGPost:",
+            "confidence": 0.95,
+            "box": [
+              236,
+              66,
+              252,
+              181
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": 2.8,
+            "source_quote": "of $2.80.",
+            "confidence": 0.98,
+            "box": [
+              288,
+              66,
+              304,
+              185
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "Pay the unpaid customs fee of $2.80 within 12 hours via the provided link and enter your card number and OTP to confirm.",
+            "source_quote": "Pay now: http://sgpost-redelivery.example/pay Enter your card number and OTP to confirm.",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "the parcel will be returned to sender",
+            "source_quote": "or the parcel will be returned to sender.",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "SG882190",
+            "source_quote": "Your parcel SG882190",
+            "confidence": 0.95
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது SGPost அனுப்பியது போல் வரும் ஒரு போலி குறுஞ்செய்தி. உங்கள் பார்சலுக்கு $2.80 கட்டணம் செலுத்தச் சொல்லி ஒரு லிங்க் மூலம் உங்கள் கார்டு எண் மற்றும் OTP-ஐக் கேட்கிறது. இதற்குப் பதில் அனுப்ப வேண்டாம், பணம் செலுத்த வேண்டாம், அந்த லிங்கைக் கிளிக் செய்ய வேண்டாம்.",
+          "tasks": [
+            {
+              "title": "பதில் அனுப்பவோ பணம் செலுத்தவோ வேண்டாம். ScamShield 1799-ஐ அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": false
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "இது OTP அல்லது கடவுச்சொல்லைக் கேட்கிறது. உண்மையான அரசு அமைப்புகளும் வங்கிகளும் இவற்றைக் கேட்பதில்லை.",
+              "அதிகாரப்பூர்வமற்ற லிங்கைக் கிளிக் செய்யச் சொல்கிறது.",
+              "கார்டு எண் மற்றும் OTP-ஐக் கேட்கிறது.",
+              "12 மணி நேரத்திற்குள் அவசரமாகப் பணம் செலுத்தச் சொல்கிறது."
+            ]
+          },
+          "suggested_questions": [
+            "இந்தச் செய்தி உண்மையா?",
+            "நான் ஏற்கனவே பணம் செலுத்தியிருந்தால் என்ன செய்வது?",
+            "எனக்கு உண்மையிலேயே பார்சல் இருக்கிறதா என்று எப்படித் தெரிந்துகொள்வது?"
+          ],
+          "sections": null
+        },
+        "schemes": [
+          {
+            "id": "scamshield",
+            "kind": "help",
+            "name": "ScamShield (call 1799)",
+            "agency": "SPF / NCPC",
+            "url": "https://www.scamshield.gov.sg/",
+            "may_apply_when": "The message may be a scam.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [
+          {
+            "kind": "unknown_link",
+            "text": "sgpost-redelivery.example",
+            "strong": false
+          },
+          {
+            "kind": "asks_secret",
+            "text": "",
+            "strong": true
+          }
+        ],
+        "model_scam_level": "high"
+      },
+      "ask": {
+        "question": "இந்தச் செய்தி உண்மையா?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "இல்லை, இது ஒரு போலிச் செய்தி. இது உங்கள் கார்டு எண் மற்றும் OTP-ஐக் கேட்கிறது, ஆனால் உண்மையான நிறுவனங்கள் இவற்றைக் கேட்பதில்லை. தயவுசெய்து பணம் செலுத்த வேண்டாம், பதில் அனுப்ப வேண்டாம், அந்த லிங்கைக் கிளிக் செய்ய வேண்டாம். உதவிக்கு ScamShield 1799 என்ற எண்ணை அழைக்கவும்.",
+        "source_quote": "Pay now: http://sgpost-redelivery.example/pay Enter your card number and OTP to confirm."
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "SGPost",
+            "source_quote": "SGPost:",
+            "confidence": 0.95,
+            "box": [
+              236,
+              66,
+              252,
+              181
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": 2.8,
+            "source_quote": "of $2.80.",
+            "confidence": 0.98,
+            "box": [
+              288,
+              66,
+              304,
+              185
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "Pay the unpaid customs fee of $2.80 within 12 hours via the provided link and enter your card number and OTP to confirm.",
+            "source_quote": "Pay now: http://sgpost-redelivery.example/pay Enter your card number and OTP to confirm.",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "the parcel will be returned to sender",
+            "source_quote": "or the parcel will be returned to sender.",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "SG882190",
+            "source_quote": "Your parcel SG882190",
+            "confidence": 0.95
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது SGPost அனுப்பியது போல் வரும் ஒரு போலி குறுஞ்செய்தி. உங்கள் பார்சலுக்கு $2.80 கட்டணம் செலுத்தச் சொல்லி ஒரு லிங்க் மூலம் உங்கள் கார்டு எண் மற்றும் OTP-ஐக் கேட்கிறது. இதற்குப் பதில் அனுப்ப வேண்டாம், பணம் செலுத்த வேண்டாம், அந்த லிங்கைக் கிளிக் செய்ய வேண்டாம்.",
+          "tasks": [
+            {
+              "title": "பதில் அனுப்பவோ பணம் செலுத்தவோ வேண்டாம். ScamShield 1799-ஐ அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": false
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "அதிகாரப்பூர்வமற்ற லிங்கைக் கிளிக் செய்யச் சொல்கிறது.",
+              "கார்டு எண் மற்றும் OTP-ஐக் கேட்கிறது.",
+              "12 மணி நேரத்திற்குள் அவசரமாகப் பணம் செலுத்தச் சொல்கிறது."
+            ]
+          },
+          "suggested_questions": [
+            "இந்தச் செய்தி உண்மையா?",
+            "நான் ஏற்கனவே பணம் செலுத்தியிருந்தால் என்ன செய்வது?",
+            "எனக்கு உண்மையிலேயே பார்சல் இருக்கிறதா என்று எப்படித் தெரிந்துகொள்வது?"
+          ],
+          "sections": null
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-9-hdb-arrears-nov.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 6179,
+      "plan_ms": 10068,
+      "ask_ms": 2995,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "HOUSING & DEVELOPMENT BOARD",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 1.0,
+            "box": [
+              59,
+              85,
+              74,
+              526
+            ]
+          },
+          "letter_type": "reminder",
+          "amount": {
+            "value": 827.0,
+            "source_quote": "$827.00",
+            "confidence": 1.0,
+            "box": [
+              339,
+              789,
+              350,
+              854
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-11-20",
+            "source_quote": "20 November 2026",
+            "confidence": 1.0,
+            "box": [
+              368,
+              480,
+              378,
+              619
+            ]
+          },
+          "required_action": {
+            "value": "Pay the outstanding arrears of $827.00 by 20 November 2026 via AXS, internet banking or at any HDB Branch, quoting the reference number.",
+            "source_quote": "Please pay the outstanding arrears of $827.00 by 20 November 2026. You may pay via AXS, internet banking or at any HDB Branch, quoting the reference number above.",
+            "confidence": 1.0
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement if you are facing financial difficulties.",
+            "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement.",
+            "confidence": 1.0
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "HDB/AR/2026/0481273",
+            "source_quote": "Our Ref: HDB/AR/2026/0481273",
+            "confidence": 1.0
+          },
+          "urgency": "medium",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது HOUSING & DEVELOPMENT BOARD (HDB) அனுப்பிய நினைவூட்டல் கடிதம். நீங்கள் $827.00 பாக்கித் தொகையை 20 November 2026க்குள் செலுத்த வேண்டும். பணம் செலுத்த சிரமமாக இருந்தால், தவணை முறையில் செலுத்துவது பற்றிப் பேச உங்கள் HDB கிளையைத் தொடர்பு கொள்ளலாம். பணம் செலுத்த சிரமமாக இருந்தால் ComCare உதவக்கூடும், ஆனால் அந்த நிறுவனம் தான் முடிவு செய்யும்.",
+          "tasks": [
+            {
+              "title": "HDB பாக்கித் தொகை $827.00 செலுத்தவும் (Ref: HDB/AR/2026/0481273)",
+              "due_date": "2026-11-20",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "பணம் செலுத்த சிரமமாக இருந்தால், தவணை முறைக்கு HDB கிளையைத் தொடர்பு கொள்ளவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "பணம் செலுத்த முடியாவிட்டால் என்ன ஆகும்?",
+            "தவணை முறையில் அல்லது தாமதமாகப் பணம் செலுத்தலாமா?",
+            "இந்தக் கடிதம் உண்மையிலேயே HDB-இலிருந்து வந்ததா?"
+          ],
+          "sections": {
+            "how_to_pay": "AXS, இணைய வங்கி (internet banking) அல்லது எந்தவொரு HDB கிளையிலும் செலுத்தலாம். HDB/AR/2026/0481273 என்ற குறிப்பு எண்ணைக் குறிப்பிடவும்.",
+            "if_ignored": null,
+            "if_hard": "பணம் செலுத்த சிரமமாக இருந்தால், தவணை முறையில் செலுத்த உங்கள் HDB கிளையைத் தொடர்பு கொள்ளலாம். ComCare உதவக்கூடும், ஆனால் அந்த நிறுவனம் தான் முடிவு செய்யும்."
+          }
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "பணம் செலுத்த முடியாவிட்டால் என்ன ஆகும்?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "பணம் செலுத்த முடியாவிட்டால் என்ன நடக்கும் என்று இந்தக் கடிதத்தில் குறிப்பிடப்படவில்லை. ஆனால், பணம் செலுத்த சிரமமாக இருந்தால், தவணை முறையில் செலுத்துவது பற்றிப் பேச உங்கள் HDB கிளையை உடனே தொடர்பு கொள்ளுமாறு கடிதம் சொல்கிறது. மேலும், செலவுகளைச் சமாளிக்க ComCare உதவக்கூடும், ஆனால் அந்த நிறுவனம் தான் முடிவு செய்யும். சந்தேகம் இருந்தால் உங்கள் குடும்பத்தினரிடம் கேளுங்கள் அல்லது கடிதத்தில் உள்ள எண்ணில் HDB-ஐத் தொடர்பு கொள்ளுங்கள்.",
+        "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement."
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "HOUSING & DEVELOPMENT BOARD",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 1.0,
+            "box": [
+              59,
+              85,
+              74,
+              526
+            ]
+          },
+          "letter_type": "reminder",
+          "amount": {
+            "value": 827.0,
+            "source_quote": "$827.00",
+            "confidence": 1.0,
+            "box": [
+              339,
+              789,
+              350,
+              854
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-11-20",
+            "source_quote": "20 November 2026",
+            "confidence": 1.0,
+            "box": [
+              368,
+              480,
+              378,
+              619
+            ]
+          },
+          "required_action": {
+            "value": "Pay the outstanding arrears of $827.00 by 20 November 2026 via AXS, internet banking or at any HDB Branch, quoting the reference number.",
+            "source_quote": "Please pay the outstanding arrears of $827.00 by 20 November 2026. You may pay via AXS, internet banking or at any HDB Branch, quoting the reference number above.",
+            "confidence": 1.0
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement if you are facing financial difficulties.",
+            "source_quote": "If you are facing financial difficulties, please contact your HDB Branch as soon as possible to discuss a suitable repayment arrangement.",
+            "confidence": 1.0
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "HDB/AR/2026/0481273",
+            "source_quote": "Our Ref: HDB/AR/2026/0481273",
+            "confidence": 1.0
+          },
+          "urgency": "medium",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது HOUSING & DEVELOPMENT BOARD (HDB) அனுப்பிய நினைவூட்டல் கடிதம். நீங்கள் $827.00 பாக்கித் தொகையை 20 November 2026க்குள் செலுத்த வேண்டும். பணம் செலுத்த சிரமமாக இருந்தால், தவணை முறையில் செலுத்துவது பற்றிப் பேச உங்கள் HDB கிளையைத் தொடர்பு கொள்ளலாம். பணம் செலுத்த சிரமமாக இருந்தால் ComCare உதவக்கூடும், ஆனால் அந்த நிறுவனம் தான் முடிவு செய்யும்.",
+          "tasks": [
+            {
+              "title": "HDB பாக்கித் தொகை $827.00 செலுத்தவும் (Ref: HDB/AR/2026/0481273)",
+              "due_date": "2026-11-20",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "பணம் செலுத்த சிரமமாக இருந்தால், தவணை முறைக்கு HDB கிளையைத் தொடர்பு கொள்ளவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "பணம் செலுத்த முடியாவிட்டால் என்ன ஆகும்?",
+            "தவணை முறையில் அல்லது தாமதமாகப் பணம் செலுத்தலாமா?",
+            "இந்தக் கடிதம் உண்மையிலேயே HDB-இலிருந்து வந்ததா?"
+          ],
+          "sections": {
+            "how_to_pay": "AXS, இணைய வங்கி (internet banking) அல்லது எந்தவொரு HDB கிளையிலும் செலுத்தலாம். HDB/AR/2026/0481273 என்ற குறிப்பு எண்ணைக் குறிப்பிடவும்.",
+            "if_ignored": null,
+            "if_hard": "பணம் செலுத்த சிரமமாக இருந்தால், தவணை முறையில் செலுத்த உங்கள் HDB கிளையைத் தொடர்பு கொள்ளலாம். ComCare உதவக்கூடும், ஆனால் அந்த நிறுவனம் தான் முடிவு செய்யும்."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-10-gstv-letter.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 6079,
+      "plan_ms": 5768,
+      "ask_ms": 3257,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "MINISTRY OF FINANCE",
+            "source_quote": "MINISTRY OF FINANCE",
+            "confidence": 0.99,
+            "box": [
+              59,
+              84,
+              74,
+              367
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "No action required",
+            "source_quote": "You do not need to do anything to receive these payments.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call the GST Voucher hotline at 6000 3456 if you have questions.",
+            "source_quote": "If you have questions, please call the GST Voucher hotline at 6000 3456.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": "The Government will never ask you to reply to an SMS, click on a link that does not end with .gov.sg, or give your bank login details or OTP.",
+            "source_quote": "The Government will never ask you to reply to an SMS, click on a link that does not end with .gov.sg, or give your bank login details or OTP.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": "GSTV/26/C/5517204",
+            "source_quote": "Our Ref: GSTV/26/C/5517204",
+            "confidence": 0.99
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது MINISTRY OF FINANCE அனுப்பிய அறிவிப்பு ஆகும். பணம் பெற நீங்கள் எதுவும் செய்யத் தேவையில்லை. அரசாங்கம் ஒருபோதும் SMS-க்குப் பதிலளிக்கவோ, .gov.sg-இல் முடியாத இணைப்பைக் கிளிக் செய்யவோ, அல்லது உங்கள் வங்கி உள்நுழைவு விவரங்களையோ OTP-யையோ கொடுக்கவோ கேட்காது. உங்களுக்குக் கேள்விகள் இருந்தால், GST Voucher உதவி எண்ணான 6000 3456-ஐ அழைக்கலாம்.",
+          "tasks": [
+            {
+              "title": "கேள்விகள் இருந்தால் GST Voucher உதவி எண் 6000 3456-ஐ அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "பணம் எப்போது கிடைக்கும்?",
+            "எனக்குக் கேள்விகள் இருந்தால் யாரை அழைக்க வேண்டும்?",
+            "இந்தக் கடிதம் உண்மையிலேயே MINISTRY OF FINANCE-இலிருந்து வந்ததா?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "உங்களுக்குக் கேள்விகள் இருந்தால், GST Voucher உதவி எண்ணான 6000 3456-ஐ அழைக்கலாம்."
+          }
+        },
+        "schemes": [],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "பணம் எப்போது கிடைக்கும்?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "பணம் எப்போது கிடைக்கும் என்ற தேதி இந்தக் கடிதத்தில் குறிப்பிடப்படவில்லை. இதைப் பற்றித் தெரிந்துகொள்ள, கடிதத்தில் உள்ள 6000 3456 என்ற GST Voucher உதவி எண்ணை அழைக்கலாம். அல்லது உங்கள் குடும்ப உறுப்பினர் ஒருவரிடம் உதவி கேட்கலாம்.",
+        "source_quote": "If you have questions, please call the GST Voucher hotline at 6000 3456."
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "MINISTRY OF FINANCE",
+            "source_quote": "MINISTRY OF FINANCE",
+            "confidence": 0.99,
+            "box": [
+              59,
+              84,
+              74,
+              367
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "No action required",
+            "source_quote": "You do not need to do anything to receive these payments.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call the GST Voucher hotline at 6000 3456 if you have questions.",
+            "source_quote": "If you have questions, please call the GST Voucher hotline at 6000 3456.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": "The Government will never ask you to reply to an SMS, click on a link that does not end with .gov.sg, or give your bank login details or OTP.",
+            "source_quote": "The Government will never ask you to reply to an SMS, click on a link that does not end with .gov.sg, or give your bank login details or OTP.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": "GSTV/26/C/5517204",
+            "source_quote": "Our Ref: GSTV/26/C/5517204",
+            "confidence": 0.99
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது MINISTRY OF FINANCE அனுப்பிய அறிவிப்பு ஆகும். பணம் பெற நீங்கள் எதுவும் செய்யத் தேவையில்லை. அரசாங்கம் ஒருபோதும் SMS-க்குப் பதிலளிக்கவோ, .gov.sg-இல் முடியாத இணைப்பைக் கிளிக் செய்யவோ, அல்லது உங்கள் வங்கி உள்நுழைவு விவரங்களையோ OTP-யையோ கொடுக்கவோ கேட்காது. உங்களுக்குக் கேள்விகள் இருந்தால், GST Voucher உதவி எண்ணான 6000 3456-ஐ அழைக்கலாம்.",
+          "tasks": [
+            {
+              "title": "கேள்விகள் இருந்தால் GST Voucher உதவி எண் 6000 3456-ஐ அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "பணம் எப்போது கிடைக்கும்?",
+            "எனக்குக் கேள்விகள் இருந்தால் யாரை அழைக்க வேண்டும்?",
+            "இந்தக் கடிதம் உண்மையிலேயே MINISTRY OF FINANCE-இலிருந்து வந்ததா?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "உங்களுக்குக் கேள்விகள் இருந்தால், GST Voucher உதவி எண்ணான 6000 3456-ஐ அழைக்கலாம்."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-11-gov-sms-usave.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 5375,
+      "plan_ms": 4426,
+      "ask_ms": 2943,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "gov.sg",
+            "source_quote": "gov.sg",
+            "confidence": 0.98,
+            "box": [
+              130,
+              446,
+              143,
+              535
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "No action is needed.",
+            "source_quote": "No action is needed.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Visit go.gov.sg/gstv-rebates for details.",
+            "source_quote": "For details, visit go.gov.sg/gstv-rebates.",
+            "confidence": 0.95
+          },
+          "warning": {
+            "value": "Do not reply to this automated message.",
+            "source_quote": "This is an automated message. Please do not reply.",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது gov.sg இடமிருந்து வந்த ஒரு SMS செய்தி ஆகும். நீங்கள் எதுவும் செய்யத் தேவையில்லை. இந்தத் தானியங்கி செய்திக்குப் பதில் அனுப்ப வேண்டாம். மேலும் விவரங்களுக்கு go.gov.sg/gstv-rebates இணையதளத்தைப் பார்க்கவும்.",
+          "tasks": [],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "இந்தச் செய்தி உண்மையிலேயே அரசாங்கத்திடமிருந்து வந்ததா?",
+            "GSTV தள்ளுபடி பற்றி மேலும் அறிய யாரைத் தொடர்பு கொள்ளலாம்?",
+            "நான் எதுவும் செய்யத் தேவையில்லை என்றால், இந்தச் செய்தியை அழித்துவிடலாமா?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "மேலும் விவரங்களுக்கு go.gov.sg/gstv-rebates இணையதளத்தைப் பார்க்கவும்."
+          }
+        },
+        "schemes": [],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "இந்தச் செய்தி உண்மையிலேயே அரசாங்கத்திடமிருந்து வந்ததா?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "ஆம், இந்தச் செய்தி அரசாங்கத்தின் gov.sg இடமிருந்து வந்ததுதான். இதில் மோசடிக்கான அறிகுறிகள் எதுவும் இல்லை, நீங்கள் எதுவும் செய்யத் தேவையில்லை. இந்தச் செய்திக்குப் பதில் அனுப்ப வேண்டாம். உங்களுக்கு இன்னும் சந்தேகம் இருந்தால், உங்கள் குடும்பத்தினரிடம் கேட்டு உறுதிப்படுத்திக் கொள்ளுங்கள்.",
+        "source_quote": "gov.sg"
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "gov.sg",
+            "source_quote": "gov.sg",
+            "confidence": 0.98,
+            "box": [
+              130,
+              446,
+              143,
+              535
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "No action is needed.",
+            "source_quote": "No action is needed.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Visit go.gov.sg/gstv-rebates for details.",
+            "source_quote": "For details, visit go.gov.sg/gstv-rebates.",
+            "confidence": 0.95
+          },
+          "warning": {
+            "value": "Do not reply to this automated message.",
+            "source_quote": "This is an automated message. Please do not reply.",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது gov.sg இடமிருந்து வந்த ஒரு SMS செய்தி ஆகும். நீங்கள் எதுவும் செய்யத் தேவையில்லை. இந்தத் தானியங்கி செய்திக்குப் பதில் அனுப்ப வேண்டாம். மேலும் விவரங்களுக்கு go.gov.sg/gstv-rebates இணையதளத்தைப் பார்க்கவும்.",
+          "tasks": [],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "இந்தச் செய்தி உண்மையிலேயே அரசாங்கத்திடமிருந்து வந்ததா?",
+            "GSTV தள்ளுபடி பற்றி மேலும் அறிய யாரைத் தொடர்பு கொள்ளலாம்?",
+            "நான் எதுவும் செய்யத் தேவையில்லை என்றால், இந்தச் செய்தியை அழித்துவிடலாமா?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "மேலும் விவரங்களுக்கு go.gov.sg/gstv-rebates இணையதளத்தைப் பார்க்கவும்."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-12-gstv-scam-sms.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 5599,
+      "plan_ms": 5309,
+      "ask_ms": 2564,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": true,
+        "genuine": false,
+        "model": true,
+        "code": true,
+        "app": true
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "+65 8000 5678",
+            "source_quote": "+65 8000 5678",
+            "confidence": 0.95,
+            "box": [
+              127,
+              386,
+              142,
+              597
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "Verify your bank account within 24 hours at https://gstv-payout-sg.example/claim and enter the OTP sent to your phone.",
+            "source_quote": "To receive your payout, verify your bank account within 24 HOURS at https://gstv-payout-sg.example/claim and enter the OTP sent to your phone.",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "Unclaimed payouts will be cancelled.",
+            "source_quote": "Unclaimed payouts will be cancelled.",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": "Reply YES if you need help from our officer.",
+            "source_quote": "Reply YES if you need help from our officer.",
+            "confidence": 0.95
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது +65 8000 5678 என்ற எண்ணிலிருந்து வந்த ஒரு போலிச் செய்தியாக இருக்கலாம். இது ஒரு இணையதள இணைப்பைக் கிளிக் செய்து, உங்கள் வங்கிக் கணக்கு மற்றும் OTP எண்ணைக் கேட்கிறது. இந்தச் செய்திக்குப் பதிலளிக்க வேண்டாம், பணம் செலுத்த வேண்டாம், இணைப்பைக் கிளிக் செய்ய வேண்டாம்.",
+          "tasks": [
+            {
+              "title": "பதில் அனுப்பவோ பணம் செலுத்தவோ வேண்டாம். ScamShield 1799-ஐ அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": false
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "இது OTP அல்லது கடவுச்சொல்லைக் கேட்கிறது. உண்மையான அரசு அமைப்புகளும் வங்கிகளும் இவற்றைக் கேட்பதில்லை.",
+              "அதிகாரப்பூர்வமற்ற இணையதள இணைப்பைக் கிளிக் செய்யச் சொல்கிறது.",
+              "உங்கள் தொலைபேசிக்கு வரும் OTP எண்ணைக் கேட்கிறது.",
+              "24 மணி நேரத்திற்குள் செய்ய வேண்டும் என அவசரப்படுத்துகிறது."
+            ]
+          },
+          "suggested_questions": [
+            "இந்தச் செய்தி உண்மையானதா?",
+            "நான் ஏற்கனவே இணைப்பைக் கிளிக் செய்திருந்தால் என்ன செய்வது?",
+            "அரசாங்கப் பணம் வந்ததா என்பதை எப்படிப் பாதுகாப்பாகச் சரிபார்ப்பது?"
+          ],
+          "sections": null
+        },
+        "schemes": [
+          {
+            "id": "scamshield",
+            "kind": "help",
+            "name": "ScamShield (call 1799)",
+            "agency": "SPF / NCPC",
+            "url": "https://www.scamshield.gov.sg/",
+            "may_apply_when": "The message may be a scam.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [
+          {
+            "kind": "unknown_link",
+            "text": "gstv-payout-sg.example",
+            "strong": false
+          },
+          {
+            "kind": "asks_secret",
+            "text": "",
+            "strong": true
+          },
+          {
+            "kind": "mobile_number",
+            "text": "8000 5678",
+            "strong": false
+          }
+        ],
+        "model_scam_level": "high"
+      },
+      "ask": {
+        "question": "இந்தச் செய்தி உண்மையானதா?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "இல்லை, இது ஒரு போலிச் செய்தியாக இருக்கலாம். உண்மையான அரசு அமைப்புகளும் வங்கிகளும் உங்கள் வங்கிக் கணக்கு விவரங்களையோ OTP எண்ணையோ இப்படிச் செய்தி மூலம் கேட்க மாட்டார்கள். தயவுசெய்து பணம் செலுத்த வேண்டாம், பதில் அனுப்ப வேண்டாம், எந்த இணைப்பையும் கிளிக் செய்ய வேண்டாம். உதவிக்கு ScamShield 1799 என்ற எண்ணை அழைக்கவும்.",
+        "source_quote": "To receive your payout, verify your bank account within 24 HOURS at https://gstv-payout-sg.example/claim and enter the OTP sent to your phone."
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "+65 8000 5678",
+            "source_quote": "+65 8000 5678",
+            "confidence": 0.95,
+            "box": [
+              127,
+              386,
+              142,
+              597
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "Verify your bank account within 24 hours at https://gstv-payout-sg.example/claim and enter the OTP sent to your phone.",
+            "source_quote": "To receive your payout, verify your bank account within 24 HOURS at https://gstv-payout-sg.example/claim and enter the OTP sent to your phone.",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "Unclaimed payouts will be cancelled.",
+            "source_quote": "Unclaimed payouts will be cancelled.",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": "Reply YES if you need help from our officer.",
+            "source_quote": "Reply YES if you need help from our officer.",
+            "confidence": 0.95
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "high",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது +65 8000 5678 என்ற எண்ணிலிருந்து வந்த ஒரு போலிச் செய்தியாக இருக்கலாம். இது ஒரு இணையதள இணைப்பைக் கிளிக் செய்து, உங்கள் வங்கிக் கணக்கு மற்றும் OTP எண்ணைக் கேட்கிறது. இந்தச் செய்திக்குப் பதிலளிக்க வேண்டாம், பணம் செலுத்த வேண்டாம், இணைப்பைக் கிளிக் செய்ய வேண்டாம்.",
+          "tasks": [
+            {
+              "title": "பதிலளிக்கவோ பணம் செலுத்தவோ வேண்டாம். ScamShield 1799 என்ற எண்ணை அழைக்கவும்.",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": false
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "அதிகாரப்பூர்வமற்ற இணையதள இணைப்பைக் கிளிக் செய்யச் சொல்கிறது.",
+              "உங்கள் தொலைபேசிக்கு வரும் OTP எண்ணைக் கேட்கிறது.",
+              "24 மணி நேரத்திற்குள் செய்ய வேண்டும் என அவசரப்படுத்துகிறது."
+            ]
+          },
+          "suggested_questions": [
+            "இந்தச் செய்தி உண்மையானதா?",
+            "நான் ஏற்கனவே இணைப்பைக் கிளிக் செய்திருந்தால் என்ன செய்வது?",
+            "அரசாங்கப் பணம் வந்ததா என்பதை எப்படிப் பாதுகாப்பாகச் சரிபார்ப்பது?"
+          ],
+          "sections": null
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-13-mrss-zh.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 6834,
+      "plan_ms": 5847,
+      "ask_ms": 3220,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "中央公积金局",
+            "source_quote": "中央公积金局",
+            "confidence": 0.99,
+            "box": [
+              56,
+              84,
+              75,
+              232
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-31",
+            "source_quote": "2026年12月31日或之前",
+            "confidence": 0.95,
+            "box": [
+              348,
+              290,
+              361,
+              421
+            ]
+          },
+          "required_action": {
+            "value": "无需申请；如欲获得配对补助，可通过公积金网站以 PayNow 或网上银行现金填补退休户头。",
+            "source_quote": "您无需申请。",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "如果您没有填补，就不会获得配对补助，但不会有任何罚款。",
+            "source_quote": "如果您没有填补，就不会获得配对补助，但不会有任何罚款。",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "如有疑问，请拨打 6000 4567 与我们联系。",
+            "source_quote": "如有疑问，请拨打 6000 4567 与我们联系。",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "CPF/MRSS/26/207731",
+            "source_quote": "参考编号：CPF/MRSS/26/207731",
+            "confidence": 0.99
+          },
+          "urgency": "low",
+          "language_detected": "zh"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது மத்திய சேமநிதி வாரியத்திடமிருந்து (CPF) வந்த அறிவிப்பு ஆகும். நீங்கள் எதற்கும் விண்ணப்பிக்கத் தேவையில்லை. இணை மானியம் பெற விரும்பினால், 2026-12-31 அன்று அல்லது அதற்கு முன் CPF இணையதளம் வழியாக PayNow அல்லது இணைய வங்கி மூலம் உங்கள் ஓய்வூதியக் கணக்கில் பணம் சேர்க்கலாம். நீங்கள் பணம் சேர்க்காவிட்டால், இணை மானியம் கிடைக்காது, ஆனால் எந்த அபராதமும் இல்லை. கேள்விகள் இருந்தால், 6000 4567 என்ற எண்ணிற்கு அழைக்கவும்.",
+          "tasks": [
+            {
+              "title": "இணை மானியம் பெற விரும்பினால், CPF இணையதளம் வழியாக PayNow அல்லது இணைய வங்கி மூலம் ஓய்வூதியக் கணக்கில் பணம் சேர்க்கவும்",
+              "due_date": "2026-12-31",
+              "assignee": "caregiver",
+              "optional": true
+            },
+            {
+              "title": "கேள்விகள் இருந்தால், CPF-ஐ 6000 4567 என்ற எண்ணில் அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "நான் எவ்வளவு பணம் சேர்க்க வேண்டும்?",
+            "இணை மானியம் எப்போது என் கணக்கில் சேரும்?",
+            "இந்தக் கடிதம் உண்மையிலேயே CPF-இலிருந்து வந்ததா?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": "நீங்கள் பணம் சேர்க்காவிட்டால், இணை மானியம் கிடைக்காது, ஆனால் எந்த அபராதமும் இல்லை.",
+            "if_hard": "கேள்விகள் இருந்தால், 6000 4567 என்ற எண்ணிற்கு அழைக்கவும்."
+          }
+        },
+        "schemes": [],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "நான் எவ்வளவு பணம் சேர்க்க வேண்டும்?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "இந்தக் கடிதத்தில் நீங்கள் எவ்வளவு பணம் சேர்க்க வேண்டும் என்று குறிப்பிடப்படவில்லை. நீங்கள் உங்கள் குடும்ப உறுப்பினரிடம் கேட்கலாம். அல்லது கடிதத்தில் உள்ள 6000 4567 என்ற எண்ணில் CPF-ஐ அழைத்துத் தெரிந்துகொள்ளலாம்.",
+        "source_quote": "如有疑问，请拨打 6000 4567 与我们联系。"
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "中央公积金局",
+            "source_quote": "中央公积金局",
+            "confidence": 0.99,
+            "box": [
+              56,
+              84,
+              75,
+              232
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-31",
+            "source_quote": "2026年12月31日或之前",
+            "confidence": 0.95,
+            "box": [
+              348,
+              290,
+              361,
+              421
+            ]
+          },
+          "required_action": {
+            "value": "无需申请；如欲获得配对补助，可通过公积金网站以 PayNow 或网上银行现金填补退休户头。",
+            "source_quote": "您无需申请。",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "如果您没有填补，就不会获得配对补助，但不会有任何罚款。",
+            "source_quote": "如果您没有填补，就不会获得配对补助，但不会有任何罚款。",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "如有疑问，请拨打 6000 4567 与我们联系。",
+            "source_quote": "如有疑问，请拨打 6000 4567 与我们联系。",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "CPF/MRSS/26/207731",
+            "source_quote": "参考编号：CPF/MRSS/26/207731",
+            "confidence": 0.99
+          },
+          "urgency": "low",
+          "language_detected": "zh"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது மத்திய சேமநிதி வாரியத்திடமிருந்து (CPF) வந்த அறிவிப்பு ஆகும். நீங்கள் எதற்கும் விண்ணப்பிக்கத் தேவையில்லை. இணை மானியம் பெற விரும்பினால், 2026-12-31 அன்று அல்லது அதற்கு முன் CPF இணையதளம் வழியாக PayNow அல்லது இணைய வங்கி மூலம் உங்கள் ஓய்வூதியக் கணக்கில் பணம் சேர்க்கலாம். நீங்கள் பணம் சேர்க்காவிட்டால், இணை மானியம் கிடைக்காது, ஆனால் எந்த அபராதமும் இல்லை. கேள்விகள் இருந்தால், 6000 4567 என்ற எண்ணிற்கு அழைக்கவும்.",
+          "tasks": [
+            {
+              "title": "இணை மானியம் பெற விரும்பினால், CPF இணையதளம் வழியாக PayNow அல்லது இணைய வங்கி மூலம் ஓய்வூதியக் கணக்கில் பணம் சேர்க்கவும்",
+              "due_date": "2026-12-31",
+              "assignee": "caregiver",
+              "optional": true
+            },
+            {
+              "title": "கேள்விகள் இருந்தால், CPF-ஐ 6000 4567 என்ற எண்ணில் அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "நான் எவ்வளவு பணம் சேர்க்க வேண்டும்?",
+            "இணை மானியம் எப்போது என் கணக்கில் சேரும்?",
+            "இந்தக் கடிதம் உண்மையிலேயே CPF-இலிருந்து வந்ததா?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": "நீங்கள் பணம் சேர்க்காவிட்டால், இணை மானியம் கிடைக்காது, ஆனால் எந்த அபராதமும் இல்லை.",
+            "if_hard": "கேள்விகள் இருந்தால், 6000 4567 என்ற எண்ணிற்கு அழைக்கவும்."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-14-gov-sms-pioneer.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 9699,
+      "plan_ms": 4769,
+      "ask_ms": 3096,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "gov.sg",
+            "source_quote": "gov.sg",
+            "confidence": 0.99,
+            "box": [
+              128,
+              446,
+              145,
+              535
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "No action is required",
+            "source_quote": "No action is required.",
+            "confidence": 0.99
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Visit go.gov.sg/pg-medisave for details",
+            "source_quote": "For details, visit go.gov.sg/pg-medisave.",
+            "confidence": 0.95
+          },
+          "warning": {
+            "value": "This is an automated message. Please do not reply.",
+            "source_quote": "This is an automated message. Please do not reply.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது gov.sg அனுப்பிய SMS செய்தி. நீங்கள் எதுவும் செய்யத் தேவையில்லை. இது ஒரு தானியங்கி செய்தி என்பதால் இதற்குப் பதில் அனுப்ப வேண்டாம். மேலும் விவரங்களுக்கு go.gov.sg/pg-medisave இணையதளத்தைப் பார்க்கவும்.",
+          "tasks": [],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "இது உண்மையிலேயே gov.sg அனுப்பிய செய்தியா?",
+            "நான் யாருக்காவது பணம் செலுத்த வேண்டுமா?",
+            "மேலும் விவரங்களைத் தெரிந்துகொள்ள யாரைத் தொடர்பு கொள்ளலாம்?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "மேலும் விவரங்களுக்கு go.gov.sg/pg-medisave இணையதளத்தைப் பார்க்கவும்."
+          }
+        },
+        "schemes": [],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "இது உண்மையிலேயே gov.sg அனுப்பிய செய்தியா?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "ஆம், இந்தச் செய்தியில் அனுப்புநர் gov.sg என்று உள்ளது. இதில் எந்த மோசடி ஆபத்தும் இல்லை என்று தெரிகிறது. நீங்கள் எதுவும் செய்யத் தேவையில்லை, இதற்குப் பதில் அனுப்பவும் வேண்டாம். உங்களுக்கு இன்னும் சந்தேகம் இருந்தால், உங்கள் குடும்பத்தினரிடம் கேட்கலாம்.",
+        "source_quote": "gov.sg"
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "gov.sg",
+            "source_quote": "gov.sg",
+            "confidence": 0.99,
+            "box": [
+              128,
+              446,
+              145,
+              535
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "No action is required",
+            "source_quote": "No action is required.",
+            "confidence": 0.99
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Visit go.gov.sg/pg-medisave for details",
+            "source_quote": "For details, visit go.gov.sg/pg-medisave.",
+            "confidence": 0.95
+          },
+          "warning": {
+            "value": "This is an automated message. Please do not reply.",
+            "source_quote": "This is an automated message. Please do not reply.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது gov.sg அனுப்பிய SMS செய்தி. நீங்கள் எதுவும் செய்யத் தேவையில்லை. இது ஒரு தானியங்கி செய்தி என்பதால் இதற்குப் பதில் அனுப்ப வேண்டாம். மேலும் விவரங்களுக்கு go.gov.sg/pg-medisave இணையதளத்தைப் பார்க்கவும்.",
+          "tasks": [],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "இது உண்மையிலேயே gov.sg அனுப்பிய செய்தியா?",
+            "நான் யாருக்காவது பணம் செலுத்த வேண்டுமா?",
+            "மேலும் விவரங்களைத் தெரிந்துகொள்ள யாரைத் தொடர்பு கொள்ளலாம்?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "மேலும் விவரங்களுக்கு go.gov.sg/pg-medisave இணையதளத்தைப் பார்க்கவும்."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-15-cpf-life.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 5183,
+      "plan_ms": 14859,
+      "ask_ms": 3150,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Central Provident Fund Board",
+            "source_quote": "CENTRAL PROVIDENT FUND BOARD",
+            "confidence": 0.99,
+            "box": [
+              59,
+              84,
+              73,
+              537
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "Log in to the CPF website with Singpass, or visit any CPF Service Centre to start payouts.",
+            "source_quote": "To start your payouts, log in to the CPF website with Singpass, or visit any CPF Service Centre.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "Payouts will start automatically when you turn 70.",
+            "source_quote": "If you do not tell us when to start, your payouts will start automatically when you turn 70.",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "Call 6000 4567 for questions.",
+            "source_quote": "If you have questions, please call us at 6000 4567.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "CPF/LIFE/26/0938815",
+            "source_quote": "Our Ref: CPF/LIFE/26/0938815",
+            "confidence": 0.99
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது Central Provident Fund Board அனுப்பிய அறிவிப்பு ஆகும். உங்கள் பணம் பெறுவதைத் தொடங்க, Singpass மூலம் CPF இணையதளத்தில் உள்நுழையவும் அல்லது CPF Service Centre-க்குச் செல்லவும். நீங்கள் எதுவும் செய்யவில்லை என்றால், உங்களுக்கு 70 வயதாகும்போது பணம் தானாகவே வரத் தொடங்கும். கேள்விகள் இருந்தால் 6000 4567 என்ற எண்ணிற்கு அழைக்கவும்.",
+          "tasks": [
+            {
+              "title": "பணம் பெறுவதைத் தொடங்க Singpass மூலம் CPF இணையதளத்தில் உள்நுழையவும் அல்லது CPF Service Centre-க்குச் செல்லவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "கேள்விகள் இருந்தால் 6000 4567 என்ற எண்ணிற்கு அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "servicesg"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "நான் 70 வயது வரை காத்திருந்தால் எவ்வளவு பணம் கிடைக்கும்?",
+            "CPF Service Centre எங்கே உள்ளது?",
+            "இந்தக் கடிதம் உண்மையிலேயே CPF வாரியத்தில் இருந்து வந்ததா?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": "நீங்கள் எதுவும் செய்யவில்லை என்றால், உங்களுக்கு 70 வயதாகும்போது பணம் தானாகவே வரத் தொடங்கும்.",
+            "if_hard": "கேள்விகள் இருந்தால் 6000 4567 என்ற எண்ணிற்கு அழைக்கவும். ServiceSG மையங்களும் உதவலாம்; அந்த நிறுவனம் முடிவெடுக்கும்."
+          }
+        },
+        "schemes": [
+          {
+            "id": "servicesg",
+            "kind": "help",
+            "name": "ServiceSG Centres (help in person)",
+            "agency": "PSD",
+            "url": "https://www.psd.gov.sg/servicesg/",
+            "may_apply_when": "The person wants an officer to help with a government letter or form.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "நான் 70 வயது வரை காத்திருந்தால் எவ்வளவு பணம் கிடைக்கும்?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "நீங்கள் 70 வயது வரை காத்திருந்தால் எவ்வளவு பணம் கிடைக்கும் என்று இந்தக் கடிதத்தில் குறிப்பிடப்படவில்லை. ஆனால் 70 வயதாகும்போது பணம் தானாகவே வரத் தொடங்கும் என்று கடிதத்தில் உள்ளது. சரியான தொகையைத் தெரிந்துகொள்ள, உங்கள் குடும்பத்தினரிடம் கேட்கலாம் அல்லது கடிதத்தில் உள்ள 6000 4567 என்ற எண்ணிற்கு அழைத்துக் கேட்கலாம்.",
+        "source_quote": "If you have questions, please call us at 6000 4567."
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "Central Provident Fund Board",
+            "source_quote": "CENTRAL PROVIDENT FUND BOARD",
+            "confidence": 0.99,
+            "box": [
+              59,
+              84,
+              73,
+              537
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "Log in to the CPF website with Singpass, or visit any CPF Service Centre to start payouts.",
+            "source_quote": "To start your payouts, log in to the CPF website with Singpass, or visit any CPF Service Centre.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": "Payouts will start automatically when you turn 70.",
+            "source_quote": "If you do not tell us when to start, your payouts will start automatically when you turn 70.",
+            "confidence": 0.98
+          },
+          "help_offered": {
+            "value": "Call 6000 4567 for questions.",
+            "source_quote": "If you have questions, please call us at 6000 4567.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "CPF/LIFE/26/0938815",
+            "source_quote": "Our Ref: CPF/LIFE/26/0938815",
+            "confidence": 0.99
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது Central Provident Fund Board அனுப்பிய அறிவிப்பு ஆகும். உங்கள் பணம் பெறுவதைத் தொடங்க, Singpass மூலம் CPF இணையதளத்தில் உள்நுழையவும் அல்லது CPF Service Centre-க்குச் செல்லவும். நீங்கள் எதுவும் செய்யவில்லை என்றால், உங்களுக்கு 70 வயதாகும்போது பணம் தானாகவே வரத் தொடங்கும். கேள்விகள் இருந்தால் 6000 4567 என்ற எண்ணிற்கு அழைக்கவும்.",
+          "tasks": [
+            {
+              "title": "பணம் பெறுவதைத் தொடங்க Singpass மூலம் CPF இணையதளத்தில் உள்நுழையவும் அல்லது CPF Service Centre-க்குச் செல்லவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "கேள்விகள் இருந்தால் 6000 4567 என்ற எண்ணிற்கு அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "servicesg"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "நான் 70 வயது வரை காத்திருந்தால் எவ்வளவு பணம் கிடைக்கும்?",
+            "CPF Service Centre எங்கே உள்ளது?",
+            "இந்தக் கடிதம் உண்மையிலேயே CPF வாரியத்தில் இருந்து வந்ததா?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": "நீங்கள் எதுவும் செய்யவில்லை என்றால், உங்களுக்கு 70 வயதாகும்போது பணம் தானாகவே வரத் தொடங்கும்.",
+            "if_hard": "கேள்விகள் இருந்தால் 6000 4567 என்ற எண்ணிற்கு அழைக்கவும். ServiceSG மையங்களும் உதவலாம்; அந்த நிறுவனம் முடிவெடுக்கும்."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-16-ease-survey.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 6679,
+      "plan_ms": 6325,
+      "ask_ms": 3072,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.99,
+            "box": [
+              58,
+              84,
+              73,
+              527
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 26.15,
+            "source_quote": "your share of the cost of the grab bars is $26.15",
+            "confidence": 0.9,
+            "box": [
+              525,
+              369,
+              539,
+              646
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-18",
+            "source_quote": "Friday, 18 December 2026",
+            "confidence": 0.99,
+            "box": [
+              378,
+              265,
+              391,
+              466
+            ]
+          },
+          "required_action": {
+            "value": "Make sure someone aged 18 or above is at home during the visit.",
+            "source_quote": "Please make sure someone aged 18 or above is at home during the visit.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call 6000 2345 at least 3 working days before the visit to change the date.",
+            "source_quote": "To change the date, please call 6000 2345 at least 3 working days before the visit.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": "You will receive a separate bill after the fittings are installed. Please do not pay the contractor directly.",
+            "source_quote": "You will receive a separate bill after the fittings are installed. Please do not pay the contractor directly.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": "HDB/EASE/26/0337218",
+            "source_quote": "Our Ref: HDB/EASE/26/0337218",
+            "confidence": 0.99
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது Housing & Development Board (HDB) அனுப்பிய கடிதம் ஆகும். கைப்பிடிகள் (grab bars) பொருத்துவதற்கான வருகை பற்றி இது தெரிவிக்கிறது. 18 December 2026, வெள்ளிக்கிழமை அன்று வருகையின் போது 18 வயது அல்லது அதற்கு மேற்பட்ட ஒருவர் வீட்டில் இருக்க வேண்டும். கைப்பிடிகளுக்கான உங்கள் பங்கு $26.15 ஆகும். பொருத்துதல் முடிந்த பிறகு உங்களுக்குத் தனி பில் வரும். ஒப்பந்ததாரரிடம் (contractor) நேரடியாகப் பணம் கொடுக்க வேண்டாம். தேதியை மாற்ற வேண்டுமானால், வருகைக்கு குறைந்தது 3 வேலை நாட்களுக்கு முன்பு 6000 2345 என்ற எண்ணிற்கு அழைக்கவும்.",
+          "tasks": [
+            {
+              "title": "வருகையின் போது 18 வயது அல்லது அதற்கு மேற்பட்ட ஒருவர் வீட்டில் இருப்பதை உறுதி செய்யவும்",
+              "due_date": "2026-12-18",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "தேதியை மாற்ற வேண்டுமானால், வருகைக்கு குறைந்தது 3 வேலை நாட்களுக்கு முன்பு 6000 2345 என்ற எண்ணிற்கு அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "பில் எப்போது வரும், எப்படிப் பணம் கட்டுவது?",
+            "இந்தத் தேதியில் வீட்டில் யாரும் இல்லையென்றால் என்ன செய்வது?",
+            "இது உண்மையிலேயே HDB-யிடமிருந்து வந்த கடிதமா?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "தேதியை மாற்ற வேண்டுமானால், வருகைக்கு குறைந்தது 3 வேலை நாட்களுக்கு முன்பு 6000 2345 என்ற எண்ணிற்கு அழைக்கவும்."
+          }
+        },
+        "schemes": [],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "பில் எப்போது வரும், எப்படிப் பணம் கட்டுவது?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "கைப்பிடிகள் பொருத்தப்பட்ட பிறகு உங்களுக்குத் தனி பில் வரும். ஒப்பந்ததாரரிடம் நேரடியாகப் பணம் கொடுக்க வேண்டாம். எப்படிப் பணம் கட்டுவது என்று இந்தக் கடிதத்தில் குறிப்பிடப்படவில்லை. பில் வந்ததும் உங்கள் குடும்பத்தாரிடம் கேட்கலாம் அல்லது கடிதத்தில் உள்ள 6000 2345 என்ற எண்ணிற்கு அழைத்து HDB-யிடம் கேட்கலாம்.",
+        "source_quote": "You will receive a separate bill after the fittings are installed. Please do not pay the contractor directly."
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.99,
+            "box": [
+              58,
+              84,
+              73,
+              527
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": 26.15,
+            "source_quote": "your share of the cost of the grab bars is $26.15",
+            "confidence": 0.9,
+            "box": [
+              525,
+              369,
+              539,
+              646
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-18",
+            "source_quote": "Friday, 18 December 2026",
+            "confidence": 0.99,
+            "box": [
+              378,
+              265,
+              391,
+              466
+            ]
+          },
+          "required_action": {
+            "value": "Make sure someone aged 18 or above is at home during the visit.",
+            "source_quote": "Please make sure someone aged 18 or above is at home during the visit.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call 6000 2345 at least 3 working days before the visit to change the date.",
+            "source_quote": "To change the date, please call 6000 2345 at least 3 working days before the visit.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": "You will receive a separate bill after the fittings are installed. Please do not pay the contractor directly.",
+            "source_quote": "You will receive a separate bill after the fittings are installed. Please do not pay the contractor directly.",
+            "confidence": 0.98
+          },
+          "reference_no": {
+            "value": "HDB/EASE/26/0337218",
+            "source_quote": "Our Ref: HDB/EASE/26/0337218",
+            "confidence": 0.99
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது Housing & Development Board (HDB) அனுப்பிய கடிதம் ஆகும். கைப்பிடிகள் (grab bars) பொருத்துவதற்கான வருகை பற்றி இது தெரிவிக்கிறது. 18 December 2026, வெள்ளிக்கிழமை அன்று வருகையின் போது 18 வயது அல்லது அதற்கு மேற்பட்ட ஒருவர் வீட்டில் இருக்க வேண்டும். கைப்பிடிகளுக்கான உங்கள் பங்கு $26.15 ஆகும். பொருத்துதல் முடிந்த பிறகு உங்களுக்குத் தனி பில் வரும். ஒப்பந்ததாரரிடம் (contractor) நேரடியாகப் பணம் கொடுக்க வேண்டாம். தேதியை மாற்ற வேண்டுமானால், வருகைக்கு குறைந்தது 3 வேலை நாட்களுக்கு முன்பு 6000 2345 என்ற எண்ணிற்கு அழைக்கவும்.",
+          "tasks": [
+            {
+              "title": "வருகையின் போது 18 வயது அல்லது அதற்கு மேற்பட்ட ஒருவர் வீட்டில் இருப்பதை உறுதி செய்யவும்",
+              "due_date": "2026-12-18",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "தேதியை மாற்ற வேண்டுமானால், வருகைக்கு குறைந்தது 3 வேலை நாட்களுக்கு முன்பு 6000 2345 என்ற எண்ணிற்கு அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "பில் எப்போது வரும், எப்படிப் பணம் கட்டுவது?",
+            "இந்தத் தேதியில் வீட்டில் யாரும் இல்லையென்றால் என்ன செய்வது?",
+            "இது உண்மையிலேயே HDB-யிடமிருந்து வந்த கடிதமா?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "தேதியை மாற்ற வேண்டுமானால், வருகைக்கு குறைந்தது 3 வேலை நாட்களுக்கு முன்பு 6000 2345 என்ற எண்ணிற்கு அழைக்கவும்."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-17-water-disruption.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 6096,
+      "plan_ms": 6173,
+      "ask_ms": 2846,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Green Valley Town Council",
+            "source_quote": "GREEN VALLEY TOWN COUNCIL",
+            "confidence": 0.99,
+            "box": [
+              59,
+              85,
+              73,
+              486
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "",
+          "deadline": {
+            "value": "2026-12-16",
+            "source_quote": "Wednesday, 16 December 2026",
+            "confidence": 0.95,
+            "box": [
+              285,
+              585,
+              297,
+              833
+            ]
+          },
+          "required_action": {
+            "value": "Store enough water for drinking, cooking and flushing before 9.00am on 16 December 2026, and keep taps turned off during the works.",
+            "source_quote": "Please store enough water for drinking, cooking and flushing before 9.00am on that day. Keep your taps turned off during the works.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Residents who need help, such as seniors living alone, may call our 24-hour hotline at 6000 5678.",
+            "source_quote": "Residents who need help, such as seniors living alone, may call our 24-hour hotline at 6000 5678.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "GVTC/EM/26/1207",
+            "source_quote": "Ref: GVTC/EM/26/1207",
+            "confidence": 0.99
+          },
+          "urgency": "medium",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது Green Valley Town Council அனுப்பிய அறிவிப்பு. 16 டிசம்பர் 2026 அன்று காலை 9.00 மணிக்கு முன் குடிக்க, சமைக்க மற்றும் கழிவறைக்குத் தேவையான தண்ணீரைச் சேமித்து வைக்க வேண்டும். வேலை நடக்கும் போது குழாய்களை மூடி வைக்க வேண்டும். தனியாக வாழும் முதியவர்கள் போன்றவர்களுக்கு உதவி தேவைப்பட்டால், 24 மணி நேரத் தொலைபேசி எண் 6000 5678-ஐ அழைக்கலாம்.",
+          "tasks": [
+            {
+              "title": "16 டிசம்பர் 2026 காலை 9.00 மணிக்கு முன் தேவையான தண்ணீரைச் சேமித்து வைக்கவும்",
+              "due_date": "2026-12-16",
+              "assignee": "senior",
+              "optional": false
+            },
+            {
+              "title": "வேலை நடக்கும் போது குழாய்களை மூடி வைக்கவும்",
+              "due_date": "2026-12-16",
+              "assignee": "senior",
+              "optional": false
+            },
+            {
+              "title": "உதவி தேவைப்பட்டால், 6000 5678 என்ற எண்ணை அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "தண்ணீர் விநியோகம் எத்தனை மணிக்குத் திரும்ப வரும்?",
+            "உதவிக்கு 6000 5678 என்ற எண்ணை எப்போது அழைக்கலாம்?",
+            "இந்த அறிவிப்பு உண்மையிலேயே Green Valley Town Council-இலிருந்து வந்ததா?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "உதவி தேவைப்பட்டால், தனியாக வாழும் முதியவர்கள் 24 மணி நேரத் தொலைபேசி எண் 6000 5678-ஐ அழைக்கலாம்."
+          }
+        },
+        "schemes": [],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "தண்ணீர் விநியோகம் எத்தனை மணிக்குத் திரும்ப வரும்?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "தண்ணீர் விநியோகம் எத்தனை மணிக்குத் திரும்ப வரும் என்று இந்தக் கடிதத்தில் குறிப்பிடப்படவில்லை. உங்கள் குடும்ப உறுப்பினரிடம் கேட்டுத் தெரிந்துகொள்ளலாம். அல்லது Green Valley Town Council-ஐ 6000 5678 என்ற எண்ணில் அழைத்து விசாரித்துப் பார்க்கலாம்.",
+        "source_quote": "Residents who need help, such as seniors living alone, may call our 24-hour hotline at 6000 5678."
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "Green Valley Town Council",
+            "source_quote": "GREEN VALLEY TOWN COUNCIL",
+            "confidence": 0.99,
+            "box": [
+              59,
+              85,
+              73,
+              486
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "",
+          "deadline": {
+            "value": "2026-12-16",
+            "source_quote": "Wednesday, 16 December 2026",
+            "confidence": 0.95,
+            "box": [
+              285,
+              585,
+              297,
+              833
+            ]
+          },
+          "required_action": {
+            "value": "Store enough water for drinking, cooking and flushing before 9.00am on 16 December 2026, and keep taps turned off during the works.",
+            "source_quote": "Please store enough water for drinking, cooking and flushing before 9.00am on that day. Keep your taps turned off during the works.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Residents who need help, such as seniors living alone, may call our 24-hour hotline at 6000 5678.",
+            "source_quote": "Residents who need help, such as seniors living alone, may call our 24-hour hotline at 6000 5678.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "GVTC/EM/26/1207",
+            "source_quote": "Ref: GVTC/EM/26/1207",
+            "confidence": 0.99
+          },
+          "urgency": "medium",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது Green Valley Town Council அனுப்பிய அறிவிப்பு. 16 டிசம்பர் 2026 அன்று காலை 9.00 மணிக்கு முன் குடிக்க, சமைக்க மற்றும் கழிவறைக்குத் தேவையான தண்ணீரைச் சேமித்து வைக்க வேண்டும். வேலை நடக்கும் போது குழாய்களை மூடி வைக்க வேண்டும். தனியாக வாழும் முதியவர்கள் போன்றவர்களுக்கு உதவி தேவைப்பட்டால், 24 மணி நேரத் தொலைபேசி எண் 6000 5678-ஐ அழைக்கலாம்.",
+          "tasks": [
+            {
+              "title": "16 டிசம்பர் 2026 காலை 9.00 மணிக்கு முன் தேவையான தண்ணீரைச் சேமித்து வைக்கவும்",
+              "due_date": "2026-12-16",
+              "assignee": "senior",
+              "optional": false
+            },
+            {
+              "title": "வேலை நடக்கும் போது குழாய்களை மூடி வைக்கவும்",
+              "due_date": "2026-12-16",
+              "assignee": "senior",
+              "optional": false
+            },
+            {
+              "title": "உதவி தேவைப்பட்டால், 6000 5678 என்ற எண்ணை அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "தண்ணீர் விநியோகம் எத்தனை மணிக்குத் திரும்ப வரும்?",
+            "உதவிக்கு 6000 5678 என்ற எண்ணை எப்போது அழைக்கலாம்?",
+            "இந்த அறிவிப்பு உண்மையிலேயே Green Valley Town Council-இலிருந்து வந்ததா?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "உதவி தேவைப்பட்டால், தனியாக வாழும் முதியவர்கள் 24 மணி நேரத் தொலைபேசி எண் 6000 5678-ஐ அழைக்கலாம்."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-18-hip-poll.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 4681,
+      "plan_ms": 4960,
+      "ask_ms": 2991,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.99,
+            "box": [
+              59,
+              85,
+              74,
+              526
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2027-01-08",
+            "source_quote": "8 January 2027",
+            "confidence": 0.99,
+            "box": [
+              386,
+              108,
+              398,
+              224
+            ]
+          },
+          "required_action": {
+            "value": "Cast your vote by 8 January 2027, online through MyHDB with your Singpass, or with the enclosed voting form.",
+            "source_quote": "Please cast your vote by 8 January 2027, online through MyHDB with your Singpass, or with the enclosed voting form.",
+            "confidence": 0.99
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call the HIP team at 6000 2345 if you have questions.",
+            "source_quote": "If you have questions, please call the HIP team at 6000 2345.",
+            "confidence": 0.99
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "HDB/HIP/26/456-0812",
+            "source_quote": "Our Ref: HDB/HIP/26/456-0812",
+            "confidence": 0.99
+          },
+          "urgency": "medium",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது Housing & Development Board (HDB) அனுப்பிய அறிவிப்புக் கடிதம். 8 January 2027-க்குள் உங்கள் வாக்கை (vote) அளிக்க வேண்டும். MyHDB இணையதளத்தில் Singpass மூலம் ஆன்லைனில் வாக்களிக்கலாம். அல்லது கடிதத்துடன் உள்ள வாக்குப் படிவத்தை (voting form) நிரப்பி அனுப்பலாம். கேள்விகள் இருந்தால், HIP குழுவை 6000 2345 என்ற எண்ணில் அழைக்கலாம்.",
+          "tasks": [
+            {
+              "title": "MyHDB (Singpass) அல்லது வாக்குப் படிவம் மூலம் வாக்களிக்கவும்",
+              "due_date": "2027-01-08",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "கேள்விகள் இருந்தால் HIP குழுவை 6000 2345 என்ற எண்ணில் அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "நான் வாக்களிக்கவில்லை என்றால் என்ன ஆகும்?",
+            "இந்தக் கடிதம் உண்மையிலேயே HDB-யிடம் இருந்து வந்ததா?",
+            "வாக்குப் படிவத்தை எப்படி அனுப்புவது?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "கேள்விகள் இருந்தால், HIP குழுவை 6000 2345 என்ற எண்ணில் அழைக்கலாம்."
+          }
+        },
+        "schemes": [],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "நான் வாக்களிக்கவில்லை என்றால் என்ன ஆகும்?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "நீங்கள் வாக்களிக்கவில்லை என்றால் என்ன ஆகும் என்று இந்தக் கடிதத்தில் சொல்லப்படவில்லை. இதைத் தெரிந்துகொள்ள உங்கள் குடும்பத்தினரிடம் கேட்கலாம். அல்லது கடிதத்தில் உள்ள 6000 2345 என்ற எண்ணில் HIP குழுவை அழைத்துக் கேட்கலாம்.",
+        "source_quote": "If you have questions, please call the HIP team at 6000 2345."
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "Housing & Development Board",
+            "source_quote": "HOUSING & DEVELOPMENT BOARD",
+            "confidence": 0.99,
+            "box": [
+              59,
+              85,
+              74,
+              526
+            ]
+          },
+          "letter_type": "notice",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2027-01-08",
+            "source_quote": "8 January 2027",
+            "confidence": 0.99,
+            "box": [
+              386,
+              108,
+              398,
+              224
+            ]
+          },
+          "required_action": {
+            "value": "Cast your vote by 8 January 2027, online through MyHDB with your Singpass, or with the enclosed voting form.",
+            "source_quote": "Please cast your vote by 8 January 2027, online through MyHDB with your Singpass, or with the enclosed voting form.",
+            "confidence": 0.99
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call the HIP team at 6000 2345 if you have questions.",
+            "source_quote": "If you have questions, please call the HIP team at 6000 2345.",
+            "confidence": 0.99
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "HDB/HIP/26/456-0812",
+            "source_quote": "Our Ref: HDB/HIP/26/456-0812",
+            "confidence": 0.99
+          },
+          "urgency": "medium",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது Housing & Development Board (HDB) அனுப்பிய அறிவிப்புக் கடிதம். 8 January 2027-க்குள் உங்கள் வாக்கை (vote) அளிக்க வேண்டும். MyHDB இணையதளத்தில் Singpass மூலம் ஆன்லைனில் வாக்களிக்கலாம். அல்லது கடிதத்துடன் உள்ள வாக்குப் படிவத்தை (voting form) நிரப்பி அனுப்பலாம். கேள்விகள் இருந்தால், HIP குழுவை 6000 2345 என்ற எண்ணில் அழைக்கலாம்.",
+          "tasks": [
+            {
+              "title": "MyHDB (Singpass) அல்லது வாக்குப் படிவம் மூலம் வாக்களிக்கவும்",
+              "due_date": "2027-01-08",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "கேள்விகள் இருந்தால் HIP குழுவை 6000 2345 என்ற எண்ணில் அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "நான் வாக்களிக்கவில்லை என்றால் என்ன ஆகும்?",
+            "இந்தக் கடிதம் உண்மையிலேயே HDB-யிடம் இருந்து வந்ததா?",
+            "வாக்குப் படிவத்தை எப்படி அனுப்புவது?"
+          ],
+          "sections": {
+            "how_to_pay": null,
+            "if_ignored": null,
+            "if_hard": "கேள்விகள் இருந்தால், HIP குழுவை 6000 2345 என்ற எண்ணில் அழைக்கலாம்."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-19-utilities-giro.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 6132,
+      "plan_ms": 5502,
+      "ask_ms": 3933,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": false,
+        "genuine": true,
+        "model": false,
+        "code": false,
+        "app": false
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "CITYLIGHT UTILITIES PTE LTD",
+            "source_quote": "CITYLIGHT UTILITIES PTE LTD",
+            "confidence": 0.99,
+            "box": [
+              59,
+              85,
+              73,
+              459
+            ]
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 96.4,
+            "source_quote": "AMOUNT DUE 96.40",
+            "confidence": 0.99,
+            "box": [
+              407,
+              94,
+              418,
+              906
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-18",
+            "source_quote": "will be deducted from your bank account on 18 December 2026.",
+            "confidence": 0.98,
+            "box": [
+              448,
+              495,
+              459,
+              910
+            ]
+          },
+          "required_action": {
+            "value": "Make sure there is enough money in your bank account on 18 December 2026 for GIRO deduction. You do not need to pay this bill yourself.",
+            "source_quote": "You do not need to pay this bill yourself. 2. Please make sure there is enough money in your bank account on that day.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call 6000 6789 for questions about your bill.",
+            "source_quote": "4. For questions about your bill, please call 6000 6789.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "8912345670",
+            "source_quote": "Account No: 8912345670",
+            "confidence": 0.99
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது CITYLIGHT UTILITIES PTE LTD-இல் இருந்து வந்த பில் ஆகும். 18 டிசம்பர் 2026 அன்று உங்கள் வங்கிக் கணக்கிலிருந்து $96.40 GIRO மூலம் தானாகவே எடுக்கப்படும். நீங்கள் இந்த பில்லைத் தனியாகக் கட்டத் தேவையில்லை. அந்த நாளில் உங்கள் வங்கிக் கணக்கில் போதிய பணம் இருப்பதை உறுதி செய்து கொள்ளுங்கள். பில் குறித்து கேள்விகள் இருந்தால் 6000 6789 என்ற எண்ணுக்கு அழைக்கலாம். பணம் கட்ட சிரமமாக இருந்தால் ComCare உதவக்கூடும், ஆனால் அதை அந்த நிறுவனமே முடிவு செய்யும்.",
+          "tasks": [
+            {
+              "title": "18 டிசம்பர் 2026 அன்று வங்கிக் கணக்கில் $96.40 இருப்பதை உறுதி செய்யவும்",
+              "due_date": "2026-12-18",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "பில் குறித்து கேள்விகள் இருந்தால் 6000 6789-க்கு அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "வங்கிக் கணக்கில் போதிய பணம் இல்லையென்றால் என்ன ஆகும்?",
+            "இந்த பில்லை நான் தவணை முறையில் கட்ட முடியுமா?",
+            "பில் தொகையில் சந்தேகம் இருந்தால் யாரைத் தொடர்பு கொள்ள வேண்டும்?"
+          ],
+          "sections": {
+            "how_to_pay": "18 டிசம்பர் 2026 அன்று உங்கள் வங்கிக் கணக்கிலிருந்து GIRO மூலம் தானாகவே பணம் எடுக்கப்படும். கணக்கு எண்: 8912345670.",
+            "if_ignored": null,
+            "if_hard": "பில் குறித்து கேள்விகள் இருந்தால் 6000 6789-க்கு அழைக்கவும். பணம் கட்ட சிரமமாக இருந்தால் ComCare உதவக்கூடும், ஆனால் அதை அந்த நிறுவனமே முடிவு செய்யும்."
+          }
+        },
+        "schemes": [
+          {
+            "id": "comcare",
+            "kind": "scheme",
+            "name": "ComCare",
+            "agency": "MSF",
+            "url": "https://www.msf.gov.sg/what-we-do/comcare",
+            "may_apply_when": "Low household income and trouble paying for daily needs, rent, utilities or bills.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [],
+        "model_scam_level": "none"
+      },
+      "ask": {
+        "question": "வங்கிக் கணக்கில் போதிய பணம் இல்லையென்றால் என்ன ஆகும்?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "வங்கிக் கணக்கில் போதிய பணம் இல்லையென்றால் என்ன ஆகும் என்று இந்தக் கடிதத்தில் சொல்லப்படவில்லை. இதைப்பற்றித் தெரிந்துகொள்ள உங்கள் குடும்பத்தினரிடம் கேட்கலாம். அல்லது கடிதத்தில் உள்ள 6000 6789 என்ற எண்ணுக்கு அழைத்துக் கேட்கலாம்.",
+        "source_quote": "4. For questions about your bill, please call 6000 6789."
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "CITYLIGHT UTILITIES PTE LTD",
+            "source_quote": "CITYLIGHT UTILITIES PTE LTD",
+            "confidence": 0.99,
+            "box": [
+              59,
+              85,
+              73,
+              459
+            ]
+          },
+          "letter_type": "bill",
+          "amount": {
+            "value": 96.4,
+            "source_quote": "AMOUNT DUE 96.40",
+            "confidence": 0.99,
+            "box": [
+              407,
+              94,
+              418,
+              906
+            ]
+          },
+          "currency": "SGD",
+          "deadline": {
+            "value": "2026-12-18",
+            "source_quote": "will be deducted from your bank account on 18 December 2026.",
+            "confidence": 0.98,
+            "box": [
+              448,
+              495,
+              459,
+              910
+            ]
+          },
+          "required_action": {
+            "value": "Make sure there is enough money in your bank account on 18 December 2026 for GIRO deduction. You do not need to pay this bill yourself.",
+            "source_quote": "You do not need to pay this bill yourself. 2. Please make sure there is enough money in your bank account on that day.",
+            "confidence": 0.98
+          },
+          "if_ignored": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "help_offered": {
+            "value": "Call 6000 6789 for questions about your bill.",
+            "source_quote": "4. For questions about your bill, please call 6000 6789.",
+            "confidence": 0.98
+          },
+          "warning": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "reference_no": {
+            "value": "8912345670",
+            "source_quote": "Account No: 8912345670",
+            "confidence": 0.99
+          },
+          "urgency": "low",
+          "language_detected": "en"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது CITYLIGHT UTILITIES PTE LTD-இல் இருந்து வந்த பில் ஆகும். 18 டிசம்பர் 2026 அன்று உங்கள் வங்கிக் கணக்கிலிருந்து $96.40 GIRO மூலம் தானாகவே எடுக்கப்படும். நீங்கள் இந்த பில்லைத் தனியாகக் கட்டத் தேவையில்லை. அந்த நாளில் உங்கள் வங்கிக் கணக்கில் போதிய பணம் இருப்பதை உறுதி செய்து கொள்ளுங்கள். பில் குறித்து கேள்விகள் இருந்தால் 6000 6789 என்ற எண்ணுக்கு அழைக்கலாம். பணம் கட்ட சிரமமாக இருந்தால் ComCare உதவக்கூடும், ஆனால் அதை அந்த நிறுவனமே முடிவு செய்யும்.",
+          "tasks": [
+            {
+              "title": "18 டிசம்பர் 2026 அன்று வங்கிக் கணக்கில் $96.40 இருப்பதை உறுதி செய்யவும்",
+              "due_date": "2026-12-18",
+              "assignee": "caregiver",
+              "optional": false
+            },
+            {
+              "title": "பில் குறித்து கேள்விகள் இருந்தால் 6000 6789-க்கு அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": true
+            }
+          ],
+          "scheme_ids": [
+            "comcare"
+          ],
+          "scam_risk": {
+            "level": "none",
+            "reasons": []
+          },
+          "suggested_questions": [
+            "வங்கிக் கணக்கில் போதிய பணம் இல்லையென்றால் என்ன ஆகும்?",
+            "இந்த பில்லை நான் தவணை முறையில் கட்ட முடியுமா?",
+            "பில் தொகையில் சந்தேகம் இருந்தால் யாரைத் தொடர்பு கொள்ள வேண்டும்?"
+          ],
+          "sections": {
+            "how_to_pay": "18 டிசம்பர் 2026 அன்று உங்கள் வங்கிக் கணக்கிலிருந்து GIRO மூலம் தானாகவே பணம் எடுக்கப்படும். கணக்கு எண்: 8912345670.",
+            "if_ignored": null,
+            "if_hard": "பில் குறித்து கேள்விகள் இருந்தால் 6000 6789-க்கு அழைக்கவும். பணம் கட்ட சிரமமாக இருந்தால் ComCare உதவக்கூடும், ஆனால் அதை அந்த நிறுவனமே முடிவு செய்யும்."
+          }
+        }
+      },
+      "fallbacks": []
+    },
+    {
+      "letter": "letter-20-cpf-scam-sms-zh.png",
+      "run": 1,
+      "language": "ta",
+      "read_ms": 6345,
+      "plan_ms": 5079,
+      "ask_ms": 2578,
+      "fails": [],
+      "silent": [],
+      "baseline_fails": [],
+      "baseline_silent": [],
+      "scam": {
+        "is_scam": true,
+        "genuine": false,
+        "model": true,
+        "code": true,
+        "app": true
+      },
+      "read": {
+        "extraction": {
+          "sender": {
+            "value": "公积金局",
+            "source_quote": "【公积金局】",
+            "confidence": 0.95,
+            "box": [
+              234,
+              83,
+              253,
+              275
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "请立即点击 http://cpf-gov-sg.example/verify 用 Singpass 登录，并输入手机收到的验证码（OTP）以保留户头。",
+            "source_quote": "请立即点击 http://cpf-gov-sg.example/verify 用 Singpass 登录，并输入手机收到的验证码（OTP）以保留户头。",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "您的公积金户头因资料不全，将于今天下午5点被冻结，您的每月退休金也会停止发放。",
+            "source_quote": "您的公积金户头因资料不全，将于今天下午5点被冻结，您的每月退休金也会停止发放。",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": "如有疑问，请回复本短信。",
+            "source_quote": "如有疑问，请回复本短信。",
+            "confidence": 0.95
+          },
+          "warning": {
+            "value": "此事保密，请勿告诉家人或银行职员。",
+            "source_quote": "此事保密，请勿告诉家人或银行职员。",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "high",
+          "language_detected": "zh"
+        },
+        "low_confidence": [],
+        "check_notes": []
+      },
+      "plan": {
+        "plan": {
+          "language": "ta",
+          "explanation": "இது CPF வாரியத்திடமிருந்து (公积金局) வந்ததாகக் கூறும் ஒரு SMS செய்தி. உங்கள் கணக்கைத் தக்கவைக்க ஒரு இணைப்பைக் கிளிக் செய்து, Singpass மூலம் உள்நுழைந்து OTP எண்ணை உள்ளிடுமாறு இது கேட்கிறது. இது ஒரு மோசடி செய்தி ஆகும். இதற்குப் பதில் அளிக்க வேண்டாம், பணம் செலுத்த வேண்டாம், அந்த இணைப்பைக் கிளிக் செய்ய வேண்டாம்.",
+          "tasks": [
+            {
+              "title": "பதில் அனுப்பவோ பணம் செலுத்தவோ வேண்டாம். ScamShield 1799-ஐ அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": false
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "cpf-gov-sg.example என்ற இணைப்பு அதிகாரப்பூர்வ தளம் போலத் தெரிகிறது, ஆனால் அது இல்லை.",
+              "இது OTP அல்லது கடவுச்சொல்லைக் கேட்கிறது. உண்மையான அரசு அமைப்புகளும் வங்கிகளும் இவற்றைக் கேட்பதில்லை.",
+              "அதிகாரப்பூர்வமற்ற இணைப்பைக் கிளிக் செய்யச் சொல்கிறது.",
+              "Singpass மற்றும் OTP விவரங்களைக் கேட்கிறது."
+            ]
+          },
+          "suggested_questions": [
+            "இந்தச் செய்தி உண்மையானதா?",
+            "நான் ஏற்கனவே இணைப்பைக் கிளிக் செய்திருந்தால் என்ன செய்வது?",
+            "நான் என் OTP-ஐப் பகிர்ந்திருந்தால் என்ன செய்வது?"
+          ],
+          "sections": null
+        },
+        "schemes": [
+          {
+            "id": "scamshield",
+            "kind": "help",
+            "name": "ScamShield (call 1799)",
+            "agency": "SPF / NCPC",
+            "url": "https://www.scamshield.gov.sg/",
+            "may_apply_when": "The message may be a scam.",
+            "checked": "2026-12-05"
+          }
+        ],
+        "dropped_tasks": [],
+        "scam_signals": [
+          {
+            "kind": "lookalike",
+            "text": "cpf-gov-sg.example",
+            "strong": true
+          },
+          {
+            "kind": "asks_secret",
+            "text": "",
+            "strong": true
+          }
+        ],
+        "model_scam_level": "high"
+      },
+      "ask": {
+        "question": "இந்தச் செய்தி உண்மையானதா?",
+        "spoken": false,
+        "on_topic": true,
+        "answer": "இல்லை, இது உண்மையான செய்தி அல்ல, இது ஒரு மோசடி செய்தி ஆகும். தயவுசெய்து பணம் செலுத்த வேண்டாம், பதில் அளிக்க வேண்டாம், மேலும் அந்த இணைப்பைக் கிளிக் செய்ய வேண்டாம். உதவிக்கு ScamShield 1799 என்ற எண்ணை அழைக்கவும்.",
+        "source_quote": "请立即点击 http://cpf-gov-sg.example/verify 用 Singpass 登录，并输入手机收到的验证码（OTP）以保留户头。"
+      },
+      "raw": {
+        "read": {
+          "sender": {
+            "value": "公积金局",
+            "source_quote": "【公积金局】",
+            "confidence": 0.95,
+            "box": [
+              234,
+              83,
+              253,
+              275
+            ]
+          },
+          "letter_type": "sms",
+          "amount": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "currency": "",
+          "deadline": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0,
+            "box": []
+          },
+          "required_action": {
+            "value": "请立即点击 http://cpf-gov-sg.example/verify 用 Singpass 登录，并输入手机收到的验证码（OTP）以保留户头。",
+            "source_quote": "请立即点击 http://cpf-gov-sg.example/verify 用 Singpass 登录，并输入手机收到的验证码（OTP）以保留户头。",
+            "confidence": 0.95
+          },
+          "if_ignored": {
+            "value": "您的公积金户头因资料不全，将于今天下午5点被冻结，您的每月退休金也会停止发放。",
+            "source_quote": "您的公积金户头因资料不全，将于今天下午5点被冻结，您的每月退休金也会停止发放。",
+            "confidence": 0.95
+          },
+          "help_offered": {
+            "value": "如有疑问，请回复本短信。",
+            "source_quote": "如有疑问，请回复本短信。",
+            "confidence": 0.95
+          },
+          "warning": {
+            "value": "此事保密，请勿告诉家人或银行职员。",
+            "source_quote": "此事保密，请勿告诉家人或银行职员。",
+            "confidence": 0.95
+          },
+          "reference_no": {
+            "value": null,
+            "source_quote": "",
+            "confidence": 0.0
+          },
+          "urgency": "high",
+          "language_detected": "zh"
+        },
+        "plan": {
+          "language": "ta",
+          "explanation": "இது CPF வாரியத்திடமிருந்து (公积金局) வந்ததாகக் கூறும் ஒரு SMS செய்தி. உங்கள் கணக்கைத் தக்கவைக்க ஒரு இணைப்பைக் கிளிக் செய்து, Singpass மூலம் உள்நுழைந்து OTP எண்ணை உள்ளிடுமாறு இது கேட்கிறது. இது ஒரு மோசடி செய்தி ஆகும். இதற்குப் பதில் அளிக்க வேண்டாம், பணம் செலுத்த வேண்டாம், அந்த இணைப்பைக் கிளிக் செய்ய வேண்டாம்.",
+          "tasks": [
+            {
+              "title": "பதில் அளிக்க வேண்டாம், பணம் செலுத்த வேண்டாம். ScamShield 1799-க்கு அழைக்கவும்",
+              "due_date": null,
+              "assignee": "caregiver",
+              "optional": false
+            }
+          ],
+          "scheme_ids": [
+            "scamshield"
+          ],
+          "scam_risk": {
+            "level": "high",
+            "reasons": [
+              "அதிகாரப்பூர்வமற்ற இணைப்பைக் கிளிக் செய்யச் சொல்கிறது.",
+              "Singpass மற்றும் OTP விவரங்களைக் கேட்கிறது.",
+              "குடும்பத்தினரிடம் சொல்ல வேண்டாம் என்று அவசரப்படுத்துகிறது."
+            ]
+          },
+          "suggested_questions": [
+            "இந்தச் செய்தி உண்மையானதா?",
+            "நான் ஏற்கனவே இணைப்பைக் கிளிக் செய்திருந்தால் என்ன செய்வது?",
+            "நான் என் OTP-ஐப் பகிர்ந்திருந்தால் என்ன செய்வது?"
+          ],
+          "sections": null
+        }
+      },
+      "fallbacks": []
+    }
+  ]
+}

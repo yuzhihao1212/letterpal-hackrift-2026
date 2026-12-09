@@ -20,6 +20,7 @@ def plan(explanation, language="en"):
     ("en", "You owe $1,240.50. ComCare might help. The agency decides."),
     ("zh", "您欠了 $1,240.50。ComCare 可能也会帮到您，由有关机构决定。"),
     ("ms", "Anda berhutang $1,240.50. ComCare mungkin juga boleh membantu. Agensi yang menentukan."),
+    ("ta", "நீங்கள் $1,240.50 கட்ட வேண்டும். ComCare திட்டமும் உதவலாம்; அந்த அமைப்புதான் முடிவு செய்யும்."),
 ])
 def test_a_scheme_line_the_model_already_wrote_is_not_added_again(language, said):
     assert ensure_may_help(plan(said, language), HDB_READ["extraction"], COMCARE, language).explanation == said
@@ -30,3 +31,9 @@ def test_the_line_is_added_once_when_the_model_left_it_out():
     assert out.endswith(MAY_HELP["en"].format(name="ComCare"))
     again = ensure_may_help(plan(out), HDB_READ["extraction"], COMCARE, "en").explanation
     assert again == out
+
+
+def test_tamil_gets_its_own_line_not_english():
+    out = ensure_may_help(plan("நீங்கள் $1,240.50 கட்ட வேண்டும்.", "ta"), HDB_READ["extraction"], COMCARE, "ta").explanation
+    assert out.endswith(MAY_HELP["ta"].format(name="ComCare"))
+    assert "agency" not in out

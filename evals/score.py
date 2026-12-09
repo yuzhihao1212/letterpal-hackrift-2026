@@ -107,6 +107,12 @@ def score(expected: dict, read: dict, plan: dict, language: str) -> list[str]:
         fails.append("explanation doesn't say a scheme may help")
     if _wrong_language(p["explanation"], language):
         fails.append(f"explanation is not in {language}")
+    if language == "ta":  # Tamil has its own script, so English steps or an English fixed line show plainly
+        english = [t["title"] for t in tasks if not _TAMIL.search(t["title"])]
+        if english:
+            fails.append(f"steps not in Tamil: {english}")
+        if re.search(r"The agency decides|\b(may|might) (also )?help\b", p["explanation"]):
+            fails.append("explanation ends with the English may-help line")
     if len(p.get("suggested_questions") or []) < ep.get("min_questions", 0):
         fails.append(f"suggested questions: expected at least {ep['min_questions']}, got {p.get('suggested_questions')}")
     return fails

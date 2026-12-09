@@ -20,7 +20,7 @@ from app.schemas import AskAnswer, LetterExtraction, LetterPlan, ScamRisk, Task
 
 PROMPTS = Path(__file__).with_name("prompts")
 LANGUAGES = {"en": "English", "zh": "Simplified Chinese (Mandarin)", "ms": "Malay", "ta": "Tamil"}
-# Fixed safety wording, written by people, not the model. Tamil falls back to English.
+# Fixed safety wording, written by people, not the model.
 SCAM_TASK = {
     "en": "Do not reply or pay. Call ScamShield 1799",
     "zh": "不要回复，也不要付钱。请打 ScamShield 1799",
@@ -34,15 +34,17 @@ SCAM_ANSWER = {
     "ta": "பணம் செலுத்த வேண்டாம், பதில் அனுப்ப வேண்டாம், எந்த இணைப்பையும் தட்ட வேண்டாம். ScamShield 1799-ஐ அழைக்கவும்.",
 }
 # Fixed "may help" sentence, added by code when the model picks a scheme for a bill but its
-# explanation doesn't say so (Hydrogen often leaves it out). Tamil falls back to English.
+# explanation doesn't say so (Hydrogen often leaves it out). The Tamil follows the model's own
+# wording in the 9 Dec Tamil eval; no native reader has checked it yet.
 MAY_HELP = {
     "en": "If paying is hard, {name} may help. The agency decides.",
     "zh": "如果付钱有困难，{name} 可能会帮到您，由有关机构决定。",
     "ms": "Jika sukar membayar, {name} mungkin boleh membantu. Agensi yang menentukan.",
+    "ta": "பணம் கட்டுவது கஷ்டமாக இருந்தால், {name} உதவக்கூடும். அந்த அமைப்புதான் முடிவு செய்யும்.",
 }
 # "may also help" too: in the 8 Dec live eval the model wrote it in 6 of 60 English answers, and
 # code added its own line, so the reader saw it twice.
-_MAY_HELP_SAID = re.compile(r"(可能|或许|也许).{0,15}帮|\b(may|might) (also )?help\b|mungkin (juga )?boleh membantu", re.IGNORECASE)
+_MAY_HELP_SAID = re.compile(r"(可能|或许|也许).{0,15}帮|\b(may|might) (also )?help\b|mungkin (juga )?boleh membantu|உதவ(க்கூடும்|லாம்)", re.IGNORECASE)
 MAX_QUESTIONS = 3
 
 
