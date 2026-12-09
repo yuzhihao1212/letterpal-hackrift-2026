@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Copy button beside "Share my link" in Settings
+- **From → to:** the "Share my link" row only opened the phone's share sheet, where "Copy" sits among the apps → the row still shares, and a stamped "Copy" button beside it copies the link in one tap, turning green with "Copied" for 2 seconds (screen readers hear "Link copied").
+- **Why:** Yu asked for a copy-to-clipboard button so the link can be copied straight away (chat, 9 Dec) and picked "A: Copy in the row" over two equal buttons (B) and showing the link (C).
+- **Problem it solves:** a senior who wants to paste their link (into WhatsApp, a note) had to find Copy inside the share sheet.
+- **Why this way:** B made the row taller and unlike the other Settings rows; C showed a long, meaningless and private address on screen. The button has the word "Copy", not just an icon, and the same look as the About page's Copy.
+- **Trade-offs:** two tap targets share one line, so a tap meant for Copy could land on the row (both 44 px or taller; Copy has its own border). With long words or large text, Copy drops under the label. One new string in 4 languages ("Copy my link", the button's spoken name).
+- **Risks to watch:** if a browser blocks clipboard access, the tap does nothing visible; the share row is still there.
+- **Verified:** new `tests/test_link_copy.py` (clipboard holds the link, "Copied" then back to "Copy", fits the card). Screenshots in English at normal and largest text and Tamil at largest. Full suite: 587 passed, 34 skipped. Not checked on a real phone.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · Changing language on a letter's result keeps the letter on screen
 - **From → to:** picking a language in the result screen's header drew Scan again, so the letter's answer vanished and had to be found in Family → the same result is drawn again in the new language (header, labels, tabs); the letter's own explanation stays in the language it was read in, as before.
 - **Why:** found while checking the new language button (Claude, 9 Dec); Yu said fix it (chat, 9 Dec). Main had the same bug, so it wasn't caused by the header change.

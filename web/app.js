@@ -333,6 +333,7 @@ const T = {
     navFamily: "Family",
     navSettings: "Settings",
     myLink: "Share my link",
+    copyMyLink: "Copy my link",
     textSizeLabel: "Text size",
     onThisPhone: "On this phone",
     navLabel: "Main",
@@ -343,8 +344,8 @@ const T = {
     filterTodo: "To do",
     filterLetters: "Letters",
     filterDone: "Done",
-    noTasks: "No tasks yet. Tasks appear here when a letter is photographed.",
     noTodoTasks: "All caught up. No pending tasks.",
+    noTasks: "No tasks yet. Tasks appear here when a letter is photographed.",
     noDoneTasks: "No completed tasks yet.",
     noLetters: "No letters yet. Tap Scan below to photograph a letter.",
     noLettersSide: "No letters yet. They show up here once you read one.",
@@ -660,6 +661,7 @@ const T = {
     navFamily: "家人",
     navSettings: "设置",
     myLink: "分享我的链接",
+    copyMyLink: "复制我的链接",
     textSizeLabel: "字体大小",
     onThisPhone: "这部手机",
     navLabel: "主要",
@@ -669,9 +671,9 @@ const T = {
     filterAll: "全部",
     filterTodo: "待处理",
     filterLetters: "信件",
+    noTodoTasks: "目前没有待处理事项。",
     filterDone: "已完成",
     noTasks: "还没有待办事项。拍下信件后，待办事项会显示在这里。",
-    noTodoTasks: "目前没有待处理事项。",
     noDoneTasks: "还没有已完成的事项。",
     noLetters: "还没有信件。点击下方“拍信”来拍照。",
     noLettersSide: "还没有信件。读过的信会显示在这里。",
@@ -987,6 +989,7 @@ const T = {
     navFamily: "Keluarga",
     navSettings: "Tetapan",
     myLink: "Kongsi pautan saya",
+    copyMyLink: "Salin pautan saya",
     textSizeLabel: "Saiz teks",
     onThisPhone: "Di telefon ini",
     navLabel: "Utama",
@@ -995,10 +998,10 @@ const T = {
     letters: "Surat",
     filterAll: "Semua",
     filterTodo: "Perlu Tindakan",
+    noTodoTasks: "Semua sudah selesai. Tiada tugasan tertunggak.",
     filterLetters: "Surat",
     filterDone: "Selesai",
     noTasks: "Belum ada tugasan. Tugasan akan muncul di sini selepas surat diimbas.",
-    noTodoTasks: "Semua sudah selesai. Tiada tugasan tertunggak.",
     noDoneTasks: "Belum ada tugasan yang selesai.",
     noLetters: "Belum ada surat. Tekan Imbas di bawah untuk ambil gambar surat.",
     noLettersSide: "Belum ada surat. Surat yang dibaca akan muncul di sini.",
@@ -1304,6 +1307,7 @@ const T = {
     navFamily: "குடும்பம்",
     navSettings: "அமைப்புகள்",
     myLink: "என் இணைப்பைப் பகிரவும்",
+    copyMyLink: "என் இணைப்பை நகலெடு",
     textSizeLabel: "எழுத்து அளவு",
     onThisPhone: "இந்தக் கைபேசியில்",
     navLabel: "முதன்மை",
@@ -1311,11 +1315,11 @@ const T = {
     tasks: "பணிகள்",
     letters: "கடிதங்கள்",
     filterAll: "அனைத்தும்",
+    noTodoTasks: "நிலுவையில் பணிகள் எதுவும் இல்லை.",
     filterTodo: "செய்ய வேண்டியவை",
     filterLetters: "கடிதங்கள்",
     filterDone: "முடிந்தது",
     noTasks: "இன்னும் பணிகள் இல்லை. கடிதம் புகைப்படம் எடுத்ததும் பணிகள் இங்கே தோன்றும்.",
-    noTodoTasks: "நிலுவையில் பணிகள் எதுவும் இல்லை.",
     noDoneTasks: "முடிந்த பணிகள் இன்னும் இல்லை.",
     noLetters: "இன்னும் கடிதங்கள் இல்லை. கடிதத்தைப் புகைப்படம் எடுக்க கீழே உள்ள ஸ்கேன் தட்டவும்.",
     noLettersSide: "இன்னும் கடிதங்கள் இல்லை. படித்த கடிதங்கள் இங்கே தோன்றும்.",
@@ -8387,10 +8391,28 @@ async function settingsView(hid, myToken) {
 
 
     const linkUrl = `${location.origin}/?h=${encodeURIComponent(hid)}${owner ? "" : "&v=family"}`;
-    const share = row({
-      "data-key": "share",
-      onclick: () => shareLink(linkUrl).then((how) => { if (how === "copied") announce(t("copied")); }).catch(() => {}),
-    }, "send", t("myLink"), null, null);
+    // The row shares (the phone's share sheet); Copy beside it copies in one tap (Yu's pick, 9 Dec).
+    // Two buttons side by side, since a button can't hold another.
+    const copy = el("button", { type: "button", class: "btn compact link-copy", "data-key": "copy-link", "aria-label": t("copyMyLink") },
+      icon("copy"), el("span", { "aria-hidden": "true" }, t("copy")));
+    let copyTimer = null;
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(linkUrl); } catch { return; }
+      clearTimeout(copyTimer);
+      copy.classList.add("is-copied");
+      copy.replaceChildren(icon("check"), el("span", { "aria-hidden": "true" }, t("copiedShort")));
+      announce(t("copied"));
+      copyTimer = setTimeout(() => {
+        copy.classList.remove("is-copied");
+        copy.replaceChildren(icon("copy"), el("span", { "aria-hidden": "true" }, t("copy")));
+      }, 2000);
+    });
+    const share = el("div", { class: "settings-row-split" },
+      row({
+        "data-key": "share",
+        onclick: () => shareLink(linkUrl).then((how) => { if (how === "copied") announce(t("copied")); }).catch(() => {}),
+      }, "send", t("myLink"), null, null),
+      copy);
 
     const language = el("div", { class: "settings-row is-static" },
       el("span", { class: "settings-icon" }, icon("globe")),

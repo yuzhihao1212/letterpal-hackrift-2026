@@ -2148,6 +2148,14 @@ button.family-photo-btn { min-width: 44px; min-height: 44px; align-items: center
   cursor: pointer;
 }
 .settings-group > :first-child { border-top: 0; }
+/* A row with a button beside it (Share my link + Copy): the line moves to the pair. */
+/* With long words or large text, Copy drops under the label (to the right) rather than
+   squeezing it to a letter per line. */
+.settings-row-split { display: flex; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--line); }
+.settings-row-split > .settings-row { flex: 1 1 10em; min-width: 0; border-top: 0; }
+.settings-row-split > .link-copy { flex: none; margin: var(--sp-2) var(--sp-4) var(--sp-2) auto; }
+.link-copy .icon { width: 1.1em; height: 1.1em; }
+.link-copy.is-copied { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
 a.settings-row:active,
 button.settings-row:active { background: var(--bg); }
 .settings-row.is-static { cursor: auto; }
@@ -6317,6 +6325,7 @@ details.is-gliding { overflow: hidden; }
   min-height: 60px; margin-top: var(--sp-2); padding: 0 var(--sp-4);
   border: 2px solid var(--text); border-radius: var(--r-pill); background: var(--hl); color: var(--text);
   box-shadow: var(--stamp) var(--stamp) 0 var(--text);
+.next-see .icon { width: 1em; height: 1em; }
   font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; cursor: pointer;
 }
 .next-done .icon { width: 1.2em; height: 1.2em; stroke-width: 2.75; }
@@ -6325,7 +6334,6 @@ details.is-gliding { overflow: hidden; }
   justify-self: center; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 var(--sp-2);
   border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer;
 }
-.next-see .icon { width: 1em; height: 1em; }
 .next-undo {
   display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
   border-radius: var(--r-pill); background: var(--ok-bg); color: var(--text); font-weight: 600;
