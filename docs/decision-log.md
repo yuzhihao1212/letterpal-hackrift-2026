@@ -2,16 +2,26 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · Deck: Malay and Tamil results on slides 11, 12 and 14
+- **From → to:** slide 11 said "Not yet: Malay, Tamil, photographed letters, real seniors", slide 12 "Not yet: … Malay and Tamil evals …", and slide 14 had a to-do "Malay, Tamil and real photos" → slide 11 adds "Malay 20/20, Tamil 20/20 (one run each, 10 Dec)" and keeps photographed letters and real seniors as not yet; slide 12 and the slide 14 to-do now name a native Malay and Tamil review instead of the evals. Notes on all three match.
+- **Why:** Yu asked to update the deck after the Malay and Tamil runs (chat, 10 Dec, ~3 am).
+- **Problem it solves:** the deck understated what was tested.
+- **Why this way:** a new dial or stat tile lost: Malay and Tamil had one run each, not the three behind 120/120, so they stay a line, not a headline.
+- **Trade-offs:** slide 11's limits line now wraps to two lines. Dates are SGT (the run files are named in UTC, 9 Dec).
+- **Risks to watch:** slide 8 still says "Not yet tested with seniors"; change it when the survey results go in.
+- **Verified:** PPTX validator passes; slides 11, 12 and 14 checked by eye in the PDF (LibreOffice render, not PowerPoint).
+- **Status:** built, not committed.
+
 ## 2026-12-10 · Tamil gets its own "may help" line and steps written in Tamil
-- **From → to:** the fixed "may help" line had no Tamil, so Tamil explanations ended in English, and the plan prompt didn't say which language steps go in → `MAY_HELP` has a Tamil line (in the model's own wording from the 9 Dec Tamil run), code recognises the model's Tamil "may help" so it isn't added twice, and the prompt asks for each step "in {language}". The Tamil scorer now fails English steps and the English fixed line.
+- **From → to:** the fixed "may help" line had no Tamil, so Tamil explanations ended in English, and the plan prompt didn't say which language steps go in → `MAY_HELP` has a Tamil line (in the model's own wording from the first Tamil run, 10 Dec SGT), code recognises the model's Tamil "may help" so it isn't added twice, and the prompt asks for each step "in {language}". The Tamil scorer now fails English steps and the English fixed line.
 - **Why:** the first Malay and Tamil eval passed its checks, but reading the answers found 7 of 20 Tamil explanations ending in English and 5 of 32 steps in English. Yu chose fix and rerun (about 60 calls, ~US$0.60) over reporting as is (chat, 10 Dec, ~2 am).
 - **Problem it solves:** a Tamil reader would meet English at the end of an explanation and on steps of the HDB bill.
 - **Why this way:** translating after the model writes lost: an extra call per letter. Leaving Tamil to English lost: it fails the reader the app is for.
 - **Trade-offs:** the Tamil line is Claude's wording, not checked by a native reader. The prompt change applies to every language, and only Tamil was rerun: English, Chinese and Malay results are from the prompt before this change.
-- **Results:** same 20 letters, same strict scorer: Tamil 12/20 before (the 9 Dec run rescored) → 20/20 after (`evals/runs/2026-12-09T184843Z-ta.json`). 33 of 33 steps in Tamil, no English line, code added the Tamil line on 2 letters, every answer in Tamil, scams 4/4, genuine called scam 0/16, no unmarked wrong facts. Median plan 5.6 s, answer 3.0 s.
+- **Results:** same 20 letters, same strict scorer: Tamil 12/20 before (the first run rescored) → 20/20 after (`evals/runs/2026-12-09T184843Z-ta.json`). 33 of 33 steps in Tamil, no English line, code added the Tamil line on 2 letters, every answer in Tamil, scams 4/4, genuine called scam 0/16, no unmarked wrong facts. Median plan 5.6 s, answer 3.0 s.
 - **Risks to watch:** a native reader finding the Tamil line odd; a shift in English, Chinese or Malay answers from the prompt line (rerun those before the next deck number changes).
 - **Verified:** ran it live (about 60 calls) and read the answers by script count and by eye; full suite 599 passed, 34 skipped.
-- **Status:** built, not committed, not deployed.
+- **Status:** committed `b142218`, not deployed.
 
 ## 2026-12-10 · Malay and Tamil eval: 40 of 40 pass the checks; Tamil wording gaps found by hand
 - **From → to:** Malay and Tamil were untested ("Not yet: Malay, Tamil" on slides 11 and 12) → one live run of all 20 synthetic letters in both (`evals/runs/2026-12-09T183154Z-ms+ta.json`, Gemini 4 Hydrogen, low thinking, no Vision, as in every eval). The scorer now checks Malay and Tamil answers are in that language (Tamil by script; Malay by common words, a heuristic) and looks for their "may help" wording.

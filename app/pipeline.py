@@ -35,7 +35,7 @@ SCAM_ANSWER = {
 }
 # Fixed "may help" sentence, added by code when the model picks a scheme for a bill but its
 # explanation doesn't say so (Hydrogen often leaves it out). The Tamil follows the model's own
-# wording in the 9 Dec Tamil eval; no native reader has checked it yet.
+# wording in the 10 Dec (SGT) Tamil eval; no native reader has checked it yet.
 MAY_HELP = {
     "en": "If paying is hard, {name} may help. The agency decides.",
     "zh": "如果付钱有困难，{name} 可能会帮到您，由有关机构决定。",
