@@ -2,6 +2,26 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · An observer sheet for the senior user test
+- **From → to:** the user test collected only the senior's own ratings (Google Form) → Yu also tallies four observed tasks per senior (photo, "what and by when", scam, Listen) on `docs/user-test/observer-sheet.md`, which also holds the reporting rules and a fill-in paragraph for Devpost.
+- **Why:** Yu asked how to raise the Tencent rubric score (chat, 10 Dec, ~1 am). The first 5 seniors (aged 59–79) had already filled in the Form, so the sheet is for the next sessions. Observed results are the strongest evidence for Human-Centered Design, UX and Impact.
+- **Problem it solves:** self-report alone overstates success: older participants often agree to be polite.
+- **Why this way:** adding the tasks to the Form lost: the senior would grade themself. Timing every task lost: too much to note alone.
+- **Trade-offs:** Yu writes while watching, which takes some attention from the senior. Five or fewer seniors, recruited from people we know, on sample letters: a first signal, not proof.
+- **Risks to watch:** reporting only the good rows; the rules on the sheet ask for every senior and every wrong answer.
+- **Verified:** nothing run; a document only.
+- **Status:** built, not committed.
+
+## 2026-12-10 · Pitch deck refreshed: "family circle" and screens from today's app
+- **From → to:** the deck (built 16:12, 9 Dec) said "Trusted Circle" 8 times and showed screenshots from 00:37, 9 Dec (a "Family" tab, Photos and Files, "On the letter", "What to do first") → it says "family circle", matching the app since `eb8d37c`, and every screen is recaptured from `de50707` in fake mode. Slide 6's notes say "Show me on the letter". The PPTX and PDF are rebuilt.
+- **Why:** Yu asked for a full refresh after the final review (chat, 10 Dec, just after midnight), so the deck matches what judges see on the live link.
+- **Problem it solves:** a judge opening the app would meet a different name and different screens from the slides.
+- **Why this way:** a wording-only fix lost, because the screenshots would still say "Family". The screen script had broken after the result and Family tab changes (it waited for a Done button a scam result never shows, clicked the "Do this next" card instead of the letter row, and left the "Keep your letters" card on top). It now waits for the result, opens the letter row, closes that card and scrolls the open letter up under the To do / Done bar. To make room for that scroll, it adds blank space after the card, in the screenshot only.
+- **Trade-offs:** slides 4, 6 and 8 cut pieces from the screens by fixed pixel boxes. Each box was re-measured (slide 6 from element positions) and will break again when those screens change. The screenshots show the capture time ("today 12:14 am") and "9 days left", so they date themselves. The intro video and `docs/07-submission.md` still say the old words; they're not changed here.
+- **Risks to watch:** a crop that slips after the next UI change. Rerun `scripts.pitch_screens`, then check slides 4, 6 and 8 by eye.
+- **Verified:** fake mode, no paid calls. All 14 slides rendered from the PDF and checked by eye. `validate.py` passes on the PPTX. The PDF uses Arial, PingFang SC and Tamil Sangam MN. Not checked: opening the PPTX in PowerPoint itself.
+- **Status:** built, not committed.
+
 ## 2026-12-10 · Pitch deck refreshed: "family circle" and screens from today's app
 - **From → to:** the deck (built 16:12, 9 Dec) said "Trusted Circle" 8 times and showed screenshots from 00:37, 9 Dec (a "Family" tab, Photos and Files, "On the letter", "What to do first") → it says "family circle", matching the app since `eb8d37c`, and every screen is recaptured from `de50707` in fake mode. Slide 6's notes say "Show me on the letter". The PPTX and PDF are rebuilt.
 - **Why:** Yu asked for a full refresh after the final review (chat, 10 Dec, just after midnight), so the deck matches what judges see on the live link.
