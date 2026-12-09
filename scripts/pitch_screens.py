@@ -167,6 +167,32 @@ def open_letter(page, sender: str) -> None:
     page.wait_for_timeout(600)
 
 
+def repeat(browser, base: str) -> None:
+    """The card a reminder gets: scan November's HDB notice (letter 9) as a photo, then December's
+    (the HDB sample), same reference number. Saves the card alone, for slide 5."""
+    ctx = browser.new_context(viewport=PHONE, device_scale_factor=2, reduced_motion="reduce")
+    page = ctx.new_page()
+    fresh(page, base, "en")
+    samples = Path(__file__).resolve().parent.parent / "samples"
+    page.locator('input[type=file][accept="image/*"]').first.set_input_files(str(samples / "letter-9-hdb-arrears-nov.png"))
+    page.wait_for_selector(".result-done, .sender-saved", timeout=30000)
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(800)
+    # Home hides the sample buttons once a letter is in, so December's comes in as a photo too.
+    page.goto(page.url.split("&")[0])
+    page.wait_for_load_state("networkidle")
+    page.locator('input[type=file][accept="image/*"]').first.set_input_files(str(samples / "letter-1-hdb-arrears.png"))
+    page.wait_for_selector(".change-card", timeout=30000)
+    page.wait_for_load_state("networkidle")
+    card = page.locator(".change-card").first
+    card.scroll_into_view_if_needed()
+    page.wait_for_timeout(400)
+    path = OUT / "en-repeat-card.png"
+    card.screenshot(path=str(path))
+    print(path.relative_to(OUT.parent.parent.parent))
+    ctx.close()
+
+
 def main() -> None:
     assert get_settings().fake_gemini, "must run in fake mode"
     OUT.mkdir(parents=True, exist_ok=True)
@@ -205,6 +231,7 @@ def main() -> None:
                 ctx.close()
             large(browser, base)
             family(browser, base)
+            repeat(browser, base)
             browser.close()
     finally:
         server.should_exit = True

@@ -47,7 +47,7 @@ Sources are in `docs/01-market-analysis.md`.
 ## What's different
 
 ```text
-Reading a letter for a senior has been piloted in Singapore before (LetterKey, GovTech Build for Good 2025). Letterpal goes after the step that comes next. Each letter becomes dated tasks shared with the senior's family circle; every fact is checked against a second, independent reading of the photo; scam signs are checked in code; and there's nothing to install.
+Reading a letter for a senior has been piloted in Singapore before (LetterKey, GovTech Build for Good 2025). Letterpal goes after the step that comes next. Each letter becomes dated tasks shared with the senior's family circle; every fact is checked against a second, independent reading of the photo; scam signs are checked in code; a reminder with the same reference number is linked to the first letter and shows what changed, so a chase for the same bill doesn't read like a new one; and there's nothing to install.
 ```
 
 ## How we used AI

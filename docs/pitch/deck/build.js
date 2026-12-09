@@ -97,6 +97,8 @@ async function main() {
     reminded: await screen("en-senior-reminded.png"),
     zh: await screen("zh-hdb.png"),
     zhLarge: await screen("zh-hdb-largest.png"),
+    // The card a reminder gets: November's HDB notice, then December's, same reference (fake mode).
+    repeat: await screen("en-repeat-card.png", { left: 0, top: 0, width: 716, height: 384 }),
     // The lines the amount and deadline came from, marked in yellow (no NRIC in the crop).
     letter: await screen("en-on-letter.png", { left: 40, top: 596, width: 700, height: 300 }),
   };
@@ -455,6 +457,12 @@ async function main() {
       s.addText(t, { x: x - 0.6, y: y + d + 0.08, w: 1.2, h: 0.3, fontSize: 13, bold: true, color: C.text2, align: "center",
         margin: 0, isTextBox: true, objectName: id("Done label") });
     }
+    // It remembers: a reminder about a letter she already scanned shows what changed (app/history.py).
+    {
+      const h = 1.38, w = h / S.repeat.ratio, x = 5.4, y = 4.92;
+      s.addImage({ data: S.repeat.data, x, y, w, h, objectName: "Repeat-letter card",
+        altText: "2nd letter about this: same reference number, $827.00 to $1,240.50, up $413.50" });
+    }
     // Partner, not rival: LetterKey reads it (dialects too); Letterpal can take over at the steps.
     s.addText([
       { text: "Built to work alongside LetterKey", options: { bold: true, fontSize: 15, color: C.text1, breakLine: true } },
@@ -467,7 +475,7 @@ async function main() {
       { text: "LetterKey's Active Ageing Centre partner (build.gov.sg, Build for Good 2025, read 8 Dec 2026)", options: { color: C.text2 } },
     ], { x: M, y: 6.4, w: W - 2 * M, h: 0.4, fontSize: 14, margin: 0, valign: "middle", isTextBox: true,
       objectName: "LetterKey quote" });
-    s.addNotes("Reading letters for seniors isn't new. Translate apps turn the text into another language. LetterKey, from GovTech's Build for Good 2025, reads a letter aloud in six languages, including Hokkien and Cantonese, which we don't do, and it reached 150 users. But its own Active Ageing Centre partner said follow-up actions are the slowest part of helping with letters. That's where Letterpal keeps going: the letter becomes dated steps, someone in her family circle takes one on, and it's ticked when it's done. So we see it as working alongside LetterKey, not against it: LetterKey reads the letter, in her dialect if she likes, and Letterpal can pick up from there. Dutiful, in the US, also files letters for each family member, but it has no Singapore agencies or schemes.");
+    s.addNotes("Reading letters for seniors isn't new. Translate apps turn the text into another language. LetterKey, from GovTech's Build for Good 2025, reads a letter aloud in six languages, including Hokkien and Cantonese, which we don't do, and it reached 150 users. But its own Active Ageing Centre partner said follow-up actions are the slowest part of helping with letters. That's where Letterpal keeps going: the letter becomes dated steps, someone in her family circle takes one on, and it's ticked when it's done. And it remembers: when a reminder comes with the same reference number, here HDB's December letter after November's, it says this is the second letter about it and what changed, up $413.50, so a chase for the same bill doesn't read like a new one. So we see it as working alongside LetterKey, not against it: LetterKey reads the letter, in her dialect if she likes, and Letterpal can pick up from there. Dutiful, in the US, also files letters for each family member, but it has no Singapore agencies or schemes.");
   }
 
   // ---- 6. Shows its source -------------------------------------------------------------------
@@ -1115,7 +1123,7 @@ async function main() {
       { text: "No organisation has agreed yet.", options: { fontSize: 13, color: C.accent2 } },
     ], { x: 5.75, y: 5.4, w: W - M - 5.75, h: 1.1, valign: "middle", margin: 0, paraSpaceAfter: 3, isTextBox: true,
       objectName: "Partners" });
-    s.addNotes("It runs today on Cloud Run in Singapore, tested live. The next stop is a shadow pilot with an Active Ageing Centre: staff help seniors as usual, and Letterpal's answers are graded afterwards before anyone relies on them. It moves to the assisted stage only when at least 95% of facts match the helper, there are zero harmful errors in the last 50 letters, and every scam the helper spotted was flagged. From assisted to limited live, the helper must correct fewer than 1 in 20 answers and say it saves time. These stages are our proposal, not a standard. Cost at 1,000 seniors, expected: about US$120 a month for the AI, at four letters each and about US$0.03 a letter to read, explain and speak, measured from token counts at list prices; questions and Cloud Vision come on top; Cloud Run and Firestore should stay under US$20. Mdm Tan never pays: the centre runs it as part of the letter help it already gives, so the cost sits in its service budget. Possible hosts are Fei Yue's Senja AAC, People's Association community centres and IMDA's Digital Ambassadors. No organisation has agreed yet.");
+    s.addNotes("It runs today on Cloud Run in Singapore, tested live in four languages and on phone photos of printed letters, and five people aged 50 to 79 have tried it. The next stop is a shadow pilot with an Active Ageing Centre: staff help seniors as usual, and Letterpal's answers are graded afterwards before anyone relies on them. It moves to the assisted stage only when at least 95% of facts match the helper, there are zero harmful errors in the last 50 letters, and every scam the helper spotted was flagged. From assisted to limited live, the helper must correct fewer than 1 in 20 answers and say it saves time. These stages are our proposal, not a standard. Cost at 1,000 seniors, expected: about US$120 a month for the AI, at four letters each and about US$0.03 a letter to read, explain and speak, measured from token counts at list prices; questions and Cloud Vision come on top; Cloud Run and Firestore should stay under US$20. Mdm Tan never pays: the centre runs it as part of the letter help it already gives, so the cost sits in its service budget. Possible hosts are Fei Yue's Senja AAC, People's Association community centres and IMDA's Digital Ambassadors. No organisation has agreed yet.");
   }
 
   // ---- 14. Close -----------------------------------------------------------------------------
@@ -1139,7 +1147,7 @@ async function main() {
       line: { color: C.text1, width: 1 }, objectName: "To do count circle" });
     s.addText("4", { x: tx + 1.07, y: ty + 0.09, w: 0.3, h: 0.3, fontSize: 11, bold: true, color: C.text1, align: "center",
       valign: "middle", margin: 0, isTextBox: true, objectName: "To do count" });
-    s.addText("Done  3", { x: tx + 1.75, y: ty, w: 1.2, h: 0.48, fontSize: 15, color: C.text2, valign: "middle", margin: 0,
+    s.addText("Done  4", { x: tx + 1.75, y: ty, w: 1.2, h: 0.48, fontSize: 15, color: C.text2, valign: "middle", margin: 0,
       isTextBox: true, objectName: "Done tab" });
 
     const todo = [
@@ -1169,7 +1177,7 @@ async function main() {
     s.addImage({ data: await icon("LuCircleCheck", "16704A"), x: rx, y: dy + 0.06, w: 0.3, h: 0.3, objectName: "Done icon" });
     s.addText([
       { text: "Done: ", options: { bold: true } },
-      { text: "built · 120 of 120 live runs passed · on Cloud Run in Singapore" },
+      { text: "built · tested in 4 languages and on photos · 5 testers · on Cloud Run" },
     ], { x: rx + 0.42, y: dy, w: rw - 0.42, h: 0.42, fontSize: 13, color: "0F4F33", valign: "middle", margin: 0,
       isTextBox: true, objectName: "Done line" });
 
@@ -1193,7 +1201,7 @@ async function main() {
       { text: "letterpal-n64wsjkiaa-as.a.run.app", options: { fontSize: 9.5 } },
     ], { x: px + qs + 0.38, y: qy + 0.15, w: pw - qs - 0.5, h: qh - 0.3, color: C.text1, valign: "middle", margin: 0,
       paraSpaceAfter: 4, isTextBox: true, objectName: "Try it text" });
-    s.addNotes("Here's Letterpal's own to-do list. Done: it's built, tested live with 120 of 120 runs passing, and running on Cloud Run in Singapore. Next: a shadow pilot with one Active Ageing Centre, graded before anyone relies on it; checking a phone number someone gave you, our first planned pilot feature; seniors' own letters in the same evaluations, and native speakers reading the Malay and Tamil, which passed 40 of 40 runs; and Gemini through Vertex AI in Singapore when a partner needs data to stay here, once we've checked the models we use are offered there. Scan the code to try it. Letterpal: a letter becomes a to-do, not a worry.");
+    s.addNotes("Here's Letterpal's own to-do list. Done: it's built; tested in four languages, 160 of 160 runs, and on 10 of 10 phone photos; tried by five people; and running on Cloud Run in Singapore. Next: a shadow pilot with one Active Ageing Centre, graded before anyone relies on it; checking a phone number someone gave you, our first planned pilot feature; seniors' own letters in the same evaluations, and native speakers reading the Malay and Tamil, which passed 40 of 40 runs; and Gemini through Vertex AI in Singapore when a partner needs data to stay here, once we've checked the models we use are offered there. Scan the code to try it. Letterpal: a letter becomes a to-do, not a worry.");
   }
 
   await pres.writeFile({ fileName: OUT });

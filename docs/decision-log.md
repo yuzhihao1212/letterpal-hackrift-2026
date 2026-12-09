@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · Slide 5 shows the repeat-letter card; slides 13 and 14 catch up
+- **From → to:** slide 5 showed only dated steps, her circle and ticked after "Understand it", and the repeat-letter feature (`app/history.py`) was in no slide or Devpost text → slide 5 adds the app's own "2nd letter about this" card ($827.00 → $1,240.50, up $413.50), captured in fake mode by a new `repeat()` in `scripts/pitch_screens.py` (November's HDB notice, then December's, same reference). Devpost's "What's different" adds it. Slide 14's Done reads "built · tested in 4 languages and on photos · 5 testers · on Cloud Run" (Done 4); notes on slides 5, 13 and 14 match.
+- **Why:** Yu asked for the slide 5 change and to bring the slides up to date (chat, 10 Dec, ~4:30 am), after the rubric review named Innovation as the weakest score.
+- **Problem it solves:** the clearest difference from LetterKey (it remembers earlier letters, and says what changed) was invisible to judges.
+- **Why this way:** a fourth icon lost: too small to show what changed. A full phone screen lost: no room on the slide. Only the new capture was run, so the other screens keep their dates.
+- **Trade-offs:** the card's small line is hard to read when projected; its title and amounts carry it. It sits close to the "Dated steps" icon.
+- **Risks to watch:** the card says "scanned today" because both letters were scanned in one session; the notes explain the November-then-December story.
+- **Verified:** card captured in fake mode (no paid calls); PPTX validator passes; slides 5 and 14 checked by eye in the PDF (LibreOffice render).
+- **Status:** built, not committed.
+
 ## 2026-12-10 · Phone photos of printed letters: 10 of 10 read correctly
 - **From → to:** slides 11, 12 and 14 and the Devpost draft said real photos weren't tested → Yu printed letters A–E (HDB, hospital, GST Voucher, CPF matching in Chinese, MAS scam SMS) and photographed each twice on a phone, straight and at an angle; all 10 scored with the eval's read, plan and scorer (`evals/runs/2026-12-09T193247Z-realphoto.json`). Slide 11 adds "phone photos 10/10"; slides 12 and 14 now name seniors' own mail as not done, not photos. The Devpost tech line adds both new results.
 - **Why:** Yu had tested real photos on the live app and asked to verify the results (chat, 10 Dec, ~4 am).
@@ -11,7 +21,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** one phone, one room's lighting, flat printed sample letters, one run each. Not real mail: crumpled, handwritten or poorly printed letters aren't tested.
 - **Risks to watch:** a judge reading "photos" as real-world mail; the slide says "phone photos" and the notes say they're printed samples.
 - **Verified:** 10 photos scored live; PPTX validator passes; slides 11, 12 and 14 checked by eye in the PDF (LibreOffice render).
-- **Status:** built, not committed.
+- **Status:** committed `e96c923`.
 
 ## 2026-12-10 · Tester photo goes on Devpost only, not in the deck
 - **From → to:** no photo of a tester anywhere → one photo (hands and phone only, matching that tester's Form consent) goes in the Devpost image gallery, uploaded by Yu; it stays out of the repo, the deck and its PDF. A checklist line in `docs/07-submission.md` says so.
