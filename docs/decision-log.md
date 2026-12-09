@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Family's To do shows one step to do next, letters as short rows
+- **From → to:** To do showed "What to do first" (the top three letters) and then every letter again as a card, so each letter appeared twice → a stamped "Do this next" card with the first open step of the most urgent letter and one big yellow Done; scam letters folded behind one red strip; Ask about all the letters; then "Your letters (n)" as short rows (date, name, amount, steps left) that open into the full card, with "Show less" folding back. Done moves on at once and leaves "Done: … Undo" for 8 seconds. The Done tab is unchanged.
+- **Why:** Yu found the Family tab crowded and hard for seniors to follow without explanation (chat, 9 Dec evening) and picked "B: one thing at a time" over one sorted list (A) and numbered sections (C).
+- **Problem it solves:** a senior faced five kinds of block and saw the same letters twice, with nothing saying where to start.
+- **Why this way:** Claude recommended A (fewer changes, keeps a helper's overview) and warned B was the biggest rebuild the night before the user test; Yu chose B for the calmest page. Rows reuse the old "What to do first" row styles, and an opened row reuses the letter card, so no letter screen was rebuilt.
+- **Trade-offs:** a helper sees one step and a list of rows instead of every step at once; reaching a letter's other steps or details takes a tap. The next step follows due dates, so after the first step of a letter with an undated second step, the card moves to another letter. About 150 lines of JS, 60 of CSS, 7 new strings in 4 languages (Claude's translations, not checked by a native reader). The three question chips under Ask still show.
+- **Risks to watch:** testers not finding a letter's other steps behind its row, or tapping Done by mistake (Undo is there for 8 s). Rollback is the previous revision on Cloud Run.
+- **Verified:** fake mode at 375 px: Done moved from HDB to the hospital bill with the Undo line; the scam strip opened its card; a row opened into its card and Show less folded it back; Chinese and Tamil at the largest text size with no sideways scroll. Tests: test_card_fold rewritten (Done/Undo, row open/close, focus), test_first_calendar, test_filter_slide and test_translate_card updated. Not checked on a real phone.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · Clear and Delete become two rows in one card
 - **From → to:** two red text links at the foot of Family ("Clear all letters", "Delete all family data"), same weight, each about 44 px tall with ragged edges → one white card with two rows built like the Settings rows: an icon, the name, one line on what it costs ("Your family stays linked"; "You can undo this for 24 hours") and an arrow. Only Delete is red. Clear gets its own icon (a page with a cross). The confirm steps, including the typed phrase, are unchanged.
 - **Why:** Yu asked how to design the two links better (chat, 9 Dec, with a screenshot) and picked option A from a mockup.

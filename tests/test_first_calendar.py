@@ -64,12 +64,14 @@ def test_each_row_shows_its_date_amount_and_kind(browser, base_url):  # noqa: F8
 
     context, page, errors, rows, wide = _rows(browser, base_url, "en", seed)
     try:
-        scam, overdue, hdb = rows
-        assert (scam["cal"], scam["month"], scam["shown"]) == ("is-scam", None, "Scam. Don't pay. Call 1799.")
+        # The scam is no row: it sits folded behind the red strip at the top (renderFirst).
+        overdue, hdb = rows
+        strip = page.evaluate("() => document.querySelector('.scam-strip')?.textContent")
+        assert strip == "1 scam letterScam. Don't pay. Call 1799."
         # Late: the red tag says so and by how much, so the line under the name is just the amount.
         assert (overdue["cal"], overdue["day"], overdue["shown"]) == ("is-late", str(late.day), "$42.00")
         assert (overdue["tag"], overdue["tagKind"]) == ("Overdue by 3 days", "is-late")
-        assert scam["tag"] is None and hdb["tag"] is None  # never on a scam; 10 days out is plain
+        assert hdb["tag"] is None  # 10 days out is plain
         assert (hdb["cal"], hdb["month"], hdb["day"]) == ("", soon.strftime("%b"), str(soon.day))
         assert hdb["shown"] == "$1,240.50 · in 10 days"
         assert hdb["amountInk"] == "700"
@@ -86,7 +88,7 @@ def test_a_tag_only_when_time_is_short(browser, base_url):  # noqa: F811
     today = date.today()
 
     def seed(hid):
-        # The card shows three letters: today, the last day of the week ahead, and the first after it.
+        # Three letters: today, the last day of the week ahead, and the first after it.
         _letter(hid, "Due today", amount=10.0, due=today)
         _letter(hid, "In seven", amount=30.0, due=today + timedelta(days=7))
         _letter(hid, "In eight", amount=40.0, due=today + timedelta(days=8))

@@ -36,7 +36,7 @@ def _family(browser, base_url, motion="no-preference"):  # noqa: F811
     _letters(hid)
     page.goto(f"{base_url}/?h={hid}&v=family")
     page.wait_for_selector(DONE)
-    page.wait_for_function("() => document.querySelectorAll('.family-cards > *').length === 2")
+    page.wait_for_function("() => document.querySelectorAll('.family-cards .letter-row').length === 2")
     return context, page, errors
 
 
@@ -49,7 +49,7 @@ def _state(page):
                pressed: [...document.querySelectorAll('.filter-pill')].map((p) => p.getAttribute('aria-pressed')),
                thumbOverOn: Math.abs(thumb.left - on.getBoundingClientRect().left) < 1.5
                  && Math.abs(thumb.width - on.getBoundingClientRect().width) < 1.5,
-               cards: box.children.length, opacity: getComputedStyle(box).opacity,
+               cards: box.querySelectorAll('.letter-card, .letter-row').length, opacity: getComputedStyle(box).opacity,
                focused: document.activeElement === on, same: !!on.dataset.kept || null };
     }""")
 

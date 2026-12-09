@@ -33,8 +33,7 @@ def _family(browser, base_url, language):  # noqa: F811
     lid = s.add_letter(hid, {"language": language, "read": {"extraction": {"sender": {"value": "HDB"}}}})
     s.save_plan(lid, {"plan": {"explanation": "x"}}, [{"title": ZH, "due_date": "2026-12-19"}, {"title": ZH_MAYBE, "optional": True}])
     page.goto(f"{base_url}/?h={hid}&v=family")
-    page.wait_for_selector(".task-title")
-    page.click(".letter-more")  # "If needed" sits in the folded part of a closed card
+    page.click(".letter-row")  # on To do a letter is a short row; its steps show once it's opened
     page.wait_for_selector(".letter-maybe-text")
     return context, page, errors, asked
 

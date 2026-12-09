@@ -6228,3 +6228,59 @@ details.is-gliding { overflow: hidden; }
 }
 @keyframes lang-skel { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .is-lang-loading { pointer-events: none; }
+
+/* Family, To do: "Do this next", one step with one big Done (renderFirst in app.js). A stamped
+   card like the hub's faces, so it reads as the one thing on the page to act on. */
+.next-card {
+  display: grid; gap: var(--sp-2); justify-items: start; padding: var(--sp-4);
+  border: 2px solid var(--text); box-shadow: var(--stamp) var(--stamp) 0 var(--text);
+}
+.next-label { margin: 0; font-size: 0.9375rem; font-weight: 700; color: var(--muted); }
+.next-step { margin: 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.next-from { margin: 0; color: var(--muted); font-size: 1rem; overflow-wrap: anywhere; }
+.first-tag:not(.is-late):not(.is-soon) { background: var(--bg); color: var(--text); }
+.next-done {
+  justify-self: stretch; display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  min-height: 60px; margin-top: var(--sp-2); padding: 0 var(--sp-4);
+  border: 2px solid var(--text); border-radius: var(--r-pill); background: var(--hl); color: var(--text);
+  box-shadow: var(--stamp) var(--stamp) 0 var(--text);
+  font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; cursor: pointer;
+}
+.next-done .icon { width: 1.2em; height: 1.2em; stroke-width: 2.75; }
+.next-done:active { transform: translate(var(--stamp), var(--stamp)); box-shadow: none; }
+.next-see {
+  justify-self: center; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 var(--sp-2);
+  border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer;
+}
+.next-see .icon { width: 1em; height: 1em; }
+.next-undo {
+  display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+  border-radius: var(--r-pill); background: var(--ok-bg); color: var(--text); font-weight: 600;
+}
+.next-undo > .icon { flex: none; width: 1.25em; height: 1.25em; color: var(--ok); }
+.next-undo-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.next-undo-btn {
+  flex: none; min-height: 44px; padding: 0 var(--sp-4); border: 1.5px solid var(--text); border-radius: var(--r-pill);
+  background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer;
+}
+
+/* The scam letters, folded behind one red strip; a tap shows their cards under it. */
+.scam-strip {
+  display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 64px; padding: var(--sp-3) var(--sp-4);
+  border: 1.5px solid var(--danger); border-radius: var(--r-group); background: var(--card); color: var(--text);
+  text-align: left; font: inherit; cursor: pointer;
+}
+.scam-strip-icon { display: grid; place-items: center; flex: none; width: 2.5em; height: 2.5em; border-radius: 10px; background: var(--danger); color: var(--on-primary); }
+.scam-strip-icon .icon { width: 1.4em; height: 1.4em; }
+.scam-strip-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.scam-strip-title { font-weight: 700; }
+.scam-strip-line { color: var(--danger-text); font-weight: 600; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.scam-strip .chev { flex: none; width: 20px; height: 20px; transition: transform 0.18s ease; }
+.scam-strip.is-open .chev { transform: rotate(180deg); }
+
+/* The other letters on To do: short rows that open into their full card. */
+.letters-heading { margin: var(--sp-2) 0 0; font-size: 1.125rem; grid-column: 1 / -1; }
+.first-row.letter-row { padding: var(--sp-3) var(--sp-4); background: var(--card); border: 1px solid var(--line); }
+.row-steps { font-size: 0.875rem; }
+
+:is(.next-done, .next-see, .next-undo-btn, .scam-strip, .letter-row):focus-visible { outline: 3px solid var(--hl); outline-offset: 2px; box-shadow: 0 0 0 6px var(--text); }

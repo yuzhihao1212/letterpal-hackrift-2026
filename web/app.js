@@ -312,6 +312,13 @@ const T = {
     askHeading: "Ask about this letter",
     firstTitle: "What to do first",
     firstScam: "Scam. Don't pay. Call 1799.",
+    nextTitle: "Do this next",
+    nextDone: "Done",
+    nextSee: "See the letter",
+    nextJustDone: (title) => `Done: ${title}`,
+    scamCount: (n) => (n === 1 ? "1 scam letter" : `${n} scam letters`),
+    lettersCount: (n) => `Your letters (${n})`,
+    stepsLeft: (n) => (n === 1 ? "1 step left" : `${n} steps left`),
     askAll: "Ask about all the letters",
     askAllChips: ["Which letter first?", "How much do I owe in total?", "Is any of them a scam?"],
     ask: "Ask by voice",
@@ -630,6 +637,13 @@ const T = {
     askHeading: "就这封信提问",
     firstTitle: "先做这些",
     firstScam: "骗局。不要付钱，请打 1799。",
+    nextTitle: "下一步做这个",
+    nextDone: "做好了",
+    nextSee: "看这封信",
+    nextJustDone: (title) => `已完成：${title}`,
+    scamCount: (n) => `${n} 封诈骗信`,
+    lettersCount: (n) => `你的信（${n}）`,
+    stepsLeft: (n) => `还有 ${n} 步`,
     askAll: "问问所有的信",
     askAllChips: ["先处理哪封信？", "我一共要付多少钱？", "有没有骗局？"],
     ask: "语音提问",
@@ -948,6 +962,13 @@ const T = {
     askHeading: "Tanya tentang surat ini",
     firstTitle: "Buat dahulu",
     firstScam: "Penipuan. Jangan bayar. Hubungi 1799.",
+    nextTitle: "Buat ini seterusnya",
+    nextDone: "Selesai",
+    nextSee: "Lihat surat",
+    nextJustDone: (title) => `Selesai: ${title}`,
+    scamCount: (n) => `${n} surat penipuan`,
+    lettersCount: (n) => `Surat anda (${n})`,
+    stepsLeft: (n) => `${n} langkah lagi`,
     askAll: "Tanya tentang semua surat",
     askAllChips: ["Surat mana dahulu?", "Berapa jumlah yang perlu saya bayar?", "Adakah antaranya penipuan?"],
     ask: "Tanya guna suara",
@@ -1256,6 +1277,13 @@ const T = {
     askHeading: "இந்தக் கடிதம் பற்றிக் கேளுங்கள்",
     firstTitle: "முதலில் செய்ய வேண்டியவை",
     firstScam: "மோசடி. பணம் செலுத்த வேண்டாம். 1799-ஐ அழைக்கவும்.",
+    nextTitle: "அடுத்து இதைச் செய்யுங்கள்",
+    nextDone: "முடிந்தது",
+    nextSee: "கடிதத்தைப் பார்க்க",
+    nextJustDone: (title) => `முடிந்தது: ${title}`,
+    scamCount: (n) => `${n} மோசடி கடிதம்`,
+    lettersCount: (n) => `உங்கள் கடிதங்கள் (${n})`,
+    stepsLeft: (n) => `இன்னும் ${n} படிகள்`,
     askAll: "எல்லாக் கடிதங்கள் பற்றியும் கேளுங்கள்",
     askAllChips: ["எந்தக் கடிதத்தை முதலில் பார்க்க வேண்டும்?", "மொத்தம் எவ்வளவு செலுத்த வேண்டும்?", "இவற்றில் ஏதாவது மோசடியா?"],
     ask: "குரலில் கேளுங்கள்",
@@ -6903,6 +6931,10 @@ async function familyView(hid, myToken) {
   // visit stays where it was (tickedHere), so ticking never moves a row under a finger.
   const openCards = new Set();
   const tickedHere = new Set();
+  // "Do this next": the step just done, shown with Undo for a few seconds; the scam strip's fold.
+  let justDone = null;
+  let justDoneTimer = null;
+  let scamOpen = false;
 
   let pollTimer = null;
   let headerCleanups = [];
@@ -7634,7 +7666,12 @@ async function familyView(hid, myToken) {
     return el("button", {
       type: "button", class: "letter-more" + (expanded ? " is-open" : ""), "data-key": `more:${l.id}`,
       "aria-expanded": String(expanded), "aria-controls": `letter-${l.id}`,
-      onclick: () => { if (expanded) openCards.delete(l.id); else openCards.add(l.id); renderContent(); },
+      onclick: () => {
+        if (expanded) openCards.delete(l.id); else openCards.add(l.id);
+        renderContent();
+        // On To do, closing a letter turns it back into its row; the row takes focus.
+        if (expanded) document.querySelector(`[data-key="row:${l.id}"]`)?.focus();
+      },
     }, el("span", {}, label), icon("chevronDown", "chev"));
   }
 
@@ -7710,6 +7747,12 @@ async function familyView(hid, myToken) {
   const letterById = (id) => latestLetters.find((l) => l.id === id);
 
   function goToLetter(id) {
+    // On To do a letter is a short row until opened; a scam sits folded under its strip.
+    if (!document.getElementById(`letter-${id}`)) {
+      const l = latestLetters.find((x) => x.id === id);
+      if (l && isScamLetter(l)) scamOpen = true; else openCards.add(id);
+      renderContent();
+    }
     const card = document.getElementById(`letter-${id}`);
     if (!card) return;
     card.scrollIntoView({ behavior: motionReduced() ? "auto" : "smooth", block: "start" });
@@ -7902,33 +7945,131 @@ async function familyView(hid, myToken) {
     return node;
   }
 
+  // To do, top of the page: the one step to do next with a big Done, the scam letters folded
+  // behind one red strip, then Ask about all the letters (Yu's pick "B: one thing at a time", 9 Dec).
+  function nextUp(todo) {
+    for (const l of todo) {
+      if (isScamLetter(l) || !(l.plan && l.plan.plan)) continue;
+      const tk = openTasksOf(l).sort((a, b) => (a.order ?? 99) - (b.order ?? 99)
+        || (a.due_date || "9999").localeCompare(b.due_date || "9999"))[0];
+      if (tk) return { l, tk };
+    }
+    return null;
+  }
+
+  function nextCard(l, tk) {
+    const shown = stepText(tk, l);
+    const x = (l.read || {}).extraction || {};
+    const amount = x.amount && x.amount.value != null ? money(x.amount.value) : null;
+    const due = nextDueOf(l);
+    const d = due ? daysUntil(due) : null;
+    const when = firstTag(l) || (due ? el("span", { class: "first-tag" }, `${t("dueOn", niceDate(due, lang))} · ${t("inDays", d)}`) : null);
+    return el("section", { class: "group-box next-card", "aria-labelledby": "next-title" },
+      el("h2", { id: "next-title", class: "next-label" }, t("nextTitle")),
+      when,
+      el("p", { class: "next-step", lang: shown.lang }, shortTitle(shown.text)),
+      // The amount only when the step doesn't already say it ("Pay HDB arrears of $1,240.50").
+      el("p", { class: "next-from" }, [senderOf(l), amount && !shown.text.includes(amount) ? amount : null].filter(Boolean).join(" · ")),
+      ownerTag(tk),
+      el("button", { type: "button", class: "next-done", "data-key": "next-done", onclick: () => markNextDone(tk, shown) },
+        icon("check"), el("span", {}, t("nextDone"))),
+      el("button", { type: "button", class: "next-see", "data-key": "next-see", onclick: () => goToLetter(l.id) },
+        el("span", {}, t("nextSee")), icon("chevronRight")),
+    );
+  }
+
+  // Done moves the card to the next step at once; the step stays a few seconds with Undo.
+  async function markNextDone(tk, shown) {
+    tk.status = "done";
+    justDone = { tk, title: shortTitle(shown.text) };
+    clearTimeout(justDoneTimer);
+    justDoneTimer = setTimeout(() => { justDone = null; if (myToken === viewToken) renderContent(); }, 8000);
+    renderContent();
+    try {
+      await api(`/api/tasks/${encodeURIComponent(tk.id)}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "done" }),
+      });
+    } catch {
+      tk.status = "todo";
+      justDone = null;
+      renderContent();
+    }
+    refresh();
+  }
+
+  async function undoNextDone() {
+    if (!justDone) return;
+    const { tk } = justDone;
+    justDone = null;
+    clearTimeout(justDoneTimer);
+    tk.status = "todo";
+    renderContent();
+    try {
+      await api(`/api/tasks/${encodeURIComponent(tk.id)}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "todo" }),
+      });
+    } catch {}
+    refresh();
+  }
+
+  function scamStrip(scams) {
+    return el("button", {
+      type: "button", class: "scam-strip" + (scamOpen ? " is-open" : ""), "data-key": "scam-strip",
+      "aria-expanded": String(scamOpen), onclick: () => { scamOpen = !scamOpen; renderContent(); },
+    },
+      el("span", { class: "scam-strip-icon", "aria-hidden": "true" }, icon("shield")),
+      el("span", { class: "scam-strip-text" },
+        el("span", { class: "scam-strip-title" }, t("scamCount", scams.length)),
+        el("span", { class: "scam-strip-line" }, t("firstScam"))),
+      icon("chevronDown", "chev"),
+    );
+  }
+
   function renderFirst(todo) {
     const explained = todo.filter((l) => l.plan && l.plan.plan);
-    const shows = activeFilter === "todo" && explained.length >= 2;
+    const onTodo = activeFilter === "todo";
+    const asks = onTodo && explained.length >= 2;
     // The mic is then the screen's one dark button, so a card above it turns its own white.
-    inviteSlot.classList.toggle("is-second", shows);
-    if (!shows) {
-      if (allAsk) allAsk.stopRec();
-      firstSlot.replaceChildren();
-      return;
-    }
-    if (!allAsk) {
+    inviteSlot.classList.toggle("is-second", asks);
+    if (!asks && allAsk) allAsk.stopRec();
+    if (!onTodo || !todo.length) { firstSlot.replaceChildren(); return; }
+    if (asks && !allAsk) {
       allAsk = askAllBox();
       const prev = activeCleanup;
       activeCleanup = () => { allAsk && allAsk.stopRec(); prev && prev(); };
     }
-    const strip = el("section", { class: "group-box first-strip", "aria-labelledby": "first-title" },
-      el("h2", { id: "first-title" }, t("firstTitle")),
-      el("ol", { class: "first-list" }, ...explained.slice(0, 3).map((l, i) => el("li", {},
-        el("button", { type: "button", class: "first-row" + (isScamLetter(l) ? " is-scam" : ""), "data-key": `first:${l.id}`, onclick: () => goToLetter(l.id) },
-          firstCal(l),
-          el("span", { class: "first-text" },
-            firstTag(l),
-            el("span", { class: "first-name" }, senderOf(l)),
-            firstMeta(l)),
-          icon("chevronRight", "first-go"))))),
-    );
-    firstSlot.replaceChildren(strip, allAsk.node);
+    const next = nextUp(todo);
+    const scams = todo.filter(isScamLetter);
+    firstSlot.replaceChildren(...[
+      justDone ? el("div", { class: "next-undo", role: "status" },
+        icon("checkCircle"),
+        el("span", { class: "next-undo-text" }, t("nextJustDone", justDone.title)),
+        el("button", { type: "button", class: "next-undo-btn", "data-key": "next-undo", onclick: undoNextDone }, t("undo"))) : null,
+      next ? nextCard(next.l, next.tk) : null,
+      scams.length ? scamStrip(scams) : null,
+      ...(scams.length && scamOpen ? scams.map(letterCard) : []),
+      asks ? allAsk.node : null,
+    ].filter(Boolean));
+  }
+
+  // A letter on To do, closed: its date, name, amount and steps left. A tap opens its full card.
+  function letterRow(l) {
+    const left = openTasksOf(l).length;
+    return el("button", {
+      type: "button", class: "group-box first-row letter-row", "data-key": `row:${l.id}`,
+      onclick: () => {
+        openCards.add(l.id);
+        renderContent();
+        document.querySelector(`[data-key="more:${l.id}"]`)?.focus();
+      },
+    },
+      firstCal(l),
+      el("span", { class: "first-text" },
+        firstTag(l),
+        el("span", { class: "first-name" }, senderOf(l)),
+        l.plan && l.plan.plan ? firstMeta(l) : el("span", { class: "first-line" }, t("explaining")),
+        left > 1 ? el("span", { class: "first-line row-steps" }, t("stepsLeft", left)) : null),
+      icon("chevronDown", "first-go"));
   }
 
   // One switch, two sides that look different: To do has a clock and a yellow count (it needs
@@ -8031,10 +8172,15 @@ async function familyView(hid, myToken) {
     const emptyMsg = !latestLetters.length ? t("noLetters") : activeFilter === "done" ? t("noDoneTasks") : t("noTodoTasks");
     // No letters: a hello. All caught up: done. Nothing ticked yet gets no mascot (a tick would be untrue).
     const emptyPose = !latestLetters.length ? "wave" : activeFilter === "done" ? null : "done";
+    // To do: scams sit under their strip at the top, the rest are short rows that open in place.
+    const rows = activeFilter === "todo" ? list.filter((l) => !isScamLetter(l)) : null;
     contentBox.replaceChildren(
-      ...(list.length
-        ? list.map(letterCard)
-        : [el("div", { class: "group-box family-empty empty-with-mascot" }, emptyPose ? mascot(emptyPose) : null, el("p", { class: "empty-state" }, emptyMsg))]),
+      ...(!list.length
+        ? [el("div", { class: "group-box family-empty empty-with-mascot" }, emptyPose ? mascot(emptyPose) : null, el("p", { class: "empty-state" }, emptyMsg))]
+        : rows
+          ? (rows.length ? [el("h2", { class: "letters-heading" }, t("lettersCount", rows.length)),
+              ...rows.map((l) => (openCards.has(l.id) ? letterCard(l) : letterRow(l)))] : [])
+          : list.map(letterCard)),
     );
     renderFirst(todo);
     // A finished letter moves to Done, taking its tick with it: then the active filter takes focus.
