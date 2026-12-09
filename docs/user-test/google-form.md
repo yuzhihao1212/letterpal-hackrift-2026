@@ -1,5 +1,7 @@
 # User test: Google Form
 
+**Quickest way to build it:** run [`make-google-form.gs`](make-google-form.gs) once at [script.google.com](https://script.google.com) (steps at the top of the file). It makes the whole Form below, with the branching and settings, and logs the link to open on the iPad. Then do one test submission.
+
 One response per person, filled in on the iPad. You tap section 1 and section 3; the senior taps section 2. About 30 seconds of tapping per person. It replaces the paper record sheet and survey. The printed kit (`letterpal-user-test-kit.pdf`) still has the info sheet, the interviewer card with the answer key, and the letters.
 
 ## Settings (set these before person 1)

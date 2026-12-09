@@ -7,8 +7,8 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Why:** Yu, in chat: the record sheet takes too long and is hard in a busy setting; asked for a simple Google Form survey instead.
 - **Why this way:** the without/with-app result stays in the Form as taps (about 30 s a person), because a survey alone measures opinion, not whether they understood the letter. Refusals are counted by a "No" answer that submits at once. Paper was recommended earlier for anonymity and network; Yu's speed concern outweighs that for a busy hawker centre.
 - **Trade-offs:** faster, no typing up afterwards, auto-tallied. Costs: needs internet (phone hotspot); Google Forms text can't be enlarged, so read aloud when needed; each response carries a timestamp, and the opinion answers now sit in the same response as the task results, so they're less private than a folded paper form (no names are collected). Time per task is no longer recorded.
-- **Risks to watch:** Yu must build the Form by hand from the doc (there's no Forms tool here); check the "No → submit" branching and that email collection is off before person 1. The Chinese lines are Claude's.
-- **Verified:** the PDF renders to 5 A4 pages; the card page checked as an image. The Form itself is not built or tried.
+- **Risks to watch:** there's no Forms tool here, so `docs/user-test/make-google-form.gs` builds the Form when Yu runs it at script.google.com (he grants it access to his forms). Do one test submission to check the "No → submit" branching and that no email is collected. If the account needs it, click Publish in the editor. The Chinese lines are Claude's.
+- **Verified:** the PDF renders to 5 A4 pages; the card page checked as an image. The script passes a JavaScript syntax check; it hasn't been run, and the Form isn't built or tried.
 - **Status:** built, not committed.
 
 ## 2026-12-09 · User test cut to 4 minutes, with a tear-off photo strip
