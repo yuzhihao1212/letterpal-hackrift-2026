@@ -2,6 +2,15 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-09 · Back button on the Join a family screen
+- **From → to:** the Join screen's header showed only the logo → a "‹ Back" button (the setup screens' "Back" string, in all 4 languages) that returns to the page this phone came from: the family or Settings screen if there is one, otherwise the start page. It stays visible on wide screens, unlike the reading screen's Back, which a header tab replaces there.
+- **Why:** Yu, in chat, found no way out after tapping "Join another family", and picked option A (Back in the header) over a Cancel button under the form.
+- **Problem it solves:** the home-screen app has no browser back, so "Join another family" or "Join with a code" was a dead end.
+- **Why this way:** matches the Back on other inner screens; a Cancel under the form would sit right next to Join.
+- **Trade-offs:** none beyond 10 lines of code. It reuses existing styles and strings.
+- **Verified:** fake mode, in-memory store: from a fresh device, /join → Back goes to the start page; from a household's Settings → "Join another family" → Back goes back to that Settings screen; at 1280 px wide the button shows. Strings, join, layout and family-switch tests pass.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · Live site moves from the pinned 8 Dec build to 9 Dec HEAD
 - **From → to:** 100% of traffic on `letterpal-00023-xxq` (8 Dec, pinned on purpose so judges saw the tested build) → 100% on `letterpal-00026-krq`, built from `51ac73c` with `scripts/deploy.sh` (local Docker build, image tag `51ac73c-173616`). Reverses the "keep 00023 live" decision below.
 - **Why:** Yu, in chat (9 Dec): deploy so "Clear all letters" can be used in tomorrow's user test, and move all traffic rather than use a separate test URL.

@@ -6057,3 +6057,6 @@ details.is-gliding { overflow: hidden; }
   font-weight: 600;
   color: var(--danger-text);
 }
+
+/* Join's Back stays on wide screens too: unlike the reading screen, no header tab does its job. */
+.header-back.join-back { display: inline-flex; }

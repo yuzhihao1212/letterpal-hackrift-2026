@@ -8148,8 +8148,14 @@ function joinView(myToken, prefill = "") {
   };
   const savedToken = () => { try { return sessionStorage.getItem(JOIN_TOKEN_KEY); } catch { return null; } };
 
+  // Back to the family this phone came from, or the start page. The home-screen app has no
+  // browser back, so without this "Join another family" was a dead end.
+  const fams = savedFamilies();
+  const backTo = savedReturn() || (fams.length ? familyUrl(fams[0]) : "/");
   const topChrome = el("header", { class: "app-chrome-top" },
-    headerRow(el("div", { class: "header-left" }, brand(false, null, true)), null));
+    headerRow(el("div", { class: "header-left" },
+      el("button", { type: "button", class: "header-back join-back", onclick: () => goTo(backTo, -1) },
+        icon("chevronLeft"), el("span", {}, t("setupBack")))), null));
   const body = el("div", { class: "join-body" });
   app.replaceChildren(topChrome, el("div", { class: "app-scroll is-fit" }, body));
 
