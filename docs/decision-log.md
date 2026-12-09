@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · Green text on the result reaches AAA: a darker `--ok-ink`
+- **From → to:** "No scam signs found" and "Saved to family circle" used `--ok` (#16704a) as text, at 5.1–5.4:1 → they use a new token, `--ok-ink` (#0d5537), at 7.5–8.9:1. The shield and tick icons keep `--ok`.
+- **Why:** an axe-core 4.13 check on 11 screens (fake mode) found no WCAG 2.2 AA issues, and these two lines were its only AAA contrast misses, while slide 8 claims AAA contrast. Yu picked option A, darker text, over rewording the deck (chat, 10 Dec, ~1 am).
+- **Problem it solves:** the deck's "AAA contrast" claim was slightly overstated.
+- **Why this way:** darkening `--ok` everywhere would also darken every tick and done box for no contrast gain (icons need 3:1). Rewording the deck instead kept a weaker claim.
+- **Trade-offs:** the two lines look a little less bright green. One more colour token to maintain. Needs a redeploy to reach live.
+- **Risks to watch:** new green text written with `--ok` instead of `--ok-ink`; the brand test only checks token pairs, not which token a rule uses.
+- **Verified:** fake mode, no paid calls. axe-core 4.13 now finds 0 AA and 0 AAA-contrast issues on all 11 screens; the brand, result layout, sender icon and layout tests pass (43 passed, 16 skipped); before-and-after screenshots of the result header checked by eye. Full suite not rerun for this change.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-10 · An observer sheet for the senior user test
 - **From → to:** the user test collected only the senior's own ratings (Google Form) → Yu also tallies four observed tasks per senior (photo, "what and by when", scam, Listen) on `docs/user-test/observer-sheet.md`, which also holds the reporting rules and a fill-in paragraph for Devpost.
 - **Why:** Yu asked how to raise the Tencent rubric score (chat, 10 Dec, ~1 am). The first 5 seniors (aged 59–79) had already filled in the Form, so the sheet is for the next sessions. Observed results are the strongest evidence for Human-Centered Design, UX and Impact.

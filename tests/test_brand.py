@@ -24,6 +24,7 @@ PAIRS = [
     ("--on-primary", "--danger", 4.5),  # recording button: bold 20px text
     ("--on-primary", "--ok", 3),  # tick icon in a done box
     ("--ok", "--bg", 3), ("--ok", "--card", 3),  # the done box itself
+    ("--ok-ink", "--bg", 7), ("--ok-ink", "--card", 7), ("--ok-ink", "--ok-bg", 7),  # green text
     ("--text", "--bg", 3), ("--text", "--card", 3),  # the outer focus ring
     ("--text", "--icon-tint", 3), ("--ok", "--icon-tint-ok", 3),  # duotone icon lines over their tint
 ]

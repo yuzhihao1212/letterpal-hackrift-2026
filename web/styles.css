@@ -14,6 +14,7 @@
   --hl-soft: #fff1a6;     /* a field to check */
   --ok: #16704a;          /* done */
   --ok-bg: #e1efe7;       /* behind the Done count on Family */
+  --ok-ink: #0d5537;      /* green text that must reach 7:1: "No scam signs found", "Saved to family circle" */
   --danger: #b3261e;      /* scam, overdue, recording: fills */
   --danger-bg: #fbe9e7;   /* danger banner background */
   --danger-text: #8a1c15; /* danger text */
@@ -2968,12 +2969,12 @@ button.detail-row:not(.is-flag):hover {
   align-items: center;
   gap: 6px;
   margin: 2px 0 0;
-  color: var(--ok);
+  color: var(--ok-ink);
   font-size: 0.9375rem;
   font-weight: 600;
 }
 
-.sender-check .duo { width: 20px; height: 20px; stroke-width: 2.4; }
+.sender-check .duo { width: 20px; height: 20px; stroke-width: 2.4; color: var(--ok); } /* the shield keeps the tick green */
 .sender-check .duo .duo-tint { fill: var(--icon-tint-ok); }
 .sender-check .duo .duo-dot { stroke-width: 3.4; }
 
@@ -2985,11 +2986,11 @@ button.detail-row:not(.is-flag):hover {
   padding: 2px 10px 2px 7px;
   border-radius: 0.9em; /* stays soft when a long translation wraps */
   background: var(--ok-bg);
-  color: var(--ok);
+  color: var(--ok-ink);
   font-size: 0.875rem;
   font-weight: 700;
 }
-.sender-saved .icon { width: 1.1em; height: 1.1em; stroke-width: 3; }
+.sender-saved .icon { width: 1.1em; height: 1.1em; stroke-width: 3; color: var(--ok); }
 
 .demo-chip { flex: none; align-self: flex-start; }
 
