@@ -305,7 +305,7 @@ const T = {
     noScamSigns: "No scam signs found",
     demo: "Demo",
     remindMe: "Remind me",
-    onTheLetter: "On the letter",
+    onTheLetter: "Show me on the letter",
     copy: "Copy",
     copiedShort: "Copied",
     aboutLetter: "About this letter",
@@ -6331,7 +6331,7 @@ async function seniorView(hid, myToken) {
 
   // `signs`: scam signs code found (app/scam_signals.py). Any at all, and the screen no longer
   // says "no scam signs found", even when the model saw none.
-  function senderRow(x, risk, demoChip, signs = []) {
+  function senderRow(x, risk, demoChip, signs = [], saved = false) {
     const raw = x.sender && x.sender.value;
     const named = tidyName(raw);
     const name = named || t("letterDefault");
@@ -6341,6 +6341,8 @@ async function seniorView(hid, myToken) {
       el("div", { class: "sender-body" },
         el("h1", { class: "sender-name", lang: named ? letterLangOf(x) : null }, name),
         clear ? el("p", { class: "sender-check" }, duoIcon("shieldOk"), el("span", {}, t("noScamSigns"))) : null,
+        // Said up here rather than in a card at the foot of the page, so she sees it without scrolling.
+        saved ? el("p", { class: "sender-saved" }, icon("check"), el("span", {}, t("savedFamily"))) : null,
       ),
       demoChip,
     );
@@ -6378,14 +6380,22 @@ async function seniorView(hid, myToken) {
   // in place of the paragraph. They must come from the plan, in the reader's language: the letter's
   // own if_ignored and help_offered are in the letter's language.
   const SECTION_ROWS = [["how_to_pay", "creditCard", "howToPay"], ["if_ignored", "alert", "ifIgnored"], ["if_hard", "heartHandshake", "ifHard"]];
-  function aboutCard(x, planBody, demoChip) {
+  // A block of the result screen that starts closed; its title row is the tap target.
+  function resultFold(name, iconName, title, ...content) {
+    return stampDetails(el("details", { class: `result-fold fold-${name}` },
+      el("summary", {}, icon(iconName), el("span", { class: "result-fold-title" }, title), icon("chevronDown", "chev")),
+      el("div", { class: "result-fold-body" }, ...content.filter(Boolean)),
+    ));
+  }
+
+  function aboutCard(x, planBody, demoChip, head = true) {
     const ref = x.reference_no && x.reference_no.value;
     const sections = planBody.sections && typeof planBody.sections === "object" ? planBody.sections : {};
     const rows = SECTION_ROWS
       .filter(([key]) => typeof sections[key] === "string" && sections[key].trim())
       .map(([key, iconName, label]) => aboutRow(iconName, t(label), sections[key].trim(), { lang: planBody.language }));
     return el("section", { class: "about-card" },
-      el("div", { class: "card-head" }, icon("doc"), el("h2", {}, t("aboutLetter")), demoChip),
+      head ? el("div", { class: "card-head" }, icon("doc"), el("h2", {}, t("aboutLetter")), demoChip) : null,
       // A long reference breaks only after its / or -, never inside a run of digits.
       ref ? aboutRow("hash", t("reference"), String(ref).split(/(?<=[/\-])/).flatMap((bit, i) => (i ? [el("wbr"), bit] : [bit])),
         { action: copyButton(String(ref), t("reference")) }) : null,
@@ -6467,18 +6477,26 @@ async function seniorView(hid, myToken) {
     if (photoUrl && !(todo && todo.querySelector(".todo-letter")) && !side.querySelector(".photo-row")) {
       side.append(photoRowButton(photoUrl));
     }
+    // With a What to do card, the details and the questions start folded (Yu's pick, 9 Dec): the
+    // page closes at about one screen, and "Saved to Family" sits under the sender instead of in a
+    // Done card at the foot. A scam, or a letter with nothing to do, keeps everything open.
+    const fold = !scam && !!todo;
+    const questions = p.plan.suggested_questions || [];
     resultStack.replaceChildren(
       ...[
         // A scam's sender is whoever it pretends to be, so it gets no name badge: the warning leads.
-        scam ? null : senderRow(x, p.plan.scam_risk, demoChip(), p.scam_signals || []),
+        scam ? null : senderRow(x, p.plan.scam_risk, demoChip(), p.scam_signals || [], fold),
         scamBanner,
         todo,
         scam ? null : changeCard(r.history, r.extraction, !!(todo && todo.querySelector(".todo-when"))),
-        aboutCard(x, p.plan, scam ? demoChip() : null),
-        schemesSection,
-        askArea(lid, p.plan.suggested_questions || [], letterLang),
+        ...(fold
+          ? [
+              resultFold("about", "doc", t("aboutLetter"), aboutCard(x, p.plan, null, false), schemesSection),
+              resultFold("ask", "question", t("askHeading"), askArea(lid, questions, letterLang, false)),
+            ]
+          : [aboutCard(x, p.plan, scam ? demoChip() : null), schemesSection, askArea(lid, questions, letterLang)]),
         side.children.length ? side : null,
-        doneCard(scam, p.tasks),
+        fold ? null : doneCard(scam, p.tasks),
       ].filter(Boolean),
     );
 
@@ -6593,7 +6611,7 @@ async function seniorView(hid, myToken) {
     return btn;
   }
 
-  function askArea(lid, questions, letterLang) {
+  function askArea(lid, questions, letterLang, head = true) {
     const answers = el("div", { class: "answers-list" });
     const err = el("p", { class: "error", role: "alert" });
     const micLabel = el("span", {}, t("ask"));
@@ -6680,7 +6698,7 @@ async function seniorView(hid, myToken) {
     }
 
     return el("section", {},
-      el("div", { class: "section-head" }, el("h2", {}, t("askHeading"))),
+      head ? el("div", { class: "section-head" }, el("h2", {}, t("askHeading"))) : null,
       el("div", { class: "ask-box" },
         chips,
         mic,

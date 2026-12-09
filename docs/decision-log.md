@@ -32,6 +32,16 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Verified:** fake mode at 375 px: Done moved from HDB to the hospital bill with the Undo line; the scam strip opened its card; a row opened into its card and Show less folded it back; Chinese and Tamil at the largest text size with no sideways scroll. Tests: test_card_fold rewritten (Done/Undo, row open/close, focus), test_first_calendar, test_filter_slide and test_translate_card updated. Not checked on a real phone.
 - **Status:** built, not committed, not deployed.
 
+## 2026-12-09 · Letter result folds its details and questions; "Saved to Family" moves up
+- **From → to:** after a scan, every block was open (What to do, About this letter, support schemes, three question chips, Ask by voice, then a "Saved to Family / Done" card at the foot), about 2.5 phone screens → "Saved to Family" is a green line under the sender, About this letter (with the schemes inside) and Ask about this letter are closed rows, and the Done card is gone, since "‹ Scan" does the same. Closed, the page fits on one screen. The English button "On the letter" becomes "Show me on the letter".
+- **Why:** Yu asked for a review of what makes the app crowded (chat, 9 Dec); the result screen was the longest. Yu picked "A: Fold in place" over moving details to their own page.
+- **Problem it solves:** a senior who didn't scroll never saw that the letter was saved, and the one thing to do was followed by seven blocks of detail.
+- **Why this way:** folding keeps everything on one page; a second page adds a Back to find, which seniors already got lost on (the Join screen's missing Back). Chinese, Malay and Tamil already said "see it on the letter", so only English changed.
+- **Trade-offs:** how to pay, the reference's Copy button and the question chips are one tap away. Schemes lose their own heading. A scam, or a letter with no What to do card, keeps today's open layout and the Done card. About 40 lines of JS and 50 of CSS.
+- **Risks to watch:** testers not opening "Ask about this letter" at all. If so, open it by default or show one chip outside the fold.
+- **Verified:** rendered in fake mode at 375 px: HDB sample in English (one screen closed; both folds open with readable chips) and Tamil at the largest size; scam sample unchanged with Done. Full suite on HEAD plus only this change: 575 passed, 1 failed (`.danger-row` focus rule already on main from 3d1bdd3, another session's). Not checked on a real phone.
+- **Status:** built, not committed, not deployed.
+
 ## 2026-12-09 · Clear and Delete become two rows in one card
 - **From → to:** two red text links at the foot of Family ("Clear all letters", "Delete all family data"), same weight, each about 44 px tall with ragged edges → one white card with two rows built like the Settings rows: an icon, the name, one line on what it costs ("Your family stays linked"; "You can undo this for 24 hours") and an arrow. Only Delete is red. Clear gets its own icon (a page with a cross). The confirm steps, including the typed phrase, are unchanged.
 - **Why:** Yu asked how to design the two links better (chat, 9 Dec, with a screenshot) and picked option A from a mockup.
