@@ -1,27 +1,6 @@
-# Submission text (HackRift 2026, draft)
+# Submission Text (HackRift 2026)
 
-Submitted on Devpost. Opens 12:00 am SGT Wed 9 Dec 2026; **closes 11:00 am SGT Thu 10 Dec 2026** (organiser announcement, 8 Dec). Check every link opens in a private window first: the judges must be able to open all of them.
-
-## Devpost checklist (status checked 09:40 SGT, 10 Dec)
-
-Ready:
-- [x] Joined HackRift on Devpost solo with the registered SIT email; organisers OK'd solo (8 Dec). The 3–5 team rule doesn't apply.
-- [x] **Repo is public:** https://github.com/yuzhihao1212/letterpal-hackrift-2026 (`gh repo view`, 09:38).
-- [x] **Live app is up:** https://letterpal-n64wsjkiaa-as.a.run.app returned 200 in 0.13 s (09:38).
-- [x] **Video file is under 3 min:** `docs/video/promo/out/letterpal-demo-voice-yu.mp4`, 2:45.5, 28 MB: the v2 picture with Yu's own voice, built 09:39 on 10 Dec (copy in `submission/letterpal-demo-v2.mp4`). `letterpal-demo-voice.mp4` has the Sulafat voice; `letterpal-demo.mp4` is music only.
-- [x] **Deck PDF:** `docs/pitch/letterpal-hackrift.pdf`, 14 slides, exported 09:34 with no deck-source changes since. `letterpal-hackrift-new.pdf` (09:08) is the older copy; don't upload it.
-- [x] Title, tagline, description and the extra sections: copy from the blocks below.
-
-Only Yu can do these, in order:
-1. [x] Uploaded `letterpal-demo-voice-yu.mp4` to YouTube as **Unlisted**: https://youtu.be/_cBdz9eEGhQ (the link resolves without signing in, checked 09:51 on 10 Dec). Still worth opening it in a private window to check it plays.
-2. [ ] Devpost → My projects → create the project.
-3. [ ] Enter the **exact registered HackRift team name** (from the registration email).
-4. [ ] Paste title, tagline, description; add the YouTube link, repo link and live-app link.
-5. [ ] Upload `docs/pitch/letterpal-hackrift.pdf`.
-6. [ ] Optional: tester photo in the Devpost gallery only, location data off. Caption: "A tester aged 50–59 trying Letterpal on the live app, 9 Dec 2026 (hands and phone only, with consent)."
-7. [ ] Open every link once from a private window, then click **Submit project before 11:00 am SGT**.
-
-After submitting: commit the deck and video sources so the public repo matches what was submitted. Set Cloud Run min instances to 1 for judging only if Yu says go (it's a live cloud change and costs money while idle).
+Submitted on Devpost for HackRift 2026 on 10 Dec 2026, before the 11:00 am SGT deadline. The submitted code is tagged `hackrift-submission`. Yu entered solo, with the organisers' OK. The text below is what went into the Devpost form.
 
 ## Links
 
@@ -94,7 +73,7 @@ Counts only; the form answers stay out of the repo.
 ## Tech stack
 
 ```text
-Python, FastAPI, Gemini API (google-genai SDK), Google Cloud Vision, vanilla JavaScript with Web Audio and Web Push, Firestore, Secret Manager, Docker, Google Cloud Run (asia-southeast1). Eval on 20 synthetic letters, three runs each in English and Chinese (120 of 120 passed on 8 Dec 2026); Malay and Tamil, one run each (40 of 40 on 10 Dec 2026); 10 phone photos of five printed sample letters, straight and at an angle (10 of 10 read correctly on 10 Dec 2026); prompt-injection test 36 of 36 on 8 Dec 2026; 538 automated tests passed on 8 Dec 2026.
+Python, FastAPI, Gemini API (google-genai SDK), Google Cloud Vision, vanilla JavaScript with Web Audio and Web Push, Firestore, Secret Manager, Docker, Google Cloud Run (asia-southeast1). Eval on 20 synthetic letters, three runs each in English and Chinese (120 of 120 passed on 8 Dec 2026); Malay and Tamil, one run each (40 of 40 on 10 Dec 2026); 10 phone photos of five printed sample letters, straight and at an angle (10 of 10 read correctly on 10 Dec 2026); prompt-injection test 36 of 36 on 8 Dec 2026; 633 automated tests on 10 Dec 2026 (599 passed, 34 skipped because they need a Firestore emulator or a live key), run on every push.
 ```
 
 ## Team

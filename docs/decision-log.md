@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · README safety, security and accessibility sections rewritten; submission doc final
+- **From → to:** Responsible AI and Accessibility were two prose paragraphs pointing to `docs/08` and `docs/09` → Responsible AI and Security has a guardrail flowchart, a "Guardrails in Code" table (risk, guardrail, file), the red-team table (36/36), an app-security threat table with the test for each, and limits in a fold-out; Accessibility has a WCAG 2.2 table (8 criteria, level, how checked) and the design choices for older readers. Also: a 10/10 phone-photo row in At a Glance; `docs/07-submission.md` drops "draft" and the private to-do checklist and points to the `hackrift-submission` tag; its test count goes from 538 to 633.
+- **Why:** Yu asked for the three polish fixes, then for these two sections to be nicer and more technical (chat, 10 Dec, 10:29 and 10:31 am).
+- **Problem it solves:** a technical judge (Google, AWS, GovTech) couldn't see the mechanisms or the tests behind "the model is never the last line of defence" without leaving the README.
+- **Why this way:** every row comes from `docs/08-safety-eval.md`, `docs/09-accessibility.md` or the code; file paths were checked to exist. Limits stay visible, folded, so the claims don't outrun the evidence.
+- **Trade-offs:** the README grows by about 80 lines; the tables repeat `docs/08` and `docs/09` in short form, so the two can drift if one is updated alone.
+- **Risks to watch:** the tables can drift from `docs/08` and `docs/09`. Full suite on 10 Dec: 599 passed, 34 skipped (633 collected).
+- **Verified:** live CSP, referrer, nosniff and permissions headers, and `/docs` and `/openapi.json` returned 404 (10:30, 10 Dec); cited files and tests exist; `pip-audit` is in the workflow. Mermaid render and GitHub layout not viewed.
+- **Status:** built, not committed.
+
 ## 2026-12-10 · README "For Judges" section answers the organisers' six questions
 - **From → to:** the README's top had a one-paragraph pitch, then numbers and GIFs; who it helps, why it matters, why it's worth using and expected impact were spread across `docs/` → a "For Judges" section straight under the video thumbnail: the working prototype link in a callout with the fastest path in, then Who It Helps, Why the Problem Matters, What the AI Does, Why It's Worth Using and Expected Impact. The README's "Malay and Tamil weren't eval-tested" lines now give the 10 Dec result (20 of 20 each, one run).
 - **Why:** Yu asked that any judge opening the repo sees the prototype link and those answers, which match the organisers' brief (chat, 10 Dec, 10:17 am).
