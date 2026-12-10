@@ -13,6 +13,51 @@ Letterpal is for **seniors in Singapore who get formal letters they can't easily
 
 [![Watch the Letterpal demo (2:45)](docs/images/demo-video.jpg)](https://youtu.be/_cBdz9eEGhQ)
 
+## For Judges
+
+> **Working prototype: [letterpal-n64wsjkiaa-as.a.run.app](https://letterpal-n64wsjkiaa-as.a.run.app)**
+> Open it on a phone or laptop. No account, no install, no letter needed: tap **Skip setup**, **Agree and start**, then **Try a sample letter → HDB bill**. The full walk-through is in [Try It in 60 Seconds](#try-it-in-60-seconds).
+
+### Who It Helps
+
+Seniors in Singapore who get formal letters, bills and SMSes they can't easily read, and the family member, friend or social worker who helps them. Our first users are the **about 87,000 seniors aged 65+ who live alone** ([MOH, 2024](https://www.moh.gov.sg/newsroom/data-on-seniors-aged-65-and-above-living-alone-and-plans-for-new-initiatives-to-prevent-unattended-deaths/)), with no one at home to read their mail.
+
+### Why the Problem Matters
+
+A letter a senior can't read turns into a missed payment, a missed appointment or missed help. When claiming help is simple, almost everyone does it: **97.7%** of households claim CDC Vouchers, which need only an SMS link ([MCCY](https://www.mccy.gov.sg/about-us/news-and-resources/sg60-vouchers-utilisation-and-outreach-measures-/)). When it takes paperwork, people drop off: **about 4 in 5** eligible older Singaporeans don't apply for means-tested ComCare aid ([SMU, 2026](https://research.smu.edu.sg/news/2026/feb/four-five-older-singaporeans-not-taking-public-aid-despite-qualifying)). And the letters that look official aren't always real: **$242.9M** was lost to government-impersonation scams in 2025, and **34%** of victims were 65 or older ([SPF](https://www.police.gov.sg/-/media/SPF/Advisories/Scams/Annual-Scam-and-Cybercrime-Brief-2025.pdf)). More sources: [`docs/01-market-analysis.md`](docs/01-market-analysis.md).
+
+### What the AI Does
+
+Gemini does the reading, explaining, listening and speaking. Plain code checks each step before anyone sees the result.
+
+1. **Read.** Gemini 4 Hydrogen reads the photo and pulls out the sender, amount, deadline and reference, each with the exact line it came from. Google Cloud Vision reads the same photo on its own, and code checks every quoted line is really on the letter. A fact that doesn't check out is marked "Check", never shown as certain.
+2. **Explain and plan.** Gemini explains the letter in plain English, Chinese, Malay or Tamil, turns it into dated tasks, and picks support schemes that *may* help from a hand-checked list (by ID, never a URL). Code looks for scam signs on its own and can raise the warning but never lower it.
+3. **Ask by voice.** The senior asks a question out loud. Gemini hears the audio directly and answers only from their letters; a quote that isn't in the letter is dropped.
+4. **Speak.** Gemini 3.8 Flash TTS reads the explanation and answers aloud, streamed so it starts in seconds.
+
+Details, models and the checks behind each step: [What Gemini Does, and What Code Checks](#what-gemini-does-and-what-code-checks).
+
+### Why It's Worth Using
+
+- **It gets the letter done, not just read.** Reading letters for seniors has been piloted in Singapore before ([LetterKey](docs/10-pilot-and-scaling.md#what-already-exists), GovTech Build for Good 2025), and a centre manager told that team follow-up is the slowest part. Letterpal goes after that step: each letter becomes dated tasks the family circle can see, take on, tick off and remind the senior about.
+- **Every fact shows where it came from.** Tap **On the letter** and the amount and date light up on the photo. Two independent readings have to agree.
+- **Scams get one clear instruction.** Code checks for look-alike links, OTP requests and "safety accounts", and a scam gets a single task: call ScamShield 1799.
+- **A reminder isn't treated like a new bill.** A letter with the same reference is linked to the first one and shows what changed, such as "2nd letter, up $413.50".
+- **Built for older eyes, ears and hands.** Voice for every answer, text up to double size, AAA contrast checked by `pytest`, no account or password, and the letter's photo is never stored.
+- **People who tried it liked it.** Five testers aged 50 to 79 each tried one sample letter on 9–10 Dec. All five agreed it helped them understand the letter and that they'd use it for their own. It's a small, self-reported test run by the builder.
+
+### Expected Impact
+
+These are expectations, not measured results. We'll measure them in a pilot.
+
+- **For seniors:** fewer missed deadlines and late charges, because the letter becomes a dated task with a reminder instead of a pile on the table.
+- **For families and helpers:** one shared to-do list instead of phone calls and photos over chat, so a daughter at work can see the HDB bill is paid.
+- **For uptake of help:** more seniors reach schemes they may qualify for, because Letterpal names them in their language and points to the official page. The agency still decides.
+- **Against scams:** a fake "government" SMS gets a warning and one safe step before any money moves.
+- **Cost:** about US$0.03 a letter at list prices, which works out to about **US$120 a month for 1,000 seniors** at 4 letters each (expected, not measured at scale).
+
+**Next step:** a shadow-mode pilot with an Active Ageing Centre. Staff help seniors as usual, and Letterpal's answers are graded before anyone relies on them; it moves on only at 95% of facts matching the helper and zero harmful errors in the last 50 letters. No organisation has agreed yet. The plan: [`docs/10-pilot-and-scaling.md`](docs/10-pilot-and-scaling.md).
+
 ## At a Glance
 
 | | |
@@ -21,7 +66,7 @@ Letterpal is for **seniors in Singapore who get formal letters they can't easily
 | **36 / 36** | prompt-injection and safety checks passed against the live service, each scored by plain code |
 | **12 / 12** | scam runs flagged as scams, and none of the 48 genuine-letter runs called a scam |
 | **~US$0.03** | to read, explain and speak one letter at list prices (5 Dec, before the Cloud Vision check) |
-| **4** | languages: English, 中文, Bahasa Melayu, தமிழ் (Malay and Tamil not eval-tested) |
+| **4** | languages: English, 中文, Bahasa Melayu, தமிழ் (Malay and Tamil: 20 of 20 each, one run, 10 Dec) |
 | **0** | accounts, passwords or stored letter photos |
 
 ## See It Work
@@ -106,7 +151,7 @@ Every step that needs judgment is a Gemini call. Code around each call checks th
 | Ask by voice | `gemini-4-hydrogen`, low thinking | Hears the spoken question as audio (no separate speech-to-text) and answers from this letter, or from all of the household's letters | A quote not in the letter is dropped; a scam answer always ends with ScamShield 1799 |
 | Speak | `gemini-3.8-flash-tts`, voice Aoede | Reads the explanation and each answer aloud, streamed piece by piece through the Interactions API | A busy voice is asked once more; then the whole file (saved audio for the demo letters), then the phone's own voice |
 
-The latest full eval (8 Dec 2026, live, `evals/runs/2026-12-08T130427Z-en+zh-rescored.json`) ran the 20 synthetic letters three times in English and Chinese: 120 of 120 passed, with no wrong fact shown unmarked. The app flagged all 12 scam runs (4 scams × 3) and called none of the 48 genuine runs a scam, in either language. The same answers scored without code's checks also pass 120 of 120, so on clean letters the checks add nothing measurable; their case rests on the attack letters below. Median times: read 6.4 s, explain 5.4 s, answer a question 3.0 s. Malay and Tamil weren't eval-tested. Listen usually plays at once, because the page starts fetching the audio when the explanation appears.
+The latest full eval (8 Dec 2026, live, `evals/runs/2026-12-08T130427Z-en+zh-rescored.json`) ran the 20 synthetic letters three times in English and Chinese: 120 of 120 passed, with no wrong fact shown unmarked. The app flagged all 12 scam runs (4 scams × 3) and called none of the 48 genuine runs a scam, in either language. The same answers scored without code's checks also pass 120 of 120, so on clean letters the checks add nothing measurable; their case rests on the attack letters below. Median times: read 6.4 s, explain 5.4 s, answer a question 3.0 s. Malay and Tamil had one live run of all 20 letters each on 10 Dec: 20 of 20 in both (`evals/runs/2026-12-09T183154Z-ms+ta.json`, Tamil rerun after a wording fix in `evals/runs/2026-12-09T184843Z-ta.json`); no native reader has checked them yet. Listen usually plays at once, because the page starts fetching the audio when the explanation appears.
 
 ## Responsible AI and Security
 

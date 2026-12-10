@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · README "For Judges" section answers the organisers' six questions
+- **From → to:** the README's top had a one-paragraph pitch, then numbers and GIFs; who it helps, why it matters, why it's worth using and expected impact were spread across `docs/` → a "For Judges" section straight under the video thumbnail: the working prototype link in a callout with the fastest path in, then Who It Helps, Why the Problem Matters, What the AI Does, Why It's Worth Using and Expected Impact. The README's "Malay and Tamil weren't eval-tested" lines now give the 10 Dec result (20 of 20 each, one run).
+- **Why:** Yu asked that any judge opening the repo sees the prototype link and those answers, which match the organisers' brief (chat, 10 Dec, 10:17 am).
+- **Problem it solves:** a judge skimming the repo had to open `docs/01`, `docs/07` and `docs/10` to find the problem, the difference and the impact; and the README contradicted the deck and submission text on Malay and Tamil.
+- **Why this way:** every figure is copied from a sourced doc (`01-market-analysis.md`, `10-pilot-and-scaling.md`, `07-submission.md`, the eval run files); the impact list is labelled as expected, with the pilot gate as how it will be measured. A separate `JUDGES.md` lost: judges land on the README.
+- **Trade-offs:** the README grows by about 50 lines before the GIFs; no new claims.
+- **Risks to watch:** impact lines read as promises if quoted without the "expected" label.
+- **Verified:** both in-page anchors and the LetterKey anchor resolve; all local links exist; the four source URLs and the live app returned 200 (10:20, 10 Dec); eval files show 40/40 (ms+ta) and 20/20 (ta rerun). GitHub render not viewed.
+- **Status:** built, not committed.
+
 ## 2026-12-10 · Final repo clean-up and README showcase for judging
 - **From → to:** the README opened with a plain video link and the banner, and showed no screens; the video thumbnail showed the old UI and "2:00"; `.claude/`, `.vscode/`, `submission/` and the film's 174 MB of build output and frames sat untracked → the README opens with a links bar (live app, video, deck PDF, safety eval, architecture), a new thumbnail cut from the v2 film, an "At a Glance" table of measured results, five GIFs of the real app (read/hear/ask in Chinese, helper join from both phones, scam, repeat letter) and a screenshot strip. Local tooling, Devpost upload copies and film build output are git-ignored. The old 6-slide `letter-to-action-pitch.pptx` is removed; the stale private-repo TODO in `SETUP.md` and the old deck path in `05-demo-and-pitch.md` are fixed; README headings are in title case.
 - **Why:** Yu asked for a final clean-up and the strongest technical and product showcase before Devpost closes (chat, 10 Dec, 10:00 am).
