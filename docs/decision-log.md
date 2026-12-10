@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · README "Tests and CI" section
+- **From → to:** the README had a tests badge and a three-line Test section → a "Tests and CI" section: the two GitHub Actions jobs (tests, `pip-audit`), the 633 tests grouped by what they hold the app to (AI guardrails 189, security and privacy 145, consistency and accessibility 69, API, storage and UI flows 211, eval harness 19), the 10 Dec result and the run command. The links bar gains "Tests and CI".
+- **Why:** Yu asked whether the repo's consistency and CI checks should be shown, then said yes (chat, 10 Dec, ~10:40 am).
+- **Problem it solves:** judges couldn't see that CI covers guardrails, security, four-language consistency and layout, only that a badge was green.
+- **Why this way:** counts come from `pytest --co` grouped by file, and every claim was checked against the test file's docstring or test names. A per-file list lost: 60 files is too long for the README.
+- **Trade-offs:** about 25 more README lines; the counts age as tests are added.
+- **Risks to watch:** the grouping is ours; a file could fit two groups (e.g. `test_ocr` is guardrails and reading).
+- **Verified:** 633 collected locally; CI on `1b14e63` passed (10:41); full local run 599 passed, 34 skipped.
+- **Status:** built, not committed.
+
 ## 2026-12-10 · README safety, security and accessibility sections rewritten; submission doc final
 - **From → to:** Responsible AI and Accessibility were two prose paragraphs pointing to `docs/08` and `docs/09` → Responsible AI and Security has a guardrail flowchart, a "Guardrails in Code" table (risk, guardrail, file), the red-team table (36/36), an app-security threat table with the test for each, and limits in a fold-out; Accessibility has a WCAG 2.2 table (8 criteria, level, how checked) and the design choices for older readers. Also: a 10/10 phone-photo row in At a Glance; `docs/07-submission.md` drops "draft" and the private to-do checklist and points to the `hackrift-submission` tag; its test count goes from 538 to 633.
 - **Why:** Yu asked for the three polish fixes, then for these two sections to be nicer and more technical (chat, 10 Dec, 10:29 and 10:31 am).

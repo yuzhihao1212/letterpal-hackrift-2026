@@ -7,7 +7,7 @@
 ![WCAG](https://img.shields.io/badge/WCAG%202.2-AAA%20text%20contrast-111)
 ![License](https://img.shields.io/badge/license-Apache%202.0-blue)
 
-**[Try the live app](https://letterpal-n64wsjkiaa-as.a.run.app)** · **[Watch the demo (2:45)](https://youtu.be/_cBdz9eEGhQ)** · **[Pitch deck (PDF)](docs/pitch/letterpal-hackrift.pdf)** · [Safety eval](docs/08-safety-eval.md) · [Architecture](docs/04-architecture.md) · [Decision log](docs/decision-log.md)
+**[Try the live app](https://letterpal-n64wsjkiaa-as.a.run.app)** · **[Watch the demo (2:45)](https://youtu.be/_cBdz9eEGhQ)** · **[Pitch deck (PDF)](docs/pitch/letterpal-hackrift.pdf)** · [Safety eval](docs/08-safety-eval.md) · [Tests and CI](#tests-and-ci) · [Architecture](docs/04-architecture.md) · [Decision log](docs/decision-log.md)
 
 Letterpal is for **seniors in Singapore who get formal letters they can't easily read, and the family member who helps them**. A senior photographs a letter, bill or SMS. Letterpal explains it in plain words, by voice, in English, Chinese, Malay or Tamil, and turns it into dated tasks the family can see, with support schemes that *may* help and a warning when it looks like a scam.
 
@@ -285,7 +285,26 @@ FAKE_GEMINI=true .venv/bin/uvicorn app.main:app --reload --port 8080
 
 To see the loading screen, add `FAKE_SLOW=true`: the fake read then takes 5.8 s and the explanation 4.7 s, about as long as live ones.
 
-## Test
+## Tests and CI
+
+Every push and pull request runs two jobs in GitHub Actions ([`tests.yml`](.github/workflows/tests.yml)). Neither one holds a key, so CI never spends money: every AI step answers from the saved demo results.
+
+| Job | What it runs |
+| --- | --- |
+| **tests** | The full suite of **633 tests** on Python 3.12, the same version as the Dockerfile. Browser tests drive real Google Chrome, with Noto CJK and Tamil fonts installed so layout checks measure real Chinese and Tamil text |
+| **audit** | `pip-audit` on `requirements.txt`, so a known vulnerability in a library the app ships fails the build |
+
+What the 633 tests cover:
+
+| Area | Tests | What they hold the app to |
+| --- | ---: | --- |
+| AI guardrails | 189 | Values must match their quoted line and Cloud Vision's reading (`test_checks`, `test_ocr`); scam signs found in code can only raise the warning (`test_scam_signals`, 47); "may help" said exactly once, never "you are eligible" (`test_may_help`); scheme links only from the hand-checked list (`test_schemes`); retries, the backup model and its "Check" marks (`test_gemini_wrapper`); answers about all letters cite only those letters (`test_ask_all`) |
+| Security and privacy | 145 | Unguessable household links and per-household access (`test_access`, 42); join-code limits and the senior's Allow (`test_join`); daily spending caps (`test_caps`); push hosts allow-listed against SSRF (`test_push`); CSP and security headers (`test_health`); API docs off in production (`test_api_docs`); NRIC masking (`test_masking`); face photos shrunk with their metadata stripped (`test_photos`); fake mode refused on Cloud Run (`test_fake_gemini`) |
+| Consistency and accessibility | 69 | AAA colour contrast against [`docs/brand.md`](docs/brand.md) (`test_brand`); every English string exists in Chinese, Malay and Tamil (`test_strings`); screens lay out at phone, tablet, laptop and very wide widths (`test_layout`, 35) and at 200% text in Tamil, with nothing off screen and no split words (`test_result_layout`); subtitles split the same way in four languages and never inside an amount or date (`test_subtitles`); everything `app/` imports is in `requirements.txt` (`test_requirements`) |
+| API, storage and UI flows | 211 | Every API route (`test_api`, 98); the in-memory and Firestore stores, against an in-repo fake (`test_store`, 56); setup, tabs, sheets, calendar files and the voice guide in the browser |
+| Eval harness | 19 | The scorer behind the 120/120 and 36/36 results is itself tested (`test_eval_score`, `test_eval_run`) |
+
+On 10 Dec 2026 the full suite gave **599 passed, 34 skipped**. The skipped tests need a Firestore emulator or a live Gemini key.
 
 ```bash
 .venv/bin/python -m pytest -q
