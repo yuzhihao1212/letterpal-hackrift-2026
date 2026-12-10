@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · README: a judge's happy path and a two-window family-circle guide
+- **From → to:** "Try It in 60 Seconds" was one list in which the family circle was a single line ("the helper taps Join with a code, and you tap Allow"), and two labels were out of date ("On the letter", "Family tab") → two parts: an 8-step happy path on one device (read, Show me on the letter, Listen, ask, switch language, scam, repeat letter, Family circle tab) and a senior/helper table for setting up a family circle with two windows, one of them private. The For Judges callout links to both.
+- **Why:** Yu asked for a happy path and family-circle setup that judges can follow (chat, 10 Dec, ~10:45 am).
+- **Problem it solves:** a judge on one laptop wouldn't know the helper needs a separate browser (both windows would share storage), where the helper enters the code, or what to expect on each screen.
+- **Why this way:** a side-by-side table keeps the two roles' turns in order. Every label was read off the running app, not from memory.
+- **Trade-offs:** about 25 more README lines; button labels in the guide break if the UI copy changes.
+- **Risks to watch:** step 7 (the repeat letter) wasn't clicked through today; it relies on `samples/README.md` and the 9 Dec recording.
+- **Verified:** walked the whole flow on `HEAD` in fake mode (`scripts/main_preview.py`, port 8140, no Gemini calls), senior in one browser and helper in another: Skip setup → HDB bill → Send to family circle → Save name → code → helper `/join` → Waiting for a yes → senior Allow → helper sees Do this next → I'll do it → Mark done → senior's Family circle shows "Shared with Priya". Not checked on the live site.
+- **Status:** built, not committed.
+
 ## 2026-12-10 · README "Tests and CI" section
 - **From → to:** the README had a tests badge and a three-line Test section → a "Tests and CI" section: the two GitHub Actions jobs (tests, `pip-audit`), the 633 tests grouped by what they hold the app to (AI guardrails 189, security and privacy 145, consistency and accessibility 69, API, storage and UI flows 211, eval harness 19), the 10 Dec result and the run command. The links bar gains "Tests and CI".
 - **Why:** Yu asked whether the repo's consistency and CI checks should be shown, then said yes (chat, 10 Dec, ~10:40 am).

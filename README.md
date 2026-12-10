@@ -16,7 +16,7 @@ Letterpal is for **seniors in Singapore who get formal letters they can't easily
 ## For Judges
 
 > **Working prototype: [letterpal-n64wsjkiaa-as.a.run.app](https://letterpal-n64wsjkiaa-as.a.run.app)**
-> Open it on a phone or laptop. No account, no install, no letter needed: tap **Skip setup**, **Agree and start**, then **Try a sample letter → HDB bill**. The full walk-through is in [Try It in 60 Seconds](#try-it-in-60-seconds).
+> Open it on a phone or laptop. No account, no install, no letter needed: tap **Skip setup**, **Agree and start**, then **Try a sample letter → HDB bill**. Then follow the [happy path](#1-the-happy-path-one-device), and to see the helper's side, [set up a family circle](#2-set-up-a-family-circle-two-devices) with a second, private window.
 
 ### Who It Helps
 
@@ -97,27 +97,38 @@ Built for HackRift 2026. Plan and research: [`docs/`](docs/README.md). Pilot and
 
 ## Try It in 60 Seconds
 
-Live: **https://letterpal-n64wsjkiaa-as.a.run.app** (made for a phone; a laptop works too). No account, no letter needed.
+Live: **https://letterpal-n64wsjkiaa-as.a.run.app**. It's made for a phone, but a laptop works too. No account, no install, no letter needed: the sample letters are synthetic.
 
-**Setup, first visit only.** The quickest way in is **Skip setup**, then **Agree and start**: English, normal text, and nothing remembered on this device. To see it as a senior would:
+### 1. The Happy Path (One Device)
 
-1. Tap your language. The **Voice guide** switch under the languages decides whether a spoken welcome plays.
-2. Tap **Agree and continue**.
-3. Pick a text size with **Smaller** and **Bigger**, then **Next**.
-4. Answer **Is this your own phone?**
+1. **Get in.** Tap **Skip setup**, then **Agree and start**. That's English, normal text, and nothing remembered on this device.
+   <sub>To see the senior's setup instead: pick a language (the **Voice guide** switch plays a spoken welcome), **Agree and continue**, pick a text size, then answer **Is this your own phone?**</sub>
+2. **Read a letter.** Open **Try a sample letter** and tap **HDB bill**. **What to do** shows *Pay $1,240.50 by 19 Dec 2026*. Tap **Show me on the letter** to see the exact lines those came from.
+3. **Hear it.** Tap **Listen**. The voice is streamed, so it starts before the whole clip exists.
+4. **Ask about it.** Open **Ask about this letter** and tap a suggested question, or tap **Ask by voice** and say something like "What if I can't pay?". Gemini answers only from this letter and quotes the line it used.
+5. **Switch language.** Use the language menu at the top (EN, 中文, Melayu, தமிழ்). The same letter redraws in the new language.
+6. **Spot a scam.** Go back to **Scan** and open **Scam SMS**. You get a red warning, the signs code found, and one thing to do: **Call ScamShield 1799**.
+7. **See a repeat letter.** Open **HDB, Nov notice**, then **HDB bill** again. The December bill is linked to the November one with the same reference and shows it's the 2nd letter, up $413.50.
+8. **Open the to-do list.** Tap the **Family circle** tab for the dated tasks. With two or more letters, it also shows **What to do first** and takes questions about all of them.
 
-**Then try a letter.**
+### 2. Set Up a Family Circle (Two Devices)
 
-1. On the Scan screen open **Try a sample letter** and tap **HDB bill**. The letter is synthetic. **What to do** shows the amount and date, and **On the letter** shows the lines they came from.
-2. Tap **Listen**. The voice is streamed, so it starts before the whole clip exists.
-3. Tap **Ask by voice** and ask something out loud, such as "What if I can't pay?", or tap a suggested question. Gemini answers only from this letter.
-4. Tap **Send to family circle**. You get a 4-digit code: the helper opens Letterpal on their phone, taps **Join with a code**, and you tap **Allow**.
-5. At the end of the result, **Saved to Family** shows the letter is kept. Tap **Done**, then try **Scam SMS**. You get a warning and one thing to do: **Call ScamShield 1799**.
-6. Open the **Family** tab for the dated tasks. With two or more letters it also shows **What to do first** and takes questions about all of them.
+The family circle is how a helper (a daughter, a friend or a social worker) sees the senior's letters and takes tasks off their hands. You need two browsers that don't share storage: **two phones, or one normal window and one private (incognito) window**.
 
-To hear a letter in Chinese, Malay or Tamil, change the language at the top of the Scan screen and open the sample again. The walk-through of what Letterpal does is at `/guide`, behind the **Guide** button.
+| | Senior: window A | Helper: window B (private) |
+| --- | --- | --- |
+| 1 | Do the happy path up to step 2, so there's a letter | |
+| 2 | Tap **Send to family circle**. Type a name if you like, then **Save name**. A **4-digit code** appears, valid for 10 minutes | |
+| 3 | | Open the app and tap **Join with a code** (or go straight to `/join`) |
+| 4 | | Type the 4 digits and your name, then **Join**. The screen says **Waiting for a yes** |
+| 5 | A card says ***Name* wants to see your letters**. Tap **Allow** | |
+| 6 | | You land on the senior's letters (***Name*'s letters** if they saved a name), with **Do this next: Pay HDB arrears of $1,240.50** |
+| 7 | | Open the letter card, tap **I'll do it** on a step, then **Mark done** or **Add to calendar** |
+| 8 | Open the **Family circle** tab: it says **Shared with *Name***, and shows who took each step and when | |
 
-Want to run it on your own Mac or Windows computer? [`SETUP.md`](SETUP.md) walks through it step by step, with or without a Gemini API key.
+Nothing is shared until the senior taps **Allow**. A wrong or expired code gets nothing, and the senior can remove a helper at any time under **Who can see the letters**. **Send a link instead** in step 2 shares a link in place of the code.
+
+The guided tour of what Letterpal does is at `/guide`, behind the **Guide** button. Want to run it on your own Mac or Windows computer, with or without a Gemini key? [`SETUP.md`](SETUP.md) walks through it.
 
 ## What Gemini Does, and What Code Checks
 
