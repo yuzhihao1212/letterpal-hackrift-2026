@@ -12,7 +12,7 @@ Make these as images (print and photograph, or render to PNG). Use made-up names
 | 2 | **Hospital bill** (polyclinic or hospital, $860 after subsidy) | Scheme matching | Task to pay or appeal; "MediFund / CHAS may apply" with official links; never says "you are eligible" |
 | 3 | **Fake "MAS officer" SMS** asking to move money to a "safety account" (stretch) | Scam check | Red warning: real officials never ask this; "Call ScamShield 1799"; no tasks created |
 
-The deck draft is `docs/pitch/letter-to-action-pitch.pptx` (6 slides, script in the speaker notes). The video script is `docs/06-demo-video.md`.
+The final deck is `docs/pitch/letterpal-hackrift.pptx` (14 slides; PDF in `docs/pitch/letterpal-hackrift.pdf`). The 6-slide draft this section describes was replaced. The video script is `docs/06-demo-video.md`.
 
 ## 3-minute demo script
 

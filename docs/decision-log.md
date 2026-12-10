@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · Final repo clean-up and README showcase for judging
+- **From → to:** the README opened with a plain video link and the banner, and showed no screens; the video thumbnail showed the old UI and "2:00"; `.claude/`, `.vscode/`, `submission/` and the film's 174 MB of build output and frames sat untracked → the README opens with a links bar (live app, video, deck PDF, safety eval, architecture), a new thumbnail cut from the v2 film, an "At a Glance" table of measured results, five GIFs of the real app (read/hear/ask in Chinese, helper join from both phones, scam, repeat letter) and a screenshot strip. Local tooling, Devpost upload copies and film build output are git-ignored. The old 6-slide `letter-to-action-pitch.pptx` is removed; the stale private-repo TODO in `SETUP.md` and the old deck path in `05-demo-and-pitch.md` are fixed; README headings are in title case.
+- **Why:** Yu asked for a final clean-up and the strongest technical and product showcase before Devpost closes (chat, 10 Dec, 10:00 am).
+- **Problem it solves:** judges open the repo first; before this they had to read 250 lines before seeing the app, and the thumbnail showed screens that no longer exist.
+- **Why this way:** GIFs are cut from the frames `docs/video/demo/record.py` already recorded in fake mode, so no new capture run and no Gemini spend; `scripts/make_gifs.sh` rebuilds them. A fresh Playwright capture lost on time (one hour to the deadline). The numbers in "At a Glance" are copied from sections lower in the same README, not new claims.
+- **Trade-offs:** about 6.5 MB of GIFs in the repo (300 px wide, 8 fps, 96 colours); the README is longer, with the screenshot strip folded into a `<details>` block.
+- **Risks to watch:** the GIFs and screenshots age as the UI changes; rebuild them with `record.py` and `make_gifs.sh` after a UI change.
+- **Verified:** live app `/health` returned 200 and the YouTube link resolved (10:00, 10 Dec); `gh repo view` shows the repo public; contact sheets of three GIFs and the thumbnail viewed. README render on GitHub not yet checked.
+- **Status:** built, not committed.
+
 ## 2026-12-10 · Demo film: Yu's own voice on the v2 picture
 - **From → to:** the voiced v2 film used the Sulafat clips (Gemini TTS) → a second voiced film, `out/letterpal-demo-voice-yu.mp4`, uses Yu's own recording of the same ten sections. The Sulafat film is kept. The music sits about 3 dB lower under Yu's voice and about 1.5 dB lower in the gaps than under Sulafat.
 - **Why:** Yu recorded the ten sections and asked for them on v2, then asked for the music to come down a little so the voice is balanced (chat, 10 Dec, about 9:30 am, 90 minutes before Devpost closes).

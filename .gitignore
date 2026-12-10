@@ -11,3 +11,14 @@ node_modules/
 
 # Local print copy of the user test kit, with a personal contact
 docs/user-test/letterpal-user-test-kit-print.pdf
+
+# Local editor and agent settings
+.claude/
+.vscode/
+
+# Devpost upload copies: the video is on YouTube, the deck PDF is in docs/pitch/
+submission/
+
+# Demo film build output and recorded app frames (large; rebuilt by docs/video/demo/)
+docs/video/demo/build/
+docs/video/demo/takes/
