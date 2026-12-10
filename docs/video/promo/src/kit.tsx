@@ -565,11 +565,13 @@ export const Wipe: React.FC<{ at: number; color?: string; dir?: 1 | -1 }> = ({ a
 };
 
 // ---------------------------------------------------------------- chapter tag (top-left)
-export const ChapterTag: React.FC<{ n: string; title: string; from: number; to: number; onDark?: boolean }> = ({ n, title, from, to, onDark }) => {
+export const ChapterTag: React.FC<{ n: string; title: string; from: number; to: number; onDark?: boolean; hide?: [number, number][] }> = ({ n, title, from, to, onDark, hide = [] }) => {
   const frame = useCurrentFrame();
   if (frame < from || frame >= to) return null;
   const t = seg(frame, from + 8, from + 22, EASE.out);
-  const o = t * (1 - seg(frame, to - 10, to - 3));
+  let o = t * (1 - seg(frame, to - 10, to - 3));
+  for (const [a, b] of hide) o *= 1 - Math.min(seg(frame, a - 8, a - 2), 1 - seg(frame, b + 2, b + 8));
+  if (o <= 0) return null;
   return (
     <div style={{ position: 'absolute', left: 64, top: 52, display: 'flex', alignItems: 'center', gap: 16, fontFamily: DISPLAY, opacity: o, transform: `translateX(${(1 - t) * -24}px)` }}>
       <div style={{ padding: '6px 16px', borderRadius: 999, background: C.hl, color: C.ink, fontWeight: 800, fontSize: 30, border: `3px solid ${C.ink}` }}>{n}</div>

@@ -1,5 +1,8 @@
 // Builds docs/pitch/letterpal-hackrift.pptx. Run from this folder after `npm install`:
 //   node build.js
+// `DECK_VARIANT=new node build.js` writes letterpal-hackrift-new.pptx instead: the same slides with
+// a lit background, the key phrase of each title on the highlighter, and a yellow edge behind phones.
+// Everything the variant changes sits behind `NEW`, so the original deck builds exactly as before.
 // Screens come from `.venv/bin/python -m scripts.pitch_screens` (fake mode, no paid calls).
 // Every number on a slide is checked against its source in docs/decision-log.md.
 
@@ -15,7 +18,11 @@ const Lu = require("react-icons/lu");
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const SCREENS = path.join(ROOT, "docs", "pitch", "screens");
 const BRAND = path.join(ROOT, "web", "brand");
-const OUT = path.join(ROOT, "docs", "pitch", "letterpal-hackrift.pptx");
+const NEW = process.env.DECK_VARIANT === "new";
+// Slides 5 and 8 (10 Dec): the larger repeat-letter card with its "It Remembers" tag, and the tester stat tile.
+// On in both decks; the old layouts stay behind the flag in case they are wanted back.
+const LAYOUT2 = true;
+const OUT = path.join(ROOT, "docs", "pitch", NEW ? "letterpal-hackrift-new.pptx" : "letterpal-hackrift.pptx");
 const SKILL_THEME = process.env.APPLY_THEME; // path to the pptx skill's scripts/apply_theme.js
 const LIVE = "https://letterpal-n64wsjkiaa-as.a.run.app";
 
@@ -61,6 +68,40 @@ async function screen(file, crop) {
   return { data: "image/png;base64," + out.toString("base64"), ratio: height / width };
 }
 
+// Variant background: the page colour with a warm light from the top left and soft envelope
+// outlines kept to the edges, as in the demo film. Fixed positions, so every build is the same.
+async function bgArt(dark) {
+  const w = 2667, h = 1500;
+  const base = dark ? INK : PAPER;
+  const shapes = [ // x, y, width, height, turn, yellow?
+    [-140, -120, 560, 400, -8, 1], [2180, -160, 620, 440, 7, 1], [2330, 1130, 520, 380, -10, 1],
+    [-180, 1150, 600, 420, 9, 1], [1040, -230, 480, 340, 4, 0], [1500, 1290, 520, 360, -5, 0],
+    [2420, 520, 420, 300, 12, 0], [-230, 560, 400, 290, -12, 0],
+  ].map(([x, y, sw, sh, r, y1]) => `<rect x="${x}" y="${y}" width="${sw}" height="${sh}" rx="64" fill="none"
+      stroke="#${y1 ? HL : (dark ? WHITE : INK)}" stroke-width="${y1 ? 16 : 12}"
+      stroke-opacity="${y1 ? (dark ? 0.2 : 0.34) : (dark ? 0.05 : 0.045)}"
+      transform="rotate(${r} ${x + sw / 2} ${y + sh / 2})"/>`).join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+    <defs>
+      <radialGradient id="glow" cx="0.08" cy="0.0" r="0.9">
+        <stop offset="0" stop-color="#${dark ? "5A4E12" : "FFE680"}" stop-opacity="${dark ? 0.55 : 0.5}"/>
+        <stop offset="0.55" stop-color="#${dark ? "5A4E12" : "FFE680"}" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="glow2" cx="1.0" cy="1.0" r="0.7">
+        <stop offset="0" stop-color="#${dark ? "3A330E" : "FFF1A6"}" stop-opacity="${dark ? 0.5 : 0.55}"/>
+        <stop offset="0.6" stop-color="#${dark ? "3A330E" : "FFF1A6"}" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+    </defs>
+    <rect width="${w}" height="${h}" fill="#${base}"/>
+    <rect width="${w}" height="${h}" fill="url(#glow)"/>
+    <rect width="${w}" height="${h}" fill="url(#glow2)"/>
+    <g filter="url(#soft)">${shapes}</g>
+  </svg>`;
+  const buf = await sharp(Buffer.from(svg)).jpeg({ quality: 90 }).toBuffer();
+  return "image/jpeg;base64," + buf.toString("base64");
+}
+
 async function main() {
   const pres = new pptxgen();
   pres.layout = "LAYOUT_WIDE";
@@ -68,11 +109,12 @@ async function main() {
   pres.title = "Letterpal · HackRift 2026";
   pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
   const C = pres.SchemeColor;
+  const BG = NEW ? { light: await bgArt(false), dark: await bgArt(true) } : null;
 
   // ---- Layouts -------------------------------------------------------------------------------
   pres.defineSlideMaster({
     title: "CONTENT",
-    background: { color: C.background2 },
+    background: NEW ? { data: BG.light } : { color: C.background2 },
     objects: [
       { placeholder: { options: { name: "title", type: "title", x: M, y: 0.42, w: W - 2 * M, h: 0.9,
         fontSize: 32, bold: true, color: C.text1, align: "left", valign: "top", margin: 0 }, text: "" } },
@@ -83,7 +125,7 @@ async function main() {
   });
   pres.defineSlideMaster({
     title: "DARK",
-    background: { color: C.text1 },
+    background: NEW ? { data: BG.dark } : { color: C.text1 },
     objects: [],
   });
 
@@ -119,11 +161,25 @@ async function main() {
     const w = h / img.ratio;
     const pad = 0.07;
     const rotate = opts.rot || 0;
+    if (NEW) slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x - pad + 0.07, y: y - pad + 0.07, w: w + 2 * pad,
+      h: h + 2 * pad, rotate, rectRadius: 0.22, fill: { color: C.accent1 }, line: { color: C.text1, width: 1.5 },
+      objectName: id("Phone edge") });
     slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x - pad, y: y - pad, w: w + 2 * pad, h: h + 2 * pad, rotate,
       rectRadius: 0.22, fill: { color: C.text1 }, line: { color: opts.edge || C.text1, width: opts.edge ? 2 : 0 },
       objectName: id("Phone bezel") });
     slide.addImage({ data: img.data, x, y, w, h, rotate, objectName: id("Phone screen"), altText: "App screen" });
     return w + 2 * pad;
+  }
+
+  // Slide title. In the variant, `mark` (a phrase inside the title) sits on the highlighter.
+  function title(slide, text, mark) {
+    const at = NEW && mark ? text.indexOf(mark) : -1;
+    if (at < 0) return slide.addText(text, { placeholder: "title" });
+    const runs = [];
+    if (at > 0) runs.push({ text: text.slice(0, at) });
+    runs.push({ text: mark, options: { highlight: HL } });
+    if (at + mark.length < text.length) runs.push({ text: text.slice(at + mark.length) });
+    slide.addText(runs, { placeholder: "title" });
   }
 
   // Card with a hard ink offset (brand rule 8: depth is ink, never a blur).
@@ -168,7 +224,7 @@ async function main() {
   {
     // Paper, not the dark layout: the drawing has a transparent background and sits straight on the page.
     const s = pres.addSlide({ masterName: "DARK", sectionTitle: "Opening" });
-    s.background = { color: PAPER };
+    s.background = NEW ? { data: BG.light } : { color: PAPER };
     s.addImage({ data: mark, x: M, y: 0.6, w: 0.62, h: 0.62, objectName: "Letterpal mark" });
     s.addText("letterpal", { x: M + 0.8, y: 0.6, w: 3, h: 0.62, fontSize: 26, bold: true, color: C.text1,
       valign: "middle", margin: 0, isTextBox: true, objectName: "Wordmark" });
@@ -212,7 +268,7 @@ async function main() {
   pres.addSection({ title: "Problem" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Problem" });
-    s.addText("One Letter Can Hide Help a Senior Could Get", { placeholder: "title" });
+    title(s, "One Letter Can Hide Help a Senior Could Get", "Hide Help");
     // Left: Mdm Tan, her HDB letter, and the help it mentions in small print.
     s.addText("Mdm Tan, 78, lives alone.", { x: M, y: 1.5, w: 4.2, h: 0.45, fontSize: 20, bold: true, color: C.text1,
       margin: 0, isTextBox: true, objectName: "Persona" });
@@ -289,7 +345,7 @@ async function main() {
   pres.addSection({ title: "Solution" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
-    s.addText("Snap It, Hear It, Share It with Family", { placeholder: "title" });
+    title(s, "Snap It, Hear It, Share It with Family", "Share It with Family");
     // One flow, left to right: the paper letter, her phone in Chinese, Priya's phone.
     const cy = 6.0;
     async function caption(cx, n, head, body) {
@@ -353,7 +409,7 @@ async function main() {
   // ---- 4. Family -----------------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Solution" });
-    s.addText("Her Family Circle, from Letter to Paid", { placeholder: "title" });
+    title(s, "Her Family Circle, from Letter to Paid", "Letter to Paid");
     // One HDB bill along a timeline. Each step carries a real piece of the app, cut from the
     // fake-mode screens (scripts/pitch_screens.py).
     // All pieces at one scale (265 px per inch), so the app's text is the same size in each.
@@ -420,7 +476,7 @@ async function main() {
   pres.addSection({ title: "Market" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Market" });
-    s.addText("Others Help Her Understand. Letterpal Gets It Done.", { placeholder: "title" });
+    title(s, "Others Help Her Understand. Letterpal Gets It Done.", "Gets It Done.");
     // Three stops on one line; each tool's bar runs to the last stop it reaches.
     const cx0 = 3.4, colW = (W - M - cx0) / 3, mid = (k) => cx0 + colW * (k + 0.5);
     const dy = 1.75, dd = 0.36;
@@ -439,7 +495,7 @@ async function main() {
       ["Letterpal", 2, HL, true],
     ];
     bars.forEach(([who, k, fill, ours], i) => {
-      const y = 2.85 + i * 0.8, bh = 0.42;
+      const y = (LAYOUT2 ? 2.75 : 2.85) + i * (LAYOUT2 ? 0.68 : 0.8), bh = 0.42;
       s.addText(who, { x: M, y, w: cx0 - M - 0.2, h: bh, fontSize: 20, bold: true, color: ours ? C.text1 : C.text2,
         valign: "middle", margin: 0, isTextBox: true, objectName: id("Tool name") });
       s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: cx0, y, w: mid(k) - cx0 + bh / 2, h: bh, rectRadius: bh / 2,
@@ -449,7 +505,7 @@ async function main() {
     const done = [["LuCalendarDays", "Dated steps"], ["LuUsers", "Her circle"], ["LuCheck", "Ticked"]];
     for (let k = 0; k < done.length; k++) {
       const [ic, t] = done[k];
-      const x = mid(1) + (mid(2) - mid(1)) * [0.2, 0.6, 1][k], d = 0.58, y = 5.1, last = k === 2;
+      const x = mid(1) + (mid(2) - mid(1)) * [0.2, 0.6, 1][k], d = 0.58, y = LAYOUT2 ? 5.25 : 5.1, last = k === 2;
       s.addShape(pres.shapes.OVAL, { x: x - d / 2, y, w: d, h: d, fill: { color: last ? C.accent3 : C.background1 },
         line: { color: last ? C.accent3 : C.text1, width: 1.5 }, objectName: id("Done icon circle") });
       s.addImage({ data: await icon(ic, last ? WHITE : INK), x: x - 0.16, y: y + d / 2 - 0.16, w: 0.32, h: 0.32,
@@ -459,22 +515,32 @@ async function main() {
     }
     // It remembers: a reminder about a letter she already scanned shows what changed (app/history.py).
     {
-      const h = 1.38, w = h / S.repeat.ratio, x = 5.4, y = 4.92;
+      const h = LAYOUT2 ? 1.78 : 1.38, w = h / S.repeat.ratio, x = LAYOUT2 ? 4.6 : 5.4, y = LAYOUT2 ? 5.1 : 4.92;
       s.addImage({ data: S.repeat.data, x, y, w, h, objectName: "Repeat-letter card",
         altText: "2nd letter about this: same reference number, $827.00 to $1,240.50, up $413.50" });
+      if (LAYOUT2) { // its own tag, so the memory reads as a feature, not a footnote
+        const tw = 1.95, th = 0.36, tx = x + 0.12, ty = y - th - 0.06;
+        s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: tx, y: ty, w: tw, h: th, rectRadius: 0.18, fill: { color: C.accent1 },
+          line: { color: C.text1, width: 1.5 }, objectName: "It remembers tag" });
+        s.addImage({ data: await icon("LuHistory", INK), x: tx + 0.14, y: ty + 0.08, w: 0.2, h: 0.2, objectName: "It remembers icon" });
+        s.addText("It Remembers", { x: tx + 0.42, y: ty, w: tw - 0.5, h: th, fontSize: 13, bold: true, color: C.text1,
+          valign: "middle", margin: 0, isTextBox: true, objectName: "It remembers text" });
+      }
     }
     // Partner, not rival: LetterKey reads it (dialects too); Letterpal can take over at the steps.
     s.addText([
       { text: "Built to work alongside LetterKey", options: { bold: true, fontSize: 15, color: C.text1, breakLine: true } },
       { text: "It reads her letter aloud, Hokkien and Cantonese included. Letterpal can take it from there.",
         options: { fontSize: 13, color: C.text2 } },
-    ], { x: M, y: 5.1, w: 4.6, h: 0.95, valign: "top", margin: 0, paraSpaceAfter: 3, isTextBox: true,
-      objectName: "Alongside LetterKey" });
+    ], { x: M, y: LAYOUT2 ? 5.05 : 5.1, w: LAYOUT2 ? 3.75 : 4.6, h: LAYOUT2 ? 1.15 : 0.95, valign: "top", margin: 0, paraSpaceAfter: 3,
+      isTextBox: true, objectName: "Alongside LetterKey" });
     s.addText([
-      { text: "\"Follow-up actions are the slowest part.\"  ", options: { bold: true, color: C.text1 } },
-      { text: "LetterKey's Active Ageing Centre partner (build.gov.sg, Build for Good 2025, read 8 Dec 2026)", options: { color: C.text2 } },
-    ], { x: M, y: 6.4, w: W - 2 * M, h: 0.4, fontSize: 14, margin: 0, valign: "middle", isTextBox: true,
-      objectName: "LetterKey quote" });
+      { text: "\"Follow-up actions are the slowest part.\"  ", options: { bold: true, color: C.text1, ...(LAYOUT2 ? { fontSize: 12, breakLine: true } : {}) } },
+      { text: "LetterKey's Active Ageing Centre partner (build.gov.sg, Build for Good 2025, read 8 Dec 2026)",
+        options: { color: C.text2, ...(LAYOUT2 ? { fontSize: 10 } : {}) } },
+    ], LAYOUT2 ? { x: M, y: 6.3, w: 3.75, h: 0.6, margin: 0, valign: "top", isTextBox: true, objectName: "LetterKey quote" }
+      : { x: M, y: 6.4, w: W - 2 * M, h: 0.4, fontSize: 14, margin: 0, valign: "middle", isTextBox: true,
+        objectName: "LetterKey quote" });
     s.addNotes("Reading letters for seniors isn't new. Translate apps turn the text into another language. LetterKey, from GovTech's Build for Good 2025, reads a letter aloud in six languages, including Hokkien and Cantonese, which we don't do, and it reached 150 users. But its own Active Ageing Centre partner said follow-up actions are the slowest part of helping with letters. That's where Letterpal keeps going: the letter becomes dated steps, someone in her family circle takes one on, and it's ticked when it's done. And it remembers: when a reminder comes with the same reference number, here HDB's December letter after November's, it says this is the second letter about it and what changed, up $413.50, so a chase for the same bill doesn't read like a new one. So we see it as working alongside LetterKey, not against it: LetterKey reads the letter, in her dialect if she likes, and Letterpal can pick up from there. Dutiful, in the US, also files letters for each family member, but it has no Singapore agencies or schemes.");
   }
 
@@ -482,7 +548,7 @@ async function main() {
   pres.addSection({ title: "Features" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Features" });
-    s.addText("Every Amount and Date Points Back to Its Line", { placeholder: "title" });
+    title(s, "Every Amount and Date Points Back to Its Line", "Its Line");
     // Her answer (a crop of the real screen) on the left, the letter's photo with its marked lines on the
     // right, and a dotted line from each value to the line it came from.
     const A = [50, 439, 720, 891]; // en-hdb.png: "What to do", the amount, the date, Remind me, On the letter
@@ -548,7 +614,7 @@ async function main() {
   // ---- 7. Scams ------------------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Features" });
-    s.addText("A Scam Gets One Instruction: Call ScamShield 1799", { placeholder: "title" });
+    title(s, "A Scam Gets One Instruction: Call ScamShield 1799", "Call ScamShield 1799");
     // The real sample scam SMS, its tricks circled in red pen, then the one thing her phone shows.
     const crop = async (file, [x0, y0, x1, y1]) => "image/png;base64," + (await sharp(file)
       .extract({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 }).png().toBuffer()).toString("base64");
@@ -612,7 +678,7 @@ async function main() {
   // ---- 8. Accessibility ---------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Features" });
-    s.addText("Built for Older Eyes, Ears and Hands", { placeholder: "title" });
+    title(s, "Built for Older Eyes, Ears and Hands", "Eyes, Ears and Hands");
     // The title as the layout: one column each, with one real piece of the app in it.
     const crop = async (file, [x0, y0, x1, y1]) => ({
       data: "image/png;base64," + (await sharp(path.join(SCREENS, file))
@@ -669,7 +735,7 @@ async function main() {
         valign: "middle", margin: 0, isTextBox: true, objectName: "Button height label" });
     }
     // Language and sign-up as chips, then the honest limit.
-    const cy = 6.05, chh = 0.45;
+    const cy = LAYOUT2 ? 6.14 : 6.05, chh = 0.45;
     const langs = [["English", null], [" · ", null], ["中文", ZH_FONT], [" · ", null], ["Melayu", null], [" · ", null], ["தமிழ்", TA_FONT]];
     const chips = [
       { w: 3.3, runs: langs.map(([t, f]) => ({ text: t, options: f ? { fontFace: f } : {} })), name: "Languages" },
@@ -684,7 +750,18 @@ async function main() {
       cx += w + 0.2;
     });
     // Source: the 5 answers to the Google Form on 9 and 10 Dec (counts only; the answers stay out of the repo).
-    s.addText([
+    if (LAYOUT2) {
+      const tx = cx + 0.1, ty = 5.92, tw = W - M - tx - 0.06, th = 0.88;
+      card(s, tx, ty, tw, th, { name: "Tester tile", fill: C.accent5 });
+      s.addText("Tried by 5 People Aged 50–79", { x: tx + 0.22, y: ty, w: 1.55, h: th, fontSize: 12, color: C.text1,
+        valign: "middle", margin: 0, isTextBox: true, objectName: "Tester label" });
+      s.addText("5 of 5", { x: tx + 1.85, y: ty, w: 1.5, h: th, fontSize: 30, bold: true, color: C.text1, align: "center",
+        valign: "middle", margin: 0, isTextBox: true, objectName: "Tester value" });
+      s.addText([
+        { text: "Found It Easy", options: { bold: true, fontSize: 13, color: C.text1, breakLine: true } },
+        { text: "Self-reported. No screen-reader test yet.", options: { fontSize: 10, color: DANGER_TEXT } },
+      ], { x: tx + 3.45, y: ty, w: tw - 3.6, h: th, valign: "middle", margin: 0, isTextBox: true, objectName: "Tester detail" });
+    } else s.addText([
       { text: "Tried by 5 people aged 50–79: 5 of 5 found it easy", options: { color: C.text1, breakLine: true } },
       { text: "Self-reported. No screen-reader test yet.", options: { color: DANGER_TEXT } },
     ], { x: cx + 0.1, y: cy - 0.08, w: W - M - cx - 0.1,
@@ -697,7 +774,7 @@ async function main() {
   pres.addSection({ title: "Technology" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Technology" });
-    s.addText("One Server Checks Every Answer Before a Phone Sees It", { placeholder: "title" });
+    title(s, "One Server Checks Every Answer Before a Phone Sees It", "Checks Every Answer");
     // A box: icon, bold name, one line. Drawn natively so it can be edited in PowerPoint.
     async function node(x, y, w, h, ic, head, body, opts = {}) {
       card(s, x, y, w, h, { name: id(head) });
@@ -791,7 +868,7 @@ async function main() {
   // ---- 10. How the AI works -------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Technology" });
-    s.addText("Gemini 4 Hydrogen Thinks. Code Checks Every Answer.", { placeholder: "title" });
+    title(s, "Gemini 4 Hydrogen Thinks. Code Checks Every Answer.", "Code Checks Every Answer.");
     const ART = path.join(ROOT, "docs", "pitch", "art");
     const png = async (file, opts) => {
       const buf = await sharp(path.join(ART, file), opts).png().toBuffer();
@@ -893,7 +970,7 @@ async function main() {
   // ---- 11. Evidence ---------------------------------------------------------------------------
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Technology" });
-    s.addText("Tested on the Live App, 120 Times", { placeholder: "title" });
+    title(s, "Tested on the Live App, 120 Times", "120 Times");
 
     // The dial: one tick per live run (20 letters x 3 runs x English and Chinese), clockwise from the top,
     // six ticks per letter in letter order. Red ticks are the runs of the four scam letters (3, 8, 12, 20).
@@ -974,7 +1051,7 @@ async function main() {
   pres.addSection({ title: "Responsible AI" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Responsible AI" });
-    s.addText("Responsible AI, Written as a Promise to Mdm Tan", { placeholder: "title" });
+    title(s, "Responsible AI, Written as a Promise to Mdm Tan", "a Promise");
     const OK_BG = "E8F3EC", OK_TEXT = "0F4F33";
 
     // The letter: a yellow sheet tilted behind a white one.
@@ -1056,7 +1133,7 @@ async function main() {
   pres.addSection({ title: "Feasibility" });
   {
     const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Feasibility" });
-    s.addText("Ready for a Shadow Pilot with an Active Ageing Centre", { placeholder: "title" });
+    title(s, "Ready for a Shadow Pilot with an Active Ageing Centre", "Shadow Pilot");
 
     // The track, drawn once as an image (ink under yellow, round joins); stations and words sit on it natively.
     // Coordinates in hundredths of an inch. Stages from docs/10-pilot-and-scaling.md (our proposal, not a standard).

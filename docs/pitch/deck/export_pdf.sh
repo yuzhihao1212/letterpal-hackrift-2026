@@ -1,9 +1,11 @@
 #!/bin/sh
 # Builds the deck, then exports docs/pitch/letterpal-hackrift.pdf with LibreOffice using the
 # Mac's own fonts (Arial, PingFang SC, Tamil Sangam MN), so the PDF matches PowerPoint.
+# DECK_VARIANT=new builds and exports letterpal-hackrift-new.pptx / .pdf instead.
 #   APPLY_THEME=<pptx skill>/scripts/apply_theme.js ./export_pdf.sh
 set -e
 cd "$(dirname "$0")"
+NAME="letterpal-hackrift${DECK_VARIANT:+-$DECK_VARIANT}"
 NODE_PATH="$PWD/node_modules" node build.js
 TMP=$(mktemp -d)
 PF=$(dirname "$(fc-match -f '%{file}' 'PingFang SC')")
@@ -16,6 +18,6 @@ cat > "$TMP/fonts.conf" <<CONF
 </fontconfig>
 CONF
 FONTCONFIG_FILE="$TMP/fonts.conf" soffice -env:UserInstallation="file://$TMP/profile" --headless \
-  --convert-to pdf --outdir .. ../letterpal-hackrift.pptx
+  --convert-to pdf --outdir .. "../$NAME.pptx"
 rm -rf "$TMP"
-pdffonts ../letterpal-hackrift.pdf | awk 'NR>2{print $1}' | sed 's/^[A-Z]*+//' | sort -u
+pdffonts "../$NAME.pdf" | awk 'NR>2{print $1}' | sed 's/^[A-Z]*+//' | sort -u

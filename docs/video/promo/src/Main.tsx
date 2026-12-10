@@ -3,9 +3,10 @@
 // edit from timeline.MUSIC, and the voice clips at their section offsets. `bgm` and `voice` are inputProps.
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile, interpolate } from 'remotion';
-import { SHOTS, CHAPTERS, SectionKey, TOTAL_FRAMES, MUSIC, VO, srcSec, voStart, vf, vb, lb } from './timeline';
+import { SHOTS, CHAPTERS, SectionKey, TOTAL_FRAMES, MUSIC, VO, VO_DUR, srcSec, voStart, vf, vb, lb } from './timeline';
 import { C, FPS, bf } from './theme';
 import { ChapterTag, Wipe, odoLock } from './kit';
+import { Finish } from './cine';
 import { S0Intro } from './sections/S0Intro';
 import { S1Who } from './sections/S1Who';
 import { S23SnapHear } from './sections/S23SnapHear';
@@ -28,6 +29,19 @@ export const SECTIONS: { key: SectionKey; C: React.FC; to?: SectionKey }[] = [
   { key: 's8', C: S8Tested },
   { key: 's9', C: S9Next },
   { key: 's10', C: S10Close },
+];
+
+// Film-frame ranges where something passes under the chapter chip's corner: the chip fades out for them,
+// so it is never half-covered. Found by scripts/chip_scan.py on a render with `chip: false`.
+export const CHIP_HIDE: [number, number][] = [
+  [320, 367], // Who It Helps: macro on the letter
+  [889, 901], // Snap It: through the camera tile
+  [2030, 2147], // Check It: the lock and the Check shot (the Gemini card sits in this corner)
+  [2264, 2302], // Share It: the code flies across
+  [2358, 2483], // Share It: Allow, and Priya's step
+  [2698, 2708], // Remember It: December's letter falls past
+  [2975, 3076], // Remember It: settle on the difference
+  [3256, 3266], // Spot a Scam: whip to the alert
 ];
 
 // cuts that get the brand wipe (ink when the next scene is dark)
@@ -79,6 +93,7 @@ export const SFX: Sfx[] = [
   { f: S.s4.from - 8, src: 'whoosh-fast', v: 0.4, vv: 0.28, d: 40 },
   { f: at('s4', 2.8), src: 'marker-pen-line', v: 0.4, vv: 0.22 },
   { f: at('s4', 4.0), src: 'click-camera', v: 0.4 },
+  { f: at('s4', 6.45) - 8, src: 'sweep-fast-small', v: 0.3, vv: 0.18 }, // v2: whip-pan to the two readers
   { f: atb('s4', 6.8), src: 'pop', v: 0.4 },
   { f: atb('s4', 8.4), src: 'pop', v: 0.4 },
   { f: S.s4.from + lb('s4', 32) - 100, src: 'riser-cine', v: 0.32, vv: 0.16, d: 100 },
@@ -88,14 +103,17 @@ export const SFX: Sfx[] = [
   // s5
   { f: S.s5.from - 8, src: 'swoosh-quick', v: 0.45, vv: 0.3 },
   ...[0, 1, 2, 3].map((i) => ({ f: atb('s5', 2.76) + 10 + i * 5, src: 'typewriter-hit-soft', v: 0.4, vv: 0.25 })),
+  { f: at('s5', 3.7) - 16, src: 'sweep-fast-small', v: 0.3, vv: 0.18 }, // v2: the code flies across
   { f: at('s5', 5.9), src: 'click-camera', v: 0.45 },
   { f: at('s5', 8.4), src: 'click-camera', v: 0.45 },
   { f: at('s5', 11.7), src: 'click-camera', v: 0.45 },
+  { f: at('s5', 11.7) + 4, src: 'sweep-short', v: 0.3, vv: 0.18 }, // v2: the tick travels back as a pulse
   { f: S.s5.from + vb('s5', 13.2), src: 'pop', v: 0.5, vv: 0.35 },
   // s6
   { f: S.s6.from - 8, src: 'swoosh-quick', v: 0.45, vv: 0.3 },
   { f: S.s6.from + 4, src: 'paper-move-quick', v: 0.4 },
   { f: atb('s6', 1.2), src: 'paper-slide', v: 0.5, vv: 0.3 },
+  { f: atb('s6', 5.68) - 4, src: 'sweep-fast-small', v: 0.3, vv: 0.18 }, // v2: punch-in on the lifted card
   { f: atb('s6', 8.0) + 6, src: 'sweep-fast-small', v: 0.3, vv: 0.18 },
   { f: S.s6.from + vb('s6', 11.1, 1) - 78, src: 'riser-cine', v: 0.35, vv: 0.14, d: 78 },
   { f: S.s6.from + vb('s6', 11.1, 1), src: 'bass-hit-short', v: 0.45, vv: 0.3 },
@@ -152,22 +170,28 @@ const SWELLS: [number, number, number][] = [
 ];
 const ramp = (f: number, a: number, b: number, n = 15) =>
   Math.min(interpolate(f, [a - n, a], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }), interpolate(f, [b, b + n], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }));
-const SPEECH = VO.map((v) => [voStart(v.key), voStart(v.key) + Math.round(v.dur * FPS)] as [number, number]);
-export const musicLevel = (f: number, voice: boolean) => {
+const voDur = (file: string, set?: string) => (set ? VO_DUR[set]?.[file] : undefined) ?? VO.find((v) => v.file === file)!.dur;
+const speech = (set?: string) => VO.map((v) => [voStart(v.key), voStart(v.key) + Math.round(voDur(v.file, set) * FPS)] as [number, number]);
+const SPEECH: Record<string, [number, number][]> = { '': speech(), yu: speech('yu') };
+export const musicLevel = (f: number, voice: boolean, set?: string) => {
   let lvl = BED;
   for (const [a, b, l] of SWELLS) lvl = Math.max(lvl, BED + (l - BED) * ramp(f, a, b));
   if (voice) {
     let talk = 0;
-    for (const [a, b] of SPEECH) talk = Math.max(talk, ramp(f, a - 3, b + 3, 8));
-    const gap = Math.min(lvl, 0.42);
-    lvl = gap + (0.105 - gap) * talk;
+    for (const [a, b] of SPEECH[set ?? ''] ?? SPEECH['']) talk = Math.max(talk, ramp(f, a - 3, b + 3, 8));
+    // Yu's phone recording is softer-edged than the TTS voice, so the music sits about 3 dB lower under it
+    // and about 1.5 dB lower in the gaps (Yu asked for this, 10 Dec).
+    const own = set === 'yu';
+    const gap = Math.min(lvl, own ? 0.35 : 0.42);
+    lvl = gap + ((own ? 0.074 : 0.105) - gap) * talk;
   }
   const fadeOut = interpolate(f, [TOTAL_FRAMES - 36, TOTAL_FRAMES - 2], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const fadeIn = interpolate(f, [0, 8], [0, 1], { extrapolateRight: 'clamp' });
   return lvl * fadeOut * fadeIn;
 };
 
-export const Main: React.FC<{ bgm?: boolean; voice?: boolean }> = ({ bgm = true, voice = false }) => {
+// voiceSet picks the narration: none = the Sulafat clips (audio/vo), 'yu' = Yu's own recording (audio/vo-yu).
+export const Main: React.FC<{ bgm?: boolean; voice?: boolean; chip?: boolean; voiceSet?: 'yu' }> = ({ bgm = true, voice = false, chip = true, voiceSet }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: C.bg }}>
       {SECTIONS.map(({ key, C: Comp, to }) => (
@@ -175,12 +199,15 @@ export const Main: React.FC<{ bgm?: boolean; voice?: boolean }> = ({ bgm = true,
           <Comp />
         </Sequence>
       ))}
-      {CHAPTERS.map((c) => (
-        <ChapterTag key={c.key} n={c.n} title={c.title} from={SHOTS[c.key].from} to={SHOTS[c.key].to} onDark={c.key === 's4' || c.key === 's8'} />
-      ))}
+      {chip
+        ? CHAPTERS.map((c) => (
+            <ChapterTag key={c.key} n={c.n} title={c.title} from={SHOTS[c.key].from} to={SHOTS[c.key].to} onDark={c.key === 's4' || c.key === 's8'} hide={CHIP_HIDE} />
+          ))
+        : null}
       {WIPES.map((w, i) => (
         <Wipe key={i} at={w.at} color={w.color} dir={w.dir} />
       ))}
+      <Finish />
 
       {bgm
         ? MUSIC.map(([filmBeat, srcBeat], i) => {
@@ -191,15 +218,15 @@ export const Main: React.FC<{ bgm?: boolean; voice?: boolean }> = ({ bgm = true,
             const xf = (f: number) => Math.min(1, i === 0 ? 1 : (f + 1) / 2, last ? 1 : (len - f) / 2);
             return (
               <Sequence key={`m${i}`} from={from} durationInFrames={len} name={`music ${i}`}>
-                <Audio src={staticFile('audio/bgm.mp3')} startFrom={Math.round(srcSec(srcBeat) * FPS) + MUSIC_ADVANCE} volume={(f) => Math.max(0, musicLevel(f + from, voice) * xf(f))} />
+                <Audio src={staticFile('audio/bgm.mp3')} startFrom={Math.round(srcSec(srcBeat) * FPS) + MUSIC_ADVANCE} volume={(f) => Math.max(0, musicLevel(f + from, voice, voiceSet) * xf(f))} />
               </Sequence>
             );
           })
         : null}
       {voice
         ? VO.map((v) => (
-            <Sequence key={v.file} from={voStart(v.key) - AUDIO_ADVANCE} durationInFrames={Math.ceil(v.dur * FPS) + 6} name={`voice ${v.file}`}>
-              <Audio src={staticFile(`audio/vo/${v.file}.norm.wav`)} volume={1} />
+            <Sequence key={v.file} from={voStart(v.key) - AUDIO_ADVANCE} durationInFrames={Math.ceil(voDur(v.file, voiceSet) * FPS) + 6} name={`voice ${v.file}`}>
+              <Audio src={staticFile(`audio/${voiceSet ? `vo-${voiceSet}` : 'vo'}/${v.file}.norm.wav`)} volume={1} />
             </Sequence>
           ))
         : null}

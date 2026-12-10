@@ -1,72 +1,84 @@
-// 10 Close: outro-group-photo-launch. The film's own screens fly back in and take their places round the
-// wordmark, the camera settles (tilt 4deg -> 0, 1.06 -> 1), then a long, still sign-off.
+// 10 Close (v2): outro-group-photo-launch as a finale. The film's own screens swirl out of the centre in
+// depth and take their places round the wordmark, the lock-up stamps in (slam 3 of 3), one sheen crosses
+// it, the tagline rises, and the frame holds clean under a slow push.
 import React from 'react';
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, Easing } from 'remotion';
-import { Paper, Words, Mark, stamp } from '../kit';
+import { Mark, stamp } from '../kit';
+import { Rig, Backdrop, Title, moves, camAt } from '../cine';
 import { C, DISPLAY, seg } from '../theme';
 import { vf } from '../timeline';
 
-const FLY = Easing.bezier(0.34, 1.4, 0.44, 1);
+const FLY = Easing.bezier(0.3, 1.25, 0.4, 1);
 const CARDS = [
-  { src: 'zh-result', x: 150, y: 270, rot: -5, from: [-500, -300] },
-  { src: 'share-priya-ticked', x: 1770, y: 270, rot: 5, from: [500, -300] },
-  { src: 'zh-on-letter', x: 318, y: 575, rot: 4, from: [-500, 200] },
-  { src: 'zh-scam', x: 1602, y: 575, rot: -4, from: [500, 200] },
-  { src: 'zh-repeat-card', x: 130, y: 860, rot: -3, from: [-600, 400] },
-  { src: 'ta-result', x: 1790, y: 860, rot: 3, from: [600, 400] },
+  { src: 'zh-result', x: 150, y: 290, z: 40, rot: -5 },
+  { src: 'share-priya-ticked', x: 1770, y: 290, z: 40, rot: 5 },
+  { src: 'ms-result', x: 300, y: 640, z: 130, rot: 4 },
+  { src: 'zh-scam', x: 1620, y: 640, z: 130, rot: -4 },
+  { src: 'zh-repeat-card', x: 96, y: 900, z: -120, rot: -3 },
+  { src: 'ta-result', x: 1824, y: 900, z: -120, rot: 3 },
+  { src: 'share-tan-code', x: 560, y: 60, z: -380, rot: 3 },
+  { src: 'zh-answer', x: 1360, y: 60, z: -380, rot: -3 },
 ];
 const WORDMARK = 'letterpal';
+const W = 210;
+const H = (W * 844) / 390;
 
 export const S10Close: React.FC = () => {
   const frame = useCurrentFrame();
-  const crane = seg(frame, 0, 40, Easing.out(Easing.cubic));
-  const push = interpolate(frame, [40, 232], [0, 0.03], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const wmAt = 22;
-  const recede = seg(frame, wmAt, wmAt + 20);
+  const lock = 30;
+  const wm = seg(frame, lock - 7, lock, Easing.in(Easing.cubic));
   const tagAt = vf('s10', 1.0);
   const out = seg(frame, 214, 231);
-  const W = 200;
+  const keys = moves([
+    { at: 0, cx: 960, cy: 560, z: 1.16, rx: 5, ry: -7 },
+    { at: lock, dur: 30, cx: 960, cy: 540, z: 1.0, rx: 0, ry: 0, e: Easing.out(Easing.cubic), push: 0.045, dry: 2.5 },
+  ]);
+  const cam = camAt(keys, frame);
+  const sheen = interpolate(frame, [lock + 10, lock + 38], [-30, 130], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.quad) });
+  const letters: React.CSSProperties = { fontFamily: DISPLAY, fontSize: 170, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1, whiteSpace: 'pre', display: 'inline-flex' };
   return (
-    <Paper>
-      <AbsoluteFill style={{ perspective: 1800 }}>
-        <AbsoluteFill style={{ transform: `rotateX(${4 * (1 - crane)}deg) scale(${1.06 - 0.06 * crane + push})`, transformOrigin: '50% 60%' }}>
-          {CARDS.map((c, i) => {
-            const cue = 4 + i * 3;
-            const t = seg(frame, cue, cue + 12, FLY);
-            const o = seg(frame, cue, cue + 4) * (1 - recede * 0.14);
-            return (
-              <div key={i} style={{ position: 'absolute', left: c.x - W / 2, top: c.y - (W * 844) / 390 / 2, width: W, height: (W * 844) / 390, opacity: o, transform: `translate(${(1 - t) * c.from[0]}px, ${(1 - t) * c.from[1]}px) rotate(${c.rot * (2 - t)}deg) scale(${1.12 - 0.12 * t})` }}>
-                <div style={{ width: 390, height: 844, zoom: W / 390, borderRadius: 44, overflow: 'hidden', border: `9px solid ${C.ink}`, boxSizing: 'border-box', boxShadow: stamp(14), background: C.bg }}>
-                  <Img src={staticFile(`screens/${c.src}.png`)} style={{ width: 372, height: 805, display: 'block' }} />
-                </div>
-              </div>
-            );
-          })}
-          <div style={{ position: 'absolute', left: 0, right: 0, top: 330, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 40 }}>
-              <div style={{ borderRadius: 38, boxShadow: stamp(9), opacity: seg(frame, wmAt - 6, wmAt), transform: `scale(${0.6 + 0.4 * seg(frame, wmAt - 6, wmAt + 8, FLY)})` }}>
-                <Mark size={164} style={{ display: 'block' }} />
-              </div>
-              <div style={{ fontFamily: DISPLAY, fontSize: 170, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1, whiteSpace: 'pre', display: 'inline-flex' }}>
-                {WORDMARK.split('').map((ch, i) => {
-                  const d = wmAt + i * 1.8;
-                  const t = seg(frame, d, d + 8, Easing.bezier(0.2, 0.7, 0.25, 1));
-                  return (
-                    <span key={i} style={{ display: 'inline-block', opacity: t, transform: `scale(${1.5 - 0.5 * t})`, transformOrigin: 'center bottom', filter: t < 1 ? `blur(${(1 - t) * 6}px)` : undefined }}>
-                      {ch}
-                    </span>
-                  );
-                })}
+    <Backdrop tone="dawn" cam={cam}>
+      <Rig keys={keys} shakes={[lock]}>
+        {CARDS.map((c, i) => {
+          const cue = 1 + i * 2;
+          const t = seg(frame, cue, cue + 22, FLY);
+          const o = seg(frame, cue, cue + 4);
+          // swirl out of the centre: polar path round (960, 520)
+          const dx = c.x - 960;
+          const dy = c.y - 520;
+          const r = Math.hypot(dx, dy) * (0.12 + 0.88 * t);
+          const a = Math.atan2(dy, dx) + (1 - t) * (i % 2 ? 2.4 : -2.4);
+          const fl = Math.sin(frame / 31 + i * 1.7);
+          return (
+            <div key={i} style={{ position: 'absolute', left: 960 + r * Math.cos(a) - W / 2, top: 520 + r * Math.sin(a) - H / 2 + fl * 7, width: W, height: H, opacity: o, filter: c.z < -200 ? 'blur(2.5px)' : undefined, transform: `translateZ(${c.z + (1 - t) * 500}px) rotateY(${(c.x < 960 ? 16 : -16) + fl * 3}deg) rotate(${c.rot + (1 - t) * (i % 2 ? 40 : -40)}deg)` }}>
+              <div style={{ position: 'absolute', left: 18, top: 30, width: W, height: H, borderRadius: 30, background: 'rgba(21,21,15,0.2)', filter: 'blur(22px)' }} />
+              <div style={{ width: 390, height: 844, zoom: W / 390, borderRadius: 44, overflow: 'hidden', border: `9px solid ${C.ink}`, boxSizing: 'border-box', boxShadow: stamp(12), background: C.bg }}>
+                <Img src={staticFile(`screens/${c.src}.png`)} style={{ width: 372, height: 805, display: 'block' }} />
               </div>
             </div>
-            <div style={{ marginTop: 60 }}>
-              <Words lines={['So a Letter Becomes a *To-Do,']} at={tagAt} size={68} align="center" stagger={5} />
-              <Words lines={['Not a Worry.']} at={vf('s10', 2.8)} size={68} align="center" stagger={5} style={{ marginTop: 6 }} />
+          );
+        })}
+        <div style={{ position: 'absolute', left: 0, width: 1920, top: 340, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 40, opacity: seg(frame, lock - 7, lock - 4), transform: `scale(${2.3 - 1.3 * wm})` }}>
+            <div style={{ borderRadius: 38, boxShadow: `${stamp(9)}, 0 36px 50px rgba(21,21,15,0.16)` }}>
+              <Mark size={164} style={{ display: 'block' }} />
+            </div>
+            <div style={{ position: 'relative' }}>
+              <div style={letters}>{WORDMARK}</div>
+              {frame >= lock + 8 && frame <= lock + 40 ? (
+                <div style={{ ...letters, position: 'absolute', left: 0, top: 0, color: 'transparent', backgroundImage: `linear-gradient(105deg, rgba(255,214,10,0) ${sheen - 16}%, rgba(255,214,10,0.95) ${sheen}%, rgba(255,214,10,0) ${sheen + 16}%)`, WebkitBackgroundClip: 'text', backgroundClip: 'text' }}>{WORDMARK}</div>
+              ) : null}
             </div>
           </div>
-        </AbsoluteFill>
-      </AbsoluteFill>
+          <div style={{ marginTop: 64 }}>
+            <Title lines={['So a Letter Becomes a *To-Do,']} at={tagAt} size={72} align="center" />
+            <div style={{ marginTop: 8 }}>
+              <Title lines={['Not a Worry.']} at={vf('s10', 2.8)} size={72} align="center" />
+            </div>
+          </div>
+        </div>
+      </Rig>
       <AbsoluteFill style={{ background: C.bg, opacity: out }} />
-    </Paper>
+    </Backdrop>
   );
 };

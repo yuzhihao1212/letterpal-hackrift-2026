@@ -44,6 +44,12 @@ export const VO: { key: SectionKey; file: string; dur: number; lead: number }[] 
   { key: 's9', file: 's09', dur: 10.52, lead: 0.6 },
   { key: 's10', file: 's10', dur: 3.63, lead: 1.2 },
 ];
+// A second voice set: Yu's own recording (public/audio/vo-yu/sNN.norm.wav). Each spoken phrase was placed at the
+// time the reference clip says it (scripts/voice_align.py, scripts/voice_assemble.py), so the picture cues above
+// still hold. Only the clip length and the music ducking read these lengths.
+export const VO_DUR: Record<string, Record<string, number>> = {
+  yu: {s01: 17.71, s02: 9.69, s03: 15.81, s04: 17.49, s05: 13.95, s06: 12.97, s07: 19.83, s08: 20.35, s09: 10.73, s10: 4.37},
+};
 const LEAD = Object.fromEntries(VO.map((v) => [v.key, v.lead])) as Record<string, number>;
 /** film frame where a section's voice clip starts */
 export const voStart = (k: SectionKey) => SHOTS[k].from + Math.round(LEAD[k] * FPS);
