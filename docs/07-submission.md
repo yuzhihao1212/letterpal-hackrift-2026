@@ -2,24 +2,32 @@
 
 Submitted on Devpost. Opens 12:00 am SGT Wed 9 Dec 2026; **closes 11:00 am SGT Thu 10 Dec 2026** (organiser announcement, 8 Dec). Check every link opens in a private window first: the judges must be able to open all of them.
 
-## Devpost checklist
+## Devpost checklist (status checked 09:40 SGT, 10 Dec)
 
-- [x] Yu has joined HackRift on Devpost as a solo entrant, with the SIT email used to register (8 Dec).
-- [x] Solo entry OK'd by the organisers, and Devpost offers a solo option (8 Dec).
-- [ ] Make the one project under My projects once submissions open (12:00 am 9 Dec).
-- [ ] **TODO (Yu):** exact registered HackRift team name.
-- [ ] Project title, tagline and description (below).
-- [ ] Pitch deck **as a PDF**: draft at `docs/pitch/letterpal-hackrift.pdf` (14 slides, 9 Dec). Yu to review, then upload.
-- [ ] **TODO:** demo video link, playable, **3 minutes max**. The organisers want: who it helps, why the problem matters, why it's worth using, the working prototype, what the AI does, the impact we expect.
-- [ ] **TODO (Yu):** GitHub repo link, opened by judges. The repo is private today.
-- [ ] Working link to the deployed app. Set min instances to 1 before judging so the first open isn't slow.
-- [ ] **TODO (Yu):** tester photo in the Devpost image gallery only, never in the repo or the deck. Share a copy with location off. Caption: "A tester aged 50–59 trying Letterpal on the live app, 9 Dec 2026 (hands and phone only, with consent)."
+Ready:
+- [x] Joined HackRift on Devpost solo with the registered SIT email; organisers OK'd solo (8 Dec). The 3–5 team rule doesn't apply.
+- [x] **Repo is public:** https://github.com/yuzhihao1212/letterpal-hackrift-2026 (`gh repo view`, 09:38).
+- [x] **Live app is up:** https://letterpal-n64wsjkiaa-as.a.run.app returned 200 in 0.13 s (09:38).
+- [x] **Video file is under 3 min:** `docs/video/promo/out/letterpal-demo-voice-yu.mp4`, 2:45.5, 28 MB: the v2 picture with Yu's own voice, built 09:39 on 10 Dec (copy in `submission/letterpal-demo-v2.mp4`). `letterpal-demo-voice.mp4` has the Sulafat voice; `letterpal-demo.mp4` is music only.
+- [x] **Deck PDF:** `docs/pitch/letterpal-hackrift.pdf`, 14 slides, exported 09:34 with no deck-source changes since. `letterpal-hackrift-new.pdf` (09:08) is the older copy; don't upload it.
+- [x] Title, tagline, description and the extra sections: copy from the blocks below.
+
+Only Yu can do these, in order:
+1. [x] Uploaded `letterpal-demo-voice-yu.mp4` to YouTube as **Unlisted**: https://youtu.be/_cBdz9eEGhQ (the link resolves without signing in, checked 09:51 on 10 Dec). Still worth opening it in a private window to check it plays.
+2. [ ] Devpost → My projects → create the project.
+3. [ ] Enter the **exact registered HackRift team name** (from the registration email).
+4. [ ] Paste title, tagline, description; add the YouTube link, repo link and live-app link.
+5. [ ] Upload `docs/pitch/letterpal-hackrift.pdf`.
+6. [ ] Optional: tester photo in the Devpost gallery only, location data off. Caption: "A tester aged 50–59 trying Letterpal on the live app, 9 Dec 2026 (hands and phone only, with consent)."
+7. [ ] Open every link once from a private window, then click **Submit project before 11:00 am SGT**.
+
+After submitting: commit the deck and video sources so the public repo matches what was submitted. Set Cloud Run min instances to 1 for judging only if Yu says go (it's a live cloud change and costs money while idle).
 
 ## Links
 
 - Live app (Cloud Run, asia-southeast1): https://letterpal-n64wsjkiaa-as.a.run.app
-- Repo: https://github.com/yuzhihao1212/letterpal-hackrift-2026 (private for now; Apache-2.0)
-- Video: TODO
+- Repo: https://github.com/yuzhihao1212/letterpal-hackrift-2026 (public; Apache-2.0)
+- Video: https://youtu.be/_cBdz9eEGhQ (YouTube, unlisted). File: `docs/video/promo/out/letterpal-demo-voice-yu.mp4`
 - Deck (PDF): `docs/pitch/letterpal-hackrift.pdf` (source `docs/pitch/letterpal-hackrift.pptx`, built by `docs/pitch/deck/export_pdf.sh`)
 
 ## Project title

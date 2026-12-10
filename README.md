@@ -4,7 +4,7 @@
 
 Letterpal is for **seniors in Singapore who get formal letters they can't easily read, and the family member who helps them**. A senior photographs a letter, bill or SMS. Letterpal explains it in plain words, by voice, in English, Chinese, Malay or Tamil, and turns it into dated tasks the family can see, with support schemes that *may* help and a warning when it looks like a scam.
 
-**Demo video:** TODO (Yu): add the HackRift 2026 video link here.
+**Demo video (2:45):** [https://youtu.be/_cBdz9eEGhQ](https://youtu.be/_cBdz9eEGhQ)
 
 ![Letterpal — Turn formal letters into family action](docs/images/letterpal-banner.png)
 
