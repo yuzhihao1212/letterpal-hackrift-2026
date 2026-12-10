@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · README: architecture diagram, tech stack, and a challenges and reflection page
+- **From → to:** the README had no system diagram or stack list (only a data-flow chart under "What Gemini Does"), and no write-up of what went wrong → an "Architecture" section with the deck's slide 9 picture (`docs/images/architecture-overview.jpg`) and a Mermaid diagram of every part (phones, Cloud Run with its routes, limits, pipeline, checks and demo cache, Firestore, Secret Manager, Cloud Vision, the three Gemini models, Web Push, CI and the deploy script); a "Tech Stack" table; a short "Challenges, Trade-offs and Reflection" section; and `docs/11-challenges-and-reflection.md` with seven challenges, ten trade-offs with their ways back, what we'd do differently and what isn't proven. The links bar and docs index point to them.
+- **Why:** Yu asked for challenges, trade-offs and reflection, then for a professional architecture diagram of the whole app and the tech stack (chat, 10 Dec, ~11:05 am).
+- **Problem it solves:** judges couldn't see how the parts fit, what the stack is, or what the build cost and learned, without reading the decision log.
+- **Why this way:** the slide is the picture judges already saw in the deck; the Mermaid diagram adds the parts the slide leaves out and stays editable as text. Every challenge and trade-off is taken from a decision-log entry, with its numbers. CI is drawn without an arrow to the deploy, because deploys aren't gated on CI.
+- **Trade-offs:** the README grows by about 75 lines; the slide image and the Mermaid diagram need updating if the architecture changes.
+- **Risks to watch:** the Mermaid diagram wasn't rendered before committing (the local renderer download was blocked); check it on GitHub. Stack versions aren't listed, so `requirements.txt` stays the source of truth.
+- **Verified:** README anchors and local links resolve; docs/11 links resolve; every number in docs/11 was read from its decision-log entry; dependencies read from `requirements*.txt` and the deck and film `package.json`.
+- **Status:** built, not committed.
+
 ## 2026-12-10 · License: Apache 2.0 → all rights reserved, with a review-only permission
 - **From → to:** Apache License 2.0, with no copyright holder named (the template line was never filled in) → `LICENSE` reads "Copyright (c) 2026 Yu ZhiHao. All rights reserved", allows viewing and running the code only to review or judge it (HackRift 2026 named), and forbids copying, changing, distributing, hosting or using it for model training without written permission. A new `NOTICE` names the copyright holder, credits Raees and says Letterpal isn't affiliated with any agency. The README badge and License section and `docs/07-submission.md` match.
 - **Why:** Yu first asked to add a copyright line while keeping Apache 2.0, then said "i dont want people use my code" (chat, 10 Dec, ~10:55 am).

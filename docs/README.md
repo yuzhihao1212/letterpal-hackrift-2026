@@ -19,6 +19,7 @@ Built for **HackRift 2026**.
 | [08-safety-eval.md](08-safety-eval.md) | Prompt-injection and safety test on the live service: 4 attack letters, 36 checks |
 | [09-accessibility.md](09-accessibility.md) | WCAG 2.2 and usability heuristics: what's met, partly met and untested, and how each was checked |
 | [10-pilot-and-scaling.md](10-pilot-and-scaling.md) | Who could help with a pilot, funding, a shadow-mode pilot plan, and how the tech would scale (8 Dec) |
+| [11-challenges-and-reflection.md](11-challenges-and-reflection.md) | What went wrong, the trade-offs we chose and their ways back, what we'd do differently, and what isn't proven yet |
 | [build-plan.md](build-plan.md) | HackRift build plan, 7–11 Dec |
 | [rebuild-spec.md](rebuild-spec.md) | What Letterpal does, written as behaviour, and what HackRift added |
 | [brand.md](brand.md) | Name, logo, colour tokens and WCAG AAA contrast rules (checked by `pytest`) |

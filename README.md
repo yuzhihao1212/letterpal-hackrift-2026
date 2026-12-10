@@ -7,7 +7,7 @@
 ![WCAG](https://img.shields.io/badge/WCAG%202.2-AAA%20text%20contrast-111)
 ![License](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)
 
-**[Try the live app](https://letterpal-n64wsjkiaa-as.a.run.app)** · **[Watch the demo (2:45)](https://youtu.be/_cBdz9eEGhQ)** · **[Pitch deck (PDF)](docs/pitch/letterpal-hackrift.pdf)** · [Safety eval](docs/08-safety-eval.md) · [Tests and CI](#tests-and-ci) · [Architecture](docs/04-architecture.md) · [Decision log](docs/decision-log.md)
+**[Try the live app](https://letterpal-n64wsjkiaa-as.a.run.app)** · **[Watch the demo (2:45)](https://youtu.be/_cBdz9eEGhQ)** · **[Pitch deck (PDF)](docs/pitch/letterpal-hackrift.pdf)** · [Safety eval](docs/08-safety-eval.md) · [Tests and CI](#tests-and-ci) · [Architecture](#architecture) · [Tech stack](#tech-stack) · [Challenges](#challenges-trade-offs-and-reflection) · [Decision log](docs/decision-log.md)
 
 Letterpal is for **seniors in Singapore who get formal letters they can't easily read, and the family member who helps them**. A senior photographs a letter, bill or SMS. Letterpal explains it in plain words, by voice, in English, Chinese, Malay or Tamil, and turns it into dated tasks the family can see, with support schemes that *may* help and a warning when it looks like a scam.
 
@@ -129,6 +129,70 @@ The family circle is how a helper (a daughter, a friend or a social worker) sees
 Nothing is shared until the senior taps **Allow**. A wrong or expired code gets nothing, and the senior can remove a helper at any time under **Who can see the letters**. **Send a link instead** in step 2 shares a link in place of the code.
 
 The guided tour of what Letterpal does is at `/guide`, behind the **Guide** button. Want to run it on your own Mac or Windows computer, with or without a Gemini key? [`SETUP.md`](SETUP.md) walks through it.
+
+## Architecture
+
+![One server checks every answer before a phone sees it: phones on the left, the Cloud Run server with its code checks in the middle, Gemini, Cloud Vision and Firestore on the right](docs/images/architecture-overview.jpg)
+
+Every request goes through one FastAPI server on Cloud Run in Singapore. The phones never talk to Gemini directly, so every model answer passes the code checks before anyone sees it.
+
+```mermaid
+flowchart LR
+    subgraph Phones["Phones: senior and helpers, in the browser, nothing to install"]
+        WEB["Web app, plain JavaScript<br/>app.js · voice.js · player.js<br/>photo shrunk to 1600 px · question recorded as 16 kHz WAV<br/>speech played as it streams"]
+    end
+
+    subgraph GCP["Google Cloud · asia-southeast1"]
+        subgraph RUN["Cloud Run · one FastAPI container"]
+            API["API routes and security headers<br/>CSP · no-referrer · nosniff"]
+            GATE["Access and limits<br/>household keys · join codes · daily caps"]
+            PIPE["Pipeline<br/>read → explain and plan → ask → speak"]
+            CHECK["Code checks<br/>quotes vs Vision · scam signs · no eligibility claims<br/>scheme IDs only · NRIC masking"]
+            CACHE["Demo cache<br/>saved answers for the sample letters"]
+        end
+        FS[("Firestore<br/>one document per household<br/>masked · deleted 90 days after last use")]
+        SM["Secret Manager<br/>Gemini key · push signing key"]
+        VIS["Cloud Vision<br/>second reading of the photo"]
+    end
+
+    subgraph GEM["Gemini API"]
+        HYD["Gemini 4 Hydrogen<br/>read · plan · answer from audio"]
+        TTS["Gemini 3.8 Flash TTS<br/>streamed speech"]
+        LITE["Gemini 3.5 Flash-Lite<br/>backup when Hydrogen is busy"]
+    end
+
+    PUSH["Web Push services<br/>Google · Apple · Mozilla · Microsoft"]
+    CI["GitHub Actions<br/>633 tests · pip-audit on every push"]
+    DEP["scripts/deploy.sh<br/>Docker build · Secret Manager · Cloud Run"]
+
+    WEB <-->|HTTPS| API
+    API --> GATE --> PIPE
+    PIPE <--> HYD
+    PIPE <--> TTS
+    PIPE -.->|busy or timed out| LITE
+    PIPE <--> VIS
+    PIPE --> CHECK
+    CHECK --> FS
+    PIPE -.->|live call fails on a sample| CACHE
+    SM -.-> RUN
+    API -->|reminder, nothing from the letter| PUSH --> WEB
+    DEP -.->|deploys| RUN
+```
+
+The photo and the voice recording are only ever held in memory. More on each part, the data model and what fails how: [`docs/04-architecture.md`](docs/04-architecture.md).
+
+## Tech Stack
+
+| Layer | What we use |
+| --- | --- |
+| **AI** | Gemini 4 Hydrogen (read, explain and plan, answer spoken questions from the audio), Gemini 3.8 Flash TTS (streamed speech through the Interactions API), Gemini 3.5 Flash-Lite (backup), all through the `google-genai` SDK |
+| **Second reading** | Google Cloud Vision `DOCUMENT_TEXT_DETECTION`, called over REST |
+| **Back end** | Python 3.12, FastAPI, Uvicorn, Pydantic (structured output schemas), `cryptography` for encrypted Web Push (RFC 8291) |
+| **Front end** | Plain JavaScript, HTML and CSS with no build step; Web Audio for streamed playback and recording; Web Push; an installable web app manifest |
+| **Data** | Firestore in Native mode, `asia-southeast1`, with a 90-day TTL; in-memory store for local runs and tests |
+| **Cloud** | Cloud Run (Singapore), Secret Manager, Cloud Logging (JSON logs), Docker; one-command deploy with `scripts/deploy.sh` |
+| **Quality** | pytest (633 tests), Playwright with real Chrome for layout and flows, `pip-audit`, GitHub Actions; a live eval runner (`evals/`) and a prompt-injection test |
+| **Demo and pitch** | Remotion and ffmpeg for the demo film; PptxGenJS for the pitch deck |
 
 ## What Gemini Does, and What Code Checks
 
@@ -265,6 +329,20 @@ Letterpal is built for people who see less sharply than they used to, read Chine
 - **The family closes the loop.** Payments and calls go to the helper's task list, so the senior isn't left to act alone.
 
 Five testers aged 50 to 79 tried it on 9 and 10 Dec, and all five agreed it was easy to use and that hearing it aloud helped (a small, self-reported test). Not done yet: a screen-reader pass (VoiceOver, TalkBack), a check at 200% zoom, and testing with seniors' own mail. Criterion by criterion: [`docs/09-accessibility.md`](docs/09-accessibility.md).
+
+## Challenges, Trade-offs and Reflection
+
+**Challenges we hit.** Gemini answered "high demand" on 18 of 20 eval letters on build night, so Letterpal now retries, falls back to a backup model, and marks every fact that model reads "Check". A Cloud Run revision crashed on start over a package only the dev setup installed, and a test now catches that. And Tamil passed all its automated checks while 7 of 20 explanations still ended in English. We only found that by reading the answers.
+
+**Trade-offs we chose.**
+- **No login.** Seniors get unguessable links instead of passwords, but a link forwarded in a chat opens the letters.
+- **Cloud Vision as a second reading.** It catches made-up quotes, but costs a call per letter, and Vision has no Singapore endpoint.
+- **Fixed steps instead of an agent.** Every step is measurable (120/120, 36/36), but there's no "check this phone number" tool yet.
+- **One Cloud Run instance.** The spending caps work without extra services, but the app can't scale out until they move to Firestore.
+
+**Reflection.** Gemini reads clean letters well: it scored 120 of 120 with or without our code checks. The real work was deciding what happens when it might be wrong, for a reader who can't check it. Next we need real mail, native Malay and Tamil readers, and a shadow pilot.
+
+The full write-up, with ten trade-offs and their ways back: [`docs/11-challenges-and-reflection.md`](docs/11-challenges-and-reflection.md).
 
 ## Run Locally
 
