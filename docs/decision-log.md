@@ -10,7 +10,7 @@ Newest entry at the top. Each entry records what changed, why, and how it was ch
 - **Trade-offs:** the license only covers this commit and later ones. Commits up to `be8a341`, the `hackrift-submission` tag included, stay under Apache 2.0 for anyone who got them (on 10 Dec: 0 forks, 1 unique clone in GitHub's traffic). It reads as less "for good" to judges than an open license, and an agency pilot would need its own written licence. The text was written here, not by a lawyer.
 - **Risks to watch:** Raees's start screen and sample letters came in under the open license, so his written OK is needed for this to cover his parts. The HackRift rules weren't checked for an open-source requirement.
 - **Verified:** no other file mentions Apache; fork and clone counts from the GitHub API (10:56, 10 Dec). The license text hasn't been reviewed by a lawyer.
-- **Status:** built, not committed. Waiting on Raees's OK and a check of the HackRift rules.
+- **Status:** committed on 10 Dec before Raees replied, by Yu's choice (chat, ~11:00 am). Still to do: get Raees's written OK for his parts, and check the HackRift rules for an open-source requirement.
 
 ## 2026-12-10 · README: a judge's happy path and a two-window family-circle guide
 - **From → to:** "Try It in 60 Seconds" was one list in which the family circle was a single line ("the helper taps Join with a code, and you tap Allow"), and two labels were out of date ("On the letter", "Family tab") → two parts: an 8-step happy path on one device (read, Show me on the letter, Listen, ask, switch language, scam, repeat letter, Family circle tab) and a senior/helper table for setting up a family circle with two windows, one of them private. The For Judges callout links to both.
