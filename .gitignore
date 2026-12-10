@@ -22,3 +22,4 @@ submission/
 # Demo film build output and recorded app frames (large; rebuilt by docs/video/demo/)
 docs/video/demo/build/
 docs/video/demo/takes/
+docs/video/demo/takes-*/

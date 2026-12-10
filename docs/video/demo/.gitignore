@@ -2,3 +2,4 @@ takes/
 build/
 *.m4a
 *.wav
+takes-*/

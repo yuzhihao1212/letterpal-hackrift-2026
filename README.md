@@ -72,22 +72,22 @@ These are expectations, not measured results. We'll measure them in a pilot.
 
 ## See It Work
 
-Every clip below is the real app, recorded in fake mode (answers replayed from saved Gemini results), at phone size.
+Every clip below is the real app, recorded in fake mode (answers replayed from saved Gemini results), at phone size, in English. The same screens work in Chinese, Malay and Tamil.
 
-| Read, hear and ask, in Chinese | Senior lets a helper in | Helper takes on the task |
+| Read, hear and ask | Senior lets a helper in | Helper takes on the task |
 | :---: | :---: | :---: |
-| ![A senior photographs an HDB letter, sees what to do in Chinese, listens and asks a question](docs/images/gifs/read-hear-ask-zh.gif) | ![The senior gets a 4-digit code and taps Allow](docs/images/gifs/senior-allows.gif) | ![The helper joins with the code, takes on the payment and ticks it done](docs/images/gifs/helper-joins.gif) |
+| ![A senior photographs an HDB letter, sees what to do, listens and asks a question](docs/images/gifs/read-hear-ask.gif) | ![The senior gets a 4-digit code and taps Allow](docs/images/gifs/senior-allows.gif) | ![The helper joins with the code, takes on the payment and ticks it done](docs/images/gifs/helper-joins.gif) |
 | **Scam SMS gets one instruction** | **A reminder letter is linked to the first** | |
 | ![A scam SMS gets a red warning and one task: call ScamShield 1799](docs/images/gifs/scam-warning.gif) | ![A December letter with the same reference as November's shows it is the 2nd letter, up $413.50](docs/images/gifs/repeat-letter.gif) | |
 
 <details>
 <summary><b>Screenshots</b></summary>
 
-| Scan | What to do (中文) | On the letter | Scam warning |
+| Scan | What to do | On the letter | Scam warning |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/pitch/screens/en-home.png" width="200" alt="Scan screen"> | <img src="docs/pitch/screens/zh-hdb.png" width="200" alt="What to do, in Chinese"> | <img src="docs/pitch/screens/en-on-letter.png" width="200" alt="Each fact highlighted on the letter"> | <img src="docs/pitch/screens/en-scam.png" width="200" alt="Scam warning with Call ScamShield 1799"> |
+| <img src="docs/pitch/screens/en-home.png" width="200" alt="Scan screen"> | <img src="docs/pitch/screens/en-hdb.png" width="200" alt="What to do: pay $1,240.50 by 19 Dec 2026"> | <img src="docs/pitch/screens/en-on-letter.png" width="200" alt="Each fact highlighted on the letter"> | <img src="docs/pitch/screens/en-scam.png" width="200" alt="Scam warning with Call ScamShield 1799"> |
 | **Family circle** | **Helper's view** | **Senior, reminded** | **Largest text** |
-| <img src="docs/pitch/screens/en-family.png" width="200" alt="Family circle task list"> | <img src="docs/pitch/screens/en-helper-hdb.png" width="200" alt="Helper's view of the HDB task"> | <img src="docs/pitch/screens/en-senior-reminded.png" width="200" alt="Senior sees the helper's reminder"> | <img src="docs/pitch/screens/zh-hdb-largest.png" width="200" alt="Chinese result at the largest text size"> |
+| <img src="docs/pitch/screens/en-family.png" width="200" alt="Family circle task list"> | <img src="docs/pitch/screens/en-helper-hdb.png" width="200" alt="Helper's view of the HDB task"> | <img src="docs/pitch/screens/en-senior-reminded.png" width="200" alt="Senior sees the helper's reminder"> | <img src="docs/pitch/screens/en-hdb-largest.png" width="200" alt="The result at the largest text size"> |
 
 </details>
 

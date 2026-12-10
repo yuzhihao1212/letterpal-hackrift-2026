@@ -1,6 +1,7 @@
 """Records the demo video's app scenes in fake mode: no Gemini, Vision or TTS calls.
 
     PYTHONPATH=. .venv/bin/python docs/video/demo/record.py [take ...]     # from the repo root
+    LP_LANG=en PYTHONPATH=. .venv/bin/python docs/video/demo/record.py      # senior in English, to takes-en/
 
 Each take drives the app at phone size in headless Chrome and saves every screen frame with its
 time (Chrome's screencast), plus named marks: takes/<take>/<phone>/f-NNNNN.jpg and meta.json
@@ -24,7 +25,11 @@ from scripts.pitch_screens import API, PHONE, serve  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 SAMPLES = ROOT / "samples"
-TAKES = Path(__file__).resolve().parent / "takes"
+# The senior's language: Chinese for the film, English for the README GIFs (scripts/make_gifs.sh).
+LANG = os.environ.get("LP_LANG", "zh")
+TAKES = Path(__file__).resolve().parent / ("takes" if LANG == "zh" else f"takes-{LANG}")
+ASK = {"zh": "就这封信提问", "en": "Ask about this letter"}
+DONE = {"zh": "完成", "en": "Done"}
 
 # A ripple where a finger touches, and a smooth scroll helper. Headless Chrome draws no pointer.
 TOUCH = """
@@ -179,7 +184,7 @@ def wait_result(page):
 def take_zh(browser, base):
     """Snap it, Hear it, Check it: Mdm Tan's phone in Chinese with December's HDB letter."""
     take = Take(browser, "zh")
-    page = take.phone(base, "zh")
+    page = take.phone(base, LANG)
     home(page, base)
     page.wait_for_timeout(800)
     take.start(tan=page)
@@ -196,7 +201,7 @@ def take_zh(browser, base):
     take.mark("listen")
     take.wait(page, 2.5)
     take.mark("ask")
-    tap(take, page, page.get_by_text("就这封信提问").first)
+    tap(take, page, page.get_by_text(ASK[LANG]).first)
     take.wait(page, 0.8)
     chip = page.locator(".chip.ask-q").first
     scroll_to(take, page, chip)
@@ -223,7 +228,7 @@ def take_share(browser, base):
     """Share it: Mdm Tan shows a code, Priya types it, Mdm Tan taps Allow, then Priya takes the
     payment and ticks it, and Mdm Tan's phone shows it done."""
     take = Take(browser, "share")
-    tan = take.phone(base, "zh")
+    tan = take.phone(base, LANG)
     url = home(tan, base)
     hid = url.split("h=")[1].split("&")[0]
     tan.evaluate(API, ["PATCH", f"/api/households/{hid}", {"senior_name": "Mdm Tan"}, hid])
@@ -257,7 +262,7 @@ def take_share(browser, base):
     take.mark("allow")
     tap(take, tan, tan.locator(".join-request .btn.primary").first)
     take.wait(tan, 0.6)
-    tap(take, tan, tan.locator(".sheet .btn.primary, button", has_text="完成").last)
+    tap(take, tan, tan.locator(".sheet .btn.primary, button", has_text=DONE[LANG]).last)
     priya.wait_for_selector(".next-tick", timeout=20000)
     take.wait(priya, 0.8)
     close = priya.locator(".photo-prompt-close")
@@ -302,7 +307,7 @@ def take_share(browser, base):
 def take_repeat(browser, base):
     """Remember it: November's HDB notice is already in; December's comes in and shows what changed."""
     take = Take(browser, "repeat")
-    page = take.phone(base, "zh")
+    page = take.phone(base, LANG)
     url = home(page, base)
     page.locator("input[type=file][accept='image/*']").first.set_input_files(str(SAMPLES / "letter-9-hdb-arrears-nov.png"))
     wait_result(page)
@@ -326,7 +331,7 @@ def take_repeat(browser, base):
 def take_scam(browser, base):
     """Spot a scam: the fake MAS text, then the red alert and the 1799 button."""
     take = Take(browser, "scam")
-    page = take.phone(base, "zh")
+    page = take.phone(base, LANG)
     home(page, base)
     page.wait_for_timeout(800)
     take.start(tan=page)

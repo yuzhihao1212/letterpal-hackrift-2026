@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · README GIFs and screenshots in English only
+- **From → to:** four of the five README GIFs showed the senior's phone in Chinese (the film's Mdm Tan reads Chinese), plus two Chinese screenshots → all five GIFs are recorded with the senior in English (`read-hear-ask.gif` replaces `read-hear-ask-zh.gif`), and the screenshot strip uses `en-hdb.png` and `en-hdb-largest.png`. A line under "See It Work" says the same screens work in Chinese, Malay and Tamil. `docs/video/demo/record.py` takes `LP_LANG=en` (default `zh`, so the film's takes are unchanged) and writes to `takes-en/`; `scripts/make_gifs.sh` reads `takes-en/` by default.
+- **Why:** Yu pointed out the judges may not read Chinese (chat, 10 Dec, ~11:05 am).
+- **Problem it solves:** a judge watching the GIFs couldn't read what the app was saying, so the clips didn't show what they were meant to.
+- **Why this way:** re-recording with the same script keeps the GIFs identical in timing and actions, in fake mode with no Gemini calls. Captions over the Chinese clips lost: they'd still hide the app's own words.
+- **Trade-offs:** the README no longer shows the multilingual side in motion; the deck and the film still do. GIFs total about 6.8 MB.
+- **Risks to watch:** none new.
+- **Verified:** recorded all four takes on the working tree's app (no changes under `app/` or `web/` since `1db77b7`) in fake mode; contact sheets of all five GIFs show only English UI; README links resolve.
+- **Status:** built, not committed.
+
 ## 2026-12-10 · README: architecture diagram, tech stack, and a challenges and reflection page
 - **From → to:** the README had no system diagram or stack list (only a data-flow chart under "What Gemini Does"), and no write-up of what went wrong → an "Architecture" section with the deck's slide 9 picture (`docs/images/architecture-overview.jpg`) and a Mermaid diagram of every part (phones, Cloud Run with its routes, limits, pipeline, checks and demo cache, Firestore, Secret Manager, Cloud Vision, the three Gemini models, Web Push, CI and the deploy script); a "Tech Stack" table; a short "Challenges, Trade-offs and Reflection" section; and `docs/11-challenges-and-reflection.md` with seven challenges, ten trade-offs with their ways back, what we'd do differently and what isn't proven. The links bar and docs index point to them.
 - **Why:** Yu asked for challenges, trade-offs and reflection, then for a professional architecture diagram of the whole app and the tech stack (chat, 10 Dec, ~11:05 am).
