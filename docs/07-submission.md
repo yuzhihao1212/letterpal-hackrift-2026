@@ -5,7 +5,7 @@ Submitted on Devpost for HackRift 2026 on 10 Dec 2026, before the 11:00 am SGT d
 ## Links
 
 - Live app (Cloud Run, asia-southeast1): https://letterpal-n64wsjkiaa-as.a.run.app
-- Repo: https://github.com/yuzhihao1212/letterpal-hackrift-2026 (public; Apache-2.0)
+- Repo: https://github.com/yuzhihao1212/letterpal-hackrift-2026 (public to view; all rights reserved, see `LICENSE`)
 - Video: https://youtu.be/_cBdz9eEGhQ (YouTube, unlisted). File: `docs/video/promo/out/letterpal-demo-voice-yu.mp4`
 - Deck (PDF): `docs/pitch/letterpal-hackrift.pdf` (source `docs/pitch/letterpal-hackrift.pptx`, built by `docs/pitch/deck/export_pdf.sh`)
 

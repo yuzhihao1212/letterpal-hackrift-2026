@@ -2,6 +2,16 @@
 
 Newest entry at the top. Each entry records what changed, why, and how it was checked. Decisions made before the event in `letter-to-action` are logged here again because they carry into this build.
 
+## 2026-12-10 · License: Apache 2.0 → all rights reserved, with a review-only permission
+- **From → to:** Apache License 2.0, with no copyright holder named (the template line was never filled in) → `LICENSE` reads "Copyright (c) 2026 Yu ZhiHao. All rights reserved", allows viewing and running the code only to review or judge it (HackRift 2026 named), and forbids copying, changing, distributing, hosting or using it for model training without written permission. A new `NOTICE` names the copyright holder, credits Raees and says Letterpal isn't affiliated with any agency. The README badge and License section and `docs/07-submission.md` match.
+- **Why:** Yu first asked to add a copyright line while keeping Apache 2.0, then said "i dont want people use my code" (chat, 10 Dec, ~10:55 am).
+- **Problem it solves:** Apache 2.0 let anyone copy, change and sell the code.
+- **Why this way:** the repo has to stay public for judging, so making it private lost. Rewriting history to remove the old license lost too: it would break the `hackrift-submission` tag the judges use, and it can't take back a grant anyone already received. A known source-available license (e.g. PolyForm Noncommercial) lost because it still allows non-commercial reuse.
+- **Trade-offs:** the license only covers this commit and later ones. Commits up to `be8a341`, the `hackrift-submission` tag included, stay under Apache 2.0 for anyone who got them (on 10 Dec: 0 forks, 1 unique clone in GitHub's traffic). It reads as less "for good" to judges than an open license, and an agency pilot would need its own written licence. The text was written here, not by a lawyer.
+- **Risks to watch:** Raees's start screen and sample letters came in under the open license, so his written OK is needed for this to cover his parts. The HackRift rules weren't checked for an open-source requirement.
+- **Verified:** no other file mentions Apache; fork and clone counts from the GitHub API (10:56, 10 Dec). The license text hasn't been reviewed by a lawyer.
+- **Status:** built, not committed. Waiting on Raees's OK and a check of the HackRift rules.
+
 ## 2026-12-10 · README: a judge's happy path and a two-window family-circle guide
 - **From → to:** "Try It in 60 Seconds" was one list in which the family circle was a single line ("the helper taps Join with a code, and you tap Allow"), and two labels were out of date ("On the letter", "Family tab") → two parts: an 8-step happy path on one device (read, Show me on the letter, Listen, ask, switch language, scam, repeat letter, Family circle tab) and a senior/helper table for setting up a family circle with two windows, one of them private. The For Judges callout links to both.
 - **Why:** Yu asked for a happy path and family-circle setup that judges can follow (chat, 10 Dec, ~10:45 am).

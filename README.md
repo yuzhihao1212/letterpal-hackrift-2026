@@ -5,7 +5,7 @@
 ![Cloud Vision](https://img.shields.io/badge/Google%20Cloud-Vision%20%C2%B7%20Run%20%C2%B7%20Firestore-34A853)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Python%203-009688)
 ![WCAG](https://img.shields.io/badge/WCAG%202.2-AAA%20text%20contrast-111)
-![License](https://img.shields.io/badge/license-Apache%202.0-blue)
+![License](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)
 
 **[Try the live app](https://letterpal-n64wsjkiaa-as.a.run.app)** · **[Watch the demo (2:45)](https://youtu.be/_cBdz9eEGhQ)** · **[Pitch deck (PDF)](docs/pitch/letterpal-hackrift.pdf)** · [Safety eval](docs/08-safety-eval.md) · [Tests and CI](#tests-and-ci) · [Architecture](docs/04-architecture.md) · [Decision log](docs/decision-log.md)
 
@@ -414,4 +414,4 @@ Yu ZhiHao (solo entry for HackRift 2026). Muhammad Raees Irfan built the start s
 
 ## License
 
-Apache License 2.0. See [`LICENSE`](LICENSE).
+Copyright (c) 2026 Yu ZhiHao. **All rights reserved.** The code is public so judges and reviewers can read and run it; it isn't open source, and no other use is allowed without written permission. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
